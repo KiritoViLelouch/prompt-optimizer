@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="128" viewBox="0 0 400 128" role="img" aria-labelledby="title">
+  <title id="title">Capsule illustration</title>
+  <defs>
+    <linearGradient id="edge"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="398" height="126" rx="20" fill="#0B1020" stroke="url(#edge)"/>
+  <rect x="125" y="17" width="150" height="67" rx="12" fill="#222B3E"/>
+  <path d="M125 24v50m150-50v50" stroke="#344055"/>
+  <rect x="56" y="25" width="11" height="20" rx="5" fill="none" stroke="#94A3B8" stroke-width="2"/>
+  <path d="M52 40a10 10 0 0 0 20 0m-10 10v6" fill="none" stroke="#94A3B8" stroke-width="2"/>
+  <circle cx="200" cy="40" r="17" fill="#0B1020" stroke="url(#edge)"/>
+  <path d="m191 35 7 5-7 5m9 0h8m0-14v7m-4-3h8" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="338" cy="40" r="9" fill="none" stroke="#C4B5FD" stroke-width="2"/>
+  <circle cx="338" cy="40" r="3" fill="#C4B5FD"/>
+  <path d="M338 27v4m0 18v4m-13-13h4m18 0h4m-22-9 3 3m12 12 3 3m0-18-3 3m-12 12-3 3" stroke="#C4B5FD" stroke-width="2"/>
+  <g text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="17" font-weight="650">
+    <text x="62" y="74" fill="#94A3B8">Voice</text>
+    <text x="200" y="74" fill="#F8FAFC">Optimize</text>
+    <text x="338" y="74" fill="#F8FAFC">Settings</text>
+  </g>
+  <text x="200" y="108" fill="#94A3B8" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14">Voice input is unavailable</text>
+</svg>

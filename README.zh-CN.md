@@ -1,18 +1,18 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/readme/banner-light.svg">
-  <img src="assets/readme/banner-light.svg" width="864" alt="Prompt Optimizer 的终端提示符与闪光标志">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/shared/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme/shared/banner-light.svg">
+  <img src="assets/readme/shared/banner-light.svg" width="864" alt="Prompt Optimizer 的终端提示符与闪光标志">
 </picture>
 
 # Prompt Optimizer
 
 **让想法在原处成形。**
 
-把随手写下的想法整理成更清楚的提示词，无需离开当前应用。
+让随手写下的想法，原地变成更好的提示词。
 
-<img src="assets/readme/badge-platform.svg" alt="Windows 与 Python 3.10 或更高版本" height="30"> <img src="assets/readme/badge-project.svg" alt="支持多个模型 · MIT 许可证" height="30">
+<img src="assets/readme/shared/badge-platform.svg" alt="Windows 与 Python 3.10 或更高版本" height="30"> <img src="assets/readme/zh-CN/badge-project.svg" alt="支持多个模型 · MIT 许可证" height="30">
 
 [快速上手](#快速上手) · [功能](#功能) · [配置](#模型与配置) · [English](README.md)
 
@@ -21,11 +21,11 @@
 Prompt Optimizer 是为经常给 AI 助手写提示词的人设计的 Windows 桌面工具。在编辑器或聊天窗口选中草稿，按 **Ctrl+Shift+Alt+P**，就能比较多个改写版本，并把选中的版本复制或粘贴回当前输入框。
 
 <picture>
-  <source media="(max-width: 560px)" srcset="assets/readme/workflow-compact.svg">
-  <img src="assets/readme/workflow.svg" width="864" alt="工作流示意。发布说明审阅草稿经并行生成，得到模型 A 的简明版和模型 B 的详细版。每条均可复制或替换。">
+  <source media="(max-width: 560px)" srcset="assets/readme/zh-CN/workflow-compact.svg">
+  <img src="assets/readme/zh-CN/workflow.svg" width="864" alt="工作流示意。发布说明审阅草稿经并行生成，得到模型 A 的简明版和模型 B 的详细版。每条均可复制或替换。">
 </picture>
 
-*工作流示意（Workflow Illustration）。虚构草稿「看看发布说明……」可改写为「审阅发布说明，标出表述含糊的变更」，或进一步要求按影响归类并建议修改。*
+*工作流示意。虚构草稿「看看发布说明……」可改写为「审阅发布说明，标出表述含糊的变更」，或进一步要求按影响归类并建议修改。*
 
 ## 功能
 
@@ -33,18 +33,24 @@ Prompt Optimizer 是为经常给 AI 助手写提示词的人设计的 Windows �
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/readme/icon-optimize.svg" alt="" width="24" height="24"><br><strong>一键优化</strong><br>选中草稿，在当前应用里按热键或鼠标侧键。</td>
-    <td width="50%" valign="top"><img src="assets/readme/icon-parallel.svg" alt="" width="24" height="24"><br><strong>并行候选</strong><br>一次最多生成六种改写角度。候选随文字流式更新，默认三条。</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-optimize.svg" alt="" width="24" height="24"><br><strong>一键优化</strong><br>选中草稿，在当前应用里按热键或鼠标侧键。</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-parallel.svg" alt="" width="24" height="24"><br><strong>并行候选</strong><br>一次最多生成六种改写角度。候选随文字流式更新，默认三条。</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="assets/readme/icon-controls.svg" alt="" width="24" height="24"><br><strong>逐候选选模型</strong><br>每张卡片可单独指定模型和详略，也可沿用全局设置。</td>
-    <td width="50%" valign="top"><img src="assets/readme/icon-editor.svg" alt="" width="24" height="24"><br><strong>留在当前应用</strong><br>在浮窗里比较，选一条复制到剪贴板或粘贴回当前编辑器。</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-controls.svg" alt="" width="24" height="24"><br><strong>逐候选选模型</strong><br>每张卡片可单独指定模型和详略，也可沿用全局设置。</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-editor.svg" alt="" width="24" height="24"><br><strong>留在当前应用</strong><br>在浮窗里比较，选一条复制到剪贴板或粘贴回当前编辑器。</td>
   </tr>
 </table>
 
 短种子会收到扩写指令，未完成的草稿会收到补完指令。独立的下一句预测默认关闭。开启后，按 **Ctrl+Shift+Alt+I** 可根据本地最近的 Codex 或 dsh 会话请求一条建议。
 
-候选浮窗的设计目标是保留编辑器焦点。「替换」会向当前活动目标发送粘贴操作，选择候选前请保持原编辑器和选区。可选的悬浮芯片依赖 Windows UI Automation 和兼容的输入框。
+候选浮窗的设计目标是保留编辑器焦点。「替换」会向当前活动目标发送粘贴操作，选择候选前请保持原编辑器和选区。可选浮动胶囊依赖 Windows UI Automation 和兼容的输入框。中段优化当前输入框，齿轮打开设置，语音区域会显示不可用状态。
+
+<img src="assets/readme/zh-CN/capsule.svg" alt="浮动胶囊示意。左侧语音不可用，中段优化，右侧设置" width="400">
+
+*浮动胶囊示意。*
+
+在**设置 → 外观**中选择界面语言和深浅主题。语言设置只影响界面文字。
 
 ## 快速上手
 
@@ -61,18 +67,14 @@ python -m tkinter
 
 关闭 Tk 测试窗口后继续。
 
-**2. 初始化本地文件。** 已存在的文件会跳过。芯片图标仅在启用可选芯片时使用。
+**2. 初始化本地文件。** 已有配置会原样保留。
 
 ```powershell
 $state = Join-Path $env:USERPROFILE '.prompt-optimizer'
 New-Item -ItemType Directory -Path $state -Force | Out-Null
 $configFile = Join-Path $state 'config.json'
-$chipFile = Join-Path $state 'chip_icon.png'
 if (-not (Test-Path -LiteralPath $configFile)) {
     Copy-Item -LiteralPath '.\config\config.example.json' -Destination $configFile
-}
-if (-not (Test-Path -LiteralPath $chipFile)) {
-    Copy-Item -LiteralPath '.\assets\chip_icon.png' -Destination $chipFile
 }
 ```
 

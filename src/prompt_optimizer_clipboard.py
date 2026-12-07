@@ -27,10 +27,12 @@ import sys
 import threading
 import time
 import tkinter as tk
-from tkinter import font as tkfont
 import urllib.request
 import urllib.error
 from datetime import datetime
+
+from ui_design import CAPSULE_SIZE, SPACE, Capsule, ScrollPane, button, card, heading, palette, section
+from ui_strings import ANGLE_KEYS, DETAIL_KEYS, resolve_language, translate
 
 # UI Automation is optional: without it the in-box chip cannot track the caret.
 try:
@@ -481,7 +483,11 @@ PICKER_ENABLED = str(_cfg.get("picker_enabled", True)).lower() not in ("0", "fal
 # Open the panel once at startup so the user can see it is alive.
 SHOW_ON_START = str(_cfg.get("show_on_start", True)).lower() not in ("0", "false", "no")
 # Edge-style in-box chip: a small pill that follows the focused text field.
-CHIP_ENABLED = str(_cfg.get("chip_enabled", True)).lower() not in ("0", "false", "no") and UIA_OK
+def _boolean_setting(key, default=True):
+    return str(_cfg.get(key, default)).lower() not in ("0", "false", "no")
+
+
+CHIP_ENABLED = _boolean_setting("chip_enabled") and UIA_OK
 CHIP_POLL_SEC = float(os.environ.get("PROMPT_OPT_CHIP_POLL", str(_cfg.get("chip_poll_sec", 0.45))))
 # Show the pill only while the pointer hovers the field (Edge-style), not permanently.
 CHIP_HOVER_ONLY = str(_cfg.get("chip_hover_only", True)).lower() not in ("0", "false", "no")
@@ -503,12 +509,9 @@ CHIP_FIELD_MAX_H = int(os.environ.get("PROMPT_OPT_CHIP_MAX_H", str(_cfg.get("chi
 QT_FALLBACK_CLASSES = [c.lower() for c in _cfg.get("qt_fallback_classes", ["qt5", "mmuirendersubwindow"])]
 # Process names (lowercase substrings) where the chip must stay hidden — Edge conflicts.
 CHIP_EXCLUDE = [p.lower() for p in _cfg.get("chip_exclude", ["msedge.exe", "msedgewebview2.exe"])]
-# Pre-rendered pill artwork (blue capsule + white mic | pencil).
-CHIP_IMAGE = os.environ.get("PROMPT_OPT_CHIP_IMAGE",
-                            _cfg.get("chip_image", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "chip_icon.png")))
-# Pill geometry: three equal hit bands (mic | pencil | gear).
-CHIP_W = int(_cfg.get("chip_width", 118))
-CHIP_H = int(_cfg.get("chip_height", 36))
+# Preserve configured geometry. The larger default gives the action room for a label.
+CHIP_W = max(108, int(_cfg.get("chip_width", CAPSULE_SIZE[0])))
+CHIP_H = max(28, int(_cfg.get("chip_height", CAPSULE_SIZE[1])))
 MIN_CHARS = int(os.environ.get("PROMPT_OPT_MIN_CHARS", "12"))
 MAX_CHARS = int(os.environ.get("PROMPT_OPT_MAX_CHARS", "12000"))
 TIMEOUT_SEC = int(os.environ.get("PROMPT_OPT_TIMEOUT", "45"))
@@ -687,23 +690,18 @@ def show_toast(message: str, level: str = "info") -> None:
     _ui_post(("toast", message, level))
 
 # ---------------- GUI thread (single Tk root, queue driven) ----------------
-# Edge-like theme: white surfaces, hairline borders, one accent, system font, no shadows.
-UI = {
-    "surface":  "#ffffff",
-    "surface2": "#f3f3f3",
-    "border":   "#e0e0e0",
-    "text":     "#1a1a1a",
-    "muted":    "#6b6b6b",
-    "accent":   "#0f6cbd",
-    "font":     "Microsoft YaHei UI",
-    # in-box pill (matches the reference screenshot: blue pill, white stroked icons)
-    "chip_bg":   "#ffffff",
-    "chip_pill": "#2563eb",
-    "chip_hover": "#1d4ed8",
-    "chip_icon": "#ffffff",
-    "chip_divider": "#9dbcf7",
-}
-# Compact rewrite popover, anchored beside the text like Edge's "Help me rewrite".
+UI_LANGUAGE = resolve_language(_cfg.get("language"))
+UI = palette(_cfg.get("theme"), UI_LANGUAGE)
+
+
+def tr(key, **values):
+    return translate(UI_LANGUAGE, key, **values)
+
+
+def _detail(level):
+    return tr(DETAIL_KEYS.get(level, "inherit"))
+
+
 POPOVER_W = 380              # legacy default, kept for callers that read it directly
 POPOVER_MAX_H = 640
 
@@ -773,7 +771,7 @@ def _reset_popover_size(win):
     set_popover_size(None)
     _picker_state["user_size"] = None
     _place_popover(win, _picker_state.get("anchor"))
-    show_toast("尺寸已复位", "ok")
+    show_toast(tr("size_reset"), "ok")
 
 
 def _reflow_width(w):
@@ -787,8 +785,11 @@ def _reflow_width(w):
         canvas = _picker_state.get("canvas")
         inner_win = _picker_state.get("inner_win")
         if canvas and inner_win:
-            canvas.itemconfigure(inner_win, width=max(140, int(w) - 34))
-        wrap = max(140, int(w) - 56)
+            canvas.itemconfigure(inner_win, width=max(140, int(w) - 37))
+        wrap = max(110, int(w) - 70)
+        draft_label = _picker_state.get("draft_label")
+        if draft_label is not None:
+            draft_label.configure(wraplength=wrap)
         for card in _picker_state.get("cards") or []:
             try:
                 card["body"].configure(wraplength=wrap)
@@ -799,7 +800,7 @@ def _reflow_width(w):
         log(f"reflow error: {e}")
 
 
-def _make_draggable(win, handles):
+def _make_draggable(win, handles, *, persist=True):
     """Let the given widgets drag the window; persist the drop position."""
     st = {"dx": 0, "dy": 0, "dragging": False, "moved": False}
 
@@ -816,7 +817,7 @@ def _make_draggable(win, handles):
         win.geometry(f"+{ev.x_root - st['dx']}+{ev.y_root - st['dy']}")
 
     def release(ev):
-        if st["dragging"] and st["moved"]:
+        if persist and st["dragging"] and st["moved"]:
             x, y = win.winfo_x(), win.winfo_y()
             _picker_state["user_pos"] = (x, y)
             set_popover_pos((x, y))
@@ -898,8 +899,11 @@ def _make_resizable(win, container):
     )
     handles = []
     for corner, anchor, rx, ry, cursor in specs:
-        grip = tk.Frame(container, bg=UI["surface"], cursor=cursor,
-                        width=RESIZE_GRIP, height=RESIZE_GRIP)
+        grip = tk.Frame(container, bg=UI["surface"], width=RESIZE_GRIP, height=RESIZE_GRIP)
+        try:
+            grip.configure(cursor=cursor)
+        except tk.TclError:
+            grip.configure(cursor="sizing")
         grip.place(relx=rx, rely=ry, anchor=anchor,
                    width=RESIZE_GRIP, height=RESIZE_GRIP)
         grip.bind("<Button-1>", lambda e, c=corner: press(e, c), add="+")
@@ -936,10 +940,10 @@ def popover_metrics(n=None):
     """
     n = n or active_slots()
     if n <= 2:
-        return 340, 560        # narrow; height still follows content, capped here
+        return 360, 560        # narrow; height still follows content, capped here
     if n <= 4:
-        return 400, 720
-    return 540, 980            # wide + tall so six cards need much less scrolling
+        return 440, 720
+    return 532, 960            # wide + tall so six cards need much less scrolling
 _ui_queue: "queue.Queue[tuple]" = queue.Queue()
 _ui_root = None
 _ui_ready = threading.Event()
@@ -953,10 +957,10 @@ def _ui_post(item: tuple) -> None:
 def _palette(level: str):
     """Edge-like neutral surfaces; accent used sparingly."""
     return {
-        "ok":   (UI["accent"], "#ffffff"),
+        "ok":   (UI["surface2"], UI["success"]),
         "info": (UI["surface2"], UI["text"]),
-        "warn": ("#8a6d1f", "#ffffff"),
-        "err":  ("#c42b1c", "#ffffff"),
+        "warn": (UI["surface2"], UI["warning"]),
+        "err":  (UI["surface2"], UI["error"]),
     }.get(level, (UI["surface2"], UI["text"]))
 
 
@@ -974,28 +978,7 @@ def _ui_loop() -> None:
         try:
             while True:
                 item = _ui_queue.get_nowait()
-                kind = item[0]
-                if kind == "toast":
-                    _render_toast(root, item[1], item[2])
-                elif kind == "picker":
-                    _picker_state["anchor"] = item[3] if len(item) > 3 else None
-                    _skeleton(root, item[1], _picker_state["anchor"])
-                elif kind == "progress":
-                    _render_progress(root, item[1])
-                elif kind == "picker_update":
-                    _update_picker(item[1], item[2], item[3] if len(item) > 3 else False)
-                elif kind == "chip_track":
-                    _on_chip_track(root, item[1])
-                elif kind == "settings":
-                    _render_settings(root)
-                elif kind == "settings_models":
-                    _fill_settings_models(item[1])
-                elif kind == "settings_bench_done":
-                    _on_bench_done(item[1])
-                elif kind == "prediction":
-                    _render_prediction(item[1])
-                elif kind == "close_picker":
-                    _close_picker()
+                _dispatch_ui(root, item)
         except queue.Empty:
             pass
         except Exception as e:
@@ -1007,6 +990,37 @@ def _ui_loop() -> None:
 
     root.after(40, pump)
     root.mainloop()
+
+
+def _dispatch_ui(root, item):
+    kind = item[0]
+    if kind == "toast":
+        _render_toast(root, item[1], item[2])
+    elif kind == "picker":
+        _picker_state["anchor"] = item[2]
+        _skeleton(root, item[1], item[2], request=item[3])
+    elif kind == "progress":
+        _render_progress(root, item[1])
+    elif kind == "picker_update":
+        if _picker_state.get("request") is item[1]:
+            _update_picker(item[2], item[3], state=item[4])
+    elif kind == "chip_busy":
+        busy = _chip["busy"]
+        (busy.add if item[2] else busy.discard)(item[1])
+        chip = _chip.get("canvas")
+        if chip and chip.optimizing != bool(busy):
+            chip.optimizing = bool(busy)
+            chip.paint()
+    elif kind == "chip_track":
+        _on_chip_track(root, item[1])
+    elif kind == "settings":
+        _render_settings(root)
+    elif kind == "settings_bench_done":
+        _on_bench_done(item[1])
+    elif kind == "prediction":
+        _render_prediction(item[1])
+    elif kind == "close_picker":
+        _close_picker()
 
 
 def _render_toast(root, message: str, level: str) -> None:
@@ -1025,7 +1039,8 @@ def _render_toast(root, message: str, level: str) -> None:
         sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
         ww, wh = win.winfo_width(), win.winfo_height()
         win.geometry(f"+{sw-ww-32}+{sh-wh-72}")
-        win.after(2000, win.destroy)
+        _make_noactivate(win)
+        win.after(2200, win.destroy)
     except Exception:
         pass
 
@@ -1033,17 +1048,12 @@ def _render_toast(root, message: str, level: str) -> None:
 def _close_picker() -> None:
     win = _picker_state.get("win")
     if win is not None:
-        try:
-            if _picker_state.get("key_unbind"):
-                win.unbind_all("<Key>")
-                _picker_state["key_unbind"] = False
-        except Exception:
-            pass
-        try:
-            win.destroy()
-        except Exception:
-            pass
+        pending = _picker_state.pop("resize_job", None)
+        if pending is not None:
+            win.after_cancel(pending)
+        win.destroy()
         _picker_state["win"] = None
+        _picker_state["request"] = None
 
 
 def _cursor_pos():
@@ -1056,147 +1066,115 @@ def _cursor_pos():
         return None
 
 
-def _skeleton(root, draft: str, anchor=None):
-    """Edge-style rewrite popover: compact, anchored near the text, scrollable, never truncates."""
+def _skeleton(root, draft: str, anchor=None, *, request=None):
+    """Build the non-activating picker. Only its scroll body contains long text."""
     _close_picker()
-    pw, ph = popover_metrics(active_slots())
+    count = active_slots()
+    language = UI_LANGUAGE
+
+    def local(key, **values):
+        return translate(language, key, **values)
+
+    pw, ph = popover_metrics(count)
     win = tk.Toplevel(root)
-    _picker_state["win"] = win
-    _picker_state["cards"] = []
-    _picker_state["draft"] = draft
-    _picker_state["pw"] = pw
-    _picker_state["ph"] = ph
-    win.overrideredirect(True)          # Edge-like: no OS title bar
+    win.withdraw()
+    win.overrideredirect(True)
     win.configure(bg=UI["surface"])
     win.attributes("-topmost", True)
+    _picker_state.update(win=win, request=request, cards=[], draft=draft, anchor=anchor,
+                         pw=min(pw, win.winfo_screenwidth()-16),
+                         ph=min(ph, win.winfo_screenheight()-16),
+                         chrome=None, user_size=None, user_pos=None, reflow_w=None,
+                         text=local, theme=UI.copy())
 
-    # 1px hairline frame is the only chrome
     outer = tk.Frame(win, bg=UI["surface"], highlightthickness=1,
                      highlightbackground=UI["border"])
     outer.pack(fill="both", expand=True)
+    head, handles = heading(outer, UI, "Prompt Optimizer")
+    head.pack(fill="x", padx=SPACE["md"], pady=(SPACE["md"], SPACE["sm"]))
+    button(head, UI, "×", _close_picker, compact=True).pack(side="right")
+    _make_draggable(win, handles)
 
-    # ---- header: "改写" + close. The header is also the drag handle.
-    head = tk.Frame(outer, bg=UI["surface"])
-    head.pack(fill="x", padx=12, pady=(10, 6))
-    title = tk.Label(head, text="改写", bg=UI["surface"], fg=UI["text"],
-                     font=(UI["font"], 10, "bold"))
-    title.pack(side="left")
-    close = tk.Label(head, text="✕", bg=UI["surface"], fg=UI["muted"],
-                     font=(UI["font"], 10), cursor="hand2")
-    close.pack(side="right")
-    close.bind("<Button-1>", lambda e: _close_picker())
-
-    _make_draggable(win, [head, title])
-
-    def _reset_pos(ev):
-        """Double-click the header: forget the saved spot and go back to the cursor."""
+    def reset_position(_event):
         set_popover_pos(None)
         _picker_state["user_pos"] = None
         _place_popover(win, anchor)
-        show_toast("位置已复位", "ok")
-    for w in (head, title):
-        w.bind("<Double-Button-1>", _reset_pos, add="+")
+        show_toast(local("position_reset"), "ok")
 
-    tk.Frame(outer, bg=UI["border"], height=1).pack(fill="x")
+    for handle in handles:
+        handle.bind("<Double-Button-1>", reset_position, add="+")
 
-    # ---- scrollable body so long candidates are fully readable
-    wrap = tk.Frame(outer, bg=UI["surface"])
-    wrap.pack(fill="both", expand=True)
-    canvas = tk.Canvas(wrap, bg=UI["surface"], highlightthickness=0, bd=0,
-                       width=pw - 24, height=60)
-    vbar = tk.Scrollbar(wrap, orient="vertical", command=canvas.yview, width=10)
-    inner = tk.Frame(canvas, bg=UI["surface"])
-    inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-    inner_win = canvas.create_window((0, 0), window=inner, anchor="nw", width=pw - 34)
-    canvas.configure(yscrollcommand=vbar.set)
-    canvas.pack(side="left", fill="both", expand=True, padx=(12, 0), pady=8)
-    vbar.pack(side="right", fill="y", pady=8, padx=(0, 6))
+    foot = tk.Label(outer, text=local("keyboard", keys="1" if count == 1 else f"1–{count}"),
+                    bg=UI["surface"], fg=UI["muted"], font=(UI["font"], 9), anchor="w")
+    foot.pack(side="bottom", fill="x", padx=SPACE["lg"], pady=SPACE["sm"])
+    pane = ScrollPane(outer, UI, height=60)
+    pane.pack(fill="both", expand=True, padx=SPACE["sm"])
+    pane.canvas.configure(width=_picker_state["pw"]-34)
+    pane.canvas.itemconfigure(pane.item, width=_picker_state["pw"]-37)
+    _picker_state.update(canvas=pane.canvas, inner=pane.body, wrap=pane, inner_win=pane.item)
 
-    def _wheel(ev):
-        canvas.yview_scroll(int(-1 * (ev.delta / 120)), "units")
-    canvas.bind_all("<MouseWheel>", _wheel)
+    draft_card = card(pane.body, UI, padx=SPACE["xs"], pady=(0, SPACE["md"]))
+    tk.Label(draft_card, text=local("original"), bg=UI["surface2"], fg=UI["accent"],
+             font=(UI["font"], 9, "bold")).pack(anchor="w", padx=SPACE["md"], pady=(8, 2))
+    excerpt = draft[:148].rstrip() + "…" if len(draft) > 148 else draft
+    draft_label = tk.Label(draft_card, text=excerpt, bg=UI["surface2"], fg=UI["muted"],
+                           justify="left", anchor="w", font=(UI["font"], 9),
+                           wraplength=_picker_state["pw"]-70)
+    draft_label.pack(fill="x", padx=SPACE["md"], pady=(0, SPACE["sm"]))
+    _picker_state["draft_label"] = draft_label
+    if excerpt != draft:
+        def toggle_draft():
+            expanded = draft_label.cget("text") == draft
+            draft_label.configure(text=excerpt if expanded else draft)
+            expand.configure(text=local("expand" if expanded else "collapse"))
+            _resize_popover()
+        expand = button(draft_card, UI, local("expand"), toggle_draft, compact=True)
+        expand.pack(anchor="w", padx=SPACE["sm"], pady=(0, SPACE["xs"]))
 
-    _picker_state.update({"canvas": canvas, "inner": inner, "wrap": wrap,
-                            "inner_win": inner_win})
+    tk.Label(pane.body, text=local("candidates", count=count), bg=UI["surface"], fg=UI["text"],
+             font=(UI["font"], 10, "bold")).pack(anchor="w", padx=SPACE["xs"], pady=(0, SPACE["sm"]))
+    for i in range(count):
+        block = card(pane.body, UI, padx=SPACE["xs"])
+        bar = tk.Frame(block, bg=UI["surface2"])
+        bar.pack(fill="x", padx=SPACE["md"], pady=(SPACE["sm"], 0))
+        tk.Label(bar, text=f"{i+1:02d}  {local(ANGLE_KEYS[i])}", bg=UI["surface2"],
+                 fg=UI["text"], font=(UI["font"], 10, "bold")).pack(side="left")
+        state = tk.Label(bar, text=local("loading"), bg=UI["surface2"],
+                         fg=UI["muted"], font=(UI["font"], 8))
+        state.pack(side="right")
+        model = slot_model(i)
+        tk.Label(block, text=f"{model}  ·  {local(DETAIL_KEYS[slot_verbosity(i)])}", bg=UI["surface2"],
+                 fg=UI["accent"], font=(UI["font"], 8)).pack(anchor="w", padx=SPACE["md"])
+        body = tk.Label(block, text="", bg=UI["surface2"], fg=UI["text"],
+                        font=(UI["font"], 10), anchor="nw", justify="left",
+                        wraplength=_picker_state["pw"]-70)
+        body.pack(fill="x", padx=SPACE["md"], pady=(SPACE["xs"], SPACE["sm"]))
+        actions = tk.Frame(block, bg=UI["surface2"])
+        actions.pack(fill="x", padx=SPACE["sm"], pady=(0, SPACE["sm"]))
+        copy = button(actions, UI, local("copy"), lambda i=i: _copy_index(i), compact=True)
+        replace = button(actions, UI, local("replace"), lambda i=i: _choose_index(i),
+                         primary=True, compact=True)
+        for action in (replace, copy):
+            action.configure(state="disabled", bg=UI["surface2"])
+            action.pack(side="right", padx=(SPACE["xs"], 0))
+        _picker_state["cards"].append(dict(body=body, state=state, copy=copy, replace=replace,
+                                           filled=False, block=block))
 
-    for i in range(CANDIDATES):
-        block = tk.Frame(inner, bg=UI["surface"])
-        block.pack(fill="x", pady=(0, 10))
-
-        bar = tk.Frame(block, bg=UI["surface"])
-        bar.pack(fill="x")
-        num = tk.Label(bar, text=str(i + 1), bg=UI["surface"], fg=UI["accent"],
-                       font=(UI["font"], 9, "bold"))
-        num.pack(side="left")
-        state = tk.Label(bar, text="生成中…", bg=UI["surface"], fg=UI["muted"],
-                         font=(UI["font"], 8))
-        state.pack(side="left", padx=6)
-        # Which model is answering this slot, plus its measured/curated profile.
-        mname = slot_model(i) if i < CANDIDATES else ""
-        prof = model_profile(mname) if mname else {"tier": "-", "strength": ""}
-        model_lbl = tk.Label(bar, text=f"{mname} · {prof.get('tier', '')}",
-                             bg=UI["surface"], fg=UI["muted"], font=(UI["font"], 8))
-        model_lbl.pack(side="left")
-
-        body = tk.Label(block, text="", bg=UI["surface"], fg=UI["text"],
-                        font=(UI["font"], 9), anchor="nw", justify="left",
-                        wraplength=pw - 56)
-        body.pack(fill="x", pady=(2, 4))
-
-        btns = tk.Frame(block, bg=UI["surface"])
-        btns.pack(fill="x")
-
-        def mk_btn(parent, label, cmd, primary=False):
-            b = tk.Label(parent, text=label, cursor="hand2",
-                         bg=UI["accent"] if primary else UI["surface2"],
-                         fg="#ffffff" if primary else UI["text"],
-                         font=(UI["font"], 8), padx=10, pady=3)
-            b.pack(side="left", padx=(0, 6))
-            b.bind("<Button-1>", lambda e: cmd())
-            return b
-
-        mk_btn(btns, "替换", lambda ix=i: _choose_index(ix), primary=True)
-        mk_btn(btns, "复制", lambda ix=i: _copy_index(ix))
-        _picker_state["cards"].append(
-            {"block": block, "bar": bar, "body": body, "state": state, "btns": btns,
-             "model": model_lbl, "model_name": mname, "filled": False})
-
-    # ---- footer hint
-    foot = tk.Frame(outer, bg=UI["surface"])
-    foot.pack(fill="x", padx=12, pady=(0, 8))
-    hint = ("点「替换」或「复制」· Esc 关闭" if active_slots() == 1
-            else f"1–{active_slots()} 替换 · Esc 关闭")
-    tk.Label(foot, text=hint, bg=UI["surface"], fg=UI["muted"],
-             font=(UI["font"], 8)).pack(side="left")
-
-    # Corner grips: created last so they sit above every other child and win the hit test.
     _picker_state["grips"] = _make_resizable(win, outer)
 
-    def on_key(ev):
-        if ev.keysym == "Escape":
+    def on_key(event):
+        if event.keysym == "Escape":
             _close_picker()
-        elif ev.char in "123456":
-            idx = int(ev.char) - 1
-            cards = _picker_state.get("cards", [])
-            if 0 <= idx < len(cards) and cards[idx]["filled"]:
-                _choose_index(idx)
-    # Bind on both the popover and the root so digits work even without focus.
-    win.bind("<Key>", on_key)
-    try:
-        win.bind_all("<Key>", on_key)
-        _picker_state["key_unbind"] = True
-    except Exception:
-        pass
+            return "break"
+        if event.char and event.char in "123456":
+            _choose_index(int(event.char) - 1)
+            return "break"
 
+    win.bind("<Key>", on_key)
+    _reflow_width(_picker_state["pw"])
     _place_popover(win, anchor)
-    # Re-place once the window has real geometry (Tk reports 1x1 before the first layout pass).
-    win.after(10, lambda: _place_popover(win, anchor))
-    win.after(60, lambda: _place_popover(win, anchor))
-    # Never steal focus: the user's editor must keep the caret while the popover is open.
-    try:
-        win.after(30, lambda: _make_noactivate(win))
-    except Exception:
-        pass
+    _protect_focus(win)
+    win.deiconify()
     win.lift()
 
 
@@ -1282,72 +1260,51 @@ def _place_popover(win, anchor=None):
 
 
 def _resize_popover():
-    """Grow or shrink the popover as content arrives, keeping the current spot on screen."""
+    """Coalesce streamed changes after Tk applies the initial placement."""
     win = _picker_state.get("win")
-    if not win:
-        return
-    size = _fit_popover(win)
-    if not size:
-        return
-    try:
-        w, h = size
-        x, y = win.winfo_x(), win.winfo_y()
-        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-        # Growing for more answers can push the window off the bottom; pull it back up.
-        x = max(8, min(x, sw - w - 8))
-        y = max(8, min(y, sh - h - 8))
-        win.geometry(f"{w}x{h}+{x}+{y}")
-    except Exception:
-        pass
-
-
-def _update_picker(index: int, text: str, cached: bool = False) -> None:
-    """Fill one block as soon as its candidate arrives; never truncate."""
-    # Guard: the popover may have been closed (Esc / replaced) before a stream finished.
-    win = _picker_state.get("win")
-    if win is None:
-        return
-    try:
-        if not win.winfo_exists():
-            _picker_state["win"] = None
-            return
-    except Exception:
-        _picker_state["win"] = None
+    if not win or _picker_state.get("resize_job") is not None:
         return
 
+    def fit():
+        try:
+            size = _fit_popover(win)
+            if size is None:
+                return
+            w, h = size
+            sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+            x = max(8, min(win.winfo_x(), sw-w-8))
+            y = max(8, min(win.winfo_y(), sh-h-8))
+            win.geometry(f"{w}x{h}+{x}+{y}")
+        finally:
+            _picker_state["resize_job"] = None
+
+    _picker_state["resize_job"] = win.after_idle(fit)
+
+
+def _update_picker(index: int, text: str, *, state="success") -> None:
+    """Render one slot without affecting the remaining streams."""
     cards = _picker_state.get("cards") or []
-    if index >= len(cards):
+    if not _picker_state.get("win") or not 0 <= index < len(cards):
         return
     card = cards[index]
-    try:
-        if not card["body"].winfo_exists():
-            return
-        if not text:
-            # Empty result means every attempt failed. Say so — a card frozen on
-            # "生成中…" looks like the tool hung, which is worse than a clear error.
-            card["body"].configure(text="（这次没生成出来，可能是网络或模型限流。再按一次侧键重试）",
-                                   fg=UI["muted"])
-            card["filled"] = False
-            if card["state"].winfo_exists():
-                card["state"].configure(text="失败", fg="#c42b1c")
-            _resize_popover()
-            return
-        card["body"].configure(text=text, fg=UI["text"])
-        card["filled"] = True
-        if card["state"].winfo_exists():
-            # A hit means no request went out this time; say so instead of leaving it bare.
-            card["state"].configure(text="缓存" if cached else "",
-                                    fg=UI["muted"] if cached else UI["accent"])
-        _resize_popover()
-    except tk.TclError:
-        pass
-    except Exception as e:
-        log(f"update_picker error: {e}")
+    enabled = bool(text) and state in ("streaming", "success", "cached")
+    card["filled"] = enabled
+    colors = {"streaming": "accent", "success": "success", "error": "error", "timeout": "warning"}
+    local = _picker_state["text"]
+    theme = _picker_state["theme"]
+    card["state"].configure(text=local(state), fg=theme[colors.get(state, "muted")])
+    if state in ("error", "timeout"):
+        text = local("candidate_" + state)
+    card["body"].configure(text=text, fg=theme["text"] if enabled else theme["muted"])
+    card["copy"].configure(state="normal" if enabled else "disabled")
+    card["replace"].configure(state="normal" if enabled else "disabled",
+                              bg=theme["action"] if enabled else theme["surface2"])
+    _resize_popover()
 
 
 def _choose_index(index: int) -> None:
     cards = _picker_state.get("cards") or []
-    if index >= len(cards):
+    if not 0 <= index < len(cards) or not cards[index]["filled"]:
         return
     text = cards[index]["body"].cget("text")
     draft = _picker_state.get("draft", "")
@@ -1357,31 +1314,19 @@ def _choose_index(index: int) -> None:
 
 def _copy_index(index: int) -> None:
     cards = _picker_state.get("cards") or []
-    if index >= len(cards):
+    if not 0 <= index < len(cards) or not cards[index]["filled"]:
         return
-    text = cards[index]["body"].cget("text")
+    card = cards[index]
     try:
-        set_clipboard_text(text)
-        cards[index]["state"].configure(text="已复制", fg=UI["accent"])
+        set_clipboard_text(card["body"].cget("text"))
+        card["state"].configure(text=_picker_state["text"]("copied"), fg=_picker_state["theme"]["success"])
     except Exception as e:
         log(f"copy error: {e}")
-
-
-def _render_picker(root, draft: str, candidates: list, on_choose) -> None:
-    """Compatibility path: render all candidates at once."""
-    _skeleton(root, draft, _picker_state.get("anchor"))
-    for i, c in enumerate(candidates):
-        _update_picker(i, c)
+        show_toast(tr("clipboard_error"), "err")
 
 
 # ---------------- settings panel ----------------
-_settings = {"win": None, "rows": [], "toggle": None, "populate": None}
-
-SETTINGS_W = 420
-SETTINGS_H = 800
-# Fixed height for the scrollable model area. Without an explicit height the canvas asks
-# for the full list (30+ rows) and pushes the prediction toggle out of the window.
-SETTINGS_LIST_H = 280
+_settings = {"win": None, "page": "generation", "target": "global", "bench_running": False}
 
 
 def _open_settings():
@@ -1391,69 +1336,99 @@ def _open_settings():
 def _close_settings() -> None:
     win = _settings.get("win")
     if win is not None:
-        try:
-            win.destroy()
-        except Exception:
-            pass
+        win.destroy()
     _settings["win"] = None
-    _settings["rows"] = []
-    _settings["toggle"] = None
-    _settings["populate"] = None
-    _settings["refresh_marks"] = None
-    _settings["refresh_verb"] = None
-    _settings["summary"] = None
+    _settings["refresh_benchmark"] = None
+
+
+def _model_metric(stats):
+    if not stats:
+        return tr("unmeasured")
+    if not stats.get("ok"):
+        return tr("benchmark_failed")
+    return f"{stats.get('total_sec', '?')} s  ·  {tr('quality', score=stats.get('quality_score', 0))}"
+
+
+def _preference(updates):
+    ok = save_config(updates)
+    if not ok:
+        show_toast(tr("save_error"), "warn")
+    return ok
 
 
 def _render_settings(root) -> None:
-    """Model picker + prediction toggle. Mirrors the popover's visual language."""
-    if _settings.get("win") is not None:
-        try:
-            _settings["win"].lift()
-            return
-        except Exception:
-            _settings["win"] = None
-
+    """One settings window. The three pages preserve the existing config operations."""
+    if _settings["win"] is not None:
+        _settings["win"].lift()
+        return
     win = tk.Toplevel(root)
     _settings["win"] = win
-    # Undecorated like the popover. Without this the OS adds its own title bar, so the
-    # panel showed two "设置" headings and two close buttons, and the window manager
-    # cascaded the frame to the upper left instead of honouring our geometry.
+    win.withdraw()
+    win.title(tr("settings"))
     win.overrideredirect(True)
-    win.configure(bg=UI["surface"])
     win.attributes("-topmost", True)
-
+    win.bind("<Escape>", lambda _event: _close_settings())
+    sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+    width, height = min(570, sw - 20), min(810, sh - 32)
+    win.geometry(f"{width}x{height}+{(sw-width)//2}+{(sh-height)//2}")
     outer = tk.Frame(win, bg=UI["surface"], highlightthickness=1,
                      highlightbackground=UI["border"])
     outer.pack(fill="both", expand=True)
 
-    head = tk.Frame(outer, bg=UI["surface"])
-    head.pack(fill="x", padx=16, pady=(14, 10))
-    title = tk.Label(head, text="设置", bg=UI["surface"], fg=UI["text"],
-                     font=(UI["font"], 12, "bold"))
-    title.pack(side="left")
-    close = tk.Label(head, text="✕", bg=UI["surface"], fg=UI["muted"],
-                     font=(UI["font"], 11), cursor="hand2")
-    close.pack(side="right")
-    close.bind("<Button-1>", lambda e: _close_settings())
+    head, handles = heading(outer, UI, tr("settings"), subtitle=tr("settings_subtitle"))
+    head.pack(fill="x", padx=SPACE["lg"], pady=SPACE["md"])
+    button(head, UI, "×", _close_settings, compact=True).pack(side="right")
+    _make_draggable(win, handles, persist=False)
+    nav = tk.Frame(outer, bg=UI["surface"])
+    nav.pack(fill="x", padx=SPACE["lg"], pady=(0, SPACE["sm"]))
+    for name in ("generation", "workflow", "appearance"):
+        button(nav, UI, tr(name), lambda name=name: rebuild(name),
+               primary=name == _settings["page"], compact=True).pack(side="left", padx=(0, SPACE["xs"]))
 
-    # The header doubles as the drag handle now that there is no OS title bar.
-    _make_draggable(win, [head, title])
+    pane = ScrollPane(outer, UI)
+    pane.pack(fill="both", expand=True, padx=SPACE["sm"], pady=(0, SPACE["sm"]))
+    _settings["scroll"] = pane.canvas
 
-    # ---- assignment summary: global + the three answer slots
-    cur = tk.Frame(outer, bg=UI["surface2"])
-    cur.pack(fill="x", padx=16, pady=(0, 10))
-    cur_label = tk.Label(cur, text="", bg=UI["surface2"], fg=UI["text"],
-                         font=(UI["font"], 8), anchor="w", justify="left",
-                         wraplength=SETTINGS_W - 60)
-    cur_label.pack(fill="x", padx=10, pady=7)
+    def rebuild(page=None):
+        x, y = win.winfo_x(), win.winfo_y()
+        scroll = pane.canvas.yview()[0] if not page else 0.0
+        if page:
+            _settings["page"] = page
+        _close_settings()
+        _render_settings(root)
+        _settings["win"].geometry(f"+{x}+{y}")
+        canvas = _settings["scroll"]
+        canvas.update_idletasks()
+        canvas.yview_moveto(scroll)
 
-    # Shown only when two answers resolve to the same model + verbosity.
-    dup_label = tk.Label(cur, text="", bg=UI["surface2"], fg="#a35a00",
-                         font=(UI["font"], 8), anchor="w", justify="left",
-                         wraplength=SETTINGS_W - 80)
+    def note(parent, text, *, fg=None, gap=6):
+        tk.Label(parent, text=text, bg=UI["surface2"], fg=fg or UI["muted"],
+                 font=(UI["font"], 9), wraplength=width-86, justify="left",
+                 anchor="w").pack(fill="x", pady=(0, gap))
 
-    diversify_btn = tk.Label(cur, text="错开配置", bg=UI["surface2"], fg=UI["accent"],
-                             font=(UI["font"], 8), cursor="hand2")
+    def choose(parent, options, current, callback):
+        row = tk.Frame(parent, bg=UI["surface2"])
+        row.pack(fill="x", pady=(0, SPACE["sm"]))
+        for value, title in options:
+            button(row, UI, title, lambda key=value: callback(key), primary=value == current,
+                   compact=True).pack(side="left", padx=(0, SPACE["xs"]))
+        return row
+
+    def toggle(parent, title, selected, callback, *, enabled=True):
+        def update():
+            callback(bool(var.get()))
+            rebuild()
+        var = tk.BooleanVar(parent, value=selected)
+        field = tk.Checkbutton(parent, text=title, variable=var, command=update,
+                               bg=UI["surface2"], fg=UI["text"], selectcolor=UI["surface"],
+                               activebackground=UI["hover"], activeforeground=UI["text"],
+                               disabledforeground=UI["muted"], font=(UI["font"], 10),
+                               anchor="w", state="normal" if enabled else "disabled")
+        field.pack(fill="x", pady=(0, SPACE["xs"]))
+
+    def pref_and_refresh(key, value):
+        _preference({key: value})
+        rebuild()
 
     def diversify_slots():
         """Spread duplicated answers across models and detail levels.
@@ -1497,462 +1472,210 @@ def _render_settings(root) -> None:
                 set_slot_verbosity(i, want)
                 changed_v += 1
 
-        refresh_summary()
-        if changed_m or changed_v:
-            show_toast(f"已错开 {changed_m} 个模型、{changed_v} 个详略", "ok")
-        else:
-            show_toast("已经全部错开，无需调整", "ok")
+        show_toast(tr("diversified", models=changed_m, details=changed_v), "ok")
+        rebuild()
 
-    diversify_btn.bind("<Button-1>", lambda e: diversify_slots())
-
-    def refresh_summary():
-        names = slot_models()
-        vlevels = slot_verbosity_levels()
+    if _settings["page"] == "generation":
+        general = section(pane.body, UI, tr("candidate_count"))
         n = active_slots()
-        # Show what each answer actually runs with, not the raw "follow global" marker:
-        # otherwise two slots look identical while their effective settings differ.
-        resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
+        locked = same_model_mode()
 
-        groups = []
-        for i, key in enumerate(resolved):
-            if groups and groups[-1][0] == key:
-                groups[-1][2] = i + 1
+        def count(value):
+            if set_candidate_count(value):
+                _settings["target"] = "global"
             else:
-                groups.append([key, i + 1, i + 1])
-        lines = [f"全局：{get_model()} · {get_verbosity()}"]
-        if same_model_mode():
-            lines.append("同模型简略 · 固定 2 个回答")
-        else:
-            lines.append(f"每次生成 {n} 个回答")
-        for (mname, vname), lo, hi in groups:
-            span = f"回答{lo}" if lo == hi else f"回答{lo}–{hi}"
-            lines.append(f"{span}：{mname} · {vname}")
-        try:
-            cur_label.configure(text="\n".join(lines))
-        except Exception:
-            pass
+                show_toast(tr("save_error"), "warn")
+            rebuild()
 
-        # Flag slots that would spend tokens on the same model at the same length; they
-        # still differ by rewrite angle, but the user should know before paying twice.
-        counts = {}
-        for key in resolved:
-            counts[key] = counts.get(key, 0) + 1
-        dups = [k for k, c in counts.items() if c > 1]
-        if dups:
-            parts = []
-            for key in dups:
-                idxs = [str(i + 1) for i, r in enumerate(resolved) if r == key]
-                parts.append(f"回答{'/'.join(idxs)} 同为 {key[0]} · {key[1]}")
-            try:
-                dup_label.configure(text="⚠ " + "；".join(parts) +
-                                         "，只会因角度不同而略有差异")
-                dup_label.pack(fill="x", padx=10, pady=(0, 2))
-                diversify_btn.pack(anchor="e", padx=10, pady=(0, 7))
-            except Exception:
-                pass
-        else:
-            try:
-                dup_label.pack_forget()
-                diversify_btn.pack_forget()
-            except Exception:
-                pass
-        _settings["summary"] = refresh_summary
-
-    refresh_summary()
-
-    # ---- how many answers one trigger produces (1..6, default 3)
-    cnt = tk.Frame(outer, bg=UI["surface"])
-    cnt.pack(fill="x", padx=16, pady=(0, 6))
-    tk.Label(cnt, text="回答数量", bg=UI["surface"], fg=UI["text"],
-             font=(UI["font"], 10, "bold")).pack(side="left")
-
-    count_btns = {}
-    locked = same_model_mode()
-
-    def pick_count(n):
+        count_row = choose(general, [(i, str(i)) for i in range(1, SLOT_COUNT+1)], n, count)
         if locked:
-            show_toast("「同模型简略」模式固定 2 个回答，先关掉它才能改数量", "warn")
-            return
-        set_candidate_count(n)
-        # The panel is built from the count, so rebuild it to show the new rows.
-        _close_settings()
-        _open_settings()
+            for control in count_row.winfo_children():
+                control.configure(state="disabled")
 
-    for n in range(1, SLOT_COUNT + 1):
-        active = (n == active_slots())
-        dead = locked and n != 2
-        b = tk.Label(cnt, text=str(n), cursor="arrow" if dead else "hand2",
-                     bg=UI["accent"] if active else UI["surface2"],
-                     fg="#ffffff" if active else (UI["muted"] if dead else UI["text"]),
-                     font=(UI["font"], 8), padx=9, pady=3)
-        b.pack(side="left", padx=(4, 0))
-        b.bind("<Button-1>", lambda e, k=n: pick_count(k))
-        count_btns[n] = b
+        def fixed_mode(value):
+            _settings["target"] = "global"
+            if not set_same_model_mode(value):
+                show_toast(tr("save_error"), "warn")
 
-    # ---- fixed mode: two answers, one model, one terse and one detailed
-    smm = tk.Frame(outer, bg=UI["surface"])
-    smm.pack(fill="x", padx=16, pady=(0, 8))
-    smm_left = tk.Frame(smm, bg=UI["surface"])
-    smm_left.pack(side="left", anchor="w")
-    tk.Label(smm_left, text="同模型简略", bg=UI["surface"], fg=UI["text"],
-             font=(UI["font"], 10, "bold"), anchor="w").pack(anchor="w")
-    tk.Label(smm_left,
-             text=("已锁定 2 路 · 同一模型 · 一简要一详细" if locked
-                   else "开启后锁定 2 路同模型，只调整简要/详细给谁"),
-             bg=UI["surface"], fg=UI["muted"], font=(UI["font"], 8),
-             anchor="w", justify="left", wraplength=SETTINGS_W - 130).pack(anchor="w")
+        toggle(general, tr("same_model"), locked, fixed_mode)
+        note(general, tr("same_model_hint"))
 
-    smm_pill = tk.Label(smm, text="开" if locked else "关", cursor="hand2",
-                        bg=UI["accent"] if locked else UI["surface2"],
-                        fg="#ffffff" if locked else UI["text"],
-                        font=(UI["font"], 8), padx=10, pady=3)
-    smm_pill.pack(side="right", pady=2)
+        models = section(pane.body, UI, tr("models"))
+        current = _settings.get("target", "global")
+        if current != "global" and not 0 <= int(current) < n:
+            current = "global"
+        _settings["target"] = current
+        note(models, tr("assign_to"))
+        targets = [("global", tr("global"))] + [(i, str(i+1)) for i in range(n)]
 
-    def toggle_smm(_ev=None):
-        set_same_model_mode(not same_model_mode())
-        _close_settings()
-        _open_settings()
+        def target(value):
+            _settings["target"] = value
+            rebuild()
 
-    smm_pill.bind("<Button-1>", toggle_smm)
+        choose(models, targets, current, target)
+        note(models, tr("detail"))
+        effective = get_verbosity() if current == "global" else slot_verbosity_levels()[int(current)]
+        detail_options = [(value, _detail(value)) for value in (("简要", "详细") if current == "global"
+                                                               else ("", "简要", "详细"))]
 
-    # ---- target selector: which binding does a model click apply to?
-    tgt = tk.Frame(outer, bg=UI["surface"])
-    tgt.pack(fill="x", padx=16, pady=(0, 6))
-    tk.Label(tgt, text="分配到", bg=UI["surface"], fg=UI["muted"],
-             font=(UI["font"], 9)).pack(side="left", padx=(0, 8))
-    target_btns = {}
-    _settings["target"] = _settings.get("target", "global")
+        def detail(value):
+            ok = set_verbosity(value) if current == "global" else set_slot_verbosity(int(current), value)
+            if not ok:
+                show_toast(tr("save_error"), "warn")
+            rebuild()
 
-    def select_target(key):
-        _settings["target"] = key
-        for k, b in target_btns.items():
-            on = (k == key)
-            b.configure(bg=UI["accent"] if on else UI["surface2"],
-                        fg="#ffffff" if on else UI["text"])
-        # Both the model marks and the verbosity buttons follow the selected target.
-        for name in ("refresh_marks", "refresh_verb"):
-            fn = _settings.get(name)
-            if fn:
+        choose(models, detail_options, effective, detail)
+
+        def assign(name):
+            slot = 0 if locked and current != "global" else current
+            if slot == "global":
+                ok = set_model(name)
+            else:
+                ok = set_slot_model(int(slot), name)
+            if not ok:
+                show_toast(tr("save_error"), "warn")
+            # Keep the existing explicit model-selection prewarm. Opening Settings
+            # only reads the curated catalog and local metrics.
+            if name:
+                threading.Thread(target=_warmup, daemon=True).start()
+            rebuild()
+
+        names = list(fetch_models())
+        current_model = get_model() if current == "global" else slot_models()[0 if locked else int(current)]
+        if current != "global":
+            names.insert(0, "")
+        if current_model not in names:
+            names.insert(0, current_model)
+        stats = load_model_stats()
+        metric = {}
+        for name in names:
+            row = tk.Frame(models, bg=UI["surface2"])
+            row.pack(fill="x", pady=2)
+            label = button(row, UI, name or tr("inherit"), lambda name=name: assign(name),
+                           primary=current_model == name, compact=True)
+            label.pack(side="left")
+            if name:
+                meta = tk.Label(row, text=_model_metric(stats.get(name)), bg=UI["surface2"],
+                                fg=UI["muted"], font=(UI["font"], 8), anchor="e")
+                meta.pack(side="right")
+                metric[name] = meta
+
+        summary = section(pane.body, UI, tr("candidates", count=n))
+        resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
+        for i, (model, level) in enumerate(resolved):
+            note(summary, f"{tr('candidate', number=i+1)}   ·   {model}   ·   {_detail(level)}",
+                 fg=UI["text"], gap=3)
+        duplicates = {pair for pair in resolved if resolved.count(pair) > 1}
+        for model, level in sorted(duplicates):
+            slots = "/".join(str(i+1) for i, pair in enumerate(resolved) if pair == (model, level))
+            note(summary, tr("duplicates", slots=slots, model=model, detail=_detail(level)), fg=UI["warning"])
+        if duplicates:
+            button(summary, UI, tr("diversify"), diversify_slots, compact=True).pack(anchor="w")
+
+        bench = section(pane.body, UI, tr("benchmark"))
+        note(bench, tr("benchmark_note"))
+
+        def run_benchmark():
+            if _settings["bench_running"]:
+                return
+            active = list(dict.fromkeys(slot_model(i) for i in range(active_slots())))
+            _settings["bench_running"] = True
+            trigger.configure(text=tr("benchmark_busy"), state="disabled")
+
+            def job():
                 try:
-                    fn()
-                except Exception:
-                    pass
+                    data = benchmark_many(active)
+                except Exception as exc:
+                    log(f"benchmark error: {exc}")
+                    data = None
+                _ui_post(("settings_bench_done", data))
 
-    # Compact labels once there are more than three slots, so six targets still fit one row.
-    compact = active_slots() > 3
-    target_specs = [("global", "全局")] + [
-        (i, str(i + 1) if compact else f"回答{i + 1}") for i in range(active_slots())
-    ]
-    for key, label in target_specs:
-        b = tk.Label(tgt, text=label, cursor="hand2",
-                     bg=UI["surface2"], fg=UI["text"],
-                     font=(UI["font"], 8), padx=8, pady=3)
-        b.pack(side="left", padx=(0, 5))
-        b.bind("<Button-1>", lambda e, k=key: select_target(k))
-        target_btns[key] = b
-    select_target(_settings["target"])
-    _settings["select_target"] = select_target
+            threading.Thread(target=job, daemon=True).start()
 
-    tk.Label(outer, text="选择模型（点击即应用到上方选择的目标）", bg=UI["surface"],
-             fg=UI["text"], font=(UI["font"], 9, "bold"),
-             anchor="w").pack(fill="x", padx=16)
+        busy = _settings["bench_running"]
+        trigger = button(bench, UI, tr("benchmark_busy" if busy else "benchmark"), run_benchmark)
+        trigger.configure(state="disabled" if busy else "normal")
+        trigger.pack(anchor="w")
 
-    listwrap = tk.Frame(outer, bg=UI["surface"])
-    listwrap.pack(fill="both", expand=True, padx=16, pady=(6, 8))
-    # More answer slots mean a taller summary block, so the list gives space back.
-    list_h = max(150, SETTINGS_LIST_H - max(0, active_slots() - 3) * 26)
-    canvas = tk.Canvas(listwrap, bg=UI["surface"], highlightthickness=0, bd=0,
-                       height=list_h)
-    vbar = tk.Scrollbar(listwrap, orient="vertical", command=canvas.yview, width=10)
-    inner = tk.Frame(canvas, bg=UI["surface"])
-    inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-    canvas.create_window((0, 0), window=inner, anchor="nw", width=SETTINGS_W - 60)
-    canvas.configure(yscrollcommand=vbar.set)
-    canvas.pack(side="left", fill="both", expand=True)
-    vbar.pack(side="right", fill="y")
-    canvas.bind_all("<MouseWheel>",
-                    lambda e: canvas.yview_scroll(int(-1 * (e.delta / 120)), "units"))
+        def refresh_benchmark(data):
+            trigger.configure(text=tr("benchmark"), state="normal")
+            for name, label in metric.items():
+                label.configure(text=_model_metric((data or {}).get(name)))
+        _settings["refresh_benchmark"] = refresh_benchmark
 
-    loading = tk.Label(inner, text="正在获取模型列表…", bg=UI["surface"],
-                       fg=UI["muted"], font=(UI["font"], 9), anchor="w")
-    loading.pack(fill="x", pady=6)
+    elif _settings["page"] == "workflow":
+        shortcuts = section(pane.body, UI, tr("shortcuts"))
+        for key in ("shortcut_optimize", "shortcut_settings", "shortcut_predict"):
+            note(shortcuts, tr(key), fg=UI["text"])
+        note(shortcuts, tr("side_button"))
+        side_options = [("xbutton2", tr("mouse_forward")), ("xbutton1", tr("mouse_back")), ("off", tr("off"))]
+        choose(shortcuts, side_options, str(_cfg.get("mouse_side_button", "xbutton2")).lower(),
+               lambda value: pref_and_refresh("mouse_side_button", value))
+        toggle(shortcuts, tr("consume_side"),
+               str(_cfg.get("swallow_side_button", True)).lower() not in ("0", "false", "no"),
+               lambda value: _preference({"swallow_side_button": value}))
+        note(shortcuts, tr("restart_shortcuts"))
 
-    def metric_text(name):
-        """One line of evidence, kept short enough to fit the panel width."""
-        stats = load_model_stats().get(name)
-        prof = model_profile(name)
-        bits = [prof.get("tier", "")]
-        if stats:
-            if stats.get("ok"):
-                bits += [f"{stats.get('total_sec', '?')}s", f"质量{stats.get('quality_score', 0)}"]
-            else:
-                bits.append("实测失败")
-            # measured numbers already tell the story; strength text would overflow
-        else:
-            bits.append(prof.get("strength", ""))
-        return " · ".join(b for b in bits if b)
+        capsule = section(pane.body, UI, tr("capsule"))
+        note(capsule, tr("capsule_hint"))
+        toggle(capsule, tr("capsule"), _boolean_setting("chip_enabled"), _set_capsule_enabled, enabled=UIA_OK)
+        toggle(capsule, tr("hover_only"), CHIP_HOVER_ONLY, _set_capsule_hover, enabled=UIA_OK)
+        note(capsule, tr("voice_unavailable"))
 
-    def populate(models):
-        try:
-            if loading.winfo_exists():
-                loading.destroy()
-        except Exception:
-            pass
-        _settings["rows"] = []
-        for name in models:
-            row = tk.Frame(inner, bg=UI["surface"], cursor="hand2")
-            row.pack(fill="x", pady=1)
-            mark = tk.Label(row, text="", bg=UI["surface"], fg=UI["accent"],
-                            font=(UI["font"], 10), width=2)
-            mark.pack(side="left")
-            col = tk.Frame(row, bg=UI["surface"])
-            col.pack(side="left", fill="x", expand=True, pady=3)
-            lbl = tk.Label(col, text=name, bg=UI["surface"], fg=UI["text"],
-                           font=(UI["font"], 9), anchor="w")
-            lbl.pack(fill="x")
-            meta = tk.Label(col, text=metric_text(name), bg=UI["surface"],
-                            fg=UI["muted"], font=(UI["font"], 7), anchor="w")
-            meta.pack(fill="x")
-            rec = {"name": name, "frame": row, "label": lbl, "mark": mark, "meta": meta}
-            _settings["rows"].append(rec)
-            for w in (row, lbl, mark, meta, col):
-                w.bind("<Button-1>", lambda e, n=name: _pick_model(n))
-        _refresh_marks()
+        prediction = section(pane.body, UI, tr("prediction"))
+        note(prediction, tr("prediction_hint"))
+        toggle(prediction, tr("prediction"), predict_is_on(), _toggle_predict)
 
-    def _refresh_marks():
-        """Mark which model each target currently uses."""
-        tgt_key = _settings.get("target", "global")
-        if tgt_key == "global":
-            want = get_model()
-        else:
-            want = slot_models()[tgt_key] if tgt_key < SLOT_COUNT else ""
-        for r in _settings.get("rows", []):
-            try:
-                on = (r["name"] == want) if want else False
-                r["mark"].configure(text="●" if on else "")
-                r["label"].configure(fg=UI["accent"] if on else UI["text"],
-                                     font=(UI["font"], 9, "bold" if on else "normal"))
-            except Exception:
-                pass
+    else:
+        language = section(pane.body, UI, tr("language"))
+        note(language, tr("language_note"))
+        choose(language, [(key, tr(label)) for key, label in
+                          (("en", "english"), ("zh-CN", "chinese"), ("system", "system"))],
+               _cfg.get("language", "zh-CN"), lambda value: apply_appearance("language", value, rebuild))
+        theme = section(pane.body, UI, tr("theme"))
+        choose(theme, [(key, tr(key)) for key in ("light", "dark")],
+               _cfg.get("theme", "light"), lambda value: apply_appearance("theme", value, rebuild))
 
-    _settings["populate"] = populate
-    _settings["refresh_marks"] = _refresh_marks
-    threading.Thread(target=lambda: _ui_post(("settings_models", fetch_models())),
-                     daemon=True).start()
-
-    tk.Frame(outer, bg=UI["border"], height=1).pack(fill="x", padx=16)
-
-    # ---- how much detail each answer carries; follows the same target as the model picker
-    verb = tk.Frame(outer, bg=UI["surface"])
-    verb.pack(fill="x", padx=16, pady=(10, 4))
-    tk.Label(verb, text="回答详略", bg=UI["surface"], fg=UI["text"],
-             font=(UI["font"], 10, "bold")).pack(side="left")
-
-    verb_hint = tk.Label(outer, text="", bg=UI["surface"], fg=UI["muted"],
-                         font=(UI["font"], 8), anchor="w", justify="left",
-                         wraplength=SETTINGS_W - 40)
-    verb_hint.pack(fill="x", padx=16, pady=(0, 6))
-
-    vbtns = {}
-    VERB_CHOICES = ["跟随全局", "简要", "详细"]
-
-    def current_verb_for_target():
-        key = _settings.get("target", "global")
-        if key == "global":
-            return get_verbosity()
-        return slot_verbosity_levels()[int(key)] or "跟随全局"
-
-    def apply_verb(level):
-        key = _settings.get("target", "global")
-        if key == "global":
-            if level == "跟随全局":
-                return  # global has nothing to fall back to
-            set_verbosity(level)
-            where = "全局"
-        else:
-            set_slot_verbosity(int(key), "" if level == "跟随全局" else level)
-            where = f"回答{int(key) + 1}"
-        refresh_verb_buttons()
-        summary_fn = _settings.get("summary")
-        if summary_fn:
-            try:
-                summary_fn()
-            except Exception:
-                pass
-        show_toast(f"{where} 详略 → {level}", "ok")
-
-    def refresh_verb_buttons():
-        cur = current_verb_for_target()
-        is_global = _settings.get("target", "global") == "global"
-        for k, b in vbtns.items():
-            on = (k == cur) or (is_global and k == get_verbosity())
-            b.configure(bg=UI["accent"] if on else UI["surface2"],
-                        fg="#ffffff" if on else UI["text"])
-            # "跟随全局" makes no sense as the global target itself
-            b.configure(state="disabled" if (is_global and k == "跟随全局") else "normal",
-                        fg=UI["muted"] if (is_global and k == "跟随全局") else
-                        ("#ffffff" if on else UI["text"]))
-        if is_global:
-            verb_hint.configure(
-                text=f"当前作用于「全局」。选中回答 1–{active_slots()} 可单独设置。")
-        else:
-            eff = current_verb_for_target()
-            if eff == "跟随全局":
-                verb_hint.configure(text=f"跟随全局（{get_verbosity()}）")
-            else:
-                verb_hint.configure(
-                    text="两句话，只说做什么和关键约束" if eff == "简要"
-                    else "三到五句，补背景、验收标准和边界，仍用连续句子")
-
-    for level in reversed(VERB_CHOICES):
-        b = tk.Label(verb, text=level, cursor="hand2", bg=UI["surface2"], fg=UI["text"],
-                     font=(UI["font"], 8), padx=8, pady=3)
-        b.pack(side="right", padx=(4, 0))
-        b.bind("<Button-1>", lambda e, lv=level: apply_verb(lv))
-        vbtns[level] = b
-    _settings["refresh_verb"] = refresh_verb_buttons
-    refresh_verb_buttons()
-
-    pred = tk.Frame(outer, bg=UI["surface"])
-    pred.pack(fill="x", padx=16, pady=12)
-    left = tk.Frame(pred, bg=UI["surface"])
-    left.pack(side="left")
-    tk.Label(left, text="输入预测", bg=UI["surface"], fg=UI["text"],
-             font=(UI["font"], 10, "bold"), anchor="w").pack(anchor="w")
-    state_lbl = tk.Label(left, text="", bg=UI["surface"], fg=UI["muted"],
-                         font=(UI["font"], 8), anchor="w")
-    state_lbl.pack(anchor="w")
-
-    sw_canvas = tk.Canvas(pred, width=44, height=24, bg=UI["surface"],
-                          highlightthickness=0, bd=0, cursor="hand2")
-    sw_canvas.pack(side="right", pady=2)
-    _settings["toggle"] = {"canvas": sw_canvas, "state": state_lbl}
-    _draw_toggle(sw_canvas, state_lbl, predict_is_on())
-    sw_canvas.bind("<Button-1>", lambda e: _toggle_predict(sw_canvas, state_lbl))
-
-    foot = tk.Frame(outer, bg=UI["surface"])
-    foot.pack(fill="x", padx=16, pady=(0, 12))
-    tk.Label(foot, text="改动即保存", bg=UI["surface"],
-             fg=UI["muted"], font=(UI["font"], 8)).pack(side="left")
-
-    # Benchmark the models actually in use, so the numbers next to them are measured
-    # rather than guessed. Runs in the background; results land in model_stats.json.
-    bench_lbl = tk.Label(foot, text="测速这几路", cursor="hand2",
-                         bg=UI["surface2"], fg=UI["text"],
-                         font=(UI["font"], 8), padx=8, pady=3)
-    bench_lbl.pack(side="right")
-
-    def run_bench():
-        names = []
-        for i in range(active_slots()):
-            n = slot_model(i)
-            if n and n not in names:
-                names.append(n)
-        if not names:
-            show_toast("没有可测的模型", "warn")
-            return
-        bench_lbl.configure(text="测速中…", fg=UI["muted"])
-
-        def job():
-            data = benchmark_many(names)
-            _ui_post(("settings_bench_done", data))
-
-        threading.Thread(target=job, daemon=True).start()
-
-    bench_lbl.bind("<Button-1>", lambda e: run_bench())
-    _settings["bench_label"] = bench_lbl
-
-    win.update_idletasks()
-    sw = win.winfo_screenwidth()
-    sh = win.winfo_screenheight()
-    # Give the model list whatever is left after the rest of the panel, instead of a fixed
-    # height: the summary grows with the answer count (up to one line per slot), and a
-    # fixed list pushed the footer off the bottom.
-    fixed = max(0, int(win.winfo_reqheight()) - int(canvas.winfo_reqheight()))
-    avail_h = min(900, sh - 80)
-    list_h = max(120, avail_h - fixed - 8)
-    canvas.configure(height=list_h)
-    # Height is derived from the parts rather than re-measured: an extra update_idletasks()
-    # here makes Tk map the undecorated window at 0,0 first and our placement is lost.
-    h = min(max(fixed + list_h + 4, 600), avail_h)
-    # Centre on both axes: reopening after a count change should not drift to a corner.
-    gx = max(20, (sw - SETTINGS_W) // 2)
-    gy = max(20, (sh - h) // 2)
-    win.geometry(f"{SETTINGS_W}x{h}+{gx}+{gy}")
+    win.deiconify()
     win.lift()
 
 
-def _fill_settings_models(models: list) -> None:
-    """Called from the UI thread once the model list arrives."""
-    fn = _settings.get("populate")
-    if fn is None:
+def apply_appearance(key, value, rebuild):
+    global UI_LANGUAGE
+    if not _preference({key: value}):
         return
-    try:
-        fn(models)
-    except Exception as e:
-        log(f"fill_settings_models error: {e}")
+    UI_LANGUAGE = resolve_language(_cfg.get("language"))
+    UI.update(palette(_cfg.get("theme"), UI_LANGUAGE))
+    # Keep any in-flight picker and its model text. Desktop preferences change in
+    # Settings immediately and on the next picker or prediction window.
+    capsule = _chip.get("canvas")
+    if capsule:
+        capsule.family = UI["font"]
+        capsule._leave()
+    rebuild()
 
 
-def _on_bench_done(data: dict) -> None:
-    """Refresh the metric line under each model once a benchmark finishes."""
-    lbl = _settings.get("bench_label")
-    if lbl is not None:
-        try:
-            lbl.configure(text="测速完成 · 再次点击重测", fg=UI["accent"])
-        except Exception:
-            pass
-    for r in _settings.get("rows", []):
-        st = (data or {}).get(r["name"])
-        prof = model_profile(r["name"])
-        bits = [prof.get("tier", "")]
-        if st:
-            if st.get("ok"):
-                bits += [f"{st.get('total_sec', '?')}s", f"质量{st.get('quality_score', 0)}"]
-            else:
-                bits.append("实测失败")
-        else:
-            bits.append(prof.get("strength", ""))
-        try:
-            r["meta"].configure(text=" · ".join(b for b in bits if b))
-        except Exception:
-            pass
-    show_toast(f"测速完成（{len(data or {})} 个模型）", "ok")
+def _on_bench_done(data) -> None:
+    _settings["bench_running"] = False
+    refresh = _settings.get("refresh_benchmark")
+    if refresh:
+        refresh(data)
+    show_toast(tr("benchmark_done" if data is not None else "benchmark_failed"),
+               "ok" if data is not None else "err")
 
 
-def _draw_toggle(canvas, label, on: bool) -> None:
-    """Pill switch: filled accent when on, grey when off."""
-    try:
-        canvas.delete("all")
-        w, h = 44, 24
-        fill = UI["accent"] if on else "#c4c7cc"
-        canvas.create_oval(1, 2, h - 1, h - 2, fill=fill, outline=fill)
-        canvas.create_oval(w - h + 1, 2, w - 1, h - 2, fill=fill, outline=fill)
-        canvas.create_rectangle(h // 2, 2, w - h // 2, h - 2, fill=fill, outline=fill)
-        kx = w - h + 3 if on else 3
-        canvas.create_oval(kx, 4, kx + h - 8, h - 4, fill="#ffffff", outline="")
-        label.configure(text="已开启 · 会读取对话上下文" if on else "已关闭 · 不消耗 token",
-                        fg=UI["accent"] if on else UI["muted"])
-    except Exception as e:
-        log(f"draw_toggle error: {e}")
-
-
-def _toggle_predict(canvas, label) -> None:
-    """Flip prediction, persist the choice, and keep the label in sync."""
-    want = not predict_is_on()
-    p = ensure_predictor()
-    if p is None:
-        save_config({"predict_enabled": want})
-        _draw_toggle(canvas, label, want)
-        log(f"predict_enabled -> {want} (module unavailable)")
-        show_toast("预测开关已保存（预测模块未就绪）", "warn")
+def _toggle_predict(want: bool) -> None:
+    """Use the existing prediction session and persist the toggle."""
+    if not _preference({"predict_enabled": want}):
         return
-    if want:
-        p.open_session()
+    predictor = ensure_predictor() if want else _predictor
+    if predictor is None:
+        if want:
+            show_toast(tr("prediction_unavailable"), "warn")
+    elif want:
+        predictor.open_session()
     else:
-        p.close_session()
-    save_config({"predict_enabled": want})
-    _draw_toggle(canvas, label, want)
-    log(f"predict_enabled -> {want}")
+        predictor.close_session()
 
 
 # ---------------- prediction trigger ----------------
@@ -1964,14 +1687,14 @@ _pred_state = {"win": None}
 def _run_prediction() -> None:
     """One prediction on demand. This is the only entry point that spends tokens."""
     if not predict_is_on():
-        show_toast("预测未开启 · 先在设置里打开", "warn")
+        show_toast(tr("prediction_off"), "warn")
         return
     p = ensure_predictor()
     if p is None:
-        show_toast("预测模块不可用", "err")
+        show_toast(tr("prediction_unavailable"), "err")
         return
 
-    show_toast("正在预测…", "info")
+    show_toast(tr("predicting"), "info")
 
     def job():
         try:
@@ -2010,17 +1733,12 @@ def _render_prediction(text: str) -> None:
                      highlightbackground=UI["border"])
     outer.pack(fill="both", expand=True)
 
-    head = tk.Frame(outer, bg=UI["surface"])
-    head.pack(fill="x", padx=12, pady=(9, 4))
-    tk.Label(head, text="预测的下一句", bg=UI["surface"], fg=UI["text"],
-             font=(UI["font"], 10, "bold")).pack(side="left")
-    close = tk.Label(head, text="✕", bg=UI["surface"], fg=UI["muted"],
-                     font=(UI["font"], 10), cursor="hand2")
-    close.pack(side="right")
-    close.bind("<Button-1>", lambda e: _close_prediction())
+    head, _handles = heading(outer, UI, tr("next_message"))
+    head.pack(fill="x", padx=SPACE["md"], pady=SPACE["sm"])
+    button(head, UI, "×", _close_prediction, compact=True).pack(side="right")
 
     if not text:
-        tk.Label(outer, text="这次没有预测出来（上下文不足或模型未返回）",
+        tk.Label(outer, text=tr("no_prediction"),
                  bg=UI["surface"], fg=UI["muted"], font=(UI["font"], 9),
                  wraplength=POPOVER_W - 40, justify="left", anchor="w").pack(
             fill="x", padx=12, pady=(2, 10))
@@ -2031,19 +1749,10 @@ def _render_prediction(text: str) -> None:
         btns = tk.Frame(outer, bg=UI["surface"])
         btns.pack(fill="x", padx=12, pady=(0, 10))
 
-        def mk(label, cmd, primary=False):
-            b = tk.Label(btns, text=label, cursor="hand2",
-                         bg=UI["accent"] if primary else UI["surface2"],
-                         fg="#ffffff" if primary else UI["text"],
-                         font=(UI["font"], 8), padx=10, pady=3)
-            b.pack(side="left", padx=(0, 6))
-            b.bind("<Button-1>", lambda e: cmd())
-            return b
-
         def copy_it():
             try:
                 set_clipboard_text(text)
-                show_toast("已复制", "ok")
+                show_toast(tr("copied"), "ok")
             except Exception as e:
                 log(f"prediction copy failed: {e}")
 
@@ -2056,8 +1765,8 @@ def _render_prediction(text: str) -> None:
             except Exception as e:
                 log(f"prediction insert failed: {e}")
 
-        mk("填入", insert_it, primary=True)
-        mk("复制", copy_it)
+        button(btns, UI, tr("insert"), insert_it, primary=True).pack(side="right")
+        button(btns, UI, tr("copy"), copy_it).pack(side="right", padx=(0, SPACE["sm"]))
 
     win.update_idletasks()
     w = POPOVER_W
@@ -2067,40 +1776,25 @@ def _render_prediction(text: str) -> None:
     x = min(max(8, pos[0] - w // 2), sw - w - 8)
     y = min(max(8, pos[1] + 24), sh - h - 8)
     win.geometry(f"{w}x{h}+{x}+{y}")
-    try:
-        win.after(20, lambda: _make_noactivate(win))
-    except Exception:
-        pass
+    _make_noactivate(win)
     win.lift()
 
 
-def _pick_model(name: str) -> None:
-    """Assign the clicked model to whichever target is selected in the panel."""
-    key = _settings.get("target", "global")
-    if key == "global":
-        ok = set_model(name)
-        where = "全局"
+def _set_capsule_enabled(value):
+    global CHIP_ENABLED
+    if not _preference({"chip_enabled": value}):
+        return
+    CHIP_ENABLED = value and UIA_OK
+    if CHIP_ENABLED:
+        _start_chip_watcher()
     else:
-        ok = set_slot_model(int(key), name)
-        where = f"回答{int(key) + 1}"
-    if not ok:
-        show_toast("保存失败，改动只在本次运行生效", "warn")
+        _chip_hide()
 
-    fn = _settings.get("refresh_marks")
-    if fn:
-        try:
-            fn()
-        except Exception:
-            pass
-    fn2 = _settings.get("summary")
-    if fn2:
-        try:
-            fn2()
-        except Exception:
-            pass
-    # Re-prime so the first request after switching is not cold.
-    threading.Thread(target=_warmup, daemon=True).start()
-    show_toast(f"{where} → {name or '跟随全局'}", "ok")
+
+def _set_capsule_hover(value):
+    global CHIP_HOVER_ONLY
+    if _preference({"chip_hover_only": value}):
+        CHIP_HOVER_ONLY = value
 
 
 def _on_chip_track(root, found) -> None:
@@ -2119,6 +1813,7 @@ def _on_chip_track(root, found) -> None:
       4. Target validity — an editable field must be focused, not excluded, no popover.
     """
     if not CHIP_ENABLED:
+        _chip_hide()
         return
     if _chip.get("win") is None:
         _render_chip(root)
@@ -2143,6 +1838,11 @@ def _on_chip_track(root, found) -> None:
         return
 
     now = time.time()
+    canvas = _chip.get("canvas")
+    cooling = now < _chip["cooldown_until"]
+    if canvas and canvas.cooldown != cooling:
+        canvas.cooldown = cooling
+        canvas.paint()
     pos = _cursor_pos()
     if not pos:
         _chip_hide()
@@ -2162,8 +1862,8 @@ def _on_chip_track(root, found) -> None:
             return
         if now < _chip["leave_at"]:
             return
-        _chip_hide()
         _chip["cooldown_until"] = now + CHIP_REARM_SEC
+        _chip_hide()
         _chip["in_field"] = False
         _chip["dwell_since"] = None
         _chip["dwell_origin"] = None
@@ -2316,13 +2016,12 @@ def _render_progress(root, message: str) -> None:
     _ui_post(("toast", message, "info"))
 
 # ---------------- Edge-style in-box chip ----------------
-# A tiny pill (mic + pencil) that parks inside the focused text field, visible without
-# selecting anything. Clicking the pencil rewrites the whole box; clicking the mic dictates.
+# Three independent controls share the existing focused-field tracking and fade lifecycle.
 _chip = {"win": None, "visible": False, "rect": None, "hwnd": None,
          "last_text": "", "pill_rect": None, "excluded": None,
          "enter_at": None, "leave_at": None, "anchor_point": None,
          "in_field": False, "dwell_since": None, "dwell_origin": None,
-         "cooldown_until": 0.0, "last_hide_point": None}
+         "cooldown_until": 0.0, "last_hide_point": None, "busy": set()}
 
 
 def _is_editable(ctrl) -> bool:
@@ -2547,6 +2246,16 @@ def _ensure_com() -> None:
     _com_tls.done = True
 
 
+_chip_watch_thread = None
+
+
+def _start_chip_watcher():
+    global _chip_watch_thread
+    if UIA_OK and (_chip_watch_thread is None or not _chip_watch_thread.is_alive()):
+        _chip_watch_thread = threading.Thread(target=_chip_watch_loop, daemon=True)
+        _chip_watch_thread.start()
+
+
 def _chip_watch_loop() -> None:
     """Poll the focused control and tell the UI thread where to park the chip."""
     if not UIA_OK:
@@ -2557,6 +2266,9 @@ def _chip_watch_loop() -> None:
     # by hand: COM has to stay initialised for the life of the thread.
     with auto.UIAutomationInitializerInThread(debug=False):
         while True:
+            if not CHIP_ENABLED:
+                time.sleep(0.45)
+                continue
             try:
                 stats["polls"] += 1
                 found = _read_focus(stats)
@@ -2577,94 +2289,47 @@ def _chip_watch_loop() -> None:
 
 
 def _render_chip(root) -> None:
-    """Build the pill from a pre-rendered RGBA image, with a real rounded window region.
+    """Keep the Win32-owned window and draw its controls as one compact canvas."""
+    win = tk.Toplevel(root)
+    win.withdraw()
+    win.overrideredirect(True)
+    win.attributes("-topmost", True)
 
-    The colour-key approach leaked magenta along the anti-aliased capsule edge, which read
-    as a red outline. Clipping the window with SetWindowRgn gives clean edges with no key.
-    """
-    try:
-        win = tk.Toplevel(root)
-        win.overrideredirect(True)
-        win.configure(bg=UI["chip_pill"])
-        win.attributes("-topmost", True)
-        try:
-            win.attributes("-alpha", 0.98)
-        except Exception:
-            pass
+    def hide_hint():
+        hint = _chip.pop("hint", None)
+        if hint is not None:
+            hint.destroy()
 
-        CW, CH = CHIP_W, CHIP_H
-        canvas = tk.Canvas(win, width=CW, height=CH, bg=UI["chip_pill"],
-                           highlightthickness=0, bd=0)
-        canvas.pack()
+    def show_hint(message):
+        if not _chip["visible"] or _chip.get("hiding"):
+            return
+        hint = tk.Toplevel(win)
+        hint.withdraw()
+        hint.overrideredirect(True)
+        hint.attributes("-topmost", True)
+        label = tk.Label(hint, text=message, bg=UI["surface2"], fg=UI["text"],
+                         font=(UI["font"], 9), padx=8, pady=5,
+                         wraplength=240, justify="left")
+        label.pack()
+        hint.update_idletasks()
+        x = max(8, min(win.winfo_x(), win.winfo_screenwidth()-label.winfo_reqwidth()-8))
+        y = max(8, win.winfo_y()-label.winfo_reqheight()-5)
+        hint.geometry(f"+{x}+{y}")
+        _make_noactivate(hint)
+        _chip["hint"] = hint
+        hint.deiconify()
 
-        img_path = CHIP_IMAGE
-        photo = None
-        try:
-            if os.path.exists(img_path):
-                photo = tk.PhotoImage(file=img_path)
-                canvas.create_image(0, 0, anchor="nw", image=photo)
-        except Exception as e:
-            log(f"chip image load failed: {e}")
-
-        _chip["win"] = win
-        _chip["photo"] = photo          # keep a reference or Tk drops the image
-        _chip["canvas"] = canvas
-
-        # Hit zones: three equal bands — dictation | rewrite | settings.
-        def on_click(ev):
-            try:
-                band = CW / 3.0
-                if ev.x < band:
-                    _chip_dictate()
-                elif ev.x < band * 2:
-                    _chip_rewrite()
-                else:
-                    _open_settings()
-            except Exception as e:
-                log(f"chip click error: {e}")
-
-        canvas.bind("<Button-1>", on_click)
-        canvas.bind("<Enter>", lambda e: _chip_hover(True))
-        canvas.bind("<Leave>", lambda e: _chip_hover(False))
-
-        win.withdraw()
-        win.after(30, lambda: _make_noactivate(win))
-        win.after(60, lambda: _apply_round_region(win, CW, CH))
-        log(f"in-box chip built (image={os.path.basename(img_path)}, exists={os.path.exists(img_path)})")
-    except Exception as e:
-        log(f"chip build error: {e}")
-
-
-def _chip_hover(inside: bool) -> None:
-    """Slight feedback on hover; the image itself stays crisp."""
-    cv = _chip.get("canvas")
-    if not cv:
-        return
-    try:
-        cv.configure(cursor="hand2" if inside else "")
-    except Exception:
-        pass
-
-
-def _round_rect(cv, x1, y1, x2, y2, r, **kw):
-    """Draw a rounded rectangle on a canvas (smooth polygon with even control points)."""
-    x2 -= 1
-    y2 -= 1
-    pts = [
-        x1 + r, y1,
-        x1 + r, y1, x2 - r, y1,
-        x2 - r, y1, x2, y1,
-        x2, y1, x2, y1 + r,
-        x2, y1 + r, x2, y2 - r,
-        x2, y2 - r, x2, y2,
-        x2, y2, x2 - r, y2,
-        x2 - r, y2, x1 + r, y2,
-        x1 + r, y2, x1, y2,
-        x1, y2, x1, y2 - r,
-        x1, y2 - r, x1, y1 + r,
-        x1, y1 + r, x1, y1,
-    ]
-    return cv.create_polygon(pts, smooth=True, **kw)
+    canvas = Capsule(win, tr, {"voice_unavailable": _chip_dictate, "optimize": _chip_rewrite,
+                               "settings": _open_settings},
+                     width=CHIP_W, height=CHIP_H, show_hint=show_hint, hide_hint=hide_hint,
+                     family=UI["font"])
+    canvas.optimizing = bool(_chip["busy"])
+    canvas.pack()
+    _chip.update(win=win, canvas=canvas)
+    _protect_focus(win)
+    _apply_round_region(win, CHIP_W, CHIP_H)
+    win.bind("<Map>", lambda event: _apply_round_region(win, CHIP_W, CHIP_H)
+             if event.widget is win else None, add="+")
 
 
 def _apply_round_region(win, w: int, h: int) -> None:
@@ -2693,6 +2358,11 @@ def _make_noactivate(win) -> None:
                               cur | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
     except Exception as e:
         log(f"noactivate failed: {e}")
+
+
+def _protect_focus(win):
+    _make_noactivate(win)
+    win.bind("<Map>", lambda event: _make_noactivate(win) if event.widget is win else None, add="+")
 
 
 def _chip_show(rect) -> None:
@@ -2725,6 +2395,10 @@ def _chip_show(rect) -> None:
         y = max(8, min(y, sh - ch - 8))
 
         win.geometry(f"+{x}+{y}")
+        canvas = _chip["canvas"]
+        canvas.cooldown = False
+        canvas.paint()
+        _make_noactivate(win)
         win.deiconify()
         win.lift()
         _chip["visible"] = True
@@ -2744,6 +2418,8 @@ def _fade_in(win, step: float = 0.12) -> None:
         target = CHIP_ALPHA
         def run(a=0.0):
             try:
+                if _chip.get("hiding"):
+                    return
                 a2 = min(target, a + step)
                 win.attributes("-alpha", a2)
                 if a2 < target:
@@ -2766,13 +2442,13 @@ def _fade_out_then_hide(win) -> None:
                     win.after(16, lambda: run(a2))
                 else:
                     win.withdraw()
-                    _chip["visible"] = False
+                    _chip.update(visible=False, hiding=False)
                     _chip["enter_at"] = None
                     _chip["leave_at"] = None
             except Exception:
                 try:
                     win.withdraw()
-                    _chip["visible"] = False
+                    _chip.update(visible=False, hiding=False)
                 except Exception:
                     pass
         run()
@@ -2782,9 +2458,11 @@ def _fade_out_then_hide(win) -> None:
 
 def _chip_hide() -> None:
     win = _chip.get("win")
-    if not win or not _chip["visible"]:
+    if not win or not _chip["visible"] or _chip.get("hiding"):
         return
     try:
+        _chip["hiding"] = True
+        _chip["canvas"]._leave()
         # Remember the spot the pill occupied, so hovering there again stays quiet.
         # Using the pill's own anchor (not the pointer's exit point) is what makes the
         # cooldown meaningful: the user returns to the same place, not the same exit path.
@@ -2795,22 +2473,22 @@ def _chip_hide() -> None:
 
 
 def _chip_dictate() -> None:
-    """Placeholder for dictation: tell the user plainly instead of faking it."""
-    _ui_post(("toast", "听写需要系统语音识别，当前未接入", "warn"))
+    """Describe the disabled Voice control without initiating capture."""
+    show_toast(tr("voice_unavailable"), "info")
 
 
 def _chip_rewrite() -> None:
-    """Rewrite the whole focused field: select all, then run the normal pipeline."""
+    """Select the focused field, then let the existing worker optimize it."""
+    if _chip.get("hiding") or _chip["busy"]:
+        return
     try:
         _chip_hide()
-        user32.keybd_event(VK_CONTROL, 0, 0, 0)
-        user32.keybd_event(0x41, 0, 0, 0)          # Ctrl+A
-        user32.keybd_event(0x41, 0, KEYEVENTF_KEYUP, 0)
-        user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
-        time.sleep(0.15)
-        threading.Thread(target=process_selection, daemon=True).start()
+        tap_ctrl(0x41)  # Ctrl+A
+        # Let the editor handle Select All without blocking the Tk event loop.
+        _chip["win"].after(150, lambda: threading.Thread(target=process_selection, daemon=True).start())
     except Exception as e:
         log(f"chip rewrite error: {e}")
+
 
 # ---------------- mouse side-button hook ----------------
 def _mouse_proc(nCode, wParam, lParam):
@@ -3328,7 +3006,7 @@ def set_slot_verbosity(i: int, level: str) -> bool:
     return ok
 
 
-def generate_candidates_streaming(text: str, on_ready, on_progress=None) -> list:
+def generate_candidates_streaming(text: str, on_ready, on_progress=None, *, on_failure=None) -> list:
     """Generate N candidates in parallel, each streamed; on_ready(index, text) fires per result.
 
     Parallel + streaming is the main speed win: N requests overlap instead of one long
@@ -3338,7 +3016,7 @@ def generate_candidates_streaming(text: str, on_ready, on_progress=None) -> list
     import concurrent.futures as cf
     style = load_style_profile() or "(infer from the draft)"
     hint = _draft_hint(text)
-    n = min(CANDIDATES, len(VARIANT_ANGLES))
+    n = min(active_slots(), len(VARIANT_ANGLES))
     results = [None] * n
     models_used = [slot_model(i) for i in range(n)]
     done = {"count": 0}
@@ -3379,16 +3057,21 @@ def generate_candidates_streaming(text: str, on_ready, on_progress=None) -> list
                 on_progress(i, "".join(acc))
 
         out = ""
+        failure = "error"
         # Two attempts: a reasoning model occasionally returns an empty message when the
         # token budget is consumed by thinking. One retry covers that without stalling.
         for attempt in (1, 2):
             acc.clear()
+            failure = "error"
             try:
                 out = _call_model_stream(sysp, hint, max_tokens=900,
                                          temperature=0.45 if attempt == 1 else 0.6,
                                          on_delta=on_delta, model=model_name)
                 out = _strip_fence(out)
             except Exception as e:
+                reason = e.reason if isinstance(e, urllib.error.URLError) else e
+                if isinstance(reason, TimeoutError):
+                    failure = "timeout"
                 log(f"candidate {i} ({model_name}) attempt {attempt} failed: "
                     f"{type(e).__name__}: {e}")
                 out = ""
@@ -3402,11 +3085,13 @@ def generate_candidates_streaming(text: str, on_ready, on_progress=None) -> list
                       {"angle": angle_name, "verbosity": verb, "model": model_name})
         # Always notify the UI, success or not: a card left on "生成中…" forever is worse
         # than a card that says it failed.
-        if on_ready:
-            try:
+        try:
+            if not out and on_failure:
+                on_failure(i, failure)
+            elif on_ready:
                 on_ready(i, out, False)
-            except Exception as e:
-                log(f"on_ready({i}) raised: {type(e).__name__}: {e}")
+        except Exception as e:
+            log(f"candidate callback {i} raised: {type(e).__name__}: {e}")
         with lock:
             done["count"] += 1
         return out
@@ -3419,6 +3104,8 @@ def generate_candidates_streaming(text: str, on_ready, on_progress=None) -> list
     if good:
         return good
     single = optimize_text(text)
+    if single and on_ready:
+        on_ready(0, single, False)
     return [single]
 
 def _paste(text: str) -> None:
@@ -3433,58 +3120,60 @@ def _apply_choice(draft: str, chosen: str) -> None:
         _paste(chosen)
         record_history(draft, chosen)
         log(f"applied: {len(draft)} -> {len(chosen)} chars")
-        show_toast(f"✓ 已应用：{len(draft)} → {len(chosen)} 字", "ok")
+        show_toast(tr("applied"), "ok")
     except Exception as e:
         log(f"apply error: {type(e).__name__}: {e}")
-        show_toast(f"粘贴失败：{str(e)[:50]}", "err")
+        show_toast(tr("paste_error"), "err")
 
 
 def process_selection() -> None:
-    """Grab the draft, open the panel immediately, then fill cards as candidates stream in."""
+    """Capture the draft and deliver only this request's updates to its picker."""
+    request = object()
+    _ui_post(("chip_busy", request, True))
     try:
         t_start = time.time()
         before = get_clipboard_text()
         tap_ctrl(VK_C)
         time.sleep(0.28)
-        draft = get_clipboard_text().strip()
-        if not draft:
-            draft = (before or "").strip()
+        draft = get_clipboard_text().strip() or (before or "").strip()
         if not draft:
             log("no selection / empty clipboard")
-            show_toast("未选中任何文字 / 剪贴板为空", "warn")
+            show_toast(tr("nothing_selected"), "warn")
             return
         if len(draft) < SEED_MIN_CHARS:
             log(f"draft too short even as a seed ({len(draft)})")
-            show_toast("内容太短，至少给一两个字作为种子", "warn")
+            show_toast(tr("too_short", count=SEED_MIN_CHARS), "warn")
             return
         if len(draft) > MAX_CHARS:
             log(f"skipped oversized draft ({len(draft)} chars)")
-            show_toast(f"文字过长（{len(draft)} 字），已跳过", "warn")
+            show_toast(tr("too_long", count=MAX_CHARS), "warn")
             return
-
-        is_seed = len(draft) < MIN_CHARS
-        anchor = _cursor_pos()
-        # Open the popover first, anchored at the cursor, so the user sees it within ~200ms.
-        _ui_post(("picker", draft, [], anchor))
-        log(f"popover opened in {time.time()-t_start:.2f}s (seed={is_seed}, anchor={anchor})")
-
         if not PICKER_ENABLED:
             _apply_choice(draft, optimize_text(draft))
             return
 
+        anchor = _cursor_pos()
+        _ui_post(("picker", draft, anchor, request))
+        log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
+
         def on_ready(i, text, cached=False):
-            _ui_post(("picker_update", i, text, cached))
+            _ui_post(("picker_update", request, i, text, "cached" if cached else "success"))
 
         def on_progress(i, partial):
-            _ui_post(("picker_update", i, partial))
+            _ui_post(("picker_update", request, i, partial, "streaming"))
 
-        cands = generate_candidates_streaming(draft, on_ready, on_progress)
-        log(f"candidates ready in {time.time()-t_start:.2f}s total ({len(cands)} good)")
-        if not cands:
-            show_toast("没有生成有效建议", "warn")
+        def on_failure(i, state):
+            _ui_post(("picker_update", request, i, "", state))
+
+        candidates = generate_candidates_streaming(draft, on_ready, on_progress, on_failure=on_failure)
+        log(f"candidates ready in {time.time()-t_start:.2f}s total ({len(candidates)} good)")
+        if not candidates:
+            show_toast(tr("no_candidates"), "warn")
     except Exception as e:
         log(f"ERROR: {type(e).__name__}: {e}")
-        show_toast(f"出错：{type(e).__name__}: {str(e)[:60]}", "err")
+        show_toast(tr("rewrite_error"), "err")
+    finally:
+        _ui_post(("chip_busy", request, False))
 
 # ---------------- main loop ----------------
 def _warmup() -> None:
@@ -3559,7 +3248,7 @@ def main() -> int:
     threading.Thread(target=_restore_focus, args=(prev_fg,), daemon=True).start()
     threading.Thread(target=_warmup, daemon=True).start()
     if CHIP_ENABLED:
-        threading.Thread(target=_chip_watch_loop, daemon=True).start()
+        _start_chip_watcher()
     # Prediction is a separate opt-in module (predict.py). It is never imported here, so it
     # cannot run or spend tokens. State the fact in the startup log every time.
     # Prediction is opt-in and persisted: restore it from config if it was left on.
@@ -3568,7 +3257,7 @@ def main() -> int:
     log(f"started | hotkey=Ctrl+Shift+Alt+P | settings=Ctrl+Shift+Alt+O | predict=Ctrl+Shift+Alt+I | side_button={MOUSE_SIDE_BUTTON if mouse_on else 'off'} | picker={'on' if PICKER_ENABLED else 'off'} | chip={'on' if CHIP_ENABLED else 'off'} | candidates={CANDIDATES} | predict_toggle={'on' if _cfg.get('predict_enabled') else 'off'} | slots={slot_models()} | gateway={GATEWAY_URL} | model={MODEL}")
     # Show a short toast at startup so the user can see it is alive and warm.
     if SHOW_ON_START:
-        show_toast("改写已就绪 · 选中文字按前进侧键", "ok")
+        show_toast(tr("startup"), "ok")
 
     msg = wintypes.MSG()
     while True:

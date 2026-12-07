@@ -154,7 +154,7 @@ async function checkReferences(page, address) {
 }
 
 async function checkSvgBounds(page, address) {
-  const names = (await fs.readdir(path.join(root, 'assets/readme'))).filter(file => file.endsWith('.svg'))
+  const names = (await fs.readdir(path.join(root, 'assets/readme'), { recursive: true })).filter(file => file.endsWith('.svg'))
   for (const name of names) {
     await page.goto(`${address}/assets/readme/${name}`)
     const cut = await page.evaluate(async () => {
@@ -184,7 +184,7 @@ async function capture(page, address, route, language, theme, width) {
       path: new URL(img.currentSrc || img.src).pathname,
       loaded: img.complete && img.naturalWidth > 0,
     })),
-    badgeRows: [...document.querySelectorAll('img[src*="assets/readme/badge-"]')]
+    badgeRows: [...document.querySelectorAll('img[src*="/badge-"]')]
       .map(img => img.getBoundingClientRect().top),
     over: document.documentElement.scrollWidth > innerWidth,
     featureOver: [...document.querySelectorAll('table:first-of-type td')].some(td => td.scrollWidth > td.clientWidth + 1),
