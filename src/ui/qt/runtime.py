@@ -9,7 +9,7 @@ import threading
 from types import SimpleNamespace
 
 from PySide6.QtCore import QObject, QPoint, Qt, Signal, Slot, QTimer
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QInputDialog, QMessageBox, QVBoxLayout
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QMessageBox, QVBoxLayout
 
 from model_client import MODELS, ModelError, Operation
 from ui_strings import translate
@@ -19,6 +19,7 @@ from .components import Heading, Overlay, ScrollPanel, TextBlock, button
 from .design import PROVIDERS, model_name
 from .onboarding import Onboarding
 from .picker import Picker
+from .preferences22 import CandidateEditor, ProfilesDialog, RememberStyleDialog, StyleDialog, update_intent_notice
 from .settings import Settings
 from .theme import application_palette, scheme, stylesheet
 from .windows import clamp, from_native, native_bounds, screen_for_native, to_native
@@ -31,6 +32,7 @@ class QtRuntime(QObject):
     def __init__(self, core):
         super().__init__()
         self.core = core
+        self.undo_notice_token = None
         self.capsule = self.picker = self.settings = self.prediction = self.toast = None
         self.request = self.origin = self.anchor = None
         self.session = self.target = self.onboarding = None
@@ -81,6 +83,14 @@ class QtRuntime(QObject):
                 self.finish_provider(*args)
             elif kind == "onboarding":
                 self.show_onboarding()
+            elif kind == "undo_offer":
+                self.show_undo_notice(args[0])
+            elif kind == "undo_result" and args[0] == self.undo_notice_token:
+                if args[1] == "undo_refused" and self.core.undo_state.remaining(args[0]):
+                    self.show_undo_notice(args[0], copy_only=True)
+                else:
+                    self.undo_notice_token = None
+                    self.show_toast(self.core.tr(args[1]), "ok" if args[1] == "undo_restored" else "warn")
             elif kind == "picker_update":
                 request, index, text, state = args
                 if self.picker and self.request is request:
@@ -106,7 +116,7 @@ class QtRuntime(QObject):
             elif kind == "close_picker":
                 self.close_picker()
         except Exception as exc:
-            self.core.log(f"Qt dispatch {kind}: {exc}")
+            self.core.log(f"Qt dispatch {kind}: {type(exc).__name__}")
 
     def ensure_capsule(self):
         if self.capsule is None:
@@ -185,6 +195,7 @@ class QtRuntime(QObject):
             draft, candidates, labels, self.colors, scenario=scenario, models=MODELS,
             initial_mode=c.get_overlay_mode(),
         )
+        picker.language = language
         picker.dismissed.connect(lambda: self.dismiss_picker(picker))
         picker.mode_changed.connect(self.change_picker_mode)
         picker.regenerate_requested.connect(lambda index: self.iterate(index))
@@ -264,6 +275,8 @@ class QtRuntime(QObject):
             model=selected.settings.model if selected else None, versions=len(versions),
             position=versions.index(selected) if selected else 0, depth=selected.settings.depth if selected else None,
         )
+        update_intent_notice(self.picker, index, selected.intent_issues if selected and not pending else (),
+                             self.picker.language)
 
     def change_candidate_preference(self, index, option, value):
         picker = self.picker
@@ -301,7 +314,8 @@ class QtRuntime(QObject):
                 previous_provider = session.settings(key).model.partition(":")[0]
                 provider = model.partition(":")[0]
                 if previous_provider != provider:
-                    if not self.confirm(picker, picker.labels("provider_confirm", provider=PROVIDERS[provider]), "generate"):
+                    description = self.provider_confirmation(picker, provider, session.settings(key))
+                    if not self.confirm(picker, description, "generate"):
                         return
                     if session is not self.session:
                         return
@@ -310,7 +324,7 @@ class QtRuntime(QObject):
                 plan = session.prepare(key, action, feedback=feedback or "", model=model, depth=depth)
                 confirmed = None
                 if plan.requires_confirmation:
-                    description = picker.labels("provider_confirm", provider=PROVIDERS[plan.target_provider])
+                    description = self.provider_confirmation(picker, plan.target_provider, plan.settings)
                     if not self.confirm(picker, description, "generate"):
                         return
                     confirmed = plan.target_provider
@@ -348,16 +362,17 @@ class QtRuntime(QObject):
             return
         key = session.candidate_ids[index]
         card = picker.cards[index]
-        dialog = QInputDialog(picker)
-        dialog.setWindowTitle(picker.labels("edit"))
-        dialog.setLabelText(card.model_label.text())
-        dialog.setOption(QInputDialog.InputDialogOption.UsePlainTextEditForTextInput)
-        dialog.setTextValue(card.text)
-        dialog.setOkButtonText(picker.labels("save"))
-        dialog.setCancelButtonText(picker.labels("cancel"))
-        if dialog.exec() and session is self.session and dialog.textValue().strip():
-            session.edit(key, dialog.textValue())
+        dialog = CandidateEditor(picker, card)
+        if dialog.exec() and session is self.session:
+            text = dialog.editor.toPlainText()
+            if not text.strip():
+                return
+            session.edit(key, text)
             self.refresh_candidate(index)
+            if dialog.remember_requested:
+                preference = RememberStyleDialog(picker, picker.labels, self.colors, self.core.style_preferences)
+                if preference.exec():
+                    self.show_toast(self.core.tr("style_saved"), "ok")
 
     def show_onboarding(self):
         if self.core.get_scenario() or self.onboarding:
@@ -567,6 +582,13 @@ class QtRuntime(QObject):
             if self.provider == value:
                 return
             self.provider = value
+        elif name == "manage_profiles":
+            ProfilesDialog(self.settings, c.tr, self.colors, c.prompt_profiles, self.confirm).exec()
+            return
+        elif name == "manage_style":
+            StyleDialog(self.settings, c.tr, self.colors, c.style_preferences,
+                        c.legacy_style_profile(), self.confirm).exec()
+            return
         elif name in ("test_key", "save_key", "delete_key"):
             self.provider_action(name, value)
             return
@@ -616,6 +638,14 @@ class QtRuntime(QObject):
                 return
             c._preference({name: value})
         self.update_settings()
+
+    def provider_confirmation(self, picker, provider, settings):
+        parts = [picker.labels("provider_confirm", provider=PROVIDERS[provider])]
+        if settings.profile:
+            parts.append(picker.labels("provider_profile_data"))
+        if settings.style:
+            parts.append(picker.labels("provider_style_data"))
+        return "\n\n".join(parts)
 
     def confirm(self, parent, message, action):
         dialog = QMessageBox(parent)
@@ -686,7 +716,25 @@ class QtRuntime(QObject):
                 window.provider_status.setText(window.labels(status))
         self.show_toast(self.core.tr(status), "ok" if status == "connected" else "warn")
 
-    def show_toast(self, message, level="info", *, duration_ms=2200):
+    def show_undo_notice(self, token, *, copy_only=False):
+        c = self.core
+        remaining = c.undo_state.remaining(token)
+        if not remaining:
+            return
+        self.undo_notice_token = token
+        operation = c.copy_undo_original if copy_only else c.undo_optimization
+        caption = c.tr("undo_copy_original" if copy_only else "undo")
+
+        def handle():
+            control.setEnabled(False)
+            threading.Thread(target=operation, args=(token,), daemon=True).start()
+
+        control = button(caption, handle)
+        control.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.show_toast(c.tr("undo_refused" if copy_only else "undo_review"), "warn" if copy_only else "ok",
+                        duration_ms=max(1, round(remaining*1000)), action=control)
+
+    def show_toast(self, message, level="info", *, duration_ms=2200, action=None):
         if self.toast:
             self.toast.close()
             self.toast.deleteLater()
@@ -698,7 +746,11 @@ class QtRuntime(QObject):
         text = TextBlock(message, colors, points=9)
         layout.addWidget(text)
         width = 330
-        window.resize(width, max(60, text.heightForWidth(width - 32) + 24))
+        height = text.heightForWidth(width - 32) + 24
+        if action:
+            layout.addWidget(action, 0, Qt.AlignmentFlag.AlignRight)
+            height += action.sizeHint().height() + layout.spacing()
+        window.resize(width, max(60, height))
         area = screen_for_native(self.core._cursor_pos()).availableGeometry()
         window.move(area.bottomRight()-QPoint(window.width()+18, window.height()+30))
         self.reveal(window)

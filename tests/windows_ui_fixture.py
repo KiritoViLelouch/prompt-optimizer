@@ -20,7 +20,11 @@ def main():
         "--no-global-input", action="store_true",
         help="Open the isolated frontend without registering hotkeys or installing a mouse hook",
     )
+    parser.add_argument("--undo-check", action="store_true",
+                        help="Register Ctrl+Shift+Alt+F9 for the disposable Win32 undo editor")
     args = parser.parse_args()
+    if args.undo_check and (args.no_global_input or args.ui != "qt"):
+        parser.error("--undo-check requires Qt with global input")
     if args.profile:
         location = args.profile.resolve()
         if not (location / ".prompt-optimizer-ui-fixture").is_file():
@@ -73,6 +77,11 @@ def main():
     app._warmup = lambda: None
     app._call_model_stream = stream
     app._call_model = lambda *_args, **_options: "Review the fictional release notes."
+    if args.undo_check:
+        app.VK_P = 0x78  # F9, separate from the usual optimization shortcut.
+        app.start_mouse_hook = lambda: False
+        app._register_input = lambda: bool(app.user32.RegisterHotKey(None, app.HOTKEY_ID, app.MODS, app.VK_P))
+        print("Undo fixture uses Ctrl+Shift+Alt+F9. Use a disposable Windows Edit control.", flush=True)
     if args.no_global_input:
         app._register_input = lambda: True
         app.start_mouse_hook = lambda: False

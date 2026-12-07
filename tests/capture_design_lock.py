@@ -35,8 +35,14 @@ def capture(directory):
         }
 
     def picker(count, *, loading=False):
-        core.CANDIDATES = count
+        if count > 1:
+            # An explicit count turns off the onboarding single-card default.
+            if not core.set_candidate_count(count):
+                raise RuntimeError("Could not configure the fixture's candidate count")
+        else:
+            core.CANDIDATES = 1
         session = core.new_enhancement_session(draft)
+        assert len(session.candidate_ids) == count
         runtime.open_picker(draft, anchor, object(), session=session)
         for index, key in enumerate(session.candidate_ids):
             initial = session.start_initial(key)

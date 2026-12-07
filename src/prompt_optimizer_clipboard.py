@@ -34,8 +34,11 @@ from enhancement import DEFAULT_SCENARIO, PROMPT_VERSION, SCENARIOS, Session, Se
 from enhancement import rewrite_input, scenario, split_depth
 from model_client import ADAPTERS, MODELS, Client, ModelError, Operation, admitted, configured_id
 from provider_credentials import Credentials, WindowsCredentials
+from prompt_profiles import PreferenceError, ProfileStore
+from style_preferences import StylePreferences
 from ui_tokens import CAPSULE_SIZE, SPACE, palette
 from ui_strings import ANGLE_KEYS, DETAIL_KEYS, resolve_language, translate
+from undo_replacement import Replacement, UndoState
 
 
 def _load_tk():
@@ -61,6 +64,10 @@ except Exception:
 # Edit ~/.prompt-optimizer/config.json to switch between admitted model routes.
 # Environment variables still override the config file.
 CONFIG_PATH = os.environ.get("PROMPT_OPT_CONFIG", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "config.json"))
+PROFILE_PATH = os.environ.get("PROMPT_OPT_PROFILES", os.path.join(
+    os.path.dirname(os.path.abspath(CONFIG_PATH)), "prompt_profiles.json"))
+prompt_profiles = ProfileStore(PROFILE_PATH)
+
 _cfg = {}
 try:
     with open(CONFIG_PATH, "r", encoding="utf-8") as _f:
@@ -397,6 +404,7 @@ MOUSE_SIDE_BUTTON = os.environ.get("PROMPT_OPT_MOUSE_BUTTON", _cfg.get("mouse_si
 SWALLOW_SIDE_BUTTON = str(_cfg.get("swallow_side_button", True)).lower() not in ("0", "false", "no")
 # Style profile: injected into the optimizer so rewrites keep the user's own voice.
 STYLE_PROFILE_PATH = os.environ.get("PROMPT_OPT_STYLE", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "style_profile.md"))
+style_preferences = StylePreferences(STYLE_PROFILE_PATH)
 # Input-history sampling: recent drafts are stored locally for later style mining.
 HISTORY_PATH = os.environ.get("PROMPT_OPT_HISTORY", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "history.jsonl"))
 HISTORY_ENABLED = os.environ.get("PROMPT_OPT_HISTORY_ENABLED", str(_cfg.get("history_enabled", True))).lower() not in ("0", "false", "no")
@@ -2592,12 +2600,23 @@ def stop_mouse_hook() -> None:
         _mouse_hook = wintypes.HHOOK()
 
 # ---------------- optimizer prompt ----------------
-def load_style_profile() -> str:
+def legacy_style_profile() -> str:
     try:
         with open(STYLE_PROFILE_PATH, "r", encoding="utf-8") as f:
             return f.read().strip()
-    except Exception:
+    except (OSError, UnicodeError):
         return ""
+
+
+def load_style_profile() -> str:
+    legacy = legacy_style_profile()
+    try:
+        return style_preferences.read().applied_to(legacy)
+    except PreferenceError:
+        log("confirmed style preferences unavailable")
+        _ui_post(("toast", tr("style_unreadable"), "warn"))
+        return legacy
+
 
 def record_history(draft: str, optimized: str) -> None:
     """Sample recent drafts + results locally so style habits can be mined later."""
@@ -2642,8 +2661,10 @@ _cache_stats = {"hit": 0, "miss": 0, "stored": 0}
 
 
 def result_cache_key(draft, angle, verbosity, model, style="", shape="",
-                     scenario_id=DEFAULT_SCENARIO, prompt_version=PROMPT_VERSION):
+                     scenario_id=DEFAULT_SCENARIO, prompt_version=PROMPT_VERSION, profile=None):
     identity = [prompt_version, draft, model, scenario_id, verbosity, angle, shape, style]
+    if profile:
+        identity.append([profile.id, profile.content_hash, profile.instructions])
     return hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
@@ -2832,9 +2853,19 @@ def set_slot_verbosity(i: int, level: str) -> bool:
     return ok
 
 
+def active_prompt_profile():
+    try:
+        return prompt_profiles.read().active
+    except PreferenceError:
+        log("prompt profiles unavailable")
+        _ui_post(("toast", tr("profiles_unreadable"), "warn"))
+        return None
+
+
 def new_enhancement_session(original_draft, *, single=False):
     """Freeze the effective slot settings and style before dispatching work."""
     style = load_style_profile()
+    profile = active_prompt_profile()
     with _config_lock:
         selected_scenario = get_scenario() or DEFAULT_SCENARIO
         slots = []
@@ -2844,7 +2875,7 @@ def new_enhancement_session(original_draft, *, single=False):
             model = get_model() if single else slot_model(index)
             depth, _ = split_depth(original_draft, VERBOSITY_RULES[verbosity])
             direction = VARIANT_ANGLES[index][1] if count > 1 else ""
-            slots.append(Settings(model, selected_scenario, depth, direction, style))
+            slots.append(Settings(model, selected_scenario, depth, direction, style, profile=profile))
     return Session(original_draft, slots)
 
 
@@ -2865,9 +2896,19 @@ def run_enhancement(session, pending, operation, *, on_event=None):
         if not session.claim(pending):
             return None
         admitted(settings.model, pending.task)
+        if settings.profile is not None:
+            current = active_prompt_profile()
+            if (current is None or current.id != settings.profile.id
+                    or current.content_hash != settings.profile.content_hash):
+                show_toast(tr("preferences_changed"), "warn")
+                raise ModelError("preferences_changed")
+        if settings.style and settings.style != load_style_profile():
+            show_toast(tr("preferences_changed"), "warn")
+            raise ModelError("preferences_changed")
         if pending.action == "initial":
-            key = result_cache_key(draft, settings.direction, settings.depth, settings.model,
-                                   settings.style, "initial", settings.scenario, settings.prompt_version)
+            cache_args = (draft, settings.direction, settings.depth, settings.model,
+                          settings.style, "initial", settings.scenario, settings.prompt_version)
+            key = result_cache_key(*cache_args, settings.profile) if settings.profile else result_cache_key(*cache_args)
             cached = cache_get(key)
             if cached:
                 if session.finish(ids, cached):
@@ -2980,6 +3021,8 @@ user32.ClientToScreen.restype = wintypes.BOOL
 
 
 _selection_lock = threading.Lock()
+undo_state = UndoState()
+_undo_editor = None if sys.platform != "win32" else False
 
 
 def _selection_target():
@@ -3042,6 +3085,61 @@ def _copy_current_selection(target, *, retry=False):
     return value if user32.GetClipboardSequenceNumber() == copied else None
 
 
+def _replacement_editor():
+    global _undo_editor
+    if _undo_editor is False:
+        from windows_edit import WindowsEdit
+        _undo_editor = WindowsEdit(user32, kernel32, _selection_target)
+    return _undo_editor
+
+
+def _prepare_undo(target, draft, chosen):
+    try:
+        editor = _replacement_editor() if _ui_sink is not None else None
+        return Replacement.prepare(editor.read(target), draft, chosen) if editor else None
+    except Exception as exc:
+        log(f"undo preparation: {type(exc).__name__}")
+        return None
+
+
+def _confirm_undo(target, plan):
+    if plan is None:
+        return None
+    try:
+        editor = _replacement_editor()
+        for delay in (.025, .05, .075, .1):
+            time.sleep(delay)
+            state = editor.read(target)
+            token = undo_state.confirm(target, plan, state)
+            if token:
+                return token
+            if not plan.matches_before(state):
+                break
+    except Exception as exc:
+        log(f"undo readback: {type(exc).__name__}")
+    return None
+
+
+def undo_optimization(token):
+    with _selection_lock:
+        try:
+            editor = _replacement_editor()
+            result = undo_state.undo(token, editor) if editor else "undo_refused"
+        except Exception as exc:
+            log(f"undo validation: {type(exc).__name__}")
+            result = "undo_refused"
+    _ui_post(("undo_result", token, result))
+
+
+def copy_undo_original(token):
+    try:
+        with _selection_lock:
+            copied = undo_state.copy_original(token, set_clipboard_text)
+        show_toast(tr("undo_original_copied" if copied else "undo_expired"), "ok" if copied else "warn")
+    except Exception:
+        show_toast(tr("clipboard_error"), "warn")
+
+
 def _apply_choice(draft: str, chosen: str, target=None) -> None:
     """Recheck the original window, focused control, and selected text before pasting."""
     try:
@@ -3054,10 +3152,23 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
             if get_clipboard_text() != chosen or _selection_target() != target:
                 show_toast(tr("paste_error"), "err")
                 return
+            plan = _prepare_undo(target, draft, chosen)
+            if _ui_sink is not None and (_selection_target() != target or get_clipboard_text() != chosen):
+                show_toast(tr("paste_error"), "err")
+                return
             tap_ctrl(VK_V)
+            undo_state.clear()
+            token = _confirm_undo(target, plan)
+            if token:
+                expiry = threading.Timer(undo_state.lifetime, undo_state.clear, args=(token,))
+                expiry.daemon = True
+                expiry.start()
         record_history(draft, chosen)
         log(f"applied: {len(draft)} -> {len(chosen)} chars")
-        show_toast(tr("applied"), "ok")
+        if token:
+            _ui_post(("undo_offer", token))
+        else:
+            show_toast(tr("applied"), "ok")
     except Exception as e:
         log(f"apply error: {type(e).__name__}")
         show_toast(tr("paste_error"), "err")

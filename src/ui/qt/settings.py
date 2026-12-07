@@ -253,6 +253,12 @@ class Settings(Overlay):
         cards = dict(zip(SCENARIO_CARDS, group.buttons()))
         self.watch(lambda: cards[self.state.scenario].setChecked(True) if self.state.scenario in cards else None)
         self.workflow()
+        preferences = self.group("local_preferences")
+        row = QHBoxLayout()
+        row.addWidget(button(self.labels("prompt_profiles"), lambda: self.change("manage_profiles")))
+        row.addWidget(button(self.labels("personal_style"), lambda: self.change("manage_style")))
+        row.addStretch()
+        preferences.addLayout(row)
 
     def banner(self, title, description, icon):
         panel = SurfacePanel(self.colors, "banner")

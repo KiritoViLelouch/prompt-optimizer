@@ -5,7 +5,9 @@ import re
 from threading import RLock
 from uuid import uuid4
 
+from intent_guard import IntentIssue, lint_intent
 from model_client import ModelError, admitted
+from prompt_profiles import Profile
 
 
 PROMPT_VERSION = "2.1.1"
@@ -59,6 +61,7 @@ class Settings:
     direction: str = ""
     style: str = ""
     prompt_version: str = PROMPT_VERSION
+    profile: Profile | None = None
 
     def __post_init__(self):
         if self.scenario not in SCENARIOS or self.depth not in DEPTHS:
@@ -69,6 +72,11 @@ def rewrite_input(draft, settings, action="initial", *, previous="", feedback=""
     original = draft
     _, draft = split_depth(draft, settings.depth)
     instruction = [SHARED, SCENARIOS[settings.scenario], DEPTHS[settings.depth]]
+    if settings.profile:
+        instruction.insert(1, "Project instructions chosen by the user. Explicit requirements in the current draft "
+                           "and explicit revision feedback take priority. Apply the project instructions before "
+                           "scenario, rewrite depth, and optional writing style where these conflict.\n"
+                           + settings.profile.instructions)
     if settings.direction:
         instruction.append("Consider this preference where compatible with all explicit requirements: "
                            + settings.direction)
@@ -99,6 +107,7 @@ class Version:
     text: str
     settings: Settings
     action: str
+    intent_issues: tuple[IntentIssue, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -138,11 +147,16 @@ class Iteration:
 
     @property
     def content_categories(self):
+        content = ("original_draft",)
+        if self.action in ("refine", "more_complete"):
+            content += ("selected_version",)
         if self.action == "refine":
-            return ("original_draft", "selected_version", "feedback")
-        if self.action == "more_complete":
-            return ("original_draft", "selected_version")
-        return ("original_draft",)
+            content += ("feedback",)
+        if self.settings.profile:
+            content += ("prompt_profile",)
+        if self.settings.style:
+            content += ("personal_style",)
+        return content
 
 
 @dataclass
@@ -297,7 +311,8 @@ class Session:
                 self.fail(ids, "empty_response")
                 return None
             pending = candidate.pending
-            version = Version(ids.version_id, text, pending.settings, pending.action)
+            version = Version(ids.version_id, text, pending.settings, pending.action,
+                              lint_intent(self.original_draft, text))
             candidate.versions[version.id] = version
             if candidate.selected == pending.base_id:
                 candidate.selected = version.id
@@ -323,7 +338,8 @@ class Session:
             version = candidate.versions.get(candidate.selected)
             if version is None:
                 raise ModelError("no_complete_version")
-            edited = Version(uuid4().hex, text, version.settings, "manual_edit")
+            edited = Version(uuid4().hex, text, version.settings, "manual_edit",
+                             lint_intent(self.original_draft, text))
             candidate.versions[edited.id] = edited
             candidate.selected = edited.id
             return edited
