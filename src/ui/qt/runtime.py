@@ -8,7 +8,7 @@ import sys
 import threading
 from types import SimpleNamespace
 
-from PySide6.QtCore import QObject, QPoint, QSize, Qt, Signal, Slot, QTimer
+from PySide6.QtCore import QObject, QPoint, Qt, Signal, Slot, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QInputDialog, QMessageBox, QVBoxLayout
 
 from model_client import MODELS, ModelError, Operation
@@ -38,7 +38,7 @@ class QtRuntime(QObject):
         self.model_groups = set(PROVIDERS)
         self.provider_results = {}
         self.provider_operations = set()
-        self.user_size = None
+        self.user_width = None
         self.settings_page = "general"
         self.colors = {}
         self.incoming.connect(self.dispatch, Qt.ConnectionType.QueuedConnection)
@@ -199,7 +199,7 @@ class QtRuntime(QObject):
         position_screen = screen_for_native(saved_pos or anchor)
         saved_size = c.load_popover_size()
         dpr = position_screen.devicePixelRatio()
-        self.user_size = QSize(round(saved_size[0]/dpr), round(saved_size[1]/dpr)) if saved_size else None
+        self.user_width = round(saved_size[0] / dpr) if saved_size else None
         picker.copy_requested.connect(self.copy_candidate)
         picker.replace_requested.connect(self.replace_candidate)
         picker.position_reset.connect(self.reset_position)
@@ -449,10 +449,12 @@ class QtRuntime(QObject):
         detail = picker.mode in ("compare", "full")
         adjusted = picker.mode == "adjust"
         nominal = 760 if detail else 394 if adjusted else 372
-        manual = self.user_size if picker.mode == "compact" else None
-        width = min(area.width(), max(340, min(400, manual.width())) if manual else nominal)
-        height = min(area.height() - min(12, area.height() // 10),
-                     manual.height() if manual else picker.content_height(width))
+        if picker.mode == "compact" and self.user_width is not None:
+            nominal = max(340, min(400, self.user_width))
+        width = min(area.width(), nominal)
+        # A remembered width controls text wrapping. Each request needs a fresh height
+        # because its visible candidates and their content may differ from the last one.
+        height = min(area.height() - min(12, area.height() // 10), picker.content_height(width))
         picker.resize(width, height)
         point = picker.pos()
         if reposition:
@@ -472,7 +474,7 @@ class QtRuntime(QObject):
 
     def reset_size(self):
         self.core.set_popover_size(None)
-        self.user_size = None
+        self.user_width = None
         self.fit_picker()
         self.show_toast(self.core.tr("size_reset"))
 
@@ -506,7 +508,7 @@ class QtRuntime(QObject):
         left = p.x() + (p.width()-w if "w" in edge else 0)
         top = p.y() + (p.height()-h if "n" in edge else 0)
         if p.mode == "compact":
-            self.user_size = QSize(w, h)
+            self.user_width = w
         p.resize(w, h)
         p.move(clamp(QPoint(left, top), p.size(), area))
 

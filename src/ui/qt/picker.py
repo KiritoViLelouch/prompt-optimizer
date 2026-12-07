@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from PySide6.QtCore import QPoint, QPointF, QRectF, QSignalBlocker, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter, QRadialGradient
 from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
@@ -444,6 +444,7 @@ class Picker(Overlay):
         self.header_card = None
         layout.addWidget(self.head)
         self.scroller = ScrollPanel()
+        self.scroller.body.installEventFilter(self)
         self.scroller.content.setSpacing(6)
         layout.addWidget(self.scroller, 1)
         stack = self.scroller.content
@@ -754,6 +755,12 @@ class Picker(Overlay):
         header = max(self.head.minimumHeight(), self.head.sizeHint().height(), self.head.heightForWidth(inner))
         extra = 0 if self.header_card is not None else 3
         return max(self.minimumHeight(), margins.top() + header + self.layout().spacing() + measured + margins.bottom() + extra)
+
+    def eventFilter(self, widget, event):
+        if widget is self.scroller.body and event.type() == QEvent.Type.LayoutRequest:
+            # Child text size hints can propagate after the first queued fit.
+            self.content_changed.emit()
+        return super().eventFilter(widget, event)
 
     def closeEvent(self, event):
         super().closeEvent(event)

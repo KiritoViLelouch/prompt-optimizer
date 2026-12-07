@@ -226,6 +226,38 @@ class QtTests(unittest.TestCase):
         r.reset_position()
         self.assertIsNone(c.load_popover_pos())
 
+    def test_picker_keeps_width_and_fits_each_request_with_a_saved_size(self):
+        c, r = self.core, self.runtime
+        dpr = self.qt.primaryScreen().devicePixelRatio()
+        stored = (round(349 * dpr), round(300 * dpr))
+        c.set_popover_size(stored)
+        text = "Review the fictional release notes."
+
+        def open_candidates(count):
+            c.set_candidate_count(count)
+            r.open_picker("An example draft", (40, 40), object())
+            picker = r.picker
+            for index in range(count):
+                picker.update_candidate(index, text, "success")
+            QTest.qWait(30)
+            self.assertEqual(picker.width(), 349)
+            self.assertEqual(picker.scroller.verticalScrollBar().maximum(), 0)
+            return picker
+
+        short = open_candidates(1)
+        short_height = short.height()
+        self.assertLess(short_height, 300)
+        short.update_candidate(0, "\n".join([text] * 12), "success")
+        QTest.qWait(30)
+        self.assertGreater(short.height(), short_height)
+        short.update_candidate(0, text, "success")
+        QTest.qWait(30)
+        self.assertEqual(short.height(), short_height)
+
+        self.assertGreater(open_candidates(3).height(), short_height)
+        self.assertEqual(open_candidates(1).height(), short_height)
+        self.assertEqual(c.load_popover_size(), stored)
+
     def test_settings_actions_and_config_survive_language_switch(self):
         r, c = self.runtime, self.core
         c._cfg["legacy_extra"] = ["keep"]
