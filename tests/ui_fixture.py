@@ -12,6 +12,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 
+SAMPLE = {
+    "en": ("Review the release notes before publishing. Flag any unclear changes.",
+           "Review the release notes and identify unclear changes before publication.",
+           "Group changes by impact and explain why each change matters to readers. "),
+    "zh-CN": ("发布前审阅这份更新说明，标出表述含糊的变更。",
+              "审阅更新说明，标出可能引起误解的变更，并在发布前修订。",
+              "按影响范围归类变更，说明每项变更对读者的意义，并建议可以直接采用的改写。"),
+}
+
+
 class UIFixture:
     def __init__(self, source=None):
         self.profile = TemporaryDirectory()

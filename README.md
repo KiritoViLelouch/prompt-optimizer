@@ -54,18 +54,19 @@ Choose your interface language and light or dark theme from **Settings → Appea
 
 ## Quick Start
 
-Use an interactive Windows desktop, Git, and Python **3.10+** with Tk. The documented Windows targets are 10 and 11. You need access to this private GitHub repository and an OpenCode Go account with an API key and access to a supported model. A single provider is enough for the default setup.
+Use an interactive Windows desktop, Git, and Python **3.10+**. The desktop UI uses PySide6 with Qt Widgets. The documented Windows targets are 10 and 11. You need access to this private GitHub repository and an OpenCode Go account with an API key and access to a supported model. A single provider is enough for the default setup.
 
-**1. Clone the source and check Python.** Authenticate Git for this private repository using Git Credential Manager or your existing GitHub credentials.
+**1. Clone the source and install the desktop UI.** Authenticate Git for this private repository using Git Credential Manager or your existing GitHub credentials.
 
 ```powershell
 git clone https://github.com/KiritoViLelouch/prompt-optimizer.git
 Set-Location prompt-optimizer
 python --version
-python -m tkinter
+python -m pip install -r requirements-qt.txt
+python -c "from PySide6.QtCore import qVersion; print(qVersion())"
 ```
 
-Close the Tk test window before continuing.
+The version check should print `6.8.3`. The [migration notes](docs/QT-MIGRATION.md) cover Windows verification and the Tk rollback.
 
 **2. Initialize local files.** This skips an existing configuration.
 
@@ -108,7 +109,7 @@ flowchart TD
     B --> C["Background workers<br/>One job per configured slot"]
     C --> D["Cache check<br/>Model and detail per slot"]
     D -->|"Miss"| E["Provider endpoint<br/>Stream the rewrite"]
-    D -->|"Hit"| F["Tk candidate picker"]
+    D -->|"Hit"| F["Candidate picker"]
     E --> F
     F --> G["Copy or paste into active field"]
 ```

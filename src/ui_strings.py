@@ -27,6 +27,7 @@ STRINGS = {
     "candidate": ("Candidate {number}", "候选 {number}"),
     "keyboard": ("{keys}  Replace   ·   Esc  Close", "{keys}  替换   ·   Esc  关闭"),
     "close_key": ("Esc  Close", "Esc  关闭"),
+    "close": ("Close", "关闭"),
     "loading": ("Generating…", "生成中…"),
     "streaming": ("Streaming…", "正在输出…"),
     "success": ("Ready", "已完成"),

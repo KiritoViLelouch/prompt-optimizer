@@ -1,0 +1,2 @@
+# Qt Core/Gui/Widgets/Svg. Shiboken is pulled in at the same version.
+PySide6-Essentials==6.8.3

@@ -26,16 +26,24 @@ import queue
 import sys
 import threading
 import time
-import tkinter as tk
 import urllib.request
 import urllib.error
 from datetime import datetime
 
-from ui_design import (
-    CAPSULE_SIZE, SPACE, Capsule, ScrollPane, button, card, flow_buttons, heading,
-    palette, px, section, status_style, toolbar_rule, ui_scale,
-)
+from ui_tokens import CAPSULE_SIZE, SPACE, palette
 from ui_strings import ANGLE_KEYS, DETAIL_KEYS, resolve_language, translate
+
+
+def _load_tk():
+    """Import the rollback presentation only when it is selected."""
+    global tk, Capsule, ScrollPane, button, card, flow_buttons, heading
+    global px, section, status_style, toolbar_rule, ui_scale
+    import tkinter as tk
+    from ui_design import (
+        Capsule, ScrollPane, button, card, flow_buttons, heading, px,
+        section, status_style, toolbar_rule, ui_scale,
+    )
+
 
 # UI Automation is optional: without it the in-box chip cannot track the caret.
 try:
@@ -962,8 +970,15 @@ _ui_ready = threading.Event()
 _picker_state = {"win": None, "anchor": None, "cards": []}
 
 
+_ui_sink = None
+
+
 def _ui_post(item: tuple) -> None:
-    _ui_queue.put(item)
+    sink = _ui_sink
+    if sink is None:
+        _ui_queue.put(item)
+    else:
+        sink(item)
 
 
 def _palette(level: str):
@@ -1395,6 +1410,51 @@ def _preference(updates):
     return ok
 
 
+def diversify_slots():
+    """Spread duplicated answers across models and detail levels.
+
+    Models are made distinct first; the detail level then alternates 简要 / 详细 so
+    six answers differ in length as well as in model, instead of six takes of the
+    same size. Slots left on "follow global" are pinned, otherwise a later change to
+    the global setting would collapse them back together.
+    """
+    n = active_slots()
+    pool = [c["name"] for c in CURATED_MODELS]
+    resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
+    counts = {}
+    for key in resolved:
+        counts[key] = counts.get(key, 0) + 1
+    duplicated = {k for k, c in counts.items() if c > 1}
+
+    levels = ["简要", "详细"]
+    used = []
+    changed_m = 0
+    changed_v = 0
+    for i in range(n):
+        cur_model = slot_model(i)
+        if resolved[i] in duplicated and not slot_models()[i]:
+            # Pin to the effective model so it stops tracking the global setting.
+            set_slot_model(i, cur_model)
+        if cur_model in used:
+            for cand in pool:
+                if cand not in used:
+                    set_slot_model(i, cand)
+                    cur_model = cand
+                    changed_m += 1
+                    break
+        used.append(cur_model)
+
+        # Alternate the length so the answers are not all the same size. Write it
+        # explicitly even when it matches the global setting: a slot left on "follow
+        # global" would lose the rhythm the moment the global level changed.
+        want = levels[i % len(levels)]
+        if slot_verbosity_levels()[i] != want:
+            set_slot_verbosity(i, want)
+            changed_v += 1
+
+    show_toast(tr("diversified", models=changed_m, details=changed_v), "ok")
+
+
 def _render_settings(root) -> None:
     """One settings window. The three pages preserve the existing config operations."""
     if _settings["win"] is not None:
@@ -1470,49 +1530,8 @@ def _render_settings(root) -> None:
         _preference({key: value})
         rebuild()
 
-    def diversify_slots():
-        """Spread duplicated answers across models and detail levels.
-
-        Models are made distinct first; the detail level then alternates 简要 / 详细 so
-        six answers differ in length as well as in model, instead of six takes of the
-        same size. Slots left on "follow global" are pinned, otherwise a later change to
-        the global setting would collapse them back together.
-        """
-        n = active_slots()
-        pool = [c["name"] for c in CURATED_MODELS]
-        resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
-        counts = {}
-        for key in resolved:
-            counts[key] = counts.get(key, 0) + 1
-        duplicated = {k for k, c in counts.items() if c > 1}
-
-        levels = ["简要", "详细"]
-        used = []
-        changed_m = 0
-        changed_v = 0
-        for i in range(n):
-            cur_model = slot_model(i)
-            if resolved[i] in duplicated and not slot_models()[i]:
-                # Pin to the effective model so it stops tracking the global setting.
-                set_slot_model(i, cur_model)
-            if cur_model in used:
-                for cand in pool:
-                    if cand not in used:
-                        set_slot_model(i, cand)
-                        cur_model = cand
-                        changed_m += 1
-                        break
-            used.append(cur_model)
-
-            # Alternate the length so the answers are not all the same size. Write it
-            # explicitly even when it matches the global setting: a slot left on "follow
-            # global" would lose the rhythm the moment the global level changed.
-            want = levels[i % len(levels)]
-            if slot_verbosity_levels()[i] != want:
-                set_slot_verbosity(i, want)
-                changed_v += 1
-
-        show_toast(tr("diversified", models=changed_m, details=changed_v), "ok")
+    def diversify_and_rebuild():
+        diversify_slots()
         rebuild()
 
     if _settings["page"] == "generation":
@@ -1622,7 +1641,7 @@ def _render_settings(root) -> None:
             slots = "/".join(str(i+1) for i, pair in enumerate(resolved) if pair == (model, level))
             note(summary, tr("duplicates", slots=slots, model=model, detail=_detail(level)), fg=UI["warning"])
         if duplicates:
-            button(summary, UI, tr("diversify"), diversify_slots, compact=True).pack(anchor="w")
+            button(summary, UI, tr("diversify"), diversify_and_rebuild, compact=True).pack(anchor="w")
 
         bench = section(pane.body, UI, tr("benchmark"))
         note(bench, tr("benchmark_note"))
@@ -1692,12 +1711,18 @@ def _render_settings(root) -> None:
     win.lift()
 
 
-def apply_appearance(key, value, rebuild):
+def set_appearance(key, value):
     global UI_LANGUAGE
     if not _preference({key: value}):
-        return
+        return False
     UI_LANGUAGE = resolve_language(_cfg.get("language"))
     UI.update(palette(_cfg.get("theme"), UI_LANGUAGE))
+    return True
+
+
+def apply_appearance(key, value, rebuild):
+    if not set_appearance(key, value):
+        return
     # Keep any in-flight picker and its model text. Desktop preferences change in
     # Settings immediately and on the next picker or prediction window.
     capsule = _chip.get("canvas")
@@ -1832,7 +1857,7 @@ def _render_prediction(text: str) -> None:
     win.lift()
 
 
-def _set_capsule_enabled(value):
+def _set_capsule_enabled(value, *, hide=None):
     global CHIP_ENABLED
     if not _preference({"chip_enabled": value}):
         return
@@ -1840,7 +1865,7 @@ def _set_capsule_enabled(value):
     if CHIP_ENABLED:
         _start_chip_watcher()
     else:
-        _chip_hide()
+        (hide or _chip_hide)()
 
 
 def _set_capsule_hover(value):
@@ -1850,6 +1875,16 @@ def _set_capsule_hover(value):
 
 
 def _on_chip_track(root, found) -> None:
+    def cool(cooling):
+        canvas = _chip.get("canvas")
+        if canvas and canvas.cooldown != cooling:
+            canvas.cooldown = cooling
+            canvas.paint()
+    _track_capsule(found, ensure=lambda: _render_chip(root), show=_chip_show, hide=_chip_hide,
+                   cool=cool, picker_open=lambda: _picker_state.get("win") is not None)
+
+
+def _track_capsule(found, *, ensure, show, hide, cool, picker_open) -> None:
     """Hover-intent gate. Four conditions must all hold before the pill appears.
 
     Diagnosed from the run log: 40 rapid re-shows at 1-4s intervals, each at a new
@@ -1865,39 +1900,35 @@ def _on_chip_track(root, found) -> None:
       4. Target validity — an editable field must be focused, not excluded, no popover.
     """
     if not CHIP_ENABLED:
-        _chip_hide()
+        hide()
         return
     if _chip.get("win") is None:
-        _render_chip(root)
+        ensure()
     if not found:
-        _chip_hide()
+        hide()
         _chip["in_field"] = False
         return
     rect, hwnd = found
-    if _picker_state.get("win") is not None:
-        _chip_hide()
+    if picker_open():
+        hide()
         return
     proc = _proc_name_of(hwnd)
     if _is_excluded(proc):
-        _chip_hide()
+        hide()
         _chip["excluded"] = proc
         return
     _chip["excluded"] = None
     _chip["hwnd"] = hwnd
 
     if not CHIP_HOVER_ONLY:
-        _chip_show(rect)
+        show(rect)
         return
 
     now = time.time()
-    canvas = _chip.get("canvas")
-    cooling = now < _chip["cooldown_until"]
-    if canvas and canvas.cooldown != cooling:
-        canvas.cooldown = cooling
-        canvas.paint()
+    cool(now < _chip["cooldown_until"])
     pos = _cursor_pos()
     if not pos:
-        _chip_hide()
+        hide()
         return
     x, y = pos
     inside_field = _point_in_rect(x, y, rect, pad=4)
@@ -1915,7 +1946,7 @@ def _on_chip_track(root, found) -> None:
         if now < _chip["leave_at"]:
             return
         _chip["cooldown_until"] = now + CHIP_REARM_SEC
-        _chip_hide()
+        hide()
         _chip["in_field"] = False
         _chip["dwell_since"] = None
         _chip["dwell_origin"] = None
@@ -1955,7 +1986,7 @@ def _on_chip_track(root, found) -> None:
         return
     if now - _chip["dwell_since"] < CHIP_DWELL_SEC:
         return
-    _chip_show(rect)
+    show(rect)
 
 
 def _point_in_rect(x, y, rect, pad: int = 0) -> bool:
@@ -2400,17 +2431,19 @@ def _apply_round_region(win, w: int, h: int) -> None:
         log(f"round region failed: {e}")
 
 
+def protect_native_window(hwnd):
+    """Apply the same non-activation policy to either frontend's HWND."""
+    GWL_EXSTYLE = -20
+    WS_EX_NOACTIVATE = 0x08000000
+    WS_EX_TOOLWINDOW = 0x00000080
+    cur = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+    user32.SetWindowLongW(hwnd, GWL_EXSTYLE, cur | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
+
+
 def _make_noactivate(win) -> None:
-    """Set WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW so clicking the chip keeps editor focus."""
     try:
         win.update_idletasks()
-        hwnd = int(win.wm_frame(), 16)
-        GWL_EXSTYLE = -20
-        WS_EX_NOACTIVATE = 0x08000000
-        WS_EX_TOOLWINDOW = 0x00000080
-        cur = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
-        user32.SetWindowLongW(hwnd, GWL_EXSTYLE,
-                              cur | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
+        protect_native_window(int(win.wm_frame(), 16))
     except Exception as e:
         log(f"noactivate failed: {e}")
 
@@ -2533,17 +2566,20 @@ def _chip_dictate() -> None:
     show_toast(tr("voice_unavailable"), "info")
 
 
-def _chip_rewrite() -> None:
-    """Select the focused field, then let the existing worker optimize it."""
+def _begin_capsule_rewrite(hide, defer) -> None:
+    """Select the focused editor and let the existing worker run."""
     if _chip.get("hiding") or _chip["busy"]:
         return
     try:
-        _chip_hide()
+        hide()
         tap_ctrl(0x41)  # Ctrl+A
-        # Let the editor handle Select All without blocking the Tk event loop.
-        _chip["win"].after(150, lambda: threading.Thread(target=process_selection, daemon=True).start())
+        defer(150, lambda: threading.Thread(target=process_selection, daemon=True).start())
     except Exception as e:
         log(f"chip rewrite error: {e}")
+
+
+def _chip_rewrite() -> None:
+    _begin_capsule_rewrite(_chip_hide, _chip["win"].after)
 
 
 # ---------------- mouse side-button hook ----------------
@@ -3282,25 +3318,22 @@ def _restore_focus(prev_fg) -> None:
         log(f"focus restore failed: {e}")
 
 
-def main() -> int:
+def _register_input():
     # Hidden message-only window is enough for RegisterHotKey(NULL).
     if not user32.RegisterHotKey(None, HOTKEY_ID, MODS, VK_P):
         err = ctypes.get_last_error()
         log(f"RegisterHotKey failed: {err}")
-        return 1
+        return False
     # Secondary hotkey for the settings panel; harmless if another app owns it.
     if not user32.RegisterHotKey(None, HOTKEY_ID_SETTINGS, MODS, VK_O):
         log(f"settings hotkey unavailable (err {ctypes.get_last_error()})")
     # On-demand prediction. Only spends tokens when pressed and the toggle is on.
     if not user32.RegisterHotKey(None, HOTKEY_ID_PREDICT, MODS, VK_I):
         log(f"prediction hotkey unavailable (err {ctypes.get_last_error()})")
-    # Remember the user's window BEFORE Tk exists, so focus can be handed back.
-    prev_fg = user32.GetForegroundWindow()
-    mouse_on = start_mouse_hook()
-    threading.Thread(target=_ui_loop, daemon=True).start()
-    _ui_ready.wait(timeout=5)
-    # Creating the Tk root activates this process. Give the foreground back so the
-    # user's editor keeps the caret; without this the chip can never detect a field.
+    return True
+
+
+def _start_services(prev_fg, mouse_on):
     threading.Thread(target=_restore_focus, args=(prev_fg,), daemon=True).start()
     threading.Thread(target=_warmup, daemon=True).start()
     if CHIP_ENABLED:
@@ -3315,6 +3348,8 @@ def main() -> int:
     if SHOW_ON_START:
         show_toast(tr("startup"), "ok")
 
+
+def _pump_input():
     msg = wintypes.MSG()
     while True:
         ret = user32.GetMessageW(ctypes.byref(msg), None, 0, 0)
@@ -3329,12 +3364,46 @@ def main() -> int:
         user32.TranslateMessage(ctypes.byref(msg))
         user32.DispatchMessageW(ctypes.byref(msg))
 
+
+def _release_input():
     stop_mouse_hook()
     user32.UnregisterHotKey(None, HOTKEY_ID)
     user32.UnregisterHotKey(None, HOTKEY_ID_SETTINGS)
     user32.UnregisterHotKey(None, HOTKEY_ID_PREDICT)
     log("stopped")
+
+
+def _tk_main() -> int:
+    _load_tk()
+    if not _register_input():
+        return 1
+    prev_fg = user32.GetForegroundWindow()
+    try:
+        mouse_on = start_mouse_hook()
+        threading.Thread(target=_ui_loop, daemon=True).start()
+        _ui_ready.wait(timeout=5)
+        _start_services(prev_fg, mouse_on)
+        _pump_input()
+    finally:
+        _release_input()
     return 0
+
+
+def main() -> int:
+    preferred = os.environ.get("PROMPT_OPT_UI", "auto").lower()
+    if preferred != "tk":
+        try:
+            from ui.qt.runtime import run
+        except ImportError as exc:
+            log(f"Qt unavailable: {exc}")
+            if preferred == "qt":
+                if sys.stderr is not None:
+                    print("Install requirements-qt.txt or set PROMPT_OPT_UI=tk.", file=sys.stderr)
+                return 1
+        else:
+            return run(sys.modules[__name__])
+    return _tk_main()
+
 
 if __name__ == "__main__":
     sys.exit(main())

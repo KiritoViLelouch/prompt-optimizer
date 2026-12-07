@@ -107,6 +107,7 @@ class TkTests(unittest.TestCase):
         self.fixture = UIFixture()
         self.addCleanup(self.fixture.close)
         self.app = self.fixture.app
+        self.app._load_tk()
         self.root = tk.Tk()
         self.root.withdraw()
         self.app._ui_root = self.root

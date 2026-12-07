@@ -54,18 +54,19 @@ Prompt Optimizer 是为经常给 AI 助手写提示词的人设计的 Windows �
 
 ## 快速上手
 
-准备可交互的 Windows 桌面、Git，以及带 Tk 的 Python **3.10+**。文档目标系统为 Windows 10 和 11。你需要此 GitHub 私库的访问权限，以及一个能访问所选模型的 OpenCode Go 账号和 API 密钥。默认配置只需一个提供商。
+准备可交互的 Windows 桌面、Git，以及 Python **3.10+**。桌面界面使用 PySide6 和 Qt Widgets。文档目标系统为 Windows 10 和 11。你需要此 GitHub 私库的访问权限，以及一个能访问所选模型的 OpenCode Go 账号和 API 密钥。默认配置只需一个提供商。
 
-**1. 克隆源码并检查 Python。** 使用 Git Credential Manager 或现有 GitHub 凭据，让 Git 可以访问这个私库。
+**1. 克隆源码并安装桌面界面。** 使用 Git Credential Manager 或现有 GitHub 凭据，让 Git 可以访问这个私库。
 
 ```powershell
 git clone https://github.com/KiritoViLelouch/prompt-optimizer.git
 Set-Location prompt-optimizer
 python --version
-python -m tkinter
+python -m pip install -r requirements-qt.txt
+python -c "from PySide6.QtCore import qVersion; print(qVersion())"
 ```
 
-关闭 Tk 测试窗口后继续。
+版本检查应输出 `6.8.3`。Windows 验收步骤和 Tk 回退方法见[迁移记录](docs/QT-MIGRATION.md)。
 
 **2. 初始化本地文件。** 已有配置会原样保留。
 
@@ -108,7 +109,7 @@ flowchart TD
     B --> C["后台线程<br/>按已配置的槽位并行工作"]
     C --> D["查询缓存<br/>逐槽位使用模型及详略"]
     D -->|"未命中"| E["提供商端点<br/>流式返回改写"]
-    D -->|"命中"| F["Tk 候选浮窗"]
+    D -->|"命中"| F["候选浮窗"]
     E --> F
     F --> G["复制或粘贴到当前输入框"]
 ```
