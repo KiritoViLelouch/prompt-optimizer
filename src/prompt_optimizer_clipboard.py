@@ -190,8 +190,32 @@ def set_candidate_count(n: int) -> bool:
     return ok
 
 
+def same_model_mode() -> bool:
+    """True when the fixed "two answers, one model, one terse one detailed" mode is on."""
+    return bool(_cfg.get("same_model_mode", False))
+
+
+def set_same_model_mode(on: bool) -> bool:
+    """Turn the fixed two-answer mode on or off.
+
+    Turning it on pins the trigger to two answers; the model stays whatever the picker
+    gives 回答 1, and the pair is always one 简要 plus one 详细.
+    """
+    on = bool(on)
+    if on:
+        global CANDIDATES
+        CANDIDATES = 2
+        ok = save_config({"same_model_mode": True, "candidates": 2})
+    else:
+        ok = save_config({"same_model_mode": False})
+    log(f"same_model_mode -> {on} (persisted={ok})")
+    return ok
+
+
 def active_slots() -> int:
-    """How many answers this trigger produces."""
+    """How many answers this trigger produces. The fixed mode always yields two."""
+    if same_model_mode():
+        return 2
     return max(1, min(SLOT_COUNT, CANDIDATES))
 
 
@@ -206,6 +230,10 @@ def slot_models() -> list:
 
 def slot_model(i: int) -> str:
     """Effective model for slot i (falls back to the global model)."""
+    # The fixed mode requires both answers on one model, so the second mirrors the first
+    # instead of adding another model picker the user would have to keep in sync.
+    if i > 0 and same_model_mode():
+        i = 0
     names = slot_models()
     if 0 <= i < len(names) and names[i]:
         return names[i]
@@ -1491,8 +1519,11 @@ def _render_settings(root) -> None:
                 groups[-1][2] = i + 1
             else:
                 groups.append([key, i + 1, i + 1])
-        lines = [f"全局：{get_model()} · {get_verbosity()}",
-                 f"每次生成 {n} 个回答"]
+        lines = [f"全局：{get_model()} · {get_verbosity()}"]
+        if same_model_mode():
+            lines.append("同模型简略 · 固定 2 个回答")
+        else:
+            lines.append(f"每次生成 {n} 个回答")
         for (mname, vname), lo, hi in groups:
             span = f"回答{lo}" if lo == hi else f"回答{lo}–{hi}"
             lines.append(f"{span}：{mname} · {vname}")
@@ -1531,26 +1562,58 @@ def _render_settings(root) -> None:
 
     # ---- how many answers one trigger produces (1..6, default 3)
     cnt = tk.Frame(outer, bg=UI["surface"])
-    cnt.pack(fill="x", padx=16, pady=(0, 8))
+    cnt.pack(fill="x", padx=16, pady=(0, 6))
     tk.Label(cnt, text="回答数量", bg=UI["surface"], fg=UI["text"],
              font=(UI["font"], 10, "bold")).pack(side="left")
 
     count_btns = {}
+    locked = same_model_mode()
 
     def pick_count(n):
+        if locked:
+            show_toast("「同模型简略」模式固定 2 个回答，先关掉它才能改数量", "warn")
+            return
         set_candidate_count(n)
         # The panel is built from the count, so rebuild it to show the new rows.
         _close_settings()
         _open_settings()
 
     for n in range(1, SLOT_COUNT + 1):
-        b = tk.Label(cnt, text=str(n), cursor="hand2",
-                     bg=UI["accent"] if n == active_slots() else UI["surface2"],
-                     fg="#ffffff" if n == active_slots() else UI["text"],
+        active = (n == active_slots())
+        dead = locked and n != 2
+        b = tk.Label(cnt, text=str(n), cursor="arrow" if dead else "hand2",
+                     bg=UI["accent"] if active else UI["surface2"],
+                     fg="#ffffff" if active else (UI["muted"] if dead else UI["text"]),
                      font=(UI["font"], 8), padx=9, pady=3)
         b.pack(side="left", padx=(4, 0))
         b.bind("<Button-1>", lambda e, k=n: pick_count(k))
         count_btns[n] = b
+
+    # ---- fixed mode: two answers, one model, one terse and one detailed
+    smm = tk.Frame(outer, bg=UI["surface"])
+    smm.pack(fill="x", padx=16, pady=(0, 8))
+    smm_left = tk.Frame(smm, bg=UI["surface"])
+    smm_left.pack(side="left", anchor="w")
+    tk.Label(smm_left, text="同模型简略", bg=UI["surface"], fg=UI["text"],
+             font=(UI["font"], 10, "bold"), anchor="w").pack(anchor="w")
+    tk.Label(smm_left,
+             text=("已锁定 2 路 · 同一模型 · 一简要一详细" if locked
+                   else "开启后锁定 2 路同模型，只调整简要/详细给谁"),
+             bg=UI["surface"], fg=UI["muted"], font=(UI["font"], 8),
+             anchor="w", justify="left", wraplength=SETTINGS_W - 130).pack(anchor="w")
+
+    smm_pill = tk.Label(smm, text="开" if locked else "关", cursor="hand2",
+                        bg=UI["accent"] if locked else UI["surface2"],
+                        fg="#ffffff" if locked else UI["text"],
+                        font=(UI["font"], 8), padx=10, pady=3)
+    smm_pill.pack(side="right", pady=2)
+
+    def toggle_smm(_ev=None):
+        set_same_model_mode(not same_model_mode())
+        _close_settings()
+        _open_settings()
+
+    smm_pill.bind("<Button-1>", toggle_smm)
 
     # ---- target selector: which binding does a model click apply to?
     tgt = tk.Frame(outer, bg=UI["surface"])
@@ -3231,11 +3294,22 @@ def slot_verbosity_levels() -> list:
 
 
 def slot_verbosity(i: int) -> str:
-    """Effective verbosity for slot i."""
+    """Effective verbosity for slot i.
+
+    Two answers on the same model would otherwise come back at the same length, paying
+    twice for near-identical text. In that case the pair is split into one terse and one
+    detailed answer; the split only overrides when the two sides are set the same, so an
+    allocation the user chose explicitly is kept.
+    """
     levels = slot_verbosity_levels()
-    if 0 <= i < len(levels) and levels[i] in VERBOSITY_RULES:
-        return levels[i]
-    return get_verbosity()
+    eff = levels[i] if 0 <= i < len(levels) and levels[i] in VERBOSITY_RULES else get_verbosity()
+
+    if i < 2 and active_slots() == 2 and slot_model(0) == slot_model(1):
+        v0 = levels[0] if levels[0] in VERBOSITY_RULES else get_verbosity()
+        v1 = levels[1] if levels[1] in VERBOSITY_RULES else get_verbosity()
+        if v0 == v1:
+            return "简要" if i == 0 else "详细"
+    return eff
 
 
 def set_slot_verbosity(i: int, level: str) -> bool:
@@ -3244,6 +3318,11 @@ def set_slot_verbosity(i: int, level: str) -> bool:
     if not (0 <= i < SLOT_COUNT) or (level and level not in VERBOSITY_RULES):
         return False
     levels[i] = level or ""
+    # In a two-answer / one-model pair the split has to stay one terse and one detailed,
+    # so picking a side flips the other instead of leaving both the same. Only the
+    # allocation changes; the user is choosing which answer is short.
+    if level and i < 2 and active_slots() == 2 and slot_model(0) == slot_model(1):
+        levels[1 - i] = "详细" if level == "简要" else "简要"
     ok = save_config({"slot_verbosity": levels})
     log(f"slot {i + 1} verbosity -> {levels[i] or '(global)'} (persisted={ok})")
     return ok
