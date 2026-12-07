@@ -2,8 +2,8 @@
 
 from functools import partial
 
-from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QAction, QActionGroup, QColor, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSignalBlocker, Qt, Signal
+from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter, QRadialGradient
 from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
 from ui_tokens import BRAND
@@ -11,6 +11,8 @@ from ui_tokens import BRAND
 from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button, button_icon, label, rounded, section
 from .design import PROVIDERS, model_name, scenario_labels
 from .icons import paint_icon
+from . import overlay_skin
+from .overlay_material import button_surface, paint_surface
 
 
 STATUS = {
@@ -56,6 +58,7 @@ PICKER_GLASS_QSS = """
 
 class CandidateCard:
     def __init__(self, picker, index, model, depth):
+        self.picker = picker
         self.labels, self.colors = picker.labels, picker.colors
         self.text, self.depth = "", depth
         self.complete, self.busy = False, True
@@ -69,10 +72,12 @@ class CandidateCard:
         headline = QHBoxLayout()
         headline.setSpacing(6)
         self.rewrite_title = label(self.labels("quick_result"), title=True, word_wrap=False)
-        self.model_label = QPushButton()
+        self.model_label = overlay_skin.GlassButton(picker, "model")
         self.model_label.setProperty("role", "overlay_model")
         self.model_label.setCursor(Qt.CursorShape.PointingHandCursor)
         self.model_menu = QMenu(self.model_label)
+        self.result_info = self.model_menu.addAction("")
+        self.result_info.setEnabled(False)
         self.model_label.clicked.connect(
             lambda: self.model_menu.popup(self.model_label.mapToGlobal(self.model_label.rect().bottomLeft()))
         )
@@ -111,7 +116,7 @@ class CandidateCard:
         self.headline = QWidget()
         self.headline.setLayout(headline)
         layout.addWidget(self.headline)
-        self.content = TextBlock("", self.colors, points=10)
+        self.content = overlay_skin.OverlayResult(self.colors)
         self.content_holder = QWidget()
         self.content_holder.setSizePolicy(self.content.sizePolicy())
         content_layout = QVBoxLayout(self.content_holder)
@@ -125,7 +130,9 @@ class CandidateCard:
         self.deep = button(self.labels("open_iteration"), partial(picker.open_complete, index))
         self.copy = button(self.labels("copy"), partial(picker.copy_requested.emit, index))
         self.edit = button(self.labels("edit"), partial(picker.edit_requested.emit, index))
-        self.replace = button(self.labels("replace"), partial(picker.replace_requested.emit, index), primary=True)
+        self.replace = overlay_skin.GlassButton(picker, "primary", self.labels("replace"), "overlay_replace",
+                                                partial(picker.replace_requested.emit, index))
+        self.replace.setProperty("role", "primary")
         self.replace.setFixedSize(75, 29)
         self.replace.setObjectName("overlay_replace")
         button_icon(self.replace, "replace", self.colors["on_action"])
@@ -146,8 +153,11 @@ class CandidateCard:
         footer.setContentsMargins(0, 0, 0, 0)
         footer.setSpacing(9)
         footer.addStretch()
-        self.inline_regenerate = picker.icon("refresh", "regenerate", self.regenerate.click)
-        self.inline_adjust = picker.icon("edit", "adjust", partial(picker.enter_feedback, index))
+        self.inline_regenerate = overlay_skin.GlassButton(picker,"tool",glyph="overlay_refresh",callback=self.regenerate.click)
+        self.inline_adjust = overlay_skin.GlassButton(picker,"tool",glyph="overlay_edit",callback=partial(picker.enter_feedback,index))
+        for control,key in ((self.inline_regenerate,"regenerate"),(self.inline_adjust,"adjust")):
+            control.setAccessibleName(self.labels(key))
+            control.setToolTip(self.labels(key))
         for control in (self.inline_regenerate, self.inline_adjust):
             control.setFixedSize(38, 29)
             control.setProperty("role", "picker_tool")
@@ -167,22 +177,54 @@ class CandidateCard:
         self.menu.addAction(self.labels("compare"), partial(picker.set_mode, "compare", index))
         self.menu.addSeparator()
         self.menu.addAction(picker.pin)
+        self.menu.setTitle(self.labels("more_actions"))
+        self.model_menu.addSeparator()
+        self.model_menu.addMenu(self.menu)
+        self.frame.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.frame.customContextMenuRequested.connect(lambda p: self.menu.popup(self.frame.mapToGlobal(p)))
         self.update("", "loading")
 
     def show_menu(self):
         self.menu.popup(self.more.mapToGlobal(self.more.rect().bottomLeft()))
 
     def refresh_preferences(self):
+        signature = (self.picker.mode, self.model, self.depth, self.requested_model, self.requested_depth, self.complete)
+        if getattr(self, "_badge_preferences", None) == signature:
+            return
+        self._badge_preferences = signature
         detail = self.labels("less_detail" if self.requested_depth == "quick" else "more_detail")
         caption = f"{model_name(self.requested_model)} · {detail}"
-        metrics = self.model_label.fontMetrics()
-        self.model_label.setText(metrics.elidedText(caption, Qt.TextElideMode.ElideRight, 122) + " ⌄")
+        surface = self.picker.mode in ("compact", "adjust")
+        displayed = self.model if self.complete else self.requested_model
+        name = model_name(displayed)
+        family = displayed.partition(":")[2].lower()
+        self.model_label.glyph = ("openai" if family.startswith("gpt-") else "diamond" if family.startswith("gemini")
+                                  else "deepseek" if family.startswith("deepseek") else "cube")
+        compact = self.picker.mode == "compact"
+        if surface:
+            self.model_label.setFont(overlay_skin.face("Microsoft YaHei UI", 9 if compact else 10,
+                                                       spacing=.25 if compact else 0))
+            metrics = self.model_label.fontMetrics()
+            short = metrics.elidedText(name, Qt.TextElideMode.ElideRight, 105)
+            self.model_label.setText(short)
+            self.model_label.setFixedSize(metrics.horizontalAdvance(short) + (34 if compact else 35),
+                                          19 if compact else 20)
+        else:
+            self.model_label.setMinimumSize(0, 0)
+            self.model_label.setMaximumSize(16777215, 16777215)
+            self.model_label.setFont(self.picker.font())
+            metrics = self.model_label.fontMetrics()
+            self.model_label.setText(metrics.elidedText(caption, Qt.TextElideMode.ElideRight, 122) + " ⌄")
         self.model_label.setAccessibleName(self.labels("overlay_model_options"))
         help_text = self.labels("overlay_model_next", choice=caption)
-        if self.complete and (self.requested_model, self.requested_depth) != (self.model, self.depth):
-            help_text += "\n" + self.labels("overlay_model_result", model=model_name(self.model),
-                                            detail=self.labels("less_detail" if self.depth == "quick" else "more_detail"))
+        current = self.labels("overlay_model_result", model=name,
+                              detail=self.labels("less_detail" if self.depth == "quick" else "more_detail"))
+        if self.complete:
+            help_text = current + "\n" + help_text
+        self.result_info.setText(current)
+        self.result_info.setVisible(self.complete)
         self.model_label.setToolTip(help_text)
+        self.model_label.setAccessibleDescription(help_text)
         if self.requested_model in self.model_actions:
             self.model_actions[self.requested_model].setChecked(True)
         self.detail_actions[self.requested_depth].setChecked(True)
@@ -225,6 +267,8 @@ class FeedbackEdit(QPlainTextEdit):
     def __init__(self, labels):
         super().__init__()
         self.labels = labels
+        self.optical_hint = ""
+        self.preediting = False
         self.setProperty("role", "feedback")
         self.setPlaceholderText(labels("feedback_hint"))
         self.setAccessibleName(labels("feedback"))
@@ -243,7 +287,35 @@ class FeedbackEdit(QPlainTextEdit):
 
     def position_counter(self):
         self.counter.adjustSize()
-        self.counter.move(self.width()-self.counter.width()-9, self.height()-self.counter.height()-3)
+        right, bottom = (7, 4) if self.optical_hint else (9, 3)
+        self.counter.move(self.width()-self.counter.width()-right, self.height()-self.counter.height()-bottom)
+
+    def set_hint(self, text, optical):
+        self.optical_hint = text if optical else ""
+        self.setPlaceholderText("" if optical else text)
+        self.setAccessibleDescription(text)
+        self.position_counter()
+
+    def inputMethodEvent(self, event):
+        self.preediting = bool(event.preeditString())
+        super().inputMethodEvent(event)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not self.optical_hint or self.preediting or not self.document().isEmpty():
+            return
+        painter = QPainter(self.viewport())
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+        origin = self.viewport().mapFrom(self,QPoint())
+        painter.translate(origin)
+        glint = QRadialGradient(QPointF(8,6),5)
+        glint.setColorAt(0,QColor(147,164,255,115))
+        glint.setColorAt(1,QColor(99,124,235,0))
+        painter.fillRect(QRectF(6,1,3,10),glint)
+        painter.setFont(overlay_skin.face("Microsoft YaHei UI",10,spacing=.13))
+        painter.setPen(QColor("#bcc3dd"))
+        painter.drawText(QRectF(9,8,self.width()-18,self.height()-12),
+                         Qt.TextFlag.TextWordWrap|Qt.AlignmentFlag.AlignLeft,self.optical_hint)
 
     def update_count(self):
         draft = self.toPlainText()
@@ -265,6 +337,18 @@ class RewriteDepthCombo(QComboBox):
         self.setMinimumWidth(112)
 
     def paintEvent(self, event):
+        if self.colors["background"] == BRAND["midnight"]:
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            button_surface(p,self.rect(),"depth",self.underMouse(),False,self.hasFocus())
+            ink=self.colors["text"]
+            paint_icon(p,"layers",QRectF(10,(self.height()-16)/2,16,16),ink)
+            paint_icon(p,"down",QRectF(self.width()-24,(self.height()-18)/2,18,18),ink)
+            p.setFont(overlay_skin.face("Microsoft YaHei UI",11,500))
+            p.setPen(QColor(ink))
+            p.drawText(self.rect().adjusted(34,0,-23,0),
+                       Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter,self.currentText())
+            return
         super().paintEvent(event)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -324,7 +408,9 @@ class Picker(Overlay):
         self.draft, self.labels, self.scenario = draft, labels, scenario
         self.catalog = tuple(models)
         glass = PICKER_GLASS_QSS if colors["background"] == BRAND["midnight"] else ""
-        self.setStyleSheet(self.styleSheet() + PICKER_BUTTON_SIZING + glass)
+        self.standard_sheet = self.styleSheet() + PICKER_BUTTON_SIZING + glass
+        self.optical_sheet = self.standard_sheet + overlay_skin.CONTROL_LAYOUT
+        self.setStyleSheet(self.optical_sheet)
         self.mode, self.current = initial_mode, 0
         self.editor_values = {}
         self.setWindowTitle("Prompt Optimizer")
@@ -334,16 +420,31 @@ class Picker(Overlay):
         layout.setSpacing(5)
         self.head = Heading(labels("optimize_title"), None, labels, colors, self.close, compact=True, inline=True)
         self.head.layout().setSpacing(6)
+        self.standard_title_font = self.head.title_label.font()
+        self.divider = QWidget()
+        self.divider.setStyleSheet("background: #494d76;")
+        self.divider.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.head.caption_layout.insertWidget(1, self.divider)
         self.head.moved.connect(self.shift)
         self.head.position_reset.connect(self.position_reset.emit)
         self.pin = QAction(labels("pin_position"), self)
         self.pin.setCheckable(True)
         self.pin.triggered.connect(self.position_pinned.emit)
+        self.pin_button = self.icon("overlay_pin", "pin_position", self.pin.trigger)
+        self.pin_button.setCheckable(True)
+        self.pin_button.setObjectName("overlay_pin")
+        self.head.close_button.setObjectName("overlay_close")
+        self.pin.toggled.connect(self.pin_button.setChecked)
+        self.head.layout().insertWidget(self.head.layout().count() - 1, self.pin_button)
+        self.head.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.head.customContextMenuRequested.connect(
+            lambda p: self.cards[self.current].menu.popup(self.head.mapToGlobal(p)))
         self.mode_toggle = self.icon("expand", "expand_overlay", self.toggle_overlay)
         self.head.layout().insertWidget(self.head.layout().count() - 1, self.mode_toggle)
         self.header_card = None
         layout.addWidget(self.head)
         self.scroller = ScrollPanel()
+        self.scroller.body.installEventFilter(self)
         self.scroller.content.setSpacing(6)
         layout.addWidget(self.scroller, 1)
         stack = self.scroller.content
@@ -367,13 +468,16 @@ class Picker(Overlay):
         self.feedback_title = label(labels("feedback"), title=True)
         panel.addWidget(self.feedback_title)
         self.feedback = FeedbackEdit(labels)
+        self.standard_feedback_font = self.feedback.font()
+        self.standard_counter_style = self.feedback.counter.styleSheet()
         self.feedback.textChanged.connect(self.refresh_generation)
         panel.addWidget(self.feedback)
         chips = QHBoxLayout()
+        self.chip_row = chips
         chips.setSpacing(5)
         self.chips = {}
         for key in ("natural", "concise", "detailed", "steps"):
-            chip = button(labels(key), partial(self.suggest, key))
+            chip = overlay_skin.GlassButton(self, "chip", labels(key), callback=partial(self.suggest, key))
             chip.setProperty("role", "chip")
             self.chips[key] = chip
             chips.addWidget(chip)
@@ -409,9 +513,13 @@ class Picker(Overlay):
         self.adjust_depth.currentIndexChanged.connect(self.choose_depth)
         row.addWidget(self.adjust_depth)
         row.addStretch()
-        self.adjust_generate = button(labels("regenerate"), self.submit)
+        self.adjust_generate = overlay_skin.GlassButton(self, "tool", labels("overlay_regenerate"), "overlay_refresh", self.submit)
+        self.adjust_generate.setAccessibleName(labels("regenerate"))
+        self.adjust_generate.setObjectName("overlay_regenerate")
         button_icon(self.adjust_generate, "refresh", self.colors["text"])
-        self.adjust_replace = button(labels("replace"), lambda: self.replace_requested.emit(self.current), primary=True)
+        self.adjust_replace = overlay_skin.GlassButton(self,"primary",labels("replace"),"overlay_replace",
+                                                       lambda: self.replace_requested.emit(self.current))
+        self.adjust_replace.setProperty("role","primary")
         self.adjust_replace.setFixedSize(80, 30)
         self.adjust_replace.setObjectName("overlay_replace_wide")
         button_icon(self.adjust_replace, "replace", self.colors["on_action"])
@@ -503,21 +611,28 @@ class Picker(Overlay):
         self.content_changed.emit()
 
     def update_layout(self):
+        # Streaming changes the document width/height, but it normally does not
+        # reparent any controls. Fit the text without repolishing the whole window.
+        signature = (self.mode, self.current, self.expanded,
+                     tuple((card.status.isHidden(), card.versions > 0) for card in self.cards))
+        if getattr(self, "_layout_signature", None) == signature:
+            self.refresh_generation()
+            return
+        self._layout_signature = signature
         detail = self.mode in ("compare", "full")
         adjust = self.mode == "adjust"
         full = self.mode == "full"
         refining = adjust or full
         focused = self.cards[self.current]
+        sheet = self.standard_sheet if detail else self.optical_sheet
+        if self.styleSheet() != sheet:
+            self.setStyleSheet(sheet)
         single_header = adjust or (self.mode == "compact" and len(self.cards) == 1)
         header_card = focused if single_header else None
         if header_card is not self.header_card:
             if self.header_card:
-                footer = self.header_card.footer.layout()
-                footer.insertWidget(3, self.header_card.more)
                 self.header_card.headline.layout().insertWidget(1, self.header_card.model_label)
             if header_card:
-                head = self.head.layout()
-                head.insertWidget(head.indexOf(self.mode_toggle), header_card.more)
                 caption_layout = self.head.caption_layout
                 caption_layout.insertWidget(caption_layout.count() - 1, header_card.model_label)
             self.header_card = header_card
@@ -525,7 +640,7 @@ class Picker(Overlay):
             self.feedback_frame.parentWidget().layout().removeWidget(self.feedback_frame)
             card_layout = focused.frame.layout()
             card_layout.insertWidget(card_layout.count() - 1, self.feedback_frame)
-        self.mode_toggle.setVisible(not detail)
+        self.mode_toggle.setVisible(not detail and not single_header)
         caption = self.labels("collapse_overlay" if adjust else "expand_overlay")
         self.mode_toggle.icon = "collapse" if adjust else "expand"
         self.mode_toggle.setAccessibleName(caption)
@@ -552,7 +667,7 @@ class Picker(Overlay):
             card.content_holder.layout().setContentsMargins(11 if adjust else 0, 0, 0, 0)
             card.model_label.setVisible(True)
             card.rewrite_title.setVisible(detail)
-            card.headline.setVisible(not single_header or card.status.isVisibleTo(card.frame))
+            card.headline.setVisible(not single_header or not card.status.isHidden())
             for control in card.version_controls:
                 control.setVisible(detail and card.versions > 0)
             card.tools.setVisible(detail)
@@ -561,7 +676,7 @@ class Picker(Overlay):
             card.deep.setVisible(self.mode == "compare")
             card.inline_regenerate.setVisible(self.mode == "compact")
             card.inline_adjust.setVisible(self.mode == "compact")
-            card.more.setVisible(not detail)
+            card.more.setVisible(not detail and not single_header)
             for control in (card.copy, card.edit):
                 control.setVisible(detail)
             card.replace.setVisible(not adjust)
@@ -576,6 +691,11 @@ class Picker(Overlay):
         for control in (self.feedback_title, self.depth_row, self.generate, self.append_note):
             control.setVisible(full)
         self.adjust_footer.setVisible(adjust)
+        overlay_skin.arrange(self, self.mode)
+        if getattr(self, "_badge_mode", None) != self.mode:
+            self._badge_mode = self.mode
+            for card in self.cards:
+                card.refresh_preferences()
         self.sync_depth_controls()
         self.refresh_generation()
 
@@ -591,50 +711,18 @@ class Picker(Overlay):
         self.generation_requested.emit(self.current, self.feedback.toPlainText(),
                                        card.requested_depth, card.requested_model)
 
+    def hit_path(self):
+        mode = getattr(self, "mode", None)
+        if self.colors["background"] == BRAND["midnight"] and mode in ("compact","adjust"):
+            return rounded(self.body_rect(), 28*374/759 if mode=="adjust" else 27*352/748)
+        return super().hit_path()
+
     def paintEvent(self, event):
         if self.colors["background"] != BRAND["midnight"] or self.mode in ("compare", "full"):
             super().paintEvent(event)
             return
-        box = self.body_rect()
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        path = self.hit_path()
-        for spread, alpha in ((8, 9), (5, 15), (2, 24)):
-            painter.fillPath(rounded(box.adjusted(-spread, -spread, spread, spread), 17 + spread),
-                             QColor(12, 10, 39, alpha))
-        fill = QLinearGradient(box.topLeft(), box.bottomRight())
-        fill.setColorAt(0, QColor(18, 22, 47, 250))
-        fill.setColorAt(.54, QColor(19, 22, 48, 244))
-        fill.setColorAt(1, QColor(26, 23, 58, 248))
-        painter.fillPath(path, fill)
-        painter.save()
-        painter.setClipPath(path)
-        title = QLinearGradient(box.topLeft(), box.topRight())
-        title.setColorAt(0, QColor("#202649"))
-        title.setColorAt(.49, QColor("#1a203f"))
-        title.setColorAt(1, QColor("#232044"))
-        painter.fillRect(box.adjusted(0, 0, 0, 35 - box.height()), title)
-        painter.restore()
-        rim = QLinearGradient(box.bottomLeft(), box.topRight())
-        for stop, color in ((0, "#575df2"), (.28, "#53669e"), (.54, "#7776ad"), (.79, "#8d68d7"), (1, "#b36bfd")):
-            rim.setColorAt(stop, QColor(color))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        for width, alpha in ((6, .06), (3, .16), (1, .88)):
-            painter.setOpacity(alpha)
-            painter.setPen(QPen(rim, width))
-            painter.drawPath(path)
-        painter.setOpacity(1)
-        for y, left, middle, right in ((box.top() + .5, "#536f9c", "#dfebff", "#553f86"),
-                                        (box.bottom() - .5, "#5287d6", "#eee5ff", "#b56ff4")):
-            start = QPointF(box.left() + 18, y)
-            end = QPointF(box.right() - 18, y)
-            reflection = QLinearGradient(start, end)
-            for stop, color in ((0, "#00000000"), (.17, left), (.48, middle), (.83, right), (1, "#00000000")):
-                reflection.setColorAt(stop, QColor(color))
-            streak = QPainterPath(start)
-            streak.lineTo(end)
-            painter.setPen(QPen(reflection, .8))
-            painter.drawPath(streak)
+        paint_surface(self, painter)
 
     def resizeEvent(self, event):
         inset = self.margin + 3
@@ -664,8 +752,15 @@ class Picker(Overlay):
         stack = self.scroller.content
         # Size a fresh window without consulting the scrollbar of the previous frame.
         measured = max(stack.minimumSize().height(), stack.totalHeightForWidth(inner))
-        header = max(self.head.sizeHint().height(), self.head.heightForWidth(inner))
-        return max(self.minimumHeight(), margins.top() + header + self.layout().spacing() + measured + margins.bottom() + 3)
+        header = max(self.head.minimumHeight(), self.head.sizeHint().height(), self.head.heightForWidth(inner))
+        extra = 0 if self.header_card is not None else 3
+        return max(self.minimumHeight(), margins.top() + header + self.layout().spacing() + measured + margins.bottom() + extra)
+
+    def eventFilter(self, widget, event):
+        if widget is self.scroller.body and event.type() == QEvent.Type.LayoutRequest:
+            # Child text size hints can propagate after the first queued fit.
+            self.content_changed.emit()
+        return super().eventFilter(widget, event)
 
     def closeEvent(self, event):
         super().closeEvent(event)

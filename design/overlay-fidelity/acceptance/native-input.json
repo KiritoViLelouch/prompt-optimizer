@@ -1,0 +1,7 @@
+{
+  "passive_external_selection": "PASS",
+  "transparent_outer_margin_WM_NCHITTEST": "PASS",
+  "active_feedback_focus_recovery_and_explicit_replace": "PASS",
+  "changed_selection_copy_only": "PASS",
+  "clipboard": "original formats restored"
+}

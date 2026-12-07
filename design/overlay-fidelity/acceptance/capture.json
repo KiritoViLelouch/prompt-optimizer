@@ -1,0 +1,299 @@
+{
+  "environment": {
+    "platform": "windows",
+    "windows": "10.0.26200",
+    "qt": "6.8.3",
+    "pyside": "6.8.3",
+    "screen_count": 1,
+    "screen_logical": [
+      1463,
+      914
+    ],
+    "screen_physical": [
+      2560,
+      1600
+    ],
+    "dpr": 1.75,
+    "logical_dpi": 96.0,
+    "dwm": true,
+    "qt_scale_env": {},
+    "format": "Qt QWidget.grab RGBA; desktop Pillow ImageGrab with layered windows RGB",
+    "color": "numeric sRGB assumption; HDR/ICC transform not determined",
+    "source": {
+      "git": "281f12c54ac67be6096dd362353288091c13d6f1",
+      "src_sha256": "3aad9cedf6adc1871f13ea0e0095fe48073c67fefe8d03b9d13795455616d078"
+    },
+    "window_dpi": 168,
+    "per_monitor_v2": true
+  },
+  "states": {
+    "R0": {
+      "logical": [
+        372,
+        154
+      ],
+      "pixels": [
+        651,
+        270
+      ],
+      "shell": [
+        10.0,
+        10.0,
+        352.0,
+        134.0
+      ],
+      "controls": {
+        "star": [
+          27,
+          19,
+          20,
+          20
+        ],
+        "title": [
+          53,
+          10,
+          28,
+          38
+        ],
+        "model": [
+          104,
+          19,
+          86,
+          19
+        ],
+        "close": [
+          328,
+          16,
+          28,
+          26
+        ],
+        "body": [
+          29,
+          53,
+          316,
+          40
+        ],
+        "header": [
+          16,
+          10,
+          340,
+          38
+        ],
+        "pin": [
+          296,
+          16,
+          26,
+          26
+        ],
+        "divider": [
+          92,
+          22,
+          1,
+          13
+        ],
+        "pencil": [
+          229,
+          104,
+          38,
+          29
+        ],
+        "regen": [
+          182,
+          104,
+          38,
+          29
+        ],
+        "replace": [
+          276,
+          104,
+          75,
+          29
+        ]
+      },
+      "lines": [
+        {
+          "text": "帮我检查当前项目，找出可以改进的地方，并给出清晰、",
+          "x": 0.0,
+          "baseline": 16.0,
+          "advance": 315.625,
+          "height": 16.0,
+          "families": [
+            "Microsoft YaHei UI"
+          ]
+        },
+        {
+          "text": "可执行的优化建议。",
+          "x": 0.0,
+          "baseline": 36.0,
+          "advance": 113.625,
+          "height": 16.0,
+          "families": [
+            "Microsoft YaHei UI"
+          ]
+        }
+      ],
+      "dpr": 1.75,
+      "scroll": 0,
+      "state": "compact",
+      "selected": "opencode:gpt-6-luna",
+      "current_depth": "quick",
+      "next_depth": "quick",
+      "desktop": [
+        651,
+        270
+      ]
+    },
+    "R1": {
+      "logical": [
+        394,
+        241
+      ],
+      "pixels": [
+        690,
+        422
+      ],
+      "shell": [
+        10.0,
+        10.0,
+        374.0,
+        221.0
+      ],
+      "controls": {
+        "star": [
+          28,
+          19,
+          21,
+          21
+        ],
+        "title": [
+          56,
+          10,
+          30,
+          40
+        ],
+        "model": [
+          109,
+          20,
+          90,
+          20
+        ],
+        "close": [
+          348,
+          17,
+          28,
+          26
+        ],
+        "body": [
+          30,
+          50,
+          334,
+          40
+        ],
+        "header": [
+          16,
+          10,
+          362,
+          40
+        ],
+        "feedback": [
+          22,
+          100,
+          350,
+          44
+        ],
+        "count": [
+          334,
+          128,
+          31,
+          12
+        ],
+        "depth": [
+          22,
+          188,
+          112,
+          30
+        ],
+        "pin": [
+          315,
+          17,
+          26,
+          26
+        ],
+        "divider": [
+          97,
+          23,
+          1,
+          14
+        ],
+        "regen": [
+          193,
+          188,
+          86,
+          30
+        ],
+        "replace": [
+          290,
+          188,
+          82,
+          30
+        ],
+        "natural": [
+          22,
+          151,
+          56,
+          21
+        ],
+        "concise": [
+          88,
+          151,
+          56,
+          21
+        ],
+        "detailed": [
+          154,
+          151,
+          56,
+          21
+        ],
+        "steps": [
+          220,
+          151,
+          66,
+          21
+        ]
+      },
+      "lines": [
+        {
+          "text": "帮我检查当前项目，找出可以改进的地方，并给出清晰、",
+          "x": 0.0,
+          "baseline": 16.0,
+          "advance": 330.46875,
+          "height": 17.0,
+          "families": [
+            "Microsoft YaHei UI"
+          ]
+        },
+        {
+          "text": "可执行的优化建议。",
+          "x": 0.0,
+          "baseline": 36.0,
+          "advance": 118.96875,
+          "height": 17.0,
+          "families": [
+            "Microsoft YaHei UI"
+          ]
+        }
+      ],
+      "dpr": 1.75,
+      "scroll": 0,
+      "state": "adjust",
+      "selected": "opencode:gpt-6-luna",
+      "current_depth": "quick",
+      "next_depth": "deep",
+      "desktop": [
+        690,
+        422
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "platform": "offscreen",
+  "dpr": 1.25,
+  "source": {
+    "git": "281f12c54ac67be6096dd362353288091c13d6f1",
+    "src_sha256": "3aad9cedf6adc1871f13ea0e0095fe48073c67fefe8d03b9d13795455616d078"
+  },
+  "cases": {
+    "zh-CN-dark-1": "PASS",
+    "zh-CN-dark-2": "PASS",
+    "zh-CN-dark-3": "PASS",
+    "zh-CN-dark-6": "PASS",
+    "zh-CN-dark-shared-pages": "PASS",
+    "en-light-1": "PASS",
+    "en-light-2": "PASS",
+    "en-light-3": "PASS",
+    "en-light-6": "PASS",
+    "en-light-shared-pages": "PASS"
+  }
+}

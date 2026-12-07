@@ -122,7 +122,7 @@ class Onboarding(Overlay):
             stack.addWidget(line)
         stack.addSpacing(3)
         self.group = scenario_cards(stack, labels, colors, None, self.choose)
-        self.start = button(labels("start"), lambda: self.pages.setCurrentIndex(1), primary=True)
+        self.start = button(labels("onboarding_continue"), lambda: self.pages.setCurrentIndex(1), primary=True)
         self.start.setObjectName("scene_continue")
         self.start.setEnabled(False)
         self.start.setFixedHeight(42)

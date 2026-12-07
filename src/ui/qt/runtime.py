@@ -8,7 +8,7 @@ import sys
 import threading
 from types import SimpleNamespace
 
-from PySide6.QtCore import QObject, QPoint, QSize, Qt, Signal, Slot, QTimer
+from PySide6.QtCore import QObject, QPoint, Qt, Signal, Slot, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QInputDialog, QMessageBox, QVBoxLayout
 
 from model_client import MODELS, ModelError, Operation
@@ -38,7 +38,7 @@ class QtRuntime(QObject):
         self.model_groups = set(PROVIDERS)
         self.provider_results = {}
         self.provider_operations = set()
-        self.user_size = None
+        self.user_width = None
         self.settings_page = "general"
         self.colors = {}
         self.incoming.connect(self.dispatch, Qt.ConnectionType.QueuedConnection)
@@ -93,6 +93,9 @@ class QtRuntime(QObject):
                     self.capsule.busy = bool(active)
                     self.capsule.update()
             elif kind == "chip_track":
+                if self.onboarding and self.onboarding.isVisible():
+                    self.hide_capsule()
+                    return
                 self.core._track_capsule(args[0], ensure=self.ensure_capsule, show=self.show_capsule,
                                          hide=self.hide_capsule, cool=self.cool_capsule,
                                          picker_open=lambda: self.picker is not None and self.picker.isVisible())
@@ -196,7 +199,7 @@ class QtRuntime(QObject):
         position_screen = screen_for_native(saved_pos or anchor)
         saved_size = c.load_popover_size()
         dpr = position_screen.devicePixelRatio()
-        self.user_size = QSize(round(saved_size[0]/dpr), round(saved_size[1]/dpr)) if saved_size else None
+        self.user_width = round(saved_size[0] / dpr) if saved_size else None
         picker.copy_requested.connect(self.copy_candidate)
         picker.replace_requested.connect(self.replace_candidate)
         picker.position_reset.connect(self.reset_position)
@@ -364,6 +367,8 @@ class QtRuntime(QObject):
         def start(scene, mode):
             if self.core.set_first_run_preferences(scene, mode):
                 window.close()
+                message = "onboarding_ready_capsule" if self.core.CHIP_ENABLED else "onboarding_ready"
+                self.show_toast(self.core.tr(message, shortcut=self.core.optimize_shortcut()), "ok", duration_ms=6500)
             else:
                 self.show_toast(self.core.tr("save_error"), "warn")
 
@@ -444,10 +449,12 @@ class QtRuntime(QObject):
         detail = picker.mode in ("compare", "full")
         adjusted = picker.mode == "adjust"
         nominal = 760 if detail else 394 if adjusted else 372
-        manual = self.user_size if picker.mode == "compact" else None
-        width = min(area.width(), max(340, min(400, manual.width())) if manual else nominal)
-        height = min(area.height() - min(12, area.height() // 10),
-                     manual.height() if manual else picker.content_height(width))
+        if picker.mode == "compact" and self.user_width is not None:
+            nominal = max(340, min(400, self.user_width))
+        width = min(area.width(), nominal)
+        # A remembered width controls text wrapping. Each request needs a fresh height
+        # because its visible candidates and their content may differ from the last one.
+        height = min(area.height() - min(12, area.height() // 10), picker.content_height(width))
         picker.resize(width, height)
         point = picker.pos()
         if reposition:
@@ -467,7 +474,7 @@ class QtRuntime(QObject):
 
     def reset_size(self):
         self.core.set_popover_size(None)
-        self.user_size = None
+        self.user_width = None
         self.fit_picker()
         self.show_toast(self.core.tr("size_reset"))
 
@@ -501,7 +508,7 @@ class QtRuntime(QObject):
         left = p.x() + (p.width()-w if "w" in edge else 0)
         top = p.y() + (p.height()-h if "n" in edge else 0)
         if p.mode == "compact":
-            self.user_size = QSize(w, h)
+            self.user_width = w
         p.resize(w, h)
         p.move(clamp(QPoint(left, top), p.size(), area))
 
@@ -512,6 +519,8 @@ class QtRuntime(QObject):
         models = [(name, model_name(name)) for name in MODELS]
         provider_state = {key: self.provider_snapshot(key) for key in PROVIDERS}
         return SimpleNamespace(models=models,
+                               candidate_count=c.active_slots(), candidate_limit=c.SLOT_COUNT,
+                               same_model=c.same_model_mode(),
                                overlay_mode=c.get_overlay_mode(),
                                model_stats=stats,
                                model_groups=self.model_groups, scenario=c.get_scenario(),
@@ -567,9 +576,16 @@ class QtRuntime(QObject):
             if not c.set_scenario(value):
                 c.show_toast(c.tr("save_error"), "warn")
         elif name == "overlay_mode":
-            if c.get_overlay_mode() == value:
-                return
             c.set_overlay_mode(value)
+        elif name == "candidate_count":
+            if not c.same_model_mode() and c.active_slots() != value and not c.set_candidate_count(value):
+                c.show_toast(c.tr("save_error"), "warn")
+        elif name == "same_model":
+            if c.same_model_mode() != value and not c.set_same_model_mode(value):
+                c.show_toast(c.tr("save_error"), "warn")
+        elif name == "diversify":
+            if c.active_slots() > 1 and not c.same_model_mode():
+                c.diversify_slots()
         elif name == "model_group":
             provider, expanded = value
             if expanded == (provider in self.model_groups):
@@ -670,7 +686,7 @@ class QtRuntime(QObject):
                 window.provider_status.setText(window.labels(status))
         self.show_toast(self.core.tr(status), "ok" if status == "connected" else "warn")
 
-    def show_toast(self, message, level="info"):
+    def show_toast(self, message, level="info", *, duration_ms=2200):
         if self.toast:
             self.toast.close()
             self.toast.deleteLater()
@@ -679,12 +695,14 @@ class QtRuntime(QObject):
         colors = {**self.colors, "text": self.colors[tone]}
         layout = QVBoxLayout(window)
         layout.setContentsMargins(16, 12, 16, 12)
-        layout.addWidget(TextBlock(message, colors, points=9))
-        window.resize(330, 60)
+        text = TextBlock(message, colors, points=9)
+        layout.addWidget(text)
+        width = 330
+        window.resize(width, max(60, text.heightForWidth(width - 32) + 24))
         area = screen_for_native(self.core._cursor_pos()).availableGeometry()
         window.move(area.bottomRight()-QPoint(window.width()+18, window.height()+30))
         self.reveal(window)
-        QTimer.singleShot(2200, window, window.hide)
+        QTimer.singleShot(duration_ms, window, window.hide)
 
     def show_prediction(self, text):
         if self.prediction:
@@ -726,7 +744,7 @@ class QtRuntime(QObject):
         self.reveal(window)
 
 
-def run(core):
+def run(core, *, open_settings=False):
     """Own the Qt application on the main thread and a Win32 pump on one worker."""
     prev_fg = core.user32.GetForegroundWindow()
     app = QApplication.instance() or QApplication([sys.argv[0]])
@@ -746,8 +764,8 @@ def run(core):
                 return
             registered.set()
             mouse_on = core.start_mouse_hook()
-            core._start_services(prev_fg, mouse_on)
-            controller.incoming.emit(("onboarding",))
+            core._start_services(None if open_settings else prev_fg, mouse_on)
+            controller.incoming.emit(("settings" if open_settings and core.get_scenario() else "onboarding",))
             core._pump_input()
             code = 0
         except Exception as exc:

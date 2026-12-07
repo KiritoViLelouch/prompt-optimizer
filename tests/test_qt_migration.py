@@ -20,6 +20,7 @@ except ImportError:
 
 if QApplication:
     from ui.qt.capsule import Capsule
+    from ui.qt.components import CheckBox, TextBlock
     from ui.qt.design import model_name
     from ui.qt.runtime import QtRuntime, run
     from ui.qt.windows import from_native, to_native
@@ -60,6 +61,22 @@ class QtTests(unittest.TestCase):
     def choose(self, text):
         return next(button for button in self.runtime.settings.findChildren(QPushButton)
                     if button.isVisible() and text in (button.text(), button.accessibleName()))
+
+    def switch_overlay(self, picker):
+        card = picker.cards[picker.current]
+        if picker.mode == "compact":
+            self.assertTrue(card.inline_adjust.isVisible())
+            self.click(card.inline_adjust)
+            return
+        self.assertTrue(card.model_label.isVisible())
+        self.click(card.model_label)
+        card.model_menu.setActiveAction(card.menu.menuAction())
+        QTest.keyClick(card.model_menu, Qt.Key.Key_Right)
+        self.settle()
+        self.assertTrue(card.menu.isVisible())
+        target = card.menu.actionGeometry(card.compact_action).center()
+        QTest.mouseClick(card.menu, Qt.MouseButton.LeftButton, pos=target)
+        self.settle()
 
     def test_capsule_independent_hits_busy_and_alpha(self):
         runtime, core = self.runtime, self.core
@@ -209,6 +226,38 @@ class QtTests(unittest.TestCase):
         r.reset_position()
         self.assertIsNone(c.load_popover_pos())
 
+    def test_picker_keeps_width_and_fits_each_request_with_a_saved_size(self):
+        c, r = self.core, self.runtime
+        dpr = self.qt.primaryScreen().devicePixelRatio()
+        stored = (round(349 * dpr), round(300 * dpr))
+        c.set_popover_size(stored)
+        text = "Review the fictional release notes."
+
+        def open_candidates(count):
+            c.set_candidate_count(count)
+            r.open_picker("An example draft", (40, 40), object())
+            picker = r.picker
+            for index in range(count):
+                picker.update_candidate(index, text, "success")
+            QTest.qWait(30)
+            self.assertEqual(picker.width(), 349)
+            self.assertEqual(picker.scroller.verticalScrollBar().maximum(), 0)
+            return picker
+
+        short = open_candidates(1)
+        short_height = short.height()
+        self.assertLess(short_height, 300)
+        short.update_candidate(0, "\n".join([text] * 12), "success")
+        QTest.qWait(30)
+        self.assertGreater(short.height(), short_height)
+        short.update_candidate(0, text, "success")
+        QTest.qWait(30)
+        self.assertEqual(short.height(), short_height)
+
+        self.assertGreater(open_candidates(3).height(), short_height)
+        self.assertEqual(open_candidates(1).height(), short_height)
+        self.assertEqual(c.load_popover_size(), stored)
+
     def test_settings_actions_and_config_survive_language_switch(self):
         r, c = self.runtime, self.core
         c._cfg["legacy_extra"] = ["keep"]
@@ -238,6 +287,28 @@ class QtTests(unittest.TestCase):
         self.assertEqual(saved["theme"], "dark")
         self.assertEqual(saved["legacy_extra"], ["keep"])
         self.assertTrue(r.settings.screen().availableGeometry().contains(r.settings.geometry()))
+
+    def test_general_restores_candidate_count_same_model_and_diversification(self):
+        r, c = self.runtime, self.core
+        r.show_settings()
+        self.click(self.choose("4"))
+        self.assertEqual(c.active_slots(), 4)
+        diversify = self.choose(c.tr("diversify"))
+        self.click(diversify)
+        self.assertEqual([c.slot_verbosity(i) for i in range(4)], ["简要", "详细", "简要", "详细"])
+        same_model = next(control for control in r.settings.findChildren(CheckBox)
+                          if control.text() == c.tr("same_model"))
+        indicator = QPoint(same_model.INDICATOR // 2, same_model.height() // 2)
+        QTest.mouseClick(same_model, Qt.MouseButton.LeftButton, pos=indicator)
+        self.settle()
+        self.assertTrue(c.same_model_mode())
+        self.assertEqual(c.active_slots(), 2)
+        self.assertFalse(diversify.isEnabled())
+        self.assertFalse(self.choose("4").isEnabled())
+        QTest.mouseClick(same_model, Qt.MouseButton.LeftButton, pos=indicator)
+        self.settle()
+        self.assertTrue(self.choose("4").isEnabled())
+        self.assertTrue(diversify.isEnabled())
 
     def test_model_evaluation_refreshes_saved_results_without_running_a_model(self):
         r, c = self.runtime, self.core
@@ -278,7 +349,7 @@ class QtTests(unittest.TestCase):
             self.assertEqual(c.slot_model(0), next_model)
             self.assertEqual(c.slot_verbosity(0), "详细")
             self.assertEqual(card.text, "Existing result.")
-            self.click(picker.mode_toggle)
+            self.switch_overlay(picker)
             self.assertEqual(picker.mode, "adjust")
             self.assertTrue(card.model_label.isVisible())
             self.assertTrue(card.model_actions[next_model].isChecked())
@@ -306,7 +377,7 @@ class QtTests(unittest.TestCase):
         self.assertEqual(picker.mode, "adjust")
         self.assertFalse(picker.passive)
         self.assertTrue(picker.feedback_frame.isVisible())
-        self.click(picker.mode_toggle)
+        self.switch_overlay(picker)
         self.assertEqual(picker.mode, "compact")
         self.assertTrue(picker.passive)
         self.assertFalse(picker.feedback_frame.isVisible())
@@ -314,6 +385,36 @@ class QtTests(unittest.TestCase):
         r.close_picker()
         r.open_picker("Another example", (40, 40), object())
         self.assertEqual(r.picker.mode, "adjust")
+
+    def test_first_compact_choice_starts_one_without_losing_the_three_candidate_profile(self):
+        r, c = self.runtime, self.core
+        self.assertTrue(c.set_candidate_count(3))
+        self.assertTrue(c.set_slot_model(1, "gemini:gemini-3.1-flash-lite"))
+        self.assertEqual(c.get_overlay_mode(), "compact")
+        self.assertEqual(c.active_slots(), 3)
+        r.show_settings()
+        compact = self.choose(c.tr("overlay_compact"))
+        expanded = self.choose(c.tr("overlay_expanded"))
+        self.click(compact)
+        self.assertEqual(c.active_slots(), 1)
+        session = c.new_enhancement_session("Review a fictional draft.")
+        self.assertEqual(len(session.candidate_ids), 1)
+        r.open_picker(session.original_draft, (40, 40), object(), session=session)
+        self.assertEqual(len(r.picker.cards), 1)
+        r.close_picker()
+        self.click(expanded)
+        self.assertEqual(c.active_slots(), 3)
+        self.assertEqual(c.slot_model(1), "gemini:gemini-3.1-flash-lite")
+
+        self.click(compact)
+        self.click(self.choose("2"))
+        self.assertEqual(c.active_slots(), 2)
+        self.click(expanded)
+        self.click(compact)
+        self.assertEqual(c.active_slots(), 2)
+        saved = json.loads(Path(c.CONFIG_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(saved["candidates"], 2)
+        self.assertFalse(saved["compact_single_default"])
 
     def test_progressive_refinement_only_commits_valid_versions(self):
         c, r = self.core, self.runtime
@@ -347,9 +448,9 @@ class QtTests(unittest.TestCase):
             self.assertIs(r.picker, picker)
             self.click(picker.chips["concise"])
             feedback = picker.feedback.toPlainText()
-            self.click(picker.mode_toggle)
+            self.switch_overlay(picker)
             self.assertEqual(picker.mode, "compact")
-            self.click(picker.mode_toggle)
+            self.switch_overlay(picker)
             self.assertEqual(picker.feedback.toPlainText(), feedback)
             generate.assert_not_called()
             picker.adjust_depth.setCurrentIndex(1)
@@ -480,6 +581,7 @@ class QtTests(unittest.TestCase):
         r, c = self.runtime, self.core
         with patch.object(c, "run_enhancement") as generate:
             r.show_onboarding()
+            self.assertEqual(r.onboarding.start.text(), c.tr("onboarding_continue"))
             self.assertFalse(r.onboarding.start.isEnabled())
             self.click(r.onboarding.group.buttons()[3])
             self.assertTrue(r.onboarding.start.isEnabled())
@@ -494,6 +596,10 @@ class QtTests(unittest.TestCase):
             self.assertEqual(saved["scenario"], "writing")
             self.assertEqual(saved["overlay_mode"], "compact")
             self.assertEqual(c.active_slots(), 1)
+            self.assertIsNotNone(r.toast)
+            message = "onboarding_ready_capsule" if c.CHIP_ENABLED else "onboarding_ready"
+            self.assertEqual(r.toast.findChild(TextBlock).document.toPlainText(),
+                             c.tr(message, shortcut=c.optimize_shortcut()))
             r.show_onboarding()
             generate.assert_not_called()
 

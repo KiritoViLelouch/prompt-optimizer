@@ -1,0 +1,7 @@
+{
+  "entry": "Offline-Glass-Preview.cmd",
+  "fresh_onboarding": "PASS",
+  "shortcut": "Ctrl+Shift+Alt+F9",
+  "worker_exit": "PASS",
+  "temporary_profile_removed": "PASS"
+}

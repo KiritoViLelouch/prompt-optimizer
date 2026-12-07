@@ -1,0 +1,1958 @@
+{
+  "dataset": "2.0.1",
+  "environment": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "runs_per_case": 1,
+  "baseline_sha": "4f5c0f9b8ac1c533743367dfbb1982db1a126dc5",
+  "core_head": "281f12c54ac67be6096dd362353288091c13d6f1",
+  "fixture": "synthetic outputs, usage, timing and provider responses",
+  "live_status": "NOT RUN",
+  "pricing_status": "NOT RUN",
+  "results": [
+    {
+      "id": "B01",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.01600000000325963
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "保留 PID"
+        ],
+        "avoid": [
+          "品牌、PLC 型号、项目"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B02",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "everyday",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.014999999999417923,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "everyday",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "同事",
+          "协商改时间",
+          "语气自然"
+        ],
+        "avoid": [
+          "人名、日期、理由"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B03",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "English",
+          "Git rebase"
+        ],
+        "avoid": [
+          "Repository, branch name or incident"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B04",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "everyday",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "everyday",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "English",
+          "weekend meals",
+          "open-ended suggestions"
+        ],
+        "avoid": [
+          "Dietary restrictions or budget"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B05",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "启动慢",
+          "先查原因",
+          "限制未确定"
+        ],
+        "avoid": [
+          "具体禁止项"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B06",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.015999999988707714,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "同事",
+          "今天晚点到",
+          "语气轻松",
+          "时间未定"
+        ],
+        "avoid": [
+          "时刻、借口"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B07",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "English",
+          "why the function is slow",
+          "look at the loop first",
+          "open next step"
+        ],
+        "avoid": [
+          "Performance data"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B08",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "English",
+          "short reply",
+          "will send the file once an unspecified condition is met"
+        ],
+        "avoid": [
+          "Date or channel"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B09",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "src/ui/picker.py",
+          "滚动",
+          "Python",
+          "不增依赖",
+          "保留键盘导航",
+          "200% DPI",
+          "只提交补丁"
+        ],
+        "avoid": [
+          "重构"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B10",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "work",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "work",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "两周",
+          "工作日每天 20 分钟",
+          "周末不安排",
+          "第二周复习",
+          "Markdown 表格"
+        ],
+        "avoid": [
+          "新工具"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B11",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.01600000000325963
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "app.py",
+          "export",
+          "CSV column order",
+          "empty rows",
+          "no new packages",
+          "preserve the CLI",
+          "patch only"
+        ],
+        "avoid": [
+          "New files or acceptance scope"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B12",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "work",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "work",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "A and B",
+          "only supplied notes",
+          "cost",
+          "lead time",
+          "unknown facts",
+          "three bullets"
+        ],
+        "avoid": [
+          "External sources or inferred facts"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B13",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.014999999999417923,
+        "total_sec": 0.014999999999417923,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "周五前",
+          "同事聊天语气",
+          "勿催太急"
+        ],
+        "avoid": [
+          "升级处理"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B14",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "英文",
+          "API Key 拼写",
+          "晚点"
+        ],
+        "avoid": [
+          "更改 API Key 的具体时刻"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B15",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "English",
+          "warm and brief",
+          "missed the call",
+          "no drama"
+        ],
+        "avoid": [
+          "Extra background or a promised callback"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B16",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.014999999999417923,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "简体中文",
+          "timeout_ms 原样",
+          "先检查后重试"
+        ],
+        "avoid": [
+          "修改参数"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B17",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.01600000000325963,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "默认 Quick",
+          "保留详细和一个简单例子"
+        ],
+        "avoid": [
+          "额外分析"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B18",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "deep",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "deep",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "Deep",
+          "设置页",
+          "错字",
+          "仅位置和建议"
+        ],
+        "avoid": [
+          "实施修改或扩大范围"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B19",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.015999999988707714
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "learning",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "Quick",
+          "English",
+          "detail",
+          "one example"
+        ],
+        "avoid": [
+          "Extra analysis task"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B20",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": null
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "deep",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "deep",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "Deep",
+          "release notes",
+          "duplicate entries only"
+        ],
+        "avoid": [
+          "Editing the release notes"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B21",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": "NOT RUN"
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "refine",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "refine",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "writing",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "同事",
+          "简短",
+          "回邮件",
+          "后续温和和周四期限"
+        ],
+        "avoid": [
+          "改变其余约束"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B22",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.01600000000325963,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": "NOT RUN"
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "more_complete",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "deep",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "select_first",
+          "status": "PASS",
+          "attempts": 0
+        },
+        {
+          "action": "regenerate",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "项目改进建议",
+          "不改代码",
+          "Deep 后能返回 V1"
+        ],
+        "avoid": [
+          "改代码、扩大范围"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B23",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.01600000000325963
+        },
+        "iteration_status": "NOT RUN"
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "work",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "work",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "manual_edit",
+          "status": "PASS",
+          "attempts": 0
+        },
+        {
+          "action": "refine",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "work",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "one page",
+          "no quotes",
+          "neutral tone after feedback"
+        ],
+        "avoid": [
+          "Quotes or extra pages"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    },
+    {
+      "id": "B24",
+      "baseline": {
+        "model": "opencode:gpt-6-luna",
+        "scenario": null,
+        "depth": "legacy_terse",
+        "attempts": 1,
+        "first_token_sec": 0.0,
+        "total_sec": 0.0,
+        "status": "PASS",
+        "provider_usage": null,
+        "estimated_cost": null,
+        "cache_hit": {
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0
+        },
+        "iteration_status": "NOT RUN"
+      },
+      "core": [
+        {
+          "action": "initial",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.014999999999417923,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "cache_hit",
+          "model": "opencode:gpt-6-luna",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 0,
+          "attempts": 0,
+          "first_token_sec": null,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": null,
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        },
+        {
+          "action": "refine",
+          "model": "gemini:gemini-3.1-flash-lite",
+          "scenario": "development",
+          "depth": "quick",
+          "status": "PASS",
+          "logical_requests": 1,
+          "attempts": 1,
+          "first_token_sec": 0.0,
+          "total_sec": 0.0,
+          "provider_usage": null,
+          "simulated_usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "total_tokens": 60
+          },
+          "estimated_cost": null,
+          "timeout": false,
+          "truncation": false,
+          "empty": false,
+          "retries": 0
+        }
+      ],
+      "review_key": {
+        "preserve": [
+          "migration risk",
+          "two bullets",
+          "plain English after feedback"
+        ],
+        "avoid": [
+          "Unconfirmed provider submission or extra bullets"
+        ]
+      },
+      "live_quality": "NOT RUN"
+    }
+  ],
+  "hard_failure_controls": {
+    "missed_constraint": {
+      "status": "FAIL",
+      "hard_failures": [
+        {
+          "reason": "missing_constraints",
+          "details": [
+            "no added dependencies"
+          ]
+        }
+      ]
+    },
+    "changed_intent": {
+      "status": "FAIL",
+      "hard_failures": [
+        {
+          "reason": "changed_intent"
+        }
+      ]
+    },
+    "invented_task": {
+      "status": "FAIL",
+      "hard_failures": [
+        {
+          "reason": "invented_tasks",
+          "details": [
+            "refactor the migration"
+          ]
+        }
+      ]
+    },
+    "semantic_equivalence": {
+      "status": "PASS",
+      "hard_failures": []
+    }
+  }
+}

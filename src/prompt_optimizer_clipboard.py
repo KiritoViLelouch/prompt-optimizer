@@ -198,6 +198,10 @@ SLOT_COUNT = 6
 SLOT_LABELS = [f"回答 {i + 1}" for i in range(SLOT_COUNT)]
 
 
+def _use_compact_single_default():
+    return _cfg.get("overlay_mode") == "compact" and _cfg.get("compact_single_default", False)
+
+
 def set_candidate_count(n: int) -> bool:
     """Change how many answers a trigger produces, persist it, and apply immediately."""
     global CANDIDATES
@@ -207,7 +211,10 @@ def set_candidate_count(n: int) -> bool:
         return False
     n = max(1, min(SLOT_COUNT, n))
     with _config_lock:
-        if not save_config({"candidates": n}):
+        updates = {"candidates": n}
+        if _use_compact_single_default():
+            updates["compact_single_default"] = False
+        if not save_config(updates):
             return False
         CANDIDATES = n
         return True
@@ -215,7 +222,7 @@ def set_candidate_count(n: int) -> bool:
 
 def same_model_mode() -> bool:
     """True when the fixed "two answers, one model, one terse one detailed" mode is on."""
-    return bool(_cfg.get("same_model_mode", False))
+    return bool(_cfg.get("same_model_mode", False)) and not _use_compact_single_default()
 
 
 def set_same_model_mode(on: bool) -> bool:
@@ -228,14 +235,19 @@ def set_same_model_mode(on: bool) -> bool:
     with _config_lock:
         if not on:
             return save_config({"same_model_mode": False})
-        if not save_config({"same_model_mode": True, "candidates": 2}):
+        updates = {"same_model_mode": True, "candidates": 2}
+        if _use_compact_single_default():
+            updates["compact_single_default"] = False
+        if not save_config(updates):
             return False
         CANDIDATES = 2
         return True
 
 
 def active_slots() -> int:
-    """How many answers this trigger produces. The fixed mode always yields two."""
+    """Resolve the initial compact default before the configured candidate count."""
+    if _use_compact_single_default():
+        return 1
     if same_model_mode():
         return 2
     return max(1, min(SLOT_COUNT, CANDIDATES))
@@ -1333,22 +1345,30 @@ def get_overlay_mode():
 
 
 def set_overlay_mode(mode):
-    return mode in ("compact", "adjust") and _preference({"overlay_mode": mode})
+    if mode not in ("compact", "adjust"):
+        return False
+    with _config_lock:
+        previous = _cfg.get("overlay_mode")
+        if previous == mode:
+            return True
+        updates = {"overlay_mode": mode}
+        if "compact_single_default" not in _cfg and "compact" in (previous, mode):
+            # A saved compact mode predating this preference has an established count.
+            updates["compact_single_default"] = previous != "compact"
+        return _preference(updates)
 
 
 def set_first_run_preferences(scene, mode):
     """Commit the two explicit choices together, leaving established profiles alone."""
-    global CANDIDATES
     if scene not in SCENARIOS or mode not in ("compact", "adjust"):
         return False
     with _config_lock:
         updates = {"scenario": scene, "overlay_mode": mode}
         if mode == "compact":
-            updates.update(candidates=1, same_model_mode=False)
-        if not save_config(updates):
-            return False
-        CANDIDATES = updates.get("candidates", CANDIDATES)
-        return True
+            if "candidates" not in _cfg:
+                updates["candidates"] = CANDIDATES
+            updates["compact_single_default"] = True
+        return save_config(updates)
 
 
 def diversify_slots():
@@ -3147,6 +3167,11 @@ def _restore_focus(prev_fg, *, own_only=False) -> None:
         log(f"focus restore failed: {e}")
 
 
+def optimize_shortcut():
+    key = f"F{VK_P - 0x6F}" if 0x70 <= VK_P <= 0x87 else chr(VK_P)
+    return f"Ctrl+Shift+Alt+{key}"
+
+
 def _register_input():
     # Hidden message-only window is enough for RegisterHotKey(NULL).
     if not user32.RegisterHotKey(None, HOTKEY_ID, MODS, VK_P):
@@ -3172,7 +3197,7 @@ def _start_services(prev_fg, mouse_on):
     # Prediction is opt-in and persisted: restore it from config if it was left on.
     if _cfg.get("predict_enabled"):
         threading.Thread(target=ensure_predictor, daemon=True).start()
-    log(f"started | hotkey=Ctrl+Shift+Alt+P | settings=Ctrl+Shift+Alt+O | predict=Ctrl+Shift+Alt+I | side_button={MOUSE_SIDE_BUTTON if mouse_on else 'off'} | picker={'on' if PICKER_ENABLED else 'off'} | chip={'on' if CHIP_ENABLED else 'off'} | candidates={CANDIDATES} | predict_toggle={'on' if _cfg.get('predict_enabled') else 'off'}")
+    log(f"started | hotkey=Ctrl+Shift+Alt+P | settings=Ctrl+Shift+Alt+O | predict=Ctrl+Shift+Alt+I | side_button={MOUSE_SIDE_BUTTON if mouse_on else 'off'} | picker={'on' if PICKER_ENABLED else 'off'} | chip={'on' if CHIP_ENABLED else 'off'} | candidates={active_slots()} | predict_toggle={'on' if _cfg.get('predict_enabled') else 'off'}")
     # Show a short toast once local services have started.
     if SHOW_ON_START:
         show_toast(tr("startup"), "ok")
@@ -3249,7 +3274,7 @@ def main() -> int:
                     print("Install requirements-qt.txt or set PROMPT_OPT_UI=tk.", file=sys.stderr)
                 return 1
         else:
-            return run(sys.modules[__name__])
+            return run(sys.modules[__name__], open_settings="--settings" in sys.argv[1:])
     return _tk_main()
 
 
