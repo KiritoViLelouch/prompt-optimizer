@@ -1,0 +1,30 @@
+{
+  "before": {
+    "show_hide": 36,
+    "qss": 3,
+    "shell_paints": 72,
+    "child_paints": 1188,
+    "revision": "793b522e227da3053fc3d04d53bd96d82e48f6cd",
+    "steps": 18,
+    "hwnd_changes": 18,
+    "changed_signals": 18,
+    "complete_step_frames": 18,
+    "video_capture_frames": 40,
+    "video_capture_duration": 28.06,
+    "neutral_center_frames": 15
+  },
+  "after": {
+    "show_hide": 0,
+    "qss": 2,
+    "shell_paints": 60,
+    "child_paints": 869,
+    "revision": "4a2ce723e217537147191df444c4719d9bb907a0",
+    "steps": 18,
+    "hwnd_changes": 0,
+    "changed_signals": 18,
+    "complete_step_frames": 18,
+    "video_capture_frames": 24,
+    "video_capture_duration": 28.19,
+    "neutral_center_frames": 0
+  }
+}
