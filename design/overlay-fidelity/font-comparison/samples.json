@@ -1,0 +1,7268 @@
+{
+  "R0-line1": {
+    "target_physical_bbox": [
+      535,
+      22
+    ],
+    "available": [
+      "DengXian",
+      "Microsoft YaHei",
+      "Microsoft YaHei UI",
+      "SimHei",
+      "SimSun"
+    ],
+    "best_per_family": [
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.7311
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.7311
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 0.7556
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 0.792
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          21
+        ],
+        "error": 0.8611
+      }
+    ],
+    "all": [
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.7311
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.7311
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.7311
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.7311
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 0.7556
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 0.7556
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 0.792
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 0.792
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          21
+        ],
+        "error": 0.8611
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          21
+        ],
+        "error": 0.8611
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.9045
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 0.9045
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          531,
+          20
+        ],
+        "error": 0.9282
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          531,
+          20
+        ],
+        "error": 0.9282
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.0363
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.0363
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.0363
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.0363
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          530,
+          19
+        ],
+        "error": 1.0373
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          530,
+          19
+        ],
+        "error": 1.0373
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          21
+        ],
+        "error": 1.0793
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          21
+        ],
+        "error": 1.0793
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          509,
+          19
+        ],
+        "error": 1.0809
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          509,
+          19
+        ],
+        "error": 1.0809
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          520,
+          19
+        ],
+        "error": 1.0813
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          520,
+          19
+        ],
+        "error": 1.0813
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.082
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.082
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          510,
+          19
+        ],
+        "error": 1.1087
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          510,
+          19
+        ],
+        "error": 1.1087
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          495,
+          19
+        ],
+        "error": 1.1092
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          495,
+          19
+        ],
+        "error": 1.1092
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          21
+        ],
+        "error": 1.1122
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          21
+        ],
+        "error": 1.1122
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          552,
+          22
+        ],
+        "error": 1.1226
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          552,
+          22
+        ],
+        "error": 1.1226
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.1247
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.1247
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          21
+        ],
+        "error": 1.1287
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          21
+        ],
+        "error": 1.1287
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1347
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1347
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1347
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1347
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.1411
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.1411
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.1502
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.1502
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          510,
+          20
+        ],
+        "error": 1.1549
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          510,
+          20
+        ],
+        "error": 1.1549
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.1555
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.1555
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.1555
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.1555
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.1743
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.1743
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.2011
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.2011
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.2151
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.2151
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2204
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2204
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2204
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2204
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          22
+        ],
+        "error": 1.2354
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          22
+        ],
+        "error": 1.2354
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          573,
+          22
+        ],
+        "error": 1.2396
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          573,
+          22
+        ],
+        "error": 1.2396
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.2524
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.2524
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.2524
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.2524
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          22
+        ],
+        "error": 1.293
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          22
+        ],
+        "error": 1.293
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.2962
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.2962
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          22
+        ],
+        "error": 1.3048
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          22
+        ],
+        "error": 1.3048
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          22
+        ],
+        "error": 1.321
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          22
+        ],
+        "error": 1.321
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.3317
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.3317
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.3317
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.3317
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          580,
+          24
+        ],
+        "error": 1.3564
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          580,
+          24
+        ],
+        "error": 1.3564
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.4166
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.4166
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.4166
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.4166
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          595,
+          24
+        ],
+        "error": 1.4295
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          595,
+          24
+        ],
+        "error": 1.4295
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          605,
+          24
+        ],
+        "error": 1.4314
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          605,
+          24
+        ],
+        "error": 1.4314
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          25
+        ],
+        "error": 1.4318
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          25
+        ],
+        "error": 1.4318
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          616,
+          24
+        ],
+        "error": 1.4514
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          616,
+          24
+        ],
+        "error": 1.4514
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.5044
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.5044
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          25
+        ],
+        "error": 1.5136
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          25
+        ],
+        "error": 1.5136
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.5368
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.5368
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.6418
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.6418
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.6418
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.6418
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.6675
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.6675
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.6675
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.6675
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.6888
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.6888
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.6888
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.6888
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.7014
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.7014
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.7014
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.7014
+      }
+    ]
+  },
+  "R0-model_text": {
+    "target_physical_bbox": [
+      91,
+      12
+    ],
+    "available": [
+      "Arial",
+      "Calibri",
+      "Microsoft YaHei UI",
+      "Segoe UI"
+    ],
+    "best_per_family": [
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 52.296875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.4362
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 53.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          92,
+          12
+        ],
+        "error": 0.5367
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 53.390625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.5788
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 52.375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.6517
+      }
+    ],
+    "all": [
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 52.296875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.4362
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 52.296875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.4362
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 53.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          92,
+          12
+        ],
+        "error": 0.5367
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 53.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          92,
+          12
+        ],
+        "error": 0.5367
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 53.390625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.5788
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 53.390625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.5788
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 53.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.6379
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 53.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.6379
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 52.375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.6517
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 52.375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.6517
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 54.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.7053
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 54.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.7053
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 52.515625,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          91,
+          14
+        ],
+        "error": 0.7056
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 52.515625,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          91,
+          14
+        ],
+        "error": 0.7056
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 51.890625,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          90,
+          14
+        ],
+        "error": 0.7096
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 51.890625,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          90,
+          14
+        ],
+        "error": 0.7096
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 50.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          88,
+          13
+        ],
+        "error": 0.7784
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 50.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          88,
+          13
+        ],
+        "error": 0.7784
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 54.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.8821
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 54.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.8821
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 50.96875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          88,
+          12
+        ],
+        "error": 0.899
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 50.96875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          88,
+          12
+        ],
+        "error": 0.899
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 48.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          84,
+          12
+        ],
+        "error": 0.9209
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 48.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          84,
+          12
+        ],
+        "error": 0.9209
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 49.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 0.9284
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 49.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 0.9284
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 55.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 0.9375
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 55.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 0.9375
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 50.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          12
+        ],
+        "error": 0.9571
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 50.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          12
+        ],
+        "error": 0.9571
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 49.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 0.9696
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 49.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 0.9696
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 46.4375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          80,
+          12
+        ],
+        "error": 0.9811
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 46.4375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          80,
+          12
+        ],
+        "error": 0.9811
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 45.03125,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.0184
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 45.03125,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.0184
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 50.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.0329
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 50.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.0329
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 55.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 1.0628
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 55.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 1.0628
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 45.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          78,
+          12
+        ],
+        "error": 1.0685
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 45.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          78,
+          12
+        ],
+        "error": 1.0685
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 48.265625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          83,
+          12
+        ],
+        "error": 1.0687
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 48.265625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          83,
+          12
+        ],
+        "error": 1.0687
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 50.359375,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          13
+        ],
+        "error": 1.0834
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 50.359375,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          13
+        ],
+        "error": 1.0834
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 45.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.0918
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 45.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.0918
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 46.359375,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          81,
+          12
+        ],
+        "error": 1.0977
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 46.359375,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          81,
+          12
+        ],
+        "error": 1.0977
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 47.453125,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          83,
+          13
+        ],
+        "error": 1.0982
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 47.453125,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          83,
+          13
+        ],
+        "error": 1.0982
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 55.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 1.1281
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 55.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 1.1281
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 47.828125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          82,
+          12
+        ],
+        "error": 1.1383
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 47.828125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          82,
+          12
+        ],
+        "error": 1.1383
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 37.34375,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          65,
+          10
+        ],
+        "error": 1.156
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 37.34375,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          65,
+          10
+        ],
+        "error": 1.156
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 45.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          78,
+          10
+        ],
+        "error": 1.1641
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 45.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          78,
+          10
+        ],
+        "error": 1.1641
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 43.28125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          74,
+          10
+        ],
+        "error": 1.1652
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 43.28125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          74,
+          10
+        ],
+        "error": 1.1652
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 42.328125,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          74,
+          12
+        ],
+        "error": 1.171
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 42.328125,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          74,
+          12
+        ],
+        "error": 1.171
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 41.890625,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          73,
+          12
+        ],
+        "error": 1.1717
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 41.890625,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          73,
+          12
+        ],
+        "error": 1.1717
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 40.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          70,
+          10
+        ],
+        "error": 1.174
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 40.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          70,
+          10
+        ],
+        "error": 1.174
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 56.296875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 1.1806
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 56.296875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 1.1806
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 60.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.2533
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 60.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.2533
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 58.453125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 1.2718
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 58.453125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 1.2718
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 57.828125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 1.3041
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 57.828125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 1.3041
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 58.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          100,
+          13
+        ],
+        "error": 1.3256
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 58.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          100,
+          13
+        ],
+        "error": 1.3256
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 57.4375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          99,
+          15
+        ],
+        "error": 1.3512
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 57.4375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          99,
+          15
+        ],
+        "error": 1.3512
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 60.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.3544
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 60.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.3544
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 55.796875,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 1.3913
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 55.796875,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 1.3913
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 61.734375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          105,
+          14
+        ],
+        "error": 1.5142
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 61.734375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          105,
+          14
+        ],
+        "error": 1.5142
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 59.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          101,
+          14
+        ],
+        "error": 1.5176
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 59.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          101,
+          14
+        ],
+        "error": 1.5176
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 60.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          104,
+          15
+        ],
+        "error": 1.5579
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 60.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          104,
+          15
+        ],
+        "error": 1.5579
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 64.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          109,
+          14
+        ],
+        "error": 1.5945
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 64.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          109,
+          14
+        ],
+        "error": 1.5945
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 63.375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          108,
+          15
+        ],
+        "error": 1.6358
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 63.375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          108,
+          15
+        ],
+        "error": 1.6358
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 65.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          112,
+          15
+        ],
+        "error": 1.7177
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 65.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          112,
+          15
+        ],
+        "error": 1.7177
+      }
+    ]
+  },
+  "R1-line1": {
+    "target_physical_bbox": [
+      561,
+      22
+    ],
+    "available": [
+      "DengXian",
+      "Microsoft YaHei",
+      "Microsoft YaHei UI",
+      "SimHei",
+      "SimSun"
+    ],
+    "best_per_family": [
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 0.7477
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 0.7858
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          21
+        ],
+        "error": 0.906
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.0096
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.0096
+      }
+    ],
+    "all": [
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 0.7477
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 0.7477
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 0.7858
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 0.7858
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          21
+        ],
+        "error": 0.906
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          563,
+          21
+        ],
+        "error": 0.906
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 0.9922
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 0.9922
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          21
+        ],
+        "error": 0.9938
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          553,
+          21
+        ],
+        "error": 0.9938
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.0096
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.0096
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.0096
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          553,
+          22
+        ],
+        "error": 1.0096
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          552,
+          22
+        ],
+        "error": 1.0203
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 325.0,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          552,
+          22
+        ],
+        "error": 1.0203
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.0273
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.0273
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.0273
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 331.25,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          563,
+          22
+        ],
+        "error": 1.0273
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          21
+        ],
+        "error": 1.0934
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          21
+        ],
+        "error": 1.0934
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          573,
+          22
+        ],
+        "error": 1.1089
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          573,
+          22
+        ],
+        "error": 1.1089
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          520,
+          19
+        ],
+        "error": 1.113
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          520,
+          19
+        ],
+        "error": 1.113
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          21
+        ],
+        "error": 1.1149
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          21
+        ],
+        "error": 1.1149
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          530,
+          19
+        ],
+        "error": 1.1226
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          530,
+          19
+        ],
+        "error": 1.1226
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          22
+        ],
+        "error": 1.1384
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          22
+        ],
+        "error": 1.1384
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          495,
+          19
+        ],
+        "error": 1.1403
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          495,
+          19
+        ],
+        "error": 1.1403
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          509,
+          19
+        ],
+        "error": 1.142
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          509,
+          19
+        ],
+        "error": 1.142
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1493
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 10.53125,
+        "height": 14.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1493
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.1529
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.1529
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 1.1574
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 1.1574
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1668
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1668
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.1695
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 11.171875,
+        "height": 13.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.1695
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          22
+        ],
+        "error": 1.1741
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          22
+        ],
+        "error": 1.1741
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 1.1764
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 1.1764
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 1.1764
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          531,
+          21
+        ],
+        "error": 1.1764
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1814
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1814
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1814
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 316.40625,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          538,
+          22
+        ],
+        "error": 1.1814
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.1952
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.1952
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.1968
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.203125,
+        "height": 17.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.1968
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.1968
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 13,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 337.5,
+        "baseline": 13.75,
+        "height": 18.0,
+        "physical_bbox": [
+          574,
+          22
+        ],
+        "error": 1.1968
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          510,
+          19
+        ],
+        "error": 1.2
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 9.71875,
+        "height": 13.0,
+        "physical_bbox": [
+          510,
+          19
+        ],
+        "error": 1.2
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.2022
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          521,
+          20
+        ],
+        "error": 1.2022
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          22
+        ],
+        "error": 1.2036
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          22
+        ],
+        "error": 1.2036
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          531,
+          20
+        ],
+        "error": 1.2108
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 312.5,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          531,
+          20
+        ],
+        "error": 1.2108
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.2215
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.2215
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.2215
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 306.25,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          520,
+          21
+        ],
+        "error": 1.2215
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          22
+        ],
+        "error": 1.2307
+      },
+      {
+        "family": "SimSun",
+        "actual": "SimSun",
+        "version": "Version 5.24",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          22
+        ],
+        "error": 1.2307
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.2494
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          496,
+          20
+        ],
+        "error": 1.2494
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          510,
+          20
+        ],
+        "error": 1.2551
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 10.3125,
+        "height": 12.0,
+        "physical_bbox": [
+          510,
+          20
+        ],
+        "error": 1.2551
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.2587
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.2587
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.2587
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 300.0,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          510,
+          21
+        ],
+        "error": 1.2587
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2695
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.1875,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2695
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2695
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 12,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 291.40625,
+        "baseline": 12.703125,
+        "height": 16.0,
+        "physical_bbox": [
+          495,
+          21
+        ],
+        "error": 1.2695
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          580,
+          24
+        ],
+        "error": 1.2696
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          580,
+          24
+        ],
+        "error": 1.2696
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          595,
+          24
+        ],
+        "error": 1.3289
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          595,
+          24
+        ],
+        "error": 1.3289
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          605,
+          24
+        ],
+        "error": 1.3311
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          605,
+          24
+        ],
+        "error": 1.3311
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          25
+        ],
+        "error": 1.3356
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          580,
+          25
+        ],
+        "error": 1.3356
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          616,
+          24
+        ],
+        "error": 1.3634
+      },
+      {
+        "family": "DengXian",
+        "actual": "DengXian",
+        "version": "Version 1.22",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 11.34375,
+        "height": 15.0,
+        "physical_bbox": [
+          616,
+          24
+        ],
+        "error": 1.3634
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.3864
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.3864
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          25
+        ],
+        "error": 1.4199
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          605,
+          25
+        ],
+        "error": 1.4199
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.4632
+      },
+      {
+        "family": "SimHei",
+        "actual": "SimHei",
+        "version": "Version 5.05",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 12.03125,
+        "height": 14.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.4632
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.5167
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.5167
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.5167
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 341.40625,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          581,
+          25
+        ],
+        "error": 1.5167
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.5311
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.5311
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.5311
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 350.0,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          595,
+          25
+        ],
+        "error": 1.5311
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.5518
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.5518
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.5518
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 356.25,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          606,
+          25
+        ],
+        "error": 1.5518
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.593
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.21875,
+        "height": 18.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.593
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.593
+      },
+      {
+        "family": "Microsoft YaHei",
+        "actual": "Microsoft YaHei",
+        "version": "Version 6.31",
+        "px": 14,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 362.5,
+        "baseline": 14.8125,
+        "height": 19.0,
+        "physical_bbox": [
+          616,
+          25
+        ],
+        "error": 1.593
+      }
+    ]
+  },
+  "R1-model_text": {
+    "target_physical_bbox": [
+      95,
+      13
+    ],
+    "available": [
+      "Arial",
+      "Calibri",
+      "Microsoft YaHei UI",
+      "Segoe UI"
+    ],
+    "best_per_family": [
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 55.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.482
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 55.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.4996
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 56.296875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 0.5004
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 54.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.6939
+      }
+    ],
+    "all": [
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 55.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.482
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 55.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.482
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 55.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.4996
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 55.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.4996
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 56.296875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 0.5004
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 56.296875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 0.5004
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 54.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.578
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 54.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.578
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 55.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 0.5888
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 55.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          96,
+          13
+        ],
+        "error": 0.5888
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 54.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.6939
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 54.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          94,
+          12
+        ],
+        "error": 0.6939
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 55.796875,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.7317
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 55.796875,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          96,
+          14
+        ],
+        "error": 0.7317
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 53.390625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.8437
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 53.390625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.8437
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 53.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          92,
+          12
+        ],
+        "error": 0.9133
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 53.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          92,
+          12
+        ],
+        "error": 0.9133
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 50.96875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          88,
+          12
+        ],
+        "error": 0.9141
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 50.96875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          88,
+          12
+        ],
+        "error": 0.9141
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 50.359375,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          13
+        ],
+        "error": 0.9622
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 50.359375,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          13
+        ],
+        "error": 0.9622
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 52.375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.9686
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 52.375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 0.9686
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 48.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          84,
+          12
+        ],
+        "error": 0.973
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 48.46875,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          84,
+          12
+        ],
+        "error": 0.973
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 53.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.9774
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 53.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          92,
+          13
+        ],
+        "error": 0.9774
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 58.453125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 0.9871
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 58.453125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 0.9871
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 52.296875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 1.007
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 52.296875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          90,
+          12
+        ],
+        "error": 1.007
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 57.828125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 1.0359
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 57.828125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          100,
+          14
+        ],
+        "error": 1.0359
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 52.515625,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          91,
+          14
+        ],
+        "error": 1.0397
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 52.515625,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          91,
+          14
+        ],
+        "error": 1.0397
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 45.03125,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.0459
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 45.03125,
+        "baseline": 8.140625,
+        "height": 11.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.0459
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 57.4375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          99,
+          15
+        ],
+        "error": 1.0592
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 57.4375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          99,
+          15
+        ],
+        "error": 1.0592
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 50.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          12
+        ],
+        "error": 1.0633
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 50.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          87,
+          12
+        ],
+        "error": 1.0633
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 50.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          88,
+          13
+        ],
+        "error": 1.0679
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 50.890625,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          88,
+          13
+        ],
+        "error": 1.0679
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 51.890625,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          90,
+          14
+        ],
+        "error": 1.0798
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 51.890625,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          90,
+          14
+        ],
+        "error": 1.0798
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 48.265625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          83,
+          12
+        ],
+        "error": 1.0804
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 48.265625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          83,
+          12
+        ],
+        "error": 1.0804
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 47.828125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          82,
+          12
+        ],
+        "error": 1.0906
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 47.828125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          82,
+          12
+        ],
+        "error": 1.0906
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 58.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          100,
+          13
+        ],
+        "error": 1.096
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 58.796875,
+        "baseline": 9.046875,
+        "height": 12.0,
+        "physical_bbox": [
+          100,
+          13
+        ],
+        "error": 1.096
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 47.453125,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          83,
+          13
+        ],
+        "error": 1.1014
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 47.453125,
+        "baseline": 10.796875,
+        "height": 14.0,
+        "physical_bbox": [
+          83,
+          13
+        ],
+        "error": 1.1014
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 46.359375,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          81,
+          12
+        ],
+        "error": 1.1033
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 46.359375,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          81,
+          12
+        ],
+        "error": 1.1033
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 49.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.1057
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 49.796875,
+        "baseline": 9.140625,
+        "height": 12.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.1057
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 50.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.1079
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 50.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.1079
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 49.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.1117
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 49.875,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          86,
+          12
+        ],
+        "error": 1.1117
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 41.890625,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          73,
+          12
+        ],
+        "error": 1.1142
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 41.890625,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          73,
+          12
+        ],
+        "error": 1.1142
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 60.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.1196
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 60.953125,
+        "baseline": 11.875,
+        "height": 15.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.1196
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 45.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.1266
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 45.765625,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          79,
+          12
+        ],
+        "error": 1.1266
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 42.328125,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          74,
+          12
+        ],
+        "error": 1.1355
+      },
+      {
+        "family": "Segoe UI",
+        "actual": "Segoe UI",
+        "version": "Version 5.72",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 42.328125,
+        "baseline": 9.71875,
+        "height": 12.0,
+        "physical_bbox": [
+          74,
+          12
+        ],
+        "error": 1.1355
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 60.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.1448
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 60.328125,
+        "baseline": 10.15625,
+        "height": 13.0,
+        "physical_bbox": [
+          104,
+          14
+        ],
+        "error": 1.1448
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 45.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          78,
+          12
+        ],
+        "error": 1.1536
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 10,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 45.328125,
+        "baseline": 9.515625,
+        "height": 13.0,
+        "physical_bbox": [
+          78,
+          12
+        ],
+        "error": 1.1536
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 37.34375,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          65,
+          10
+        ],
+        "error": 1.1553
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 37.34375,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          65,
+          10
+        ],
+        "error": 1.1553
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 40.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          70,
+          10
+        ],
+        "error": 1.1759
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 40.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          70,
+          10
+        ],
+        "error": 1.1759
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 400,
+        "spacing": -0.35,
+        "advance": 46.4375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          80,
+          12
+        ],
+        "error": 1.1882
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 11,
+        "weight": 500,
+        "spacing": -0.35,
+        "advance": 46.4375,
+        "baseline": 10.46875,
+        "height": 14.0,
+        "physical_bbox": [
+          80,
+          12
+        ],
+        "error": 1.1882
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 43.28125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          74,
+          10
+        ],
+        "error": 1.19
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 43.28125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          74,
+          10
+        ],
+        "error": 1.19
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 45.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          78,
+          10
+        ],
+        "error": 1.2037
+      },
+      {
+        "family": "Calibri",
+        "actual": "Calibri",
+        "version": "Version 6.27",
+        "px": 9,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 45.78125,
+        "baseline": 8.5625,
+        "height": 11.0,
+        "physical_bbox": [
+          78,
+          10
+        ],
+        "error": 1.2037
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 59.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          101,
+          14
+        ],
+        "error": 1.2373
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 59.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          101,
+          14
+        ],
+        "error": 1.2373
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0,
+        "advance": 60.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          104,
+          15
+        ],
+        "error": 1.3005
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0,
+        "advance": 60.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          104,
+          15
+        ],
+        "error": 1.3005
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 64.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          109,
+          14
+        ],
+        "error": 1.376
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 64.234375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          109,
+          14
+        ],
+        "error": 1.376
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 61.734375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          105,
+          14
+        ],
+        "error": 1.4258
+      },
+      {
+        "family": "Arial",
+        "actual": "Arial",
+        "version": "Version 7.07",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 61.734375,
+        "baseline": 9.953125,
+        "height": 13.0,
+        "physical_bbox": [
+          105,
+          14
+        ],
+        "error": 1.4258
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.25,
+        "advance": 63.375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          108,
+          15
+        ],
+        "error": 1.4496
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.25,
+        "advance": 63.375,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          108,
+          15
+        ],
+        "error": 1.4496
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 400,
+        "spacing": 0.5,
+        "advance": 65.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          112,
+          15
+        ],
+        "error": 1.4612
+      },
+      {
+        "family": "Microsoft YaHei UI",
+        "actual": "Microsoft YaHei UI",
+        "version": "Version 6.31",
+        "px": 11,
+        "weight": 500,
+        "spacing": 0.5,
+        "advance": 65.875,
+        "baseline": 11.171875,
+        "height": 14.0,
+        "physical_bbox": [
+          112,
+          15
+        ],
+        "error": 1.4612
+      }
+    ]
+  }
+}
