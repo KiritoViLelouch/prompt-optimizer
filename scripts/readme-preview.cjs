@@ -184,13 +184,18 @@ async function capture(page, address, route, language, theme, width) {
       path: new URL(img.currentSrc || img.src).pathname,
       loaded: img.complete && img.naturalWidth > 0,
     })),
+    badgeRows: [...document.querySelectorAll('img[src*="assets/readme/badge-"]')]
+      .map(img => img.getBoundingClientRect().top),
     over: document.documentElement.scrollWidth > innerWidth,
     featureOver: [...document.querySelectorAll('table:first-of-type td')].some(td => td.scrollWidth > td.clientWidth + 1),
     diagram: Boolean(document.querySelector('.diagram svg')),
   }))
-  assert(result.images.length >= 10 && result.images.every(img => img.loaded), name + ' images')
+  assert(result.images.length >= 8 && result.images.every(img => img.loaded), name + ' images')
   assert(result.images.some(img => img.path.endsWith(`banner-${theme}.svg`)), name + ' banner')
   assert(result.images.some(img => img.path.endsWith(mobile ? 'workflow-compact.svg' : 'workflow.svg')), name + ' workflow')
+  assert.equal(result.badgeRows.length, 2, name + ' badge groups')
+  const separateRows = result.badgeRows[1] - result.badgeRows[0] > 15
+  assert.equal(separateRows, width < 430, name + ' badge wrapping')
   assert(!result.over && !result.featureOver && result.diagram, name + ' layout')
   const links = page.locator('article div[align="center"] a[href^="#"]')
   for (const link of await links.all()) {

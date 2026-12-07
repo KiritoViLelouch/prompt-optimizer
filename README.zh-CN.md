@@ -12,7 +12,7 @@
 
 把随手写下的想法整理成更清楚的提示词，无需离开当前应用。
 
-<img src="assets/readme/badge-windows.svg" alt="Windows" height="30">&nbsp;<img src="assets/readme/badge-python.svg" alt="Python 3.10 或更高版本" height="30"> <img src="assets/readme/badge-models.svg" alt="支持多个模型" height="30">&nbsp;<a href="LICENSE"><img src="assets/readme/badge-mit.svg" alt="MIT 许可证" height="30"></a>
+<img src="assets/readme/badge-platform.svg" alt="Windows 与 Python 3.10 或更高版本" height="30"> <img src="assets/readme/badge-project.svg" alt="支持多个模型 · MIT 许可证" height="30">
 
 [快速上手](#快速上手) · [功能](#功能) · [配置](#模型与配置) · [English](README.md)
 

@@ -46,7 +46,7 @@
 | 检查 | 条件和结果 |
 | --- | --- |
 | Markdown lint | **PASS**。markdownlint-cli2 0.18.1 / markdownlint 0.38.0，7 个改动的 Markdown 文件，0 错误。允许 README 的 GitHub HTML 元素及长链接和表格行。 |
-| 路径、锚点和素材 | **PASS**。`scripts/readme-preview.cjs` 检测相对链接、GitHub 风格锚点、全部本地图像引用和 12 个 SVG。Chromium 解析 SVG 并检查其文字边界。`xml.etree.ElementTree` 另做 XML 解析。 |
+| 路径、锚点和素材 | **PASS**。`scripts/readme-preview.cjs` 检测相对链接、GitHub 风格锚点、全部本地图像引用和 10 个 SVG。Chromium 解析 SVG 并检查其文字边界。`xml.etree.ElementTree` 另做 XML 解析。 |
 | Mermaid | **PASS**。Mermaid 11.12.2 对英文、中文均执行 `parse` 和 `render`。GitHub Markdown API 的 HTML 保留两份 Mermaid 源码及渲染容器。 |
 | 实际浏览器 | **PASS**。两轮视觉自审，复查用 Chromium 156.0.8078.79 / Playwright 1.62.1，覆盖双语 × 深浅主题 × 1366、390、320 像素，共 12 组。图片、导航、主题资源选择、整页及功能表格溢出检测通过。首轮后调整徽章分组、卡片高度、标题位置和窄屏图。 |
 | 对比度 | **PASS**。用 WCAG 相对亮度公式检查插画的六组前景／背景正文配色。复查中紫色动作文字从 4.47:1 调整到 6.96:1，其余正文与按钮组合不低于 6.61:1。 |

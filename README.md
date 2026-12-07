@@ -12,7 +12,7 @@
 
 Turn rough ideas into better prompts, without leaving your workflow.
 
-<img src="assets/readme/badge-windows.svg" alt="Windows" height="30">&nbsp;<img src="assets/readme/badge-python.svg" alt="Python 3.10 or later" height="30"> <img src="assets/readme/badge-models.svg" alt="Multi-model" height="30">&nbsp;<a href="LICENSE"><img src="assets/readme/badge-mit.svg" alt="MIT license" height="30"></a>
+<img src="assets/readme/badge-platform.svg" alt="Windows and Python 3.10 or later" height="30"> <img src="assets/readme/badge-project.svg" alt="Multi-model and MIT license" height="30">
 
 [Quick Start](#quick-start) · [Features](#features) · [Configuration](#models--configuration) · [简体中文](README.zh-CN.md)
 
