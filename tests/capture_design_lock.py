@@ -65,11 +65,11 @@ def capture(directory):
             runtime.close_picker()
             session, view = picker(1)
             grab(view, f"{language}-02-compact-one")
-            view.cards[0].adjust.click()
+            view.cards[0].adjust_action.trigger()
             view.feedback.setPlainText("更简洁，并保留审阅步骤。" if language == "zh-CN" else
                                        "Keep the review steps and make the wording more concise.")
             grab(view, f"{language}-02B-adjust")
-            view.deep.click()
+            view.cards[0].full_action.trigger()
             key = session.candidate_ids[0]
             iteration = session.prepare(key, "refine", feedback=view.feedback.toPlainText(), depth="deep")
             pending = session.begin(iteration)

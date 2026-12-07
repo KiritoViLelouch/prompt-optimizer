@@ -1,15 +1,14 @@
-"""The compact overlay, comparison, and refinement share one session view."""
+"""The compact overlay, expanded feedback and full iteration share a session."""
 
 from functools import partial
 
-from PySide6.QtCore import QPointF, Qt, Signal
+from PySide6.QtCore import QPointF, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import (
-    QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QVBoxLayout, QWidget
 
-from .components import Heading, IconButton, Overlay, ScrollPanel, TextBlock, button, label, section
+from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button, button_icon, label, section
 from .design import model_name, scenario_labels
+
 
 STATUS = {
     "streaming": ("accent", "active"), "cached": ("accent", "active"),
@@ -21,19 +20,24 @@ STATUS = {
 class CandidateCard:
     def __init__(self, picker, index, model):
         self.labels, self.colors = picker.labels, picker.colors
-        self.text = ""
-        self.complete = False
-        self.busy = True
-        self.position = 0
-        self.versions = 0
+        self.text, self.depth = "", "quick"
+        self.complete, self.busy = False, True
+        self.position, self.versions = 0, 0
         self.model = model
-        self.frame, layout = section()
+        self.frame = SurfacePanel(self.colors, "candidate")
+        layout = QVBoxLayout(self.frame)
+        layout.setContentsMargins(11, 6, 11, 7)
+        layout.setSpacing(5)
         headline = QHBoxLayout()
-        headline.setSpacing(5)
-        self.model_label = label(model_name(self.model), "accent", title=True)
-        headline.addWidget(self.model_label, 1)
-        self.status = label("", "muted")
-        self.status.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        headline.setSpacing(6)
+        self.rewrite_title = label(self.labels("quick_result"), title=True, word_wrap=False)
+        self.model_label = label(model_name(model), "accent", title=True, word_wrap=False)
+        self.model_label.setProperty("role", "model_badge")
+        self.model_label.setContentsMargins(6, 2, 6, 2)
+        headline.addWidget(self.rewrite_title)
+        headline.addWidget(self.model_label)
+        headline.addStretch()
+        self.status = label("", "muted", word_wrap=False)
         headline.addWidget(self.status)
         self.previous = picker.icon("left", "previous_version", partial(picker.version_requested.emit, index, -1))
         self.next = picker.icon("right", "next_version", partial(picker.version_requested.emit, index, 1))
@@ -41,30 +45,52 @@ class CandidateCard:
         self.version_controls = (self.previous, self.badge, self.next)
         for control in self.version_controls:
             headline.addWidget(control)
-        layout.addLayout(headline)
-        self.content = TextBlock("", self.colors)
+        self.headline = QWidget()
+        self.headline.setLayout(headline)
+        layout.addWidget(self.headline)
+        self.content = TextBlock("", self.colors, points=10)
         layout.addWidget(self.content)
-        actions = QHBoxLayout()
-        actions.setSpacing(5)
+
         self.regenerate = picker.icon("refresh", "regenerate", partial(picker.regenerate_requested.emit, index))
         self.more = picker.icon("more", "more_actions", self.show_menu)
-        self.adjust = button(picker.labels("adjust"), partial(picker.set_mode, "adjust", index))
-        self.adjust.setProperty("compact", True)
+        self.adjust = button(self.labels("adjust"), partial(picker.enter_feedback, index))
+        self.deep = button(self.labels("open_iteration"), partial(picker.open_complete, index))
+        self.copy = button(self.labels("copy"), partial(picker.copy_requested.emit, index))
+        self.edit = button(self.labels("edit"), partial(picker.edit_requested.emit, index))
         self.replace = button(self.labels("replace"), partial(picker.replace_requested.emit, index), primary=True)
-        self.replace.setProperty("compact", True)
-        self.copy = picker.icon("copy", "copy", partial(picker.copy_requested.emit, index))
-        self.edit = picker.icon("edit", "edit", partial(picker.edit_requested.emit, index))
-        self.deep = button(picker.labels("more_complete"), partial(picker.open_complete, index))
-        for control in (self.regenerate, self.more, self.adjust, self.deep):
-            actions.addWidget(control)
-        actions.addStretch()
-        for control in (self.edit, self.copy, self.replace):
-            actions.addWidget(control)
-        layout.addLayout(actions)
+        self.replace.setMinimumWidth(76)
+        button_icon(self.replace, "replace", self.colors["on_action"])
+        for control in (self.adjust, self.deep, self.copy, self.edit, self.replace):
+            control.setProperty("compact", True)
+
+        self.tools = QWidget()
+        toolbar = QHBoxLayout(self.tools)
+        toolbar.setContentsMargins(0, 0, 0, 0)
+        toolbar.setSpacing(5)
+        for control in (self.regenerate, self.adjust, self.deep):
+            toolbar.addWidget(control)
+        toolbar.addStretch()
+        layout.addWidget(self.tools)
+
+        self.footer = QWidget()
+        footer = QHBoxLayout(self.footer)
+        footer.setContentsMargins(0, 0, 0, 0)
+        footer.setSpacing(6)
+        footer.addStretch()
+        self.inline_regenerate = picker.icon("refresh", "regenerate", self.regenerate.click)
+        self.inline_regenerate.setProperty("role", "picker_tool")
+        self.more.setProperty("role", "picker_tool")
+        for control in (self.inline_regenerate, self.more, self.edit, self.copy, self.replace):
+            footer.addWidget(control)
+        layout.addWidget(self.footer)
+
         self.menu = QMenu(self.more)
+        self.adjust_action = self.menu.addAction(self.labels("adjust"), partial(picker.set_mode, "adjust", index))
+        self.full_action = self.menu.addAction(self.labels("open_iteration"), partial(picker.open_complete, index))
+        self.compact_action = self.menu.addAction(self.labels("back_compact"), partial(picker.set_mode, "compact"))
         self.copy_action = self.menu.addAction(self.labels("copy"), self.copy.click)
         self.original_action = self.menu.addAction(self.labels("original"), picker.toggle_draft)
-        self.menu.addAction(picker.labels("compare"), partial(picker.set_mode, "compare", index))
+        self.menu.addAction(self.labels("compare"), partial(picker.set_mode, "compare", index))
         self.update("", "loading")
 
     def show_menu(self):
@@ -72,17 +98,21 @@ class CandidateCard:
 
     def show_status(self, state):
         fg, bg = STATUS.get(state, ("muted", "shade"))
-        self.status.setStyleSheet(f"background:{self.colors[bg]}; color:{self.colors[fg]}; border-radius:5px; padding:2px 5px;")
+        self.status.setStyleSheet(
+            f"background:{self.colors[bg]}; color:{self.colors[fg]}; border-radius:5px; padding:1px 4px;"
+        )
         self.status.setText(self.labels(state))
         self.status.setVisible(state not in ("success", "cached"))
 
-    def update(self, raw, state, *, complete=None, model=None, position=0, versions=0):
+    def update(self, raw, state, *, complete=None, model=None, position=0, versions=0, depth=None):
         self.text = raw
         self.complete = bool(raw) and (state in ("success", "cached") if complete is None else complete)
         self.busy = state in ("loading", "streaming")
         self.position, self.versions = position, versions
         self.model = model or self.model
+        self.depth = depth or self.depth
         self.model_label.setText(model_name(self.model))
+        self.rewrite_title.setText(self.labels("deep" if self.depth == "deep" else "quick_result"))
         self.badge.setText(f"V{position + 1} / {versions}")
         self.previous.setEnabled(position > 0)
         self.next.setEnabled(position + 1 < versions)
@@ -93,8 +123,47 @@ class CandidateCard:
         for control in (self.replace, self.copy, self.edit, self.copy_action):
             control.setEnabled(self.complete)
         self.regenerate.setEnabled(not self.busy)
-        for control in (self.adjust, self.deep):
+        self.inline_regenerate.setEnabled(not self.busy)
+        for control in (self.adjust, self.deep, self.adjust_action, self.full_action):
             control.setEnabled(self.complete and not self.busy)
+
+
+class FeedbackEdit(QPlainTextEdit):
+    LIMIT = 500
+
+    def __init__(self, labels):
+        super().__init__()
+        self.labels = labels
+        self.setProperty("role", "feedback")
+        self.setPlaceholderText(labels("feedback_hint"))
+        self.setAccessibleName(labels("feedback"))
+        self.setViewportMargins(0, 0, 0, 10)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.counter = label("", "muted", word_wrap=False)
+        self.counter.setStyleSheet("background:transparent; font-size:8pt;")
+        self.counter.setParent(self)
+        self.counter.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.textChanged.connect(self.update_count)
+        self.update_count()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.position_counter()
+
+    def position_counter(self):
+        self.counter.adjustSize()
+        self.counter.move(self.width()-self.counter.width()-9, self.height()-self.counter.height()-3)
+
+    def update_count(self):
+        draft = self.toPlainText()
+        if len(draft) > self.LIMIT:
+            cursor = self.textCursor()
+            cursor.setPosition(len(draft[:self.LIMIT].encode("utf-16-le")) // 2)
+            cursor.movePosition(cursor.MoveOperation.End, cursor.MoveMode.KeepAnchor)
+            cursor.removeSelectedText()
+            draft = self.toPlainText()
+        self.counter.setText(self.labels("feedback_count", count=len(draft), limit=self.LIMIT))
+        self.position_counter()
 
 
 class Corner(QWidget):
@@ -146,6 +215,7 @@ class Picker(Overlay):
     position_reset = Signal()
     size_reset = Signal()
     position_changed = Signal()
+    position_pinned = Signal(bool)
     size_changed = Signal()
     size_delta = Signal(str, QPointF)
     content_changed = Signal()
@@ -156,18 +226,25 @@ class Picker(Overlay):
         self.mode, self.current = "compact", 0
         self.editor_values = {}
         self.setWindowTitle("Prompt Optimizer")
-        self.setMinimumSize(310, 104)
+        self.setMinimumSize(310, 92)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(22, 16, 20, 17)
-        layout.setSpacing(7)
-        self.head = Heading(self.labels("optimize_title"), None, labels, colors, self.close, compact=True, inline=True)
+        layout.setContentsMargins(20, 14, 20, 14)
+        layout.setSpacing(5)
+        self.head = Heading(labels("optimize_title"), None, labels, colors, self.close, compact=True, inline=True)
         self.head.moved.connect(self.shift)
         self.head.position_reset.connect(self.position_reset.emit)
+        self.pin = self.icon("pin", "pin_position", lambda: self.position_pinned.emit(self.pin.isChecked()))
+        self.pin.setCheckable(True)
+        self.head.layout().insertWidget(self.head.layout().count() - 1, self.pin)
+        self.header_card = None
         layout.addWidget(self.head)
         self.scroller = ScrollPanel()
+        self.scroller.content.setSpacing(6)
         layout.addWidget(self.scroller, 1)
         stack = self.scroller.content
         self.original_frame, draft_layout = section(labels("original"))
+        draft_layout.setContentsMargins(12, 6, 12, 6)
+        draft_layout.setSpacing(3)
         self.expanded = False
         draft_layout.addWidget(TextBlock(draft, colors, muted=True))
         stack.addWidget(self.original_frame)
@@ -176,49 +253,96 @@ class Picker(Overlay):
             card = CandidateCard(self, index, model)
             self.cards.append(card)
             stack.addWidget(card.frame)
-        self.feedback_frame, panel = section(self.labels("feedback"))
-        self.feedback = QPlainTextEdit()
-        self.feedback.setPlaceholderText(self.labels("feedback_hint"))
-        self.feedback.setAccessibleName(self.labels("feedback"))
-        self.feedback.setFixedHeight(70)
+
+        self.feedback_frame, panel = section()
+        panel.setContentsMargins(8, 6, 8, 6)
+        panel.setSpacing(5)
+        self.feedback_title = label(labels("feedback"), title=True)
+        panel.addWidget(self.feedback_title)
+        self.feedback = FeedbackEdit(labels)
         self.feedback.textChanged.connect(self.refresh_generation)
         panel.addWidget(self.feedback)
         chips = QHBoxLayout()
+        chips.setSpacing(5)
         self.chips = {}
-        for key in ("natural", "concise", "detailed", "steps", "restrain"):
-            chip = button(self.labels(key), partial(self.suggest, key))
-            chip.setProperty("compact", True)
+        for key in ("natural", "concise", "detailed", "steps"):
+            chip = button(labels(key), partial(self.suggest, key))
+            chip.setProperty("role", "chip")
             self.chips[key] = chip
             chips.addWidget(chip)
+        chips.addStretch()
         panel.addLayout(chips)
-        depths = QHBoxLayout()
+
+        self.depth_row = QWidget()
+        depths = QHBoxLayout(self.depth_row)
+        depths.setContentsMargins(0, 0, 0, 0)
+        depths.addWidget(label(labels("rewrite_depth")))
         self.depths = QButtonGroup(self)
-        self.quick = button(self.labels("quick"), self.refresh_generation, check=True)
-        self.deep = button(self.labels("deep"), self.ensure_full, check=False)
+        self.quick = button(labels("quick"), self.depth_changed, check=True)
+        self.deep = button(labels("deep"), self.depth_changed, check=False)
         for choice in (self.quick, self.deep):
             self.depths.addButton(choice)
+            choice.setProperty("compact", True)
             depths.addWidget(choice)
-        panel.addLayout(depths)
+        depths.addStretch()
+        panel.addWidget(self.depth_row)
+
+        self.model_row = QWidget()
+        model_layout = QHBoxLayout(self.model_row)
+        model_layout.setContentsMargins(0, 0, 0, 0)
+        model_layout.addWidget(label(labels("use_model")))
         self.models = QComboBox()
+        self.models.setProperty("compact", True)
         self.models.setAccessibleName(labels("models"))
+        self.models.addItem(labels("current_model"), None)
         for identity in models:
             self.models.addItem(model_name(identity), identity)
-        panel.addWidget(self.models)
-        self.generate = button(self.labels("generate"), self.submit, primary=True)
+        model_layout.addWidget(self.models, 1)
+        panel.addWidget(self.model_row)
+        self.generate = button(labels("generate"), self.submit, primary=True)
+        button_icon(self.generate, "stars", self.colors["on_action"])
         panel.addWidget(self.generate)
-        panel.addWidget(label(self.labels("append_note"), "muted"))
+        self.append_note = label(labels("append_note"), "muted")
+        panel.addWidget(self.append_note)
+
+        self.adjust_footer = QWidget()
+        row = QHBoxLayout(self.adjust_footer)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.adjust_depth = QComboBox()
+        self.adjust_depth.setAccessibleName(labels("rewrite_depth"))
+        self.adjust_depth.addItems([labels("quick"), labels("deep")])
+        self.adjust_depth.currentIndexChanged.connect(self.choose_depth)
+        row.addWidget(self.adjust_depth)
+        row.addStretch()
+        self.adjust_generate = button(labels("regenerate"), self.submit)
+        button_icon(self.adjust_generate, "refresh", self.colors["text"])
+        self.adjust_replace = button(labels("replace"), lambda: self.replace_requested.emit(self.current), primary=True)
+        self.adjust_replace.setMinimumWidth(76)
+        button_icon(self.adjust_replace, "replace", self.colors["on_action"])
+        for action in (self.adjust_generate, self.adjust_replace):
+            action.setProperty("compact", True)
+            row.addWidget(action)
+        panel.addWidget(self.adjust_footer)
         stack.addWidget(self.feedback_frame)
+
         self.other_frame, other = section()
+        other.setContentsMargins(10, 5, 10, 5)
+        other.setSpacing(4)
         self.other_buttons = []
         for index in range(len(self.cards)):
             control = button("", partial(self.select_other, index))
+            control.setProperty("compact", True)
             self.other_buttons.append(control)
             other.addWidget(control)
         stack.addWidget(self.other_frame)
-        self.detail_footer = label(self.labels("retained"), "muted")
+        self.detail_footer = QWidget()
+        footer = QHBoxLayout(self.detail_footer)
+        footer.setContentsMargins(0, 0, 0, 0)
+        footer.addWidget(label(labels("retained"), "muted"), 1)
+        self.back = button(labels("back_compact"), partial(self.set_mode, "compact"))
+        self.back.setProperty("compact", True)
+        footer.addWidget(self.back)
         stack.addWidget(self.detail_footer)
-        self.back = button(self.labels("back_compact"), partial(self.set_mode, "compact"))
-        stack.addWidget(self.back, 0, Qt.AlignmentFlag.AlignLeft)
         self.grips = [Corner(self, edge) for edge in ("nw", "ne", "sw", "se")]
         for grip in self.grips:
             grip.dragged.connect(self.size_delta.emit)
@@ -234,91 +358,108 @@ class Picker(Overlay):
     def suggest(self, key):
         self.feedback.setPlainText(" ".join(filter(None, (self.feedback.toPlainText().strip(), self.labels(key)))))
 
-    def ensure_full(self):
-        if self.mode == "adjust":
-            self.set_mode("full")
-            self.deep.setChecked(True)
+    def depth_changed(self):
+        with QSignalBlocker(self.adjust_depth):
+            self.adjust_depth.setCurrentIndex(int(self.deep.isChecked()))
         self.refresh_generation()
+
+    def choose_depth(self, index):
+        (self.deep if index == 1 else self.quick).setChecked(True)
+        self.refresh_generation()
+
+    def enter_feedback(self, index):
+        if self.mode == "full":
+            self.feedback.setFocus()
+        else:
+            self.set_mode("adjust", index)
 
     def open_complete(self, index):
         self.set_mode("full", index)
-        self.deep.setChecked(True)
-        self.refresh_generation()
 
     def select_other(self, index):
         self.set_mode(self.mode, index)
 
     def set_mode(self, mode, index=None):
         index = self.current if index is None else index
-        changed = index != self.current
-        if changed or mode in ("compare", "compact"):
-            self.editor_values[self.current] = self.feedback.toPlainText()
-        if changed:
-            self.feedback.setPlainText(self.editor_values.get(index, ""))
-        if changed or mode in ("compare", "compact"):
-            self.quick.setChecked(True)
-        self.mode, self.current = mode, index
-        model = self.models.findData(self.cards[index].model)
-        if model >= 0:
+        if self.current != index:
+            self.editor_values[self.current] = (
+                self.feedback.toPlainText(), self.deep.isChecked(), self.models.currentIndex(),
+            )
+            feedback, deep, model = self.editor_values.get(index, ("", False, 0))
+            self.feedback.setPlainText(feedback)
+            (self.deep if deep else self.quick).setChecked(True)
             self.models.setCurrentIndex(model)
+            self.depth_changed()
+        self.mode, self.current = mode, index
         self.update_layout()
         self.mode_changed.emit(mode)
         self.content_changed.emit()
 
     def update_layout(self):
         detail = self.mode in ("compare", "full")
-        refining = self.mode in ("adjust", "full")
+        adjust = self.mode == "adjust"
+        full = self.mode == "full"
+        refining = adjust or full
         focused = self.cards[self.current]
-        stack = self.scroller.content
-        if self.feedback_frame.parentWidget() not in (self.scroller.body, focused.frame) or (self.mode == "full") != (
-            self.feedback_frame.parentWidget() is focused.frame
-        ):
+        header_card = focused if adjust else None
+        if header_card is not self.header_card:
+            if self.header_card:
+                footer = self.header_card.footer.layout()
+                footer.insertWidget(2, self.header_card.more)
+            if header_card:
+                head = self.head.layout()
+                head.insertWidget(head.count() - 1, header_card.more)
+            self.header_card = header_card
+        if refining and self.feedback_frame.parentWidget() is not focused.frame:
             self.feedback_frame.parentWidget().layout().removeWidget(self.feedback_frame)
-            if self.mode == "full":
-                card_layout = focused.frame.layout()
-                card_layout.insertWidget(card_layout.count() - 1, self.feedback_frame)
-            else:
-                stack.addWidget(self.feedback_frame)
-        global_model = len(self.cards) == 1 and not detail
+            card_layout = focused.frame.layout()
+            card_layout.insertWidget(card_layout.count() - 1, self.feedback_frame)
+        single_header = adjust or (self.mode == "compact" and len(self.cards) == 1)
         self.head.title_label.setText("Prompt Optimizer 2.1" if detail else self.labels("optimize_title"))
-        self.head.subtitle.setText(scenario_labels(self.labels, self.scenario)[1]
-                                   if detail and self.scenario else model_name(focused.model) if global_model else "")
+        badge = scenario_labels(self.labels, self.scenario)[1] if detail and self.scenario else ""
+        self.head.subtitle.setText(model_name(focused.model) if single_header else badge)
         self.head.subtitle.setVisible(bool(self.head.subtitle.text()))
         self.original_frame.setVisible(self.expanded or detail)
         self.detail_footer.setVisible(detail)
-        self.back.setVisible(self.mode != "compact")
+        self.back.setVisible(detail)
         for index, card in enumerate(self.cards):
             current = index == self.current
-            card.frame.setVisible(current or not detail)
-            card.model_label.setVisible(not global_model)
-            card.frame.setProperty("highlight", current and self.mode != "compact")
-            card.frame.style().unpolish(card.frame)
-            card.frame.style().polish(card.frame)
+            card.frame.setVisible(current or self.mode == "compact")
+            card.frame.set_flat(single_header)
+            card.frame.set_emphasis(current and detail)
+            card.model_label.setVisible(not single_header)
+            card.rewrite_title.setVisible(detail)
+            card.headline.setVisible(not single_header or card.status.isVisibleTo(card.frame))
             for control in card.version_controls:
-                control.setVisible(card.versions > 1 or (detail and card.versions > 0))
+                control.setVisible(detail and card.versions > 0)
+            card.tools.setVisible(detail)
+            card.footer.setVisible(not adjust)
+            card.adjust.setVisible(detail)
+            card.deep.setVisible(self.mode == "compare")
+            card.inline_regenerate.setVisible(self.mode == "compact")
+            card.more.setVisible(not detail)
             for control in (card.copy, card.edit):
                 control.setVisible(detail)
-            card.deep.setVisible(self.mode == "compare")
-            card.adjust.setVisible(not refining or not current)
-            card.more.setVisible(not detail)
+            card.replace.setVisible(not adjust)
+            card.adjust_action.setVisible(self.mode == "compact")
+            card.compact_action.setVisible(adjust)
             other = self.other_buttons[index]
             other.setText(self.labels("candidate", number=index + 1) + " · " + model_name(card.model))
             other.setVisible(not current)
         self.other_frame.setVisible(detail and len(self.cards) > 1)
         self.feedback_frame.setVisible(refining)
-        self.models.setVisible(self.mode == "full")
-        if self.mode == "adjust":
-            stack.removeWidget(self.feedback_frame)
-            stack.insertWidget(stack.indexOf(focused.frame) + 1, self.feedback_frame)
-        for key in ("steps", "restrain"):
-            self.chips[key].setVisible(key == ("steps" if self.mode == "adjust" else "restrain"))
+        self.feedback.setFixedHeight(49 if full else 44)
+        for control in (self.feedback_title, self.depth_row, self.model_row, self.generate, self.append_note):
+            control.setVisible(full)
+        self.adjust_footer.setVisible(adjust)
         self.refresh_generation()
 
     def refresh_generation(self):
         card = self.cards[self.current]
-        self.generate.setEnabled(card.complete and not card.busy and (
-            bool(self.feedback.toPlainText().strip()) or self.deep.isChecked()
-        ))
+        ready = card.complete and not card.busy
+        self.generate.setEnabled(ready)
+        self.adjust_generate.setEnabled(ready)
+        self.adjust_replace.setEnabled(card.complete)
 
     def submit(self):
         self.generation_requested.emit(self.current, self.feedback.toPlainText(),
@@ -351,11 +492,10 @@ class Picker(Overlay):
         margins = self.layout().contentsMargins()
         inner = max(1, width - margins.left() - margins.right())
         stack = self.scroller.content
-        target = inner - (self.scroller.verticalScrollBar().sizeHint().width() if
-                          self.scroller.verticalScrollBar().isVisible() else 0)
-        measured = max(stack.minimumSize().height(), stack.totalHeightForWidth(max(1, target)))
+        # Size a fresh window without consulting the scrollbar of the previous frame.
+        measured = max(stack.minimumSize().height(), stack.totalHeightForWidth(inner))
         header = max(self.head.sizeHint().height(), self.head.heightForWidth(inner))
-        return max(self.minimumHeight(), margins.top() + header + self.layout().spacing() + measured + margins.bottom() + 2)
+        return max(self.minimumHeight(), margins.top() + header + self.layout().spacing() + measured + margins.bottom() + 3)
 
     def closeEvent(self, event):
         super().closeEvent(event)
@@ -364,7 +504,5 @@ class Picker(Overlay):
     def keyPressEvent(self, event):
         if event.key() == Qt.Key.Key_Escape:
             self.close()
-        elif self.mode == "compact" and event.text() in ("1", "2", "3", "4", "5", "6"):
-            self.replace_requested.emit(int(event.text()) - 1)
         else:
             super().keyPressEvent(event)

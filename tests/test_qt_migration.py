@@ -59,7 +59,7 @@ class QtTests(unittest.TestCase):
 
     def choose(self, text):
         return next(button for button in self.runtime.settings.findChildren(QPushButton)
-                    if text in (button.text(), button.accessibleName()))
+                    if button.isVisible() and text in (button.text(), button.accessibleName()))
 
     def test_capsule_independent_hits_busy_and_alpha(self):
         runtime, core = self.runtime, self.core
@@ -69,7 +69,7 @@ class QtTests(unittest.TestCase):
         widget = runtime.capsule
         picker_worker = threading.Event()
         with patch.object(core, "_chip_dictate") as voice, patch.object(core, "tap_ctrl") as key, \
-                patch.object(core, "process_selection", picker_worker.set):
+                patch.object(core, "process_selection", side_effect=lambda **_options: picker_worker.set()) as process:
             self.click(widget.segments["voice"])
             voice.assert_called_once()
             self.click(widget.segments["settings"])
@@ -78,11 +78,13 @@ class QtTests(unittest.TestCase):
             widget.cooling = True
             self.click(widget.segments["optimize"])
             key.assert_not_called()
+            process.assert_not_called()
             widget.cooling = False
             self.click(widget.segments["optimize"])
-            key.assert_called_once_with(0x41)
+            key.assert_not_called()
             QTest.qWait(180)
             self.assertTrue(picker_worker.is_set())
+            process.assert_called_once_with(select_field=True)
         image = widget.grab().toImage()
         self.assertEqual(image.pixelColor(0, 0).alpha(), 0)
         middle = image.width()//2
@@ -215,21 +217,28 @@ class QtTests(unittest.TestCase):
         r.show_settings()
         self.assertIs(r.settings, first)
         self.click(self.choose(c.tr("refinement")))
+        page = first.scroller
         self.click(self.choose("6"))
         self.assertEqual(c.active_slots(), 6)
-        # The last matching control is the slot selector, after the count selector.
-        slot = [b for b in r.settings.findChildren(QPushButton) if b.text() == "6"][-1]
+        slot = [b for b in page.findChildren(QPushButton) if b.text() == "6"][-1]
         self.click(slot)
         self.click(self.choose(c.tr("models")))
         self.click(self.choose(model_name("gemini:gemini-3.1-flash-lite")))
         self.click(self.choose(c.tr("refinement")))
+        self.assertIs(first.scroller, page)
         self.click(self.choose(c.tr("more_detail")))
         self.assertEqual(c.slot_model(5), "gemini:gemini-3.1-flash-lite")
         self.assertEqual(c.slot_verbosity(5), "详细")
         self.click(self.choose(c.tr("language_nav")))
         self.click(self.choose(c.tr("english")))
         self.click(self.choose(c.tr("appearance")))
+        self.click(self.choose(c.tr("light")))
         self.click(self.choose(c.tr("dark")))
+        with patch.object(c, "save_config") as save:
+            self.click(self.choose(c.tr("dark")))
+            self.click(self.choose(c.tr("appearance")))
+            save.assert_not_called()
+        self.assertIs(r.settings, first)
         self.assertEqual(c.UI_LANGUAGE, "en")
         self.assertEqual(r.settings.windowTitle(), "Settings")
         saved = json.loads(Path(c.CONFIG_PATH).read_text(encoding="utf-8"))
@@ -253,18 +262,29 @@ class QtTests(unittest.TestCase):
         self.assertFalse(picker.original_frame.isVisible())
         self.assertFalse(picker.feedback_frame.isVisible())
         self.assertEqual(picker.scroller.verticalScrollBar().maximum(), 0)
+        with patch.object(c, "_apply_choice") as apply:
+            QTest.keyClick(picker, Qt.Key.Key_1)
+            self.settle()
+            apply.assert_not_called()
 
         with patch.object(c, "run_enhancement") as generate:
-            self.click(picker.cards[0].adjust)
+            self.assertFalse(picker.cards[0].adjust.isVisible())
+            picker.cards[0].adjust_action.trigger()
+            self.settle()
             self.assertEqual(picker.mode, "adjust")
             self.assertTrue(picker.feedback_frame.isVisible())
             QTest.keyClicks(picker.feedback, "Keep 123456")
             self.assertEqual(picker.feedback.toPlainText(), "Keep 123456")
             self.assertIs(r.picker, picker)
             self.click(picker.chips["concise"])
+            feedback = picker.feedback.toPlainText()
+            picker.cards[0].compact_action.trigger()
+            self.assertEqual(picker.mode, "compact")
+            picker.cards[0].adjust_action.trigger()
+            self.assertEqual(picker.feedback.toPlainText(), feedback)
             generate.assert_not_called()
-            self.click(picker.deep)
-            self.assertEqual(picker.mode, "full")
+            picker.adjust_depth.setCurrentIndex(1)
+            self.assertEqual(picker.mode, "adjust")
             generate.assert_not_called()
 
             def finish(s, job, _op, *, on_event):
@@ -274,7 +294,7 @@ class QtTests(unittest.TestCase):
                 on_event(job.ids, "success", "A revised result.")
 
             generate.side_effect = finish
-            self.click(picker.generate)
+            self.click(picker.adjust_generate)
             for _ in range(20):
                 if picker.cards[0].versions == 2:
                     break
@@ -283,12 +303,47 @@ class QtTests(unittest.TestCase):
             self.assertEqual(picker.cards[0].text, "A revised result.")
             self.assertEqual(picker.cards[1].text, "An independent alternative.")
             self.assertEqual(session.original_draft, "An immutable sample draft.")
+            picker.cards[0].full_action.trigger()
+            self.settle()
+            self.assertEqual(picker.mode, "full")
+            self.assertEqual(picker.feedback.toPlainText(), feedback)
             self.click(picker.cards[0].previous)
             self.assertEqual(picker.cards[0].text, "A ready result.")
             r.close_picker()
             r.dispatch(("session_event", pending.ids, "success"))
             self.assertIsNone(r.picker)
         c.set_clipboard_text.assert_not_called()
+
+    def test_optimize_hotkey_waits_for_modifiers_before_copying(self):
+        c = self.core
+        c.user32.GetForegroundWindow.return_value = 20
+        c.user32.GetAsyncKeyState.side_effect = [-32768, 0, 0, 0]
+        with patch.object(c, "_selection_target", return_value=(20, 21)), \
+                patch.object(c.time, "sleep") as wait, patch.object(c, "process_selection") as optimize:
+            c._optimize_hotkey()
+        wait.assert_called_once()
+        optimize.assert_called_once_with()
+
+    def test_provider_art_updates_from_credentials_without_recreating_the_page(self):
+        r, c = self.runtime, self.core
+        statuses = {"gemini": "managed"}
+        with patch.object(c.credentials, "status", side_effect=lambda name: statuses.get(name, "missing")):
+            r.settings_page = "providers"
+            r.show_settings()
+            window = r.settings
+            pane = window.scroller
+            self.assertFalse(window.provider_mark.active)
+            self.click(self.choose("Google Gemini"))
+            self.assertIs(window.scroller, pane)
+            self.assertTrue(window.provider_mark.active)
+            r.provider_results["gemini"] = "connection_failed"
+            r.update_settings()
+            self.assertTrue(window.provider_mark.active)
+            self.assertEqual(window.provider_status.text(), c.tr("connection_failed"))
+            statuses.clear()
+            r.update_settings()
+            self.assertIs(r.settings, window)
+            self.assertFalse(window.provider_mark.active)
 
     def test_replace_gives_back_owned_foreground_before_closing_picker(self):
         c, r = self.core, self.runtime

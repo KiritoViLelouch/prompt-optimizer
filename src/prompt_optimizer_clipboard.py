@@ -468,6 +468,8 @@ kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
 user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT]
 user32.RegisterHotKey.restype = wintypes.BOOL
+user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+user32.GetAsyncKeyState.restype = wintypes.SHORT
 user32.UnregisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.UnregisterHotKey.restype = wintypes.BOOL
 user32.GetMessageW.argtypes = [ctypes.POINTER(wintypes.MSG), wintypes.HWND, wintypes.UINT, wintypes.UINT]
@@ -2478,13 +2480,14 @@ def _chip_dictate() -> None:
 
 
 def _begin_capsule_rewrite(hide, defer) -> None:
-    """Select the focused editor and let the existing worker run."""
+    """Use the current selection, or the focused field when it has no selection."""
     if _chip.get("hiding") or _chip["busy"]:
         return
     try:
         hide()
-        tap_ctrl(0x41)  # Ctrl+A
-        defer(150, lambda: threading.Thread(target=process_selection, daemon=True).start())
+        defer(150, lambda: threading.Thread(
+            target=process_selection, kwargs={"select_field": True}, daemon=True,
+        ).start())
     except Exception as e:
         log(f"chip rewrite error: {e}")
 
@@ -3007,7 +3010,7 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
         show_toast(tr("paste_error"), "err")
 
 
-def process_selection() -> None:
+def process_selection(*, select_field=False) -> None:
     """Capture the draft and deliver only this request's updates to its picker."""
     request = object()
     _ui_post(("chip_busy", request, True))
@@ -3017,6 +3020,10 @@ def process_selection() -> None:
             target = _selection_target()
             before = get_clipboard_text()
             captured = _copy_current_selection(target)
+            if select_field and not (captured and captured.strip()) and target and _selection_target() == target:
+                tap_ctrl(0x41)  # Preserve the capsule's whole-field action when nothing is selected.
+                time.sleep(.08)
+                captured = _copy_current_selection(target)
         draft = captured if captured and captured.strip() else before or ""
         if not captured or not captured.strip():
             target = None
@@ -3032,13 +3039,13 @@ def process_selection() -> None:
             log(f"skipped oversized draft ({len(draft)} chars)")
             show_toast(tr("too_long", count=MAX_CHARS), "warn")
             return
-        if not PICKER_ENABLED:
+        qt = _ui_sink is not None
+        if not PICKER_ENABLED and not qt:
             _apply_choice(draft, optimize_text(draft), target)
             return
 
         anchor = _selection_anchor(target)
         session = new_enhancement_session(draft)
-        qt = _ui_sink is not None
         _ui_post(("picker", draft, anchor, request, target, session) if qt
                  else ("picker", draft, anchor, request, target))
         log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
@@ -3142,13 +3149,27 @@ def _pump_input():
         if ret <= 0:
             break
         if msg.message == WM_HOTKEY and msg.wParam == HOTKEY_ID:
-            threading.Thread(target=process_selection, daemon=True).start()
+            threading.Thread(target=_optimize_hotkey, daemon=True).start()
         elif msg.message == WM_HOTKEY and msg.wParam == HOTKEY_ID_SETTINGS:
             _open_settings()
         elif msg.message == WM_HOTKEY and msg.wParam == HOTKEY_ID_PREDICT:
             threading.Thread(target=_run_prediction, daemon=True).start()
         user32.TranslateMessage(ctypes.byref(msg))
         user32.DispatchMessageW(ctypes.byref(msg))
+
+
+def _optimize_hotkey():
+    """Wait for Windows to release the shortcut before sending Ctrl+C to the editor."""
+    target = _selection_target()
+    foreground = user32.GetForegroundWindow()
+    deadline = time.monotonic() + 2.0
+    while any(user32.GetAsyncKeyState(key) & 0x8000 for key in (VK_CONTROL, VK_SHIFT, VK_MENU)):
+        if time.monotonic() >= deadline:
+            show_toast(tr("release_optimize_shortcut"), "warn")
+            return
+        time.sleep(.015)
+    if user32.GetForegroundWindow() == foreground and _selection_target() == target:
+        process_selection()
 
 
 def _release_input():
