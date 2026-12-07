@@ -129,33 +129,61 @@ class TextBlock(QWidget):
 
 
 class CheckBox(QCheckBox):
+    """Checkbox that draws its own indicator and text.
+
+    Drawing the label through CE_CheckBoxLabel placed the text at the position the style
+    computed, which disagreed with the indicator box drawn here; on Windows the box then
+    covered the first glyph, so "同模型简略" rendered as "模型简略". Painting both parts
+    from one measured origin removes the discrepancy at any DPI or style.
+    """
+
+    INDICATOR = 18
+    GAP = 8
+
     def __init__(self, caption, colors):
         super().__init__(caption)
         self.colors = colors
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+
+    def sizeHint(self):
+        metrics = self.fontMetrics()
+        width = self.INDICATOR + self.GAP + metrics.horizontalAdvance(self.text()) + 2
+        height = max(self.INDICATOR + 8, metrics.height() + 8)
+        return QSize(width, height)
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
 
     def paintEvent(self, event):
-        option = QStyleOptionButton()
-        self.initStyleOption(option)
-        style = self.style()
+        c = self.colors
+        enabled = self.isEnabled()
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        style.drawControl(QStyle.ControlElement.CE_CheckBoxLabel, option, painter, self)
-        rect = QRectF(style.subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, option, self))
-        rect.adjust(.5, .5, -.5, -.5)
-        c = self.colors
-        edge = c["accent"] if self.isEnabled() and (self.hasFocus() or self.underMouse()) else c["border"]
-        fill = c["active"] if self.isChecked() and self.isEnabled() else c["shade"]
+
+        size = self.INDICATOR
+        box = QRectF(1, (self.height() - size) / 2.0, size - 2, size - 2)
+        active = enabled and (self.hasFocus() or self.underMouse())
+        edge = c["accent"] if active else c["border"]
+        fill = c["active"] if self.isChecked() and enabled else c["shade"]
         painter.setPen(QPen(QColor(edge), 1))
         painter.setBrush(QColor(fill))
-        painter.drawRoundedRect(rect, 4, 4)
+        painter.drawRoundedRect(box, 4, 4)
+
         if self.isChecked():
-            mark = QPainterPath(QPointF(rect.left()+rect.width()*.23, rect.center().y()))
-            mark.lineTo(rect.left()+rect.width()*.43, rect.top()+rect.height()*.68)
-            mark.lineTo(rect.left()+rect.width()*.77, rect.top()+rect.height()*.30)
-            painter.setPen(QPen(QColor(c["accent"] if self.isEnabled() else c["muted"]), 1.65,
+            mark = QPainterPath(QPointF(box.left() + box.width() * .23, box.center().y()))
+            mark.lineTo(box.left() + box.width() * .43, box.top() + box.height() * .68)
+            mark.lineTo(box.left() + box.width() * .77, box.top() + box.height() * .30)
+            painter.setPen(QPen(QColor(c["accent"] if enabled else c["muted"]), 1.65,
                                 Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawPath(mark)
+
+        left = box.right() + self.GAP
+        painter.setPen(QColor(c["text"] if enabled else c["muted"]))
+        painter.drawText(QRectF(left, 0, max(0.0, self.width() - left), self.height()),
+                         int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft),
+                         self.text())
 
 
 class ScrollPanel(QScrollArea):

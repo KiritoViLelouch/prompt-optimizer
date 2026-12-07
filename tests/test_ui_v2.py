@@ -45,7 +45,7 @@ class WorkflowTests(unittest.TestCase):
         app._cfg.update({"verbosity": "详细", "slot_models": ["gemini-test"],
                          "chip_dwell_sec": 0.23, "popover_pos": [20, 30]})
         self.assertTrue(app.save_config({"language": "en", "theme": "dark"}))
-        stored = json.loads(Path(app.CONFIG_PATH).read_text())
+        stored = json.loads(Path(app.CONFIG_PATH).read_text(encoding="utf-8"))
         self.assertEqual(stored["verbosity"], "详细")
         self.assertEqual(stored["slot_models"], ["gemini-test"])
         self.assertEqual(stored["chip_dwell_sec"], 0.23)
@@ -239,7 +239,7 @@ class TkTests(unittest.TestCase):
         click("Generation")
         self.assertEqual(app.UI_LANGUAGE, "en")
         self.assertEqual(app.UI["surface"], palette("dark")["surface"])
-        self.assertEqual(json.loads(Path(app.CONFIG_PATH).read_text())["language"], "en")
+        self.assertEqual(json.loads(Path(app.CONFIG_PATH).read_text(encoding="utf-8"))["language"], "en")
         app._warmup.assert_not_called()
         app.benchmark_many.assert_not_called()
 
