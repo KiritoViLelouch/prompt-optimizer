@@ -20,6 +20,7 @@ Design notes:
 import ctypes
 from ctypes import wintypes
 import json
+import hashlib
 import os
 import queue
 import sys
@@ -954,7 +955,7 @@ def _ui_loop() -> None:
                 elif kind == "progress":
                     _render_progress(root, item[1])
                 elif kind == "picker_update":
-                    _update_picker(item[1], item[2])
+                    _update_picker(item[1], item[2], item[3] if len(item) > 3 else False)
                 elif kind == "chip_track":
                     _on_chip_track(root, item[1])
                 elif kind == "settings":
@@ -1272,7 +1273,7 @@ def _resize_popover():
         pass
 
 
-def _update_picker(index: int, text: str) -> None:
+def _update_picker(index: int, text: str, cached: bool = False) -> None:
     """Fill one block as soon as its candidate arrives; never truncate."""
     # Guard: the popover may have been closed (Esc / replaced) before a stream finished.
     win = _picker_state.get("win")
@@ -1306,7 +1307,9 @@ def _update_picker(index: int, text: str) -> None:
         card["body"].configure(text=text, fg=UI["text"])
         card["filled"] = True
         if card["state"].winfo_exists():
-            card["state"].configure(text="", fg=UI["accent"])
+            # A hit means no request went out this time; say so instead of leaving it bare.
+            card["state"].configure(text="缓存" if cached else "",
+                                    fg=UI["muted"] if cached else UI["accent"])
         _resize_popover()
     except tk.TclError:
         pass
@@ -2722,6 +2725,138 @@ def record_history(draft: str, optimized: str) -> None:
     except Exception:
         pass
 
+
+# ---------------- result cache ----------------
+# Without this, re-running the same draft with the same settings paid for the same
+# generation again. The key covers everything that shapes the answer, so a cache hit can
+# only ever return text the model would have produced for this exact request:
+#   draft text + rewrite angle + verbosity + model + style profile + request shape.
+CACHE_PATH = os.environ.get(
+    "PROMPT_OPT_CACHE",
+    os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "result_cache.json"))
+CACHE_ENABLED = os.environ.get(
+    "PROMPT_OPT_CACHE_ENABLED",
+    str(_cfg.get("cache_enabled", True))).lower() not in ("0", "false", "no")
+CACHE_TTL_DAYS = int(_cfg.get("cache_ttl_days", 14))
+CACHE_MAX = int(_cfg.get("cache_max_entries", 300))
+
+_result_cache = {"loaded": False, "entries": {}}
+_cache_lock = threading.Lock()
+_cache_stats = {"hit": 0, "miss": 0, "stored": 0}
+
+
+def _cache_norm(text: str) -> str:
+    """Canonical form of a draft: line endings unified, trailing blanks trimmed.
+
+    Only outer and trailing whitespace is normalised — internal spacing is left alone so
+    two different code snippets cannot collide.
+    """
+    t = (text or "").replace("\r\n", "\n").replace("\r", "\n")
+    return "\n".join(line.rstrip() for line in t.split("\n")).strip()
+
+
+def result_cache_key(draft: str, angle: str, verbosity: str, model: str,
+                     style: str = "", shape: str = "") -> str:
+    """Stable cache key for one (draft, direction, settings) combination."""
+    parts = [
+        _cache_norm(draft),
+        f"angle={angle}",
+        f"verbosity={verbosity}",
+        f"model={model}",
+        f"shape={shape}",
+        f"style={hashlib.sha256((style or '').encode('utf-8')).hexdigest()[:16]}",
+    ]
+    return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
+
+
+def _cache_load():
+    if not _result_cache["loaded"]:
+        entries = {}
+        try:
+            with open(CACHE_PATH, "r", encoding="utf-8") as f:
+                obj = json.load(f)
+            if isinstance(obj, dict) and isinstance(obj.get("entries"), dict):
+                entries = obj["entries"]
+        except FileNotFoundError:
+            pass
+        except Exception as e:
+            log(f"cache load failed: {type(e).__name__}: {e}")
+        _result_cache["entries"] = entries
+        _result_cache["loaded"] = True
+    return _result_cache["entries"]
+
+
+def cache_get(key: str):
+    """Return the cached text for this key, or None. Expired entries are ignored."""
+    if not CACHE_ENABLED:
+        return None
+    with _cache_lock:
+        entry = _cache_load().get(key)
+        if not entry:
+            _cache_stats["miss"] += 1
+            return None
+        ts = entry.get("ts", 0)
+        if CACHE_TTL_DAYS > 0 and (time.time() - ts) > CACHE_TTL_DAYS * 86400:
+            _result_cache["entries"].pop(key, None)
+            _cache_stats["miss"] += 1
+            return None
+        text = (entry.get("text") or "").strip()
+        if not text:
+            _cache_stats["miss"] += 1
+            return None
+        _cache_stats["hit"] += 1
+        return text
+
+
+def cache_put(key: str, text: str, meta: dict = None) -> None:
+    """Store one result and persist, pruning the oldest entries past CACHE_MAX."""
+    if not CACHE_ENABLED or not (text or "").strip():
+        return
+    with _cache_lock:
+        entries = _cache_load()
+        entry = {"text": text, "ts": time.time()}
+        if meta:
+            entry.update({k: v for k, v in meta.items() if k != "text"})
+        entries[key] = entry
+        if len(entries) > CACHE_MAX:
+            ordered = sorted(entries.items(), key=lambda kv: kv[1].get("ts", 0))
+            for old_key, _ in ordered[:len(entries) - CACHE_MAX]:
+                entries.pop(old_key, None)
+        try:
+            os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
+            tmp = CACHE_PATH + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"version": 1, "entries": entries}, f, ensure_ascii=False)
+            os.replace(tmp, CACHE_PATH)
+            _cache_stats["stored"] += 1
+        except Exception as e:
+            log(f"cache write failed: {type(e).__name__}: {e}")
+
+
+def cache_clear() -> int:
+    """Drop every cached result. Returns how many entries were removed."""
+    with _cache_lock:
+        entries = _cache_load()
+        n = len(entries)
+        entries.clear()
+        try:
+            os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
+            with open(CACHE_PATH, "w", encoding="utf-8") as f:
+                json.dump({"version": 1, "entries": {}}, f)
+        except Exception:
+            pass
+    log(f"cache cleared ({n} entries)")
+    return n
+
+
+def cache_stats() -> dict:
+    with _cache_lock:
+        n = len(_cache_load())
+    return {"entries": n, "hit": _cache_stats["hit"],
+            "miss": _cache_stats["miss"], "stored": _cache_stats["stored"],
+            "enabled": CACHE_ENABLED}
+
+
 OPTIMIZER_SYSTEM = """You are an inline prompt intelligence for one specific user. You do three jobs at once: (1) optimize the draft, (2) continue and complete thoughts the user has not finished expressing, (3) keep the user's own style and line of reasoning. Output ONLY the final prompt text, ready to paste and run. No explanation, no headings, no labels, no fences, no commentary.
 
 HOW TO HANDLE THE DRAFT:
@@ -2909,10 +3044,19 @@ def _draft_hint(text: str) -> str:
 def optimize_text(text: str) -> str:
     """Single-result optimization (used as fallback and by the paste-first path)."""
     style = load_style_profile()
+    cache_key = result_cache_key(text, "single", "default", get_model(), style or "", "single")
+    hit = cache_get(cache_key)
+    if hit:
+        log("single optimize: cache hit")
+        return hit
     system_prompt = OPTIMIZER_SYSTEM.replace("{style_profile}", style or "(no profile available; infer from the draft)")
     out = _call_model(system_prompt, _draft_hint(text),
                       max_tokens=max(512, min(2560, len(text) * 4)))
-    return _strip_fence(out) or text
+    result = _strip_fence(out) or text
+    if result:
+        cache_put(cache_key, result,
+                  {"angle": "single", "verbosity": "default", "model": get_model()})
+    return result
 
 
 VARIANT_ANGLES = [
@@ -3021,15 +3165,30 @@ def generate_candidates_streaming(text: str, on_ready, on_progress=None) -> list
     lock = threading.Lock()
 
     def work(i):
-        angle = VARIANT_ANGLES[i][1]
+        angle_name, angle = VARIANT_ANGLES[i][0], VARIANT_ANGLES[i][1]
+        verb = slot_verbosity(i)
         # Each slot carries its own verbosity, so one answer can be terse while the next
         # one is detailed on the same draft.
         sysp = (ANGLE_SYSTEM.replace("{angle}", angle)
-                .replace("{verbosity}", VERBOSITY_RULES[slot_verbosity(i)])
+                .replace("{verbosity}", VERBOSITY_RULES[verb])
                 .replace("{style_profile}", style))
         model_name = models_used[i]
         acc = []
         last = {"t": 0.0}
+
+        cache_key = result_cache_key(text, angle_name, verb, model_name, style, "card")
+        hit = cache_get(cache_key)
+        if hit:
+            log(f"candidate {i} ({model_name}, {angle_name}/{verb}): cache hit")
+            results[i] = hit
+            with lock:
+                done["count"] += 1
+            if on_ready:
+                try:
+                    on_ready(i, hit, True)
+                except Exception as e:
+                    log(f"on_ready({i}) raised: {type(e).__name__}: {e}")
+            return hit
 
         def on_delta(chunk):
             acc.append(chunk)
@@ -3058,11 +3217,14 @@ def generate_candidates_streaming(text: str, on_ready, on_progress=None) -> list
             log(f"candidate {i} ({model_name}) attempt {attempt}: empty response")
 
         results[i] = out
+        if out:
+            cache_put(cache_key, out,
+                      {"angle": angle_name, "verbosity": verb, "model": model_name})
         # Always notify the UI, success or not: a card left on "生成中…" forever is worse
         # than a card that says it failed.
         if on_ready:
             try:
-                on_ready(i, out)
+                on_ready(i, out, False)
             except Exception as e:
                 log(f"on_ready({i}) raised: {type(e).__name__}: {e}")
         with lock:
@@ -3130,8 +3292,8 @@ def process_selection() -> None:
             _apply_choice(draft, optimize_text(draft))
             return
 
-        def on_ready(i, text):
-            _ui_post(("picker_update", i, text))
+        def on_ready(i, text, cached=False):
+            _ui_post(("picker_update", i, text, cached))
 
         def on_progress(i, partial):
             _ui_post(("picker_update", i, partial))
