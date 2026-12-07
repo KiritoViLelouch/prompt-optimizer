@@ -181,6 +181,10 @@ class Session:
             raise ModelError("inactive_candidate")
         return self._candidates[candidate_id]
 
+    def settings(self, candidate_id):
+        with self._lock:
+            return self._candidate(candidate_id).settings
+
     def selected(self, candidate_id):
         with self._lock:
             candidate = self._candidate(candidate_id)
@@ -218,7 +222,7 @@ class Session:
                 raise ModelError("initial_already_started")
             return self._start(candidate_id, candidate.settings, "initial")
 
-    def prepare(self, candidate_id, action, *, feedback="", scenario_override=None, model=None):
+    def prepare(self, candidate_id, action, *, feedback="", scenario_override=None, model=None, depth=None):
         if action not in ("regenerate", "refine", "more_complete"):
             raise ValueError("Unknown candidate operation")
         if action == "refine" and not feedback.strip():
@@ -231,7 +235,7 @@ class Session:
             settings = replace(original, model=model or original.model,
                                scenario=(scenario_override or original.scenario
                                          if action == "regenerate" else original.scenario),
-                               depth="deep" if action == "more_complete" else original.depth,
+                               depth="deep" if action == "more_complete" else (depth or original.depth),
                                prompt_version=PROMPT_VERSION)
             switched = settings.model != original.model
             admitted(settings.model, action)
@@ -248,7 +252,7 @@ class Session:
             # Revalidate the action at submit time and derive source identity from the selected version.
             current = self.prepare(iteration.candidate_id, iteration.action, feedback=iteration.feedback,
                                    scenario_override=iteration.settings.scenario,
-                                   model=iteration.settings.model)
+                                   model=iteration.settings.model, depth=iteration.settings.depth)
             if current.requires_confirmation and confirm_provider != current.target_provider:
                 raise ModelError("provider_confirmation_required")
             return self._start(current.candidate_id, current.settings, current.action,

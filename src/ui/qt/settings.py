@@ -1,13 +1,15 @@
 """Settings editor, operating on a controller snapshot and explicit actions."""
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QBoxLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QVBoxLayout
 
-from .components import CheckBox, Heading, Overlay, ScrollPanel, TextBlock, button, label, section
+from .components import CheckBox, Glyph, Heading, Overlay, RowButton, ScrollPanel, TextBlock, button, label, section
+from .design import PROVIDERS
+from .onboarding import scenario_cards
 
 
-class ModelRow(QPushButton):
-    def __init__(self, model, metric, selected, activate):
+class ModelRow(RowButton):
+    def __init__(self, model, caption, metric, selected, activate, colors, *, icon="diamond"):
         super().__init__()
         self.setAccessibleName(model)
         self.setCheckable(True)
@@ -15,20 +17,27 @@ class ModelRow(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         content = QHBoxLayout(self)
         content.setContentsMargins(10, 6, 10, 6)
-        for text, tone, stretch in ((model, None, 1), (metric, "muted", 0)):
-            child = label(text, tone)
+        content.addWidget(Glyph(icon, colors["accent"], 19))
+        stack = QVBoxLayout()
+        stack.setSpacing(3)
+        stack.addWidget(label(model, title=True, word_wrap=False))
+        stack.addWidget(label(caption, "muted"))
+        if metric:
+            details = label(metric, "muted")
+            details.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        content.addLayout(stack, 2)
+        if metric:
+            content.addWidget(details, 3)
+        for child in self.findChildren(Glyph) + self.findChildren(QLabel):
             child.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-            if tone:
-                child.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            content.addWidget(child, stretch)
         self.clicked.connect(activate)
 
 
 class Settings(Overlay):
     changed = Signal(str, object)
 
-    def __init__(self, labels, colors, state, *, page="generation", target=-1):
-        super().__init__(colors, passive=False)
+    def __init__(self, labels, colors, state, *, page="general", target=-1):
+        super().__init__(colors, passive=False, ambient=True)
         self.labels, self.state = labels, state
         self.setWindowTitle(labels("settings"))
         self.page, self.target = page, target
@@ -36,25 +45,162 @@ class Settings(Overlay):
         body = QVBoxLayout(self)
         body.setContentsMargins(24, 20, 22, 22)
         body.setSpacing(11)
-        heading = Heading(labels("settings"), labels("settings_subtitle"), labels, colors, self.close)
+        heading = Heading("Prompt Optimizer 2.1", labels("settings"), labels, colors, self.close, compact=True)
         heading.moved.connect(lambda delta: self.move(self.pos() + delta.toPoint()))
         body.addWidget(heading)
 
-        nav = QHBoxLayout()
-        for name in ("generation", "workflow", "appearance"):
-            nav.addWidget(button(labels(name), lambda checked=False, name=name: self.change("page", name),
-                                 check=name == page))
+        columns = QHBoxLayout()
+        columns.setSpacing(12)
+        sidebar = QFrame()
+        sidebar.setObjectName("sidebar")
+        nav = QVBoxLayout(sidebar)
+        nav.setContentsMargins(7, 9, 7, 9)
+        nav.setSpacing(5)
+        for name, icon in (("general", "gear"), ("providers", "layers"), ("models", "diamond"),
+                           ("refinement", "edit"), ("usage", "chart"), ("appearance", "circle"),
+                           ("language", "globe")):
+            title = self.labels("language_nav" if name == "language" else name)
+            control = button(title, lambda checked=False, name=name: self.change("page", name), check=name == page)
+            control.setProperty("role", "nav")
+            control.setStyleSheet("padding-left:29px;")
+            marker = Glyph(icon, colors["accent"], 16, control)
+            marker.move(9, 7)
+            marker.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            nav.addWidget(control)
         nav.addStretch()
-        body.addLayout(nav)
+        sidebar.setFixedWidth(145)
+        columns.addWidget(sidebar, 0)
         self.scroller = ScrollPanel()
-        body.addWidget(self.scroller, 1)
-        if page == "generation":
-            self.generation()
-        elif page == "workflow":
-            self.workflow()
-        else:
-            self.appearance()
+        self.provider_columns = None
+        columns.addWidget(self.scroller, 1)
+        body.addLayout(columns, 1)
+        self.model_groups = set(state.model_groups)
+        pages = {
+            "general": self.general, "providers": self.providers, "models": self.models,
+            "refinement": self.generation, "usage": self.usage, "appearance": self.appearance,
+            "language": self.language,
+        }
+        pages[page]()
         self.scroller.content.addStretch()
+
+    def general(self):
+        scenarios = self.group("scenario")
+        scenario_cards(scenarios, self.labels, self.colors, self.state.scenario,
+                       lambda value: self.change("scenario", value))
+        self.workflow()
+
+    def banner(self, title, description, icon):
+        panel, layout = section()
+        panel.setProperty("highlight", True)
+        row = QHBoxLayout()
+        row.addWidget(Glyph(icon, self.colors["accent"], 30))
+        column = QVBoxLayout()
+        column.addWidget(label(self.labels(title), title=True))
+        column.addWidget(label(self.labels(description), "muted"))
+        row.addLayout(column, 1)
+        layout.addLayout(row)
+        self.scroller.content.addWidget(panel)
+
+    def providers(self):
+        self.banner("providers", "providers_note", "layers")
+        columns = self.provider_columns = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        columns.setSpacing(10)
+        listing, options = section(self.labels("provider_list"))
+        listing.setMinimumWidth(172)
+        columns.addWidget(listing, 2)
+        provider = self.state.provider
+        for key, name in PROVIDERS.items():
+            status = self.state.provider_status[key]
+            metric = self.labels({"stored": "key_configured", "legacy": "key_configured",
+                             "missing": "key_missing"}.get(status, status))
+            option = ModelRow(name, metric, "", provider == key,
+                              lambda checked=False, key=key: self.change("provider", key), self.colors,
+                              icon=self.provider_icon(key))
+            options.addWidget(option)
+        options.addStretch()
+        panel, details = section()
+        panel.setProperty("highlight", True)
+        heading = QHBoxLayout()
+        heading.addWidget(Glyph(self.provider_icon(provider), self.colors["accent"], 29))
+        names = QVBoxLayout()
+        names.addWidget(label(PROVIDERS[provider], title=True))
+        self.provider_status = label(self.labels(self.state.provider_status[provider]), "muted")
+        names.addWidget(self.provider_status)
+        heading.addLayout(names, 1)
+        details.addLayout(heading)
+        details.addWidget(label(self.labels("api_key"), title=True))
+        key_row = QHBoxLayout()
+        self.key_entry = QLineEdit()
+        self.key_entry.setAccessibleName(self.labels("api_key"))
+        self.key_entry.setEchoMode(QLineEdit.EchoMode.Password)
+        key_row.addWidget(self.key_entry, 1)
+        toggle = button(self.labels("show_key"), lambda: self.toggle_key(toggle))
+        toggle.setProperty("compact", True)
+        key_row.addWidget(toggle)
+        details.addLayout(key_row)
+        self.test_key = button(self.labels("test_connection"), lambda: self.change("test_key", self.key_entry.text()))
+        self.test_key.setEnabled(not self.state.provider_testing)
+        self.key_entry.textEdited.connect(lambda: self.provider_status.setText(
+            self.labels(self.state.provider_status[provider])
+        ))
+        save = button(self.labels("save_key"), lambda: self.change("save_key", self.key_entry.text()), primary=True)
+        row = QHBoxLayout()
+        row.addWidget(self.test_key, 1)
+        row.addWidget(save, 1)
+        details.addLayout(row)
+        change = button(self.labels("change_key"), self.key_entry.setFocus)
+        remove = button(self.labels("delete_key"), lambda: self.change("delete_key", None))
+        remove.setProperty("role", "danger")
+        row = QHBoxLayout()
+        row.addWidget(change)
+        row.addWidget(remove)
+        details.addLayout(row)
+        details.addWidget(label(self.labels("storage_note"), "muted"))
+        details.addStretch()
+        columns.addWidget(panel, 5)
+        self.scroller.content.addLayout(columns)
+
+    @staticmethod
+    def provider_icon(provider):
+        return {"opencode": "loop", "gemini": "diamond"}.get(provider, provider)
+
+    def toggle_key(self, control):
+        hidden = self.key_entry.echoMode() == QLineEdit.EchoMode.Password
+        self.key_entry.setEchoMode(QLineEdit.EchoMode.Normal if hidden else QLineEdit.EchoMode.Password)
+        control.setText(self.labels("hide_key" if hidden else "show_key"))
+
+    def models(self):
+        self.banner("models", "models_note", "diamond")
+        t, state = self.labels, self.state
+        assignments = self.group("assign_to")
+        targets = [(-1, t("global"))] + [(i, str(i+1)) for i in range(state.count)]
+        self.choices(assignments, "target", targets, self.target)
+        if self.target >= 0:
+            assignments.addWidget(button(t("inherit"), lambda: self.change("model", ""), check=not state.model))
+        for key, provider in PROVIDERS.items():
+            panel, rows = section()
+            self.scroller.content.addWidget(panel)
+            header = button(provider, lambda checked, k=key: self.change("model_group", (k, checked)),
+                            check=key in self.model_groups)
+            rows.addWidget(header)
+            if key not in self.model_groups:
+                continue
+            models = [item for item in state.models if item[0].partition(":")[0] == key]
+            if not models:
+                rows.addWidget(label(self.labels("unverified"), "muted"))
+            for identity, title, stats in models:
+                verified = stats if isinstance(stats, dict) and stats.get("ok") else {}
+                speed = verified.get("total_sec")
+                quality = verified.get("quality_score")
+                metric = self.labels("metrics", speed=f"{speed:g} s" if isinstance(speed, (int, float)) else self.labels("untested"),
+                                cost=self.labels("unverified"),
+                                quality=str(quality) if isinstance(quality, (int, float)) else self.labels("unverified"))
+                status = {"stored": "key_configured", "legacy": "key_configured",
+                          "missing": "key_missing"}.get(state.provider_status[key], state.provider_status[key])
+                caption = f"{self.labels('lightweight')} · {self.labels('admitted')} · {self.labels(status)}"
+                rows.addWidget(ModelRow(title, caption, metric, identity == state.model,
+                                        lambda checked=False, model=identity: self.change("model", model),
+                                        self.colors))
 
     def change(self, name, value=None):
         self.changed.emit(name, value)
@@ -93,15 +239,11 @@ class Settings(Overlay):
         self.switch(general, "locked", "same_model", state.locked)
         self.describe(general, "same_model_hint")
 
-        models = self.group("models")
+        models = self.group("detail")
         self.describe(models, "assign_to")
-        targets = [(-1, t("global"))]+[(i, str(i+1)) for i in range(state.count)]
+        targets = [(-1, t("global"))] + [(i, str(i+1)) for i in range(state.count)]
         self.choices(models, "target", targets, self.target)
-        self.describe(models, "detail")
         self.choices(models, "detail", state.detail_options, state.detail)
-        for model, title, metric in state.models:
-            models.addWidget(ModelRow(title, metric, model == state.model,
-                                     lambda checked=False, model=model: self.change("model", model)))
 
         summary = self.group("candidates", count=state.count)
         for index, model, detail in state.resolved:
@@ -112,6 +254,8 @@ class Settings(Overlay):
         if state.duplicates:
             summary.addWidget(button(t("diversify"), lambda: self.change("diversify")), 0, Qt.AlignmentFlag.AlignLeft)
 
+    def usage(self):
+        t, state = self.labels, self.state
         bench = self.group("benchmark")
         self.describe(bench, "benchmark_note")
         trigger = button(t("benchmark_busy" if state.bench_running else "benchmark"),
@@ -140,14 +284,23 @@ class Settings(Overlay):
         self.describe(prediction, "prediction_hint")
         self.switch(prediction, "prediction", "prediction", s.prediction)
 
-    def appearance(self):
+    def language(self):
         t, s = self.labels, self.state
         languages = self.group("language")
         self.describe(languages, "language_note")
         self.choices(languages, "language", [("en", t("english")), ("zh-CN", t("chinese")),
                                             ("system", t("system"))], s.language)
+    def appearance(self):
+        t, s = self.labels, self.state
         theme = self.group("theme")
         self.choices(theme, "theme", [(value, t(value)) for value in ("dark", "light")], s.theme)
+
+    def resizeEvent(self, event):
+        if self.provider_columns:
+            direction = (QBoxLayout.Direction.TopToBottom if self.width() < 680 else
+                         QBoxLayout.Direction.LeftToRight)
+            self.provider_columns.setDirection(direction)
+        super().resizeEvent(event)
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key.Key_Escape:

@@ -930,6 +930,7 @@ def _dispatch_ui(root, item):
     elif kind == "picker":
         _picker_state["anchor"] = item[2]
         _skeleton(root, item[1], item[2], request=item[3])
+        _picker_state["target"] = item[4] if len(item) > 4 else None
     elif kind == "progress":
         _render_progress(root, item[1])
     elif kind == "picker_update":
@@ -1247,7 +1248,7 @@ def _update_picker(index: int, text: str, *, state="success") -> None:
     if not _picker_state.get("win") or not 0 <= index < len(cards):
         return
     card = cards[index]
-    enabled = bool(text) and state in ("streaming", "success", "cached")
+    enabled = bool(text) and state in ("success", "cached")
     card["filled"] = enabled
     local = _picker_state["text"]
     theme = _picker_state["theme"]
@@ -1266,8 +1267,9 @@ def _choose_index(index: int) -> None:
         return
     text = cards[index]["body"].cget("text")
     draft = _picker_state.get("draft", "")
+    target = _picker_state.get("target")
     _close_picker()
-    _apply_choice(draft, text)
+    threading.Thread(target=_apply_choice, args=(draft, text, target), daemon=True).start()
 
 
 def _copy_index(index: int) -> None:
@@ -2862,16 +2864,20 @@ def optimize_text(text):
     return result
 
 
-def generate_candidates_streaming(text, on_ready, on_progress=None, *, on_failure=None):
+def generate_candidates_streaming(text, on_ready, on_progress=None, *, on_failure=None,
+                                  session=None, on_event=None):
     """Bridge the frozen sessions to the migration baseline's callbacks."""
     from concurrent.futures import ThreadPoolExecutor
 
-    session = new_enhancement_session(text)
+    session = session if session is not None else new_enhancement_session(text)
     ids = session.candidate_ids
     slots = {candidate_id: index for index, candidate_id in enumerate(ids)}
     operation = Operation(TIMEOUT_SEC, max_attempts=2 * len(ids))
 
     def event(request_id, state, value):
+        if on_event is not None:
+            on_event(request_id, state, value)
+            return
         index = slots[request_id.candidate_id]
         if state in ("cached", "success"):
             if on_ready:
@@ -2884,7 +2890,12 @@ def generate_candidates_streaming(text, on_ready, on_progress=None, *, on_failur
         elif on_ready:
             on_ready(index, "", False)
 
-    pending = [session.start_initial(candidate_id) for candidate_id in ids]
+    try:
+        pending = [session.start_initial(candidate_id) for candidate_id in ids]
+    except ModelError as exc:
+        if exc.code == "inactive_candidate":
+            return []
+        raise
     with ThreadPoolExecutor(max_workers=len(ids)) as pool:
         results = list(pool.map(lambda job: run_enhancement(session, job, operation, on_event=event),
                                 pending))
@@ -2898,15 +2909,75 @@ def _paste(text: str) -> None:
     tap_ctrl(VK_V)
 
 
-def _apply_choice(draft: str, chosen: str) -> None:
-    """Paste the chosen candidate and record the pair for style mining."""
+class _GuiThreadInfo(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("flags", wintypes.DWORD)] + [
+        (name, wintypes.HWND) for name in ("active", "focus", "capture", "menu", "move", "caret")
+    ] + [("rect", wintypes.RECT)]
+
+
+user32.GetGUIThreadInfo.argtypes = [wintypes.DWORD, ctypes.POINTER(_GuiThreadInfo)]
+user32.GetGUIThreadInfo.restype = wintypes.BOOL
+user32.GetClipboardSequenceNumber.argtypes = []
+user32.GetClipboardSequenceNumber.restype = wintypes.DWORD
+user32.ClientToScreen.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+user32.ClientToScreen.restype = wintypes.BOOL
+
+
+_selection_lock = threading.Lock()
+
+
+def _selection_target():
+    info = _GuiThreadInfo(size=ctypes.sizeof(_GuiThreadInfo))
+    foreground = user32.GetForegroundWindow()
+    if not foreground or _is_own_hwnd(foreground) or not user32.GetGUIThreadInfo(0, ctypes.byref(info)):
+        return None
+    if info.active == foreground and info.focus and user32.GetForegroundWindow() == foreground:
+        return foreground, info.focus
+    return None
+
+
+def _selection_anchor(target):
+    if target:
+        info = _GuiThreadInfo(size=ctypes.sizeof(_GuiThreadInfo))
+        if (user32.GetGUIThreadInfo(0, ctypes.byref(info)) and (info.active, info.focus) == target
+                and info.caret):
+            point = wintypes.POINT(info.rect.left, info.rect.bottom)
+            if user32.ClientToScreen(info.caret, ctypes.byref(point)):
+                return point.x, point.y
+    return _cursor_pos()
+
+
+def _copy_current_selection(target):
+    if target is None or _selection_target() != target:
+        return None
+    sequence = user32.GetClipboardSequenceNumber()
+    tap_ctrl(VK_C)
+    time.sleep(.28)
+    copied = user32.GetClipboardSequenceNumber()
+    if copied == sequence or _selection_target() != target:
+        return None
+    value = get_clipboard_text()
+    return value if user32.GetClipboardSequenceNumber() == copied else None
+
+
+def _apply_choice(draft: str, chosen: str, target=None) -> None:
+    """Recheck the original window, focused control, and selected text before pasting."""
     try:
-        _paste(chosen)
+        with _selection_lock:
+            confirmed = target and _copy_current_selection(target) == draft
+            set_clipboard_text(chosen)
+            if not confirmed or _selection_target() != target:
+                show_toast(tr("replace_copied"), "warn")
+                return
+            if get_clipboard_text() != chosen or _selection_target() != target:
+                show_toast(tr("paste_error"), "err")
+                return
+            tap_ctrl(VK_V)
         record_history(draft, chosen)
         log(f"applied: {len(draft)} -> {len(chosen)} chars")
         show_toast(tr("applied"), "ok")
     except Exception as e:
-        log(f"apply error: {type(e).__name__}: {e}")
+        log(f"apply error: {type(e).__name__}")
         show_toast(tr("paste_error"), "err")
 
 
@@ -2916,11 +2987,13 @@ def process_selection() -> None:
     _ui_post(("chip_busy", request, True))
     try:
         t_start = time.time()
-        before = get_clipboard_text()
-        tap_ctrl(VK_C)
-        time.sleep(0.28)
-        captured = get_clipboard_text()
+        with _selection_lock:
+            target = _selection_target()
+            before = get_clipboard_text()
+            captured = _copy_current_selection(target)
         draft = captured if captured and captured.strip() else before or ""
+        if not captured or not captured.strip():
+            target = None
         if not draft.strip():
             log("no selection / empty clipboard")
             show_toast(tr("nothing_selected"), "warn")
@@ -2934,11 +3007,14 @@ def process_selection() -> None:
             show_toast(tr("too_long", count=MAX_CHARS), "warn")
             return
         if not PICKER_ENABLED:
-            _apply_choice(draft, optimize_text(draft))
+            _apply_choice(draft, optimize_text(draft), target)
             return
 
-        anchor = _cursor_pos()
-        _ui_post(("picker", draft, anchor, request))
+        anchor = _selection_anchor(target)
+        session = new_enhancement_session(draft)
+        qt = _ui_sink is not None
+        _ui_post(("picker", draft, anchor, request, target, session) if qt
+                 else ("picker", draft, anchor, request, target))
         log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
 
         def on_ready(i, text, cached=False):
@@ -2950,9 +3026,15 @@ def process_selection() -> None:
         def on_failure(i, state):
             _ui_post(("picker_update", request, i, "", state))
 
-        candidates = generate_candidates_streaming(draft, on_ready, on_progress, on_failure=on_failure)
+        def on_event(ids, state, value):
+            _ui_post(("session_event", ids, state))
+
+        candidates = generate_candidates_streaming(
+            draft, on_ready, on_progress, on_failure=on_failure,
+            session=session, on_event=on_event if qt else None,
+        )
         log(f"candidates ready in {time.time()-t_start:.2f}s total ({len(candidates)} good)")
-        if not candidates:
+        if not candidates and not qt:
             show_toast(tr("no_candidates"), "warn")
     except Exception as e:
         log(f"ERROR: {type(e).__name__}: {e}")
@@ -2966,7 +3048,7 @@ def _warmup() -> None:
     return None
 
 
-def _restore_focus(prev_fg) -> None:
+def _restore_focus(prev_fg, *, own_only=False) -> None:
     """Give the foreground back to whoever had it before we started.
 
     Windows blocks a background process from calling SetForegroundWindow directly, so this
@@ -2979,6 +3061,8 @@ def _restore_focus(prev_fg) -> None:
         cur = user32.GetForegroundWindow()
         if cur == prev_fg:
             log("focus already on target")
+            return
+        if own_only and not _is_own_hwnd(cur):
             return
         # AttachThreadInput lets us legally set the foreground window.
         fg_thread = user32.GetWindowThreadProcessId(cur, None)
@@ -3010,7 +3094,8 @@ def _register_input():
 
 
 def _start_services(prev_fg, mouse_on):
-    threading.Thread(target=_restore_focus, args=(prev_fg,), daemon=True).start()
+    if _ui_sink is None or get_scenario() is not None:
+        threading.Thread(target=_restore_focus, args=(prev_fg,), daemon=True).start()
     if CHIP_ENABLED:
         _start_chip_watcher()
     # Prediction is a separate opt-in module (predict.py). It is never imported here, so it

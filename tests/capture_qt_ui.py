@@ -23,6 +23,29 @@ def capture(directory):
     core._ui_sink = runtime.incoming.emit
     records = {}
 
+    def settle(widget, timeout=0.6):
+        """Pump events until the widget is tall enough to hold a line of text.
+
+        On Windows a freshly shown QToolTip reports a 0-height geometry and then grows in
+        steps; one processEvents() pass (enough on Xvfb) yields a null or clipped grab.
+        The tooltip can also be destroyed while waiting, so every probe is guarded.
+        """
+        from time import monotonic, sleep
+        try:
+            need = max(14, widget.fontMetrics().height())
+        except RuntimeError:
+            return False
+        deadline = monotonic() + timeout
+        while monotonic() < deadline:
+            qt.processEvents()
+            try:
+                if widget.width() > 0 and widget.height() >= need:
+                    return True
+            except RuntimeError:
+                return False
+            sleep(0.01)
+        return False
+
     def grab(widget, name):
         qt.processEvents()
         image = widget.grab()
@@ -91,6 +114,7 @@ def capture(directory):
         tooltip = next((item for item in qt.topLevelWidgets()
                         if item.windowType() == Qt.WindowType.ToolTip and item.isVisible()), None)
         if tooltip:
+            settle(tooltip)
             grab(tooltip, f"{language}-capsule-tooltip")
         QToolTip.hideText()
         window.hovered = None
@@ -114,7 +138,7 @@ def capture(directory):
                 for count in (1, 3, 6):
                     picker(language, theme, count)
                 core.CANDIDATES = 3
-                for page in ("generation", "workflow", "appearance"):
+                for page in ("refinement", "general", "appearance"):
                     runtime.settings_page = page
                     runtime.show_settings(rebuild=True)
                     grab(runtime.settings, f"{language}-{theme}-settings-{page}")

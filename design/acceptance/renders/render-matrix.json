@@ -1,0 +1,654 @@
+{
+  "100": {
+    "platform": "xcb",
+    "screen": [
+      1920,
+      1440
+    ],
+    "captures": {
+      "en-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-02-loading": {
+        "logical_size": [
+          372,
+          175
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-02-compact-one": {
+        "logical_size": [
+          372,
+          165
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-02B-adjust": {
+        "logical_size": [
+          472,
+          462
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-03-refinement": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-03-failed-retry": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-02-compact-multiple": {
+        "logical_size": [
+          372,
+          312
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-03B-compare": {
+        "logical_size": [
+          640,
+          393
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 1.0
+      },
+      "en-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-02-loading": {
+        "logical_size": [
+          372,
+          182
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-02-compact-one": {
+        "logical_size": [
+          372,
+          171
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-02B-adjust": {
+        "logical_size": [
+          472,
+          467
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-03-refinement": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-03-failed-retry": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-02-compact-multiple": {
+        "logical_size": [
+          372,
+          324
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-03B-compare": {
+        "logical_size": [
+          640,
+          408
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 1.0
+      },
+      "zh-CN-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 1.0
+      }
+    }
+  },
+  "125": {
+    "platform": "xcb",
+    "screen": [
+      1536,
+      1152
+    ],
+    "captures": {
+      "en-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-02-loading": {
+        "logical_size": [
+          372,
+          175
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-02-compact-one": {
+        "logical_size": [
+          372,
+          165
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-02B-adjust": {
+        "logical_size": [
+          472,
+          462
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-03-refinement": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-03-failed-retry": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-02-compact-multiple": {
+        "logical_size": [
+          372,
+          312
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-03B-compare": {
+        "logical_size": [
+          640,
+          393
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 1.25
+      },
+      "en-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-02-loading": {
+        "logical_size": [
+          372,
+          182
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-02-compact-one": {
+        "logical_size": [
+          372,
+          171
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-02B-adjust": {
+        "logical_size": [
+          472,
+          467
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-03-refinement": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-03-failed-retry": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-02-compact-multiple": {
+        "logical_size": [
+          372,
+          324
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-03B-compare": {
+        "logical_size": [
+          640,
+          408
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 1.25
+      },
+      "zh-CN-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 1.25
+      }
+    }
+  },
+  "150": {
+    "platform": "xcb",
+    "screen": [
+      1280,
+      960
+    ],
+    "captures": {
+      "en-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-02-loading": {
+        "logical_size": [
+          372,
+          175
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-02-compact-one": {
+        "logical_size": [
+          372,
+          165
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-02B-adjust": {
+        "logical_size": [
+          472,
+          462
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-03-refinement": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-03-failed-retry": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-02-compact-multiple": {
+        "logical_size": [
+          372,
+          312
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-03B-compare": {
+        "logical_size": [
+          640,
+          393
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 1.5
+      },
+      "en-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-02-loading": {
+        "logical_size": [
+          372,
+          182
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-02-compact-one": {
+        "logical_size": [
+          372,
+          171
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-02B-adjust": {
+        "logical_size": [
+          472,
+          467
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-03-refinement": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-03-failed-retry": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-02-compact-multiple": {
+        "logical_size": [
+          372,
+          324
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-03B-compare": {
+        "logical_size": [
+          640,
+          408
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 1.5
+      },
+      "zh-CN-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 1.5
+      }
+    }
+  },
+  "200": {
+    "platform": "xcb",
+    "screen": [
+      960,
+      720
+    ],
+    "captures": {
+      "en-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-02-loading": {
+        "logical_size": [
+          372,
+          175
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-02-compact-one": {
+        "logical_size": [
+          372,
+          165
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-02B-adjust": {
+        "logical_size": [
+          472,
+          462
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-03-refinement": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-03-failed-retry": {
+        "logical_size": [
+          640,
+          619
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-02-compact-multiple": {
+        "logical_size": [
+          372,
+          312
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-03B-compare": {
+        "logical_size": [
+          640,
+          393
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 2.0
+      },
+      "en-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-01-onboarding": {
+        "logical_size": [
+          510,
+          590
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-02-loading": {
+        "logical_size": [
+          372,
+          182
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-02-compact-one": {
+        "logical_size": [
+          372,
+          171
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-02B-adjust": {
+        "logical_size": [
+          472,
+          467
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-03-refinement": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-03-failed-retry": {
+        "logical_size": [
+          640,
+          647
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-02-compact-multiple": {
+        "logical_size": [
+          372,
+          324
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-03B-compare": {
+        "logical_size": [
+          640,
+          408
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-04-providers": {
+        "logical_size": [
+          844,
+          550
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-05-models": {
+        "logical_size": [
+          844,
+          660
+        ],
+        "dpi_scale": 2.0
+      },
+      "zh-CN-06-capsule": {
+        "logical_size": [
+          178,
+          50
+        ],
+        "dpi_scale": 2.0
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 from types import SimpleNamespace
 import unittest
+from threading import Event
 from unittest.mock import MagicMock, patch
 
 from ui_fixture import UIFixture
@@ -45,7 +46,7 @@ class WorkflowTests(unittest.TestCase):
         app._cfg.update({"verbosity": "详细", "slot_models": ["gemini-test"],
                          "chip_dwell_sec": 0.23, "popover_pos": [20, 30]})
         self.assertTrue(app.save_config({"language": "en", "theme": "dark"}))
-        stored = json.loads(Path(app.CONFIG_PATH).read_text())
+        stored = json.loads(Path(app.CONFIG_PATH).read_text(encoding="utf-8"))
         self.assertEqual(stored["verbosity"], "详细")
         self.assertEqual(stored["slot_models"], ["gemini-test"])
         self.assertEqual(stored["chip_dwell_sec"], 0.23)
@@ -87,19 +88,37 @@ class WorkflowTests(unittest.TestCase):
         errors.assert_any_call(1, "timeout")
         errors.assert_any_call(2, "error")
 
-    def test_picker_disabled_keeps_direct_paste(self):
+    def test_picker_disabled_revalidates_before_direct_paste(self):
         app = self.app
         app.PICKER_ENABLED = False
-        with patch.object(app, "get_clipboard_text", return_value="Fictional draft"), \
-                patch.object(app, "tap_ctrl"), patch.object(app.time, "sleep"), \
+        with patch.object(app, "get_clipboard_text", side_effect=["Fictional draft", "Fictional rewrite"]), \
+                patch.object(app, "_selection_target", return_value=(1, 2)), \
+                patch.object(app, "_copy_current_selection", return_value="Fictional draft"), \
+                patch.object(app, "tap_ctrl") as key, \
                 patch.object(app, "optimize_text", return_value="Fictional rewrite"):
             app.process_selection()
-        app._paste.assert_called_once_with("Fictional rewrite")
+        key.assert_called_once_with(app.VK_V)
+        app.set_clipboard_text.assert_called_once_with("Fictional rewrite")
         events = []
         while not app._ui_queue.empty():
             events.append(app._ui_queue.get_nowait()[0])
         self.assertNotIn("picker", events)
         self.assertEqual(events.count("chip_busy"), 2)
+
+
+    def test_replace_copies_when_focus_or_selection_changes(self):
+        app = self.app
+        target = (10, 20)
+        for selected, focus in (("Another draft", target), ("Original", (10, 21))):
+            with self.subTest(selected=selected, focus=focus), \
+                    patch.object(app, "_copy_current_selection", return_value=selected), \
+                    patch.object(app, "_selection_target", return_value=focus), \
+                    patch.object(app, "tap_ctrl") as key:
+                app.set_clipboard_text.reset_mock()
+                app._apply_choice("Original", "Revised", target)
+                app.set_clipboard_text.assert_called_once_with("Revised")
+                key.assert_not_called()
+                app.record_history.assert_not_called()
 
 
 @unittest.skipUnless(os.name == "nt" or os.environ.get("DISPLAY"), "A Tk display is required")
@@ -141,8 +160,12 @@ class TkTests(unittest.TestCase):
             app._dispatch_ui(self.root, ("picker_update", current, 0, "Final", "success"))
             app._copy_index(0)
             app.set_clipboard_text.assert_called_with("Final")
-            app._choose_index(0)
-            app._paste.assert_called_with("Final")
+            copied = Event()
+            with patch.object(app, "set_clipboard_text", side_effect=lambda _: copied.set()) as clipboard:
+                app._choose_index(0)
+                self.assertTrue(copied.wait(1))
+                clipboard.assert_called_once_with("Final")
+            app._paste.assert_not_called()
             self.assertIsNone(app._picker_state["win"])
 
     def test_picker_keyboard_and_language(self):
@@ -155,9 +178,13 @@ class TkTests(unittest.TestCase):
         self.root.update()
         win.focus_force()
         self.root.update()
-        win.event_generate("<KeyPress-1>")
-        self.root.update()
-        app._paste.assert_called_once_with("Fictional candidate")
+        copied = Event()
+        with patch.object(app, "set_clipboard_text", side_effect=lambda _: copied.set()) as clipboard:
+            win.event_generate("<KeyPress-1>")
+            self.root.update()
+            self.assertTrue(copied.wait(1))
+            clipboard.assert_called_once_with("Fictional candidate")
+        app._paste.assert_not_called()
         app._skeleton(self.root, "Fictional draft.", (100, 100))
         win = app._picker_state["win"]
         self.root.update()
@@ -239,7 +266,7 @@ class TkTests(unittest.TestCase):
         click("Generation")
         self.assertEqual(app.UI_LANGUAGE, "en")
         self.assertEqual(app.UI["surface"], palette("dark")["surface"])
-        self.assertEqual(json.loads(Path(app.CONFIG_PATH).read_text())["language"], "en")
+        self.assertEqual(json.loads(Path(app.CONFIG_PATH).read_text(encoding="utf-8"))["language"], "en")
         app._warmup.assert_not_called()
         app.benchmark_many.assert_not_called()
 

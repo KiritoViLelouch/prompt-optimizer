@@ -14,12 +14,13 @@ from ui_fixture import UIFixture
 try:
     from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QPointF, QRect, QThread, Qt
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication, QPushButton, QScrollArea
+    from PySide6.QtWidgets import QApplication, QLineEdit, QPushButton, QScrollArea
 except ImportError:
     QApplication = None
 
 if QApplication:
     from ui.qt.capsule import Capsule
+    from ui.qt.design import model_name
     from ui.qt.runtime import QtRuntime, run
     from ui.qt.windows import from_native, to_native
 
@@ -128,17 +129,22 @@ class QtTests(unittest.TestCase):
         self.assertEqual(picker.cards[0].text, "Current 当前")
         self.assertEqual(picker.cards[1].status.text(), c.tr("error"))
         self.assertFalse(picker.cards[1].replace.isEnabled())
-        self.click(picker.cards[0].copy)
-        c.set_clipboard_text.assert_called_once_with("Current 当前")
-        with patch.object(c, "_is_own_hwnd", return_value=False):
-            self.click(picker.cards[0].replace)
-            for _ in range(10):
-                if c.record_history.called:
-                    break
-                QTest.qWait(10)
-        c._paste.assert_called_once_with("Current 当前")
-        c.record_history.assert_called_once_with("Mixed 草稿", "Current 当前")
+        self.assertFalse(picker.cards[0].copy.isEnabled())
+        self.assertFalse(picker.cards[0].replace.isEnabled())
+        picker.replace_requested.emit(0)
+        c.set_clipboard_text.assert_not_called()
+        c._paste.assert_not_called()
+        c.record_history.assert_not_called()
+        self.assertIs(r.picker, picker)
+        c._ui_post(("picker_update", request, 0, "Committed", "success"))
+        self.settle()
+        picker.cards[0].copy_action.trigger()
+        c.set_clipboard_text.assert_called_once_with("Committed")
+        self.click(picker.cards[0].replace)
+        QTest.qWait(30)
         self.assertIsNone(r.picker)
+        c._paste.assert_not_called()
+        c.record_history.assert_not_called()
 
     def test_queued_hover_gate_respects_dwell_and_cooldown(self):
         c, r = self.core, self.runtime
@@ -182,7 +188,8 @@ class QtTests(unittest.TestCase):
                     r.open_picker("虚构原稿" * 120, (30000, 30000), object())
                     widget = r.picker
                     widget.update_candidate(count-1, "unbrokenword"*900, "success")
-                    self.click(widget.expand)
+                    widget.cards[0].original_action.trigger()
+                    self.settle()
                     self.assertTrue(widget.expanded)
                     self.assertEqual(len(widget.cards), count)
                     self.assertTrue(widget.screen().availableGeometry().contains(widget.geometry()))
@@ -207,17 +214,21 @@ class QtTests(unittest.TestCase):
         first = r.settings
         r.show_settings()
         self.assertIs(r.settings, first)
+        self.click(self.choose(c.tr("refinement")))
         self.click(self.choose("6"))
         self.assertEqual(c.active_slots(), 6)
         # The last matching control is the slot selector, after the count selector.
         slot = [b for b in r.settings.findChildren(QPushButton) if b.text() == "6"][-1]
         self.click(slot)
-        self.click(self.choose("gemini:gemini-3.1-flash-lite"))
+        self.click(self.choose(c.tr("models")))
+        self.click(self.choose(model_name("gemini:gemini-3.1-flash-lite")))
+        self.click(self.choose(c.tr("refinement")))
         self.click(self.choose(c.tr("more_detail")))
         self.assertEqual(c.slot_model(5), "gemini:gemini-3.1-flash-lite")
         self.assertEqual(c.slot_verbosity(5), "详细")
-        self.click(self.choose(c.tr("appearance")))
+        self.click(self.choose(c.tr("language_nav")))
         self.click(self.choose(c.tr("english")))
+        self.click(self.choose(c.tr("appearance")))
         self.click(self.choose(c.tr("dark")))
         self.assertEqual(c.UI_LANGUAGE, "en")
         self.assertEqual(r.settings.windowTitle(), "Settings")
@@ -225,6 +236,105 @@ class QtTests(unittest.TestCase):
         self.assertEqual(saved["theme"], "dark")
         self.assertEqual(saved["legacy_extra"], ["keep"])
         self.assertTrue(r.settings.screen().availableGeometry().contains(r.settings.geometry()))
+
+    def test_progressive_refinement_only_commits_valid_versions(self):
+        c, r = self.core, self.runtime
+        c.CANDIDATES = 2
+        session = c.new_enhancement_session("An immutable sample draft.")
+        r.open_picker(session.original_draft, (40, 40), object(), session=session)
+        picker = r.picker
+        first, second = session.candidate_ids
+        for key, result in ((first, "A ready result."), (second, "An independent alternative.")):
+            pending = session.start_initial(key)
+            session.finish(pending.ids, result)
+            r.dispatch(("session_event", pending.ids, "success"))
+        self.settle()
+        self.assertTrue(picker.passive)
+        self.assertFalse(picker.original_frame.isVisible())
+        self.assertFalse(picker.feedback_frame.isVisible())
+        self.assertEqual(picker.scroller.verticalScrollBar().maximum(), 0)
+
+        with patch.object(c, "run_enhancement") as generate:
+            self.click(picker.cards[0].adjust)
+            self.assertEqual(picker.mode, "adjust")
+            self.assertTrue(picker.feedback_frame.isVisible())
+            QTest.keyClicks(picker.feedback, "Keep 123456")
+            self.assertEqual(picker.feedback.toPlainText(), "Keep 123456")
+            self.assertIs(r.picker, picker)
+            self.click(picker.chips["concise"])
+            generate.assert_not_called()
+            self.click(picker.deep)
+            self.assertEqual(picker.mode, "full")
+            generate.assert_not_called()
+
+            def finish(s, job, _op, *, on_event):
+                self.assertEqual(job.ids.candidate_id, first)
+                self.assertEqual(job.settings.depth, "deep")
+                s.finish(job.ids, "A revised result.")
+                on_event(job.ids, "success", "A revised result.")
+
+            generate.side_effect = finish
+            self.click(picker.generate)
+            for _ in range(20):
+                if picker.cards[0].versions == 2:
+                    break
+                QTest.qWait(10)
+            generate.assert_called_once()
+            self.assertEqual(picker.cards[0].text, "A revised result.")
+            self.assertEqual(picker.cards[1].text, "An independent alternative.")
+            self.assertEqual(session.original_draft, "An immutable sample draft.")
+            self.click(picker.cards[0].previous)
+            self.assertEqual(picker.cards[0].text, "A ready result.")
+            r.close_picker()
+            r.dispatch(("session_event", pending.ids, "success"))
+            self.assertIsNone(r.picker)
+        c.set_clipboard_text.assert_not_called()
+
+    def test_new_profile_scenario_persists_without_generation(self):
+        r, c = self.runtime, self.core
+        with patch.object(c, "run_enhancement") as generate:
+            r.show_onboarding()
+            self.assertFalse(r.onboarding.start.isEnabled())
+            self.click(r.onboarding.group.buttons()[3])
+            self.assertTrue(r.onboarding.start.isEnabled())
+            self.click(r.onboarding.start)
+            self.assertEqual(c.get_scenario(), "writing")
+            saved = json.loads(Path(c.CONFIG_PATH).read_text(encoding="utf-8"))
+            self.assertEqual(saved["scenario"], "writing")
+            r.show_onboarding()
+            generate.assert_not_called()
+
+    def test_provider_controls_share_existing_credential_boundary(self):
+        r, c = self.runtime, self.core
+        store = MagicMock()
+        store.status.return_value = "missing"
+        store.save.return_value = store.delete.return_value = True
+        r.settings_page = "providers"
+        with patch.object(c, "credentials", store), \
+                patch.object(c, "test_provider_connection", return_value="ok") as probe, \
+                patch.object(r, "confirm", return_value=True):
+            r.show_settings()
+            self.click(self.choose("Google Gemini"))
+            entry = r.settings.key_entry
+            self.assertEqual(entry.echoMode(), QLineEdit.EchoMode.Password)
+            entry.setText("synthetic-fixture-value")
+            self.click(self.choose(c.tr("show_key")))
+            self.assertEqual(entry.echoMode(), QLineEdit.EchoMode.Normal)
+            self.click(self.choose(c.tr("hide_key")))
+            self.click(self.choose(c.tr("test_connection")))
+            for _ in range(20):
+                if r.settings.test_key.isEnabled():
+                    break
+                QTest.qWait(10)
+            probe.assert_called_once_with("gemini", pending="synthetic-fixture-value")
+            self.assertEqual(r.settings.provider_status.text(), c.tr("connected"))
+            store.save.assert_not_called()
+            self.click(self.choose(c.tr("save_key")))
+            store.save.assert_called_once_with("gemini", "synthetic-fixture-value")
+            self.assertEqual(r.settings.key_entry.text(), "")
+            self.click(self.choose(c.tr("delete_key")))
+            store.delete.assert_called_once_with("gemini")
+        self.assertFalse(Path(c.CONFIG_PATH).exists())
 
     def test_prediction_scroll_and_insert_with_focus_guard(self):
         r, c = self.runtime, self.core

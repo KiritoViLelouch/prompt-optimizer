@@ -4,13 +4,15 @@ import sys
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (
-    QAbstractTextDocumentLayout, QColor, QLinearGradient, QPainter, QPainterPath, QPalette,
+    QAbstractTextDocumentLayout, QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QRadialGradient,
     QPen, QTextDocument, QTextOption,
 )
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
     QStyle, QStyleOptionButton, QVBoxLayout, QWidget,
 )
+
+from ui_tokens import BRAND
 
 from .icons import paint_icon
 from .theme import application_palette, stylesheet, typography
@@ -54,6 +56,16 @@ def button(text, callback, *, primary=False, check=None):
         control.setChecked(check)
     control.clicked.connect(callback)
     return control
+
+
+class RowButton(QPushButton):
+    """A button whose size comes from its icon and text layout."""
+
+    def sizeHint(self):
+        return self.layout().sizeHint() if self.layout() else super().sizeHint()
+
+    def minimumSizeHint(self):
+        return self.layout().minimumSize() if self.layout() else super().minimumSizeHint()
 
 
 class Glyph(QWidget):
@@ -129,33 +141,61 @@ class TextBlock(QWidget):
 
 
 class CheckBox(QCheckBox):
+    """Checkbox that draws its own indicator and text.
+
+    Drawing the label through CE_CheckBoxLabel placed the text at the position the style
+    computed, which disagreed with the indicator box drawn here; on Windows the box then
+    covered the first glyph, so "同模型简略" rendered as "模型简略". Painting both parts
+    from one measured origin removes the discrepancy at any DPI or style.
+    """
+
+    INDICATOR = 18
+    GAP = 8
+
     def __init__(self, caption, colors):
         super().__init__(caption)
         self.colors = colors
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+
+    def sizeHint(self):
+        metrics = self.fontMetrics()
+        width = self.INDICATOR + self.GAP + metrics.horizontalAdvance(self.text()) + 2
+        height = max(self.INDICATOR + 8, metrics.height() + 8)
+        return QSize(width, height)
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
 
     def paintEvent(self, event):
-        option = QStyleOptionButton()
-        self.initStyleOption(option)
-        style = self.style()
+        c = self.colors
+        enabled = self.isEnabled()
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        style.drawControl(QStyle.ControlElement.CE_CheckBoxLabel, option, painter, self)
-        rect = QRectF(style.subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, option, self))
-        rect.adjust(.5, .5, -.5, -.5)
-        c = self.colors
-        edge = c["accent"] if self.isEnabled() and (self.hasFocus() or self.underMouse()) else c["border"]
-        fill = c["active"] if self.isChecked() and self.isEnabled() else c["shade"]
+
+        size = self.INDICATOR
+        box = QRectF(1, (self.height() - size) / 2.0, size - 2, size - 2)
+        active = enabled and (self.hasFocus() or self.underMouse())
+        edge = c["accent"] if active else c["border"]
+        fill = c["active"] if self.isChecked() and enabled else c["shade"]
         painter.setPen(QPen(QColor(edge), 1))
         painter.setBrush(QColor(fill))
-        painter.drawRoundedRect(rect, 4, 4)
+        painter.drawRoundedRect(box, 4, 4)
+
         if self.isChecked():
-            mark = QPainterPath(QPointF(rect.left()+rect.width()*.23, rect.center().y()))
-            mark.lineTo(rect.left()+rect.width()*.43, rect.top()+rect.height()*.68)
-            mark.lineTo(rect.left()+rect.width()*.77, rect.top()+rect.height()*.30)
-            painter.setPen(QPen(QColor(c["accent"] if self.isEnabled() else c["muted"]), 1.65,
+            mark = QPainterPath(QPointF(box.left() + box.width() * .23, box.center().y()))
+            mark.lineTo(box.left() + box.width() * .43, box.top() + box.height() * .68)
+            mark.lineTo(box.left() + box.width() * .77, box.top() + box.height() * .30)
+            painter.setPen(QPen(QColor(c["accent"] if enabled else c["muted"]), 1.65,
                                 Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawPath(mark)
+
+        left = box.right() + self.GAP
+        painter.setPen(QColor(c["text"] if enabled else c["muted"]))
+        painter.drawText(QRectF(left, 0, max(0.0, self.width() - left), self.height()),
+                         int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft),
+                         self.text())
 
 
 class ScrollPanel(QScrollArea):
@@ -186,22 +226,29 @@ class Heading(QWidget):
     moved = Signal(QPointF)
     position_reset = Signal()
 
-    def __init__(self, title, subtitle, labels, colors, dismiss):
+    def __init__(self, title, subtitle, labels, colors, dismiss, *, compact=False, inline=False):
         super().__init__()
         self._pointer = None
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(10)
-        row.addWidget(Glyph("brand", colors["text"], 30))
-        column = QVBoxLayout()
-        column.setSpacing(2)
+        row.addWidget(Glyph("brand", colors["text"], 22 if compact else 30))
+        column = QHBoxLayout() if inline else QVBoxLayout()
+        column.setSpacing(8 if inline else 2)
         name = label(title, title=True)
-        font = typography(colors, 15)
+        font = typography(colors, 11 if compact else 15)
         font.setBold(True)
         name.setFont(font)
         column.addWidget(name)
-        if subtitle:
-            column.addWidget(label(subtitle, "muted"))
+        self.title_label = name
+        self.subtitle = label(subtitle or "", "muted")
+        self.subtitle.setVisible(bool(subtitle))
+        if inline:
+            self.subtitle.setProperty("role", "model_badge")
+            self.subtitle.setContentsMargins(6, 3, 6, 3)
+        column.addWidget(self.subtitle)
+        if inline:
+            column.addStretch()
         row.addLayout(column, 1)
         close = IconButton("close", labels("close"), colors)
         close.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
@@ -229,12 +276,13 @@ class Heading(QWidget):
 class Overlay(QWidget):
     """Alpha-backed tool window with a shared dark/light panel treatment."""
 
-    def __init__(self, colors, *, passive=True, margin=10):
+    def __init__(self, colors, *, passive=True, margin=10, ambient=False):
         flags = Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
         if passive:
             flags |= Qt.WindowType.WindowDoesNotAcceptFocus
         super().__init__(None, flags)
         self.colors, self.passive, self.margin = colors, passive, margin
+        self.ambient = ambient
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         if passive:
             self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
@@ -262,12 +310,24 @@ class Overlay(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(Qt.PenStyle.NoPen)
         for pad, opacity in ((7, 16), (5, 24), (3, 34)):
-            shadow = QColor("#060813")
+            shadow = QColor(BRAND["window_shadow"])
             shadow.setAlpha(opacity)
             painter.fillPath(rounded(box.adjusted(-pad, -pad, pad, pad + 2), 17 + pad), shadow)
-        painter.setPen(QPen(QColor(self.colors["border"]), 1))
+        rim = (gradient(box, BRAND["edge_mid"], BRAND["violet"], horizontal=True)
+               if self.colors["background"] == BRAND["midnight"] else QColor(self.colors["border"]))
+        painter.setPen(QPen(rim, 1))
         painter.setBrush(gradient(box, self.colors["surface"], self.colors["background"]))
         painter.drawPath(self.hit_path())
+        if self.ambient and self.colors["background"] == BRAND["midnight"]:
+            painter.setClipPath(self.hit_path())
+            for point, color in ((box.topLeft(), BRAND["sky"]), (box.bottomRight(), BRAND["violet"])):
+                glow = QRadialGradient(point, box.width() * .49)
+                shade = QColor(color)
+                shade.setAlpha(55)
+                glow.setColorAt(0, shade)
+                shade.setAlpha(0)
+                glow.setColorAt(1, shade)
+                painter.fillRect(box, glow)
 
     def reveal(self):
         self.show()

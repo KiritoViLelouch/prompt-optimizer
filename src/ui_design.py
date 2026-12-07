@@ -387,6 +387,10 @@ class Capsule(tk.Canvas):
             font_size -= 1
             self._text_font.configure(size=-font_size)
         text_width = self._text_font.measure(label)
+        if mark_size + label_gap + text_width > pill_w - 2:
+            # Some Tk builds fall back to a bitmap font that ignores pixel sizes.
+            label_gap = 1
+            mark_size = max(1, min(mark_size, pill_w - text_width - label_gap - 3))
         mark_x = (w - mark_size - label_gap - text_width) / 2
         self._image(("brand", mark_size), lambda: glyph_png(
             "brand", mark_size, BRAND["snow"], BRAND["lavender"], BRAND["edge_mid"]),
