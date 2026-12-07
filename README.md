@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/readme/banner-light.svg">
-  <img src="assets/readme/banner-light.svg" width="864" alt="Prompt Optimizer terminal and sparkle mark">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/shared/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme/shared/banner-light.svg">
+  <img src="assets/readme/shared/banner-light.svg" width="864" alt="Prompt Optimizer terminal and sparkle mark">
 </picture>
 
 # Prompt Optimizer
@@ -12,7 +12,7 @@
 
 Turn rough ideas into better prompts, without leaving your workflow.
 
-<img src="assets/readme/badge-platform.svg" alt="Windows and Python 3.10 or later" height="30"> <img src="assets/readme/badge-project.svg" alt="Multi-model and MIT license" height="30">
+<img src="assets/readme/shared/badge-platform.svg" alt="Windows and Python 3.10 or later" height="30"> <img src="assets/readme/en/badge-project.svg" alt="Multi-model and MIT license" height="30">
 
 [Quick Start](#quick-start) · [Features](#features) · [Configuration](#models--configuration) · [简体中文](README.zh-CN.md)
 
@@ -21,8 +21,8 @@ Turn rough ideas into better prompts, without leaving your workflow.
 Prompt Optimizer is a Windows desktop tool for people who write prompts for AI assistants. Select a rough draft in your editor or chat, press **Ctrl+Shift+Alt+P**, and choose a rewrite to copy or paste back into the same field.
 
 <picture>
-  <source media="(max-width: 560px)" srcset="assets/readme/workflow-compact.svg">
-  <img src="assets/readme/workflow.svg" width="864" alt="Workflow Illustration. A release-notes draft becomes two parallel candidates, Concise with Model A and Detailed with Model B. Each has Copy and Replace actions.">
+  <source media="(max-width: 560px)" srcset="assets/readme/en/workflow-compact.svg">
+  <img src="assets/readme/en/workflow.svg" width="864" alt="Workflow Illustration. A release-notes draft becomes two parallel candidates, Concise with Model A and Detailed with Model B. Each has Copy and Replace actions.">
 </picture>
 
 *Workflow Illustration. The draft and rewrites are fictional examples.*
@@ -33,18 +33,24 @@ An unfinished thought can lose its intent after several rewrites. Keep the draft
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/readme/icon-optimize.svg" alt="" width="24" height="24"><br><strong>One-click optimization</strong><br>Select a draft and use a hotkey or mouse side button in the app you are already using.</td>
-    <td width="50%" valign="top"><img src="assets/readme/icon-parallel.svg" alt="" width="24" height="24"><br><strong>Parallel candidates</strong><br>Get up to six angles in one run. Cards update as text streams in. The default is three.</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-optimize.svg" alt="" width="24" height="24"><br><strong>One-click optimization</strong><br>Select a draft and use a hotkey or mouse side button in the app you are already using.</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-parallel.svg" alt="" width="24" height="24"><br><strong>Parallel candidates</strong><br>Get up to six angles in one run. Cards update as text streams in. The default is three.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="assets/readme/icon-controls.svg" alt="" width="24" height="24"><br><strong>Per-slot model control</strong><br>Set a model and level of detail for each card, or let the card inherit your global choices.</td>
-    <td width="50%" valign="top"><img src="assets/readme/icon-editor.svg" alt="" width="24" height="24"><br><strong>Stay in your workflow</strong><br>Compare drafts in a floating picker, then copy one or paste it into the active editor.</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-controls.svg" alt="" width="24" height="24"><br><strong>Per-slot model control</strong><br>Set a model and level of detail for each card, or let the card inherit your global choices.</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-editor.svg" alt="" width="24" height="24"><br><strong>Stay in your workflow</strong><br>Compare drafts in a floating picker, then copy one or paste it into the active editor.</td>
   </tr>
 </table>
 
 Short seeds and unfinished drafts receive different instructions for expansion or completion. The separate next-message prediction feature is off by default. With prediction enabled, press **Ctrl+Shift+Alt+I** to request a suggestion from recent local Codex or dsh session text.
 
-The Windows picker is designed to preserve editor focus. Replace sends a paste to the active target, so keep the original editor and selection active until you choose. The optional hover chip depends on Windows UI Automation and compatible fields.
+The Windows picker is designed to preserve editor focus. Replace sends a paste to the active target, so keep the original editor and selection active until you choose. The optional hover capsule depends on Windows UI Automation and compatible fields. Its center action optimizes the current field, the gear opens Settings, and Voice shows its unavailable status.
+
+<img src="assets/readme/en/capsule.svg" alt="Capsule illustration with Voice unavailable, Optimize and Settings" width="400">
+
+*Capsule illustration.*
+
+Choose your interface language and light or dark theme from **Settings → Appearance**. Language affects interface text only.
 
 ## Quick Start
 
@@ -61,18 +67,14 @@ python -m tkinter
 
 Close the Tk test window before continuing.
 
-**2. Initialize local files.** This skips existing files. The chip artwork is only used if you enable the optional chip.
+**2. Initialize local files.** This skips an existing configuration.
 
 ```powershell
 $state = Join-Path $env:USERPROFILE '.prompt-optimizer'
 New-Item -ItemType Directory -Path $state -Force | Out-Null
 $configFile = Join-Path $state 'config.json'
-$chipFile = Join-Path $state 'chip_icon.png'
 if (-not (Test-Path -LiteralPath $configFile)) {
     Copy-Item -LiteralPath '.\config\config.example.json' -Destination $configFile
-}
-if (-not (Test-Path -LiteralPath $chipFile)) {
-    Copy-Item -LiteralPath '.\assets\chip_icon.png' -Destination $chipFile
 }
 ```
 
@@ -88,7 +90,7 @@ if (-not (Test-Path -LiteralPath $keyFile)) {
 }
 ```
 
-The key is saved as local plaintext. Keep it out of Git and shared backups. You can also configure [Gemini on its own](docs/RUNBOOK.md#后端切换), provided the global model and all active slots route to Gemini.
+The key is saved as local plaintext. Keep it out of Git and shared backups. You can also configure [Gemini on its own](docs/RUNBOOK.md#%E5%90%8E%E7%AB%AF%E5%88%87%E6%8D%A2), provided the global model and all active slots route to Gemini.
 
 **4. Launch and try it.** Run from the repository root. Startup sends a short warm-up request to the selected global model.
 
@@ -96,7 +98,7 @@ The key is saved as local plaintext. Keep it out of Git and shared backups. You 
 python .\src\prompt_optimizer_clipboard.py
 ```
 
-Type `Review these release notes and flag unclear changes.` in a disposable editor field. Select it, press **Ctrl+Shift+Alt+P**, and wait for a candidate. Use **复制 (Copy)** to keep the result on your clipboard or **替换 (Replace)** to paste it into the active field. Press **Ctrl+C** in the launch terminal to stop. The [runbook](docs/RUNBOOK.md#启动) covers silent launch, status checks, and how to stop a background instance.
+Type `Review these release notes and flag unclear changes.` in a disposable editor field. Select it, press **Ctrl+Shift+Alt+P**, and wait for a candidate. Set `"language": "en"` in your local configuration and restart if the interface first opens in Chinese. Use **Copy** to copy a candidate or **Replace** to paste it into the active field. Press **Ctrl+C** in the launch terminal to stop. The [runbook](docs/RUNBOOK.md#%E5%90%AF%E5%8A%A8) covers silent launch, status checks, and how to stop a background instance.
 
 ## How It Works
 
@@ -115,7 +117,7 @@ The chip's rewrite action first tries to select the whole field. Hotkey and mous
 
 ## Models & Configuration
 
-Press **Ctrl+Shift+Alt+O** for settings. Use `%USERPROFILE%\.prompt-optimizer\config.json` for file-based changes and restart afterward. The template defaults to OpenCode Go with `gpt-6-luna`, **three** candidates, and **简要** (concise) detail. Empty entries in `slot_models` and `slot_verbosity` inherit the global values.
+Press **Ctrl+Shift+Alt+O** for settings. Use `%USERPROFILE%\.prompt-optimizer\config.json` for file-based changes and restart afterward. The template defaults to OpenCode Go with `gpt-6-luna`, **three** candidates, and **concise** detail. Empty entries in `slot_models` and `slot_verbosity` inherit the global values.
 
 | Setting | What it controls |
 | --- | --- |
@@ -124,9 +126,9 @@ Press **Ctrl+Shift+Alt+O** for settings. Use `%USERPROFILE%\.prompt-optimizer\co
 | `mouse_side_button`, `chip_enabled` | Forward side button by default, with navigation swallowed. Set `mouse_side_button` to `off` to disable it. The chip needs optional `uiautomation`. |
 | `predict_enabled` | Opt-in next-message prediction. Optional `zstandard` is needed for compressed dsh sessions. |
 
-If exactly two slots use the same model, they get one concise and one detailed result. In Settings, **同模型简略** keeps both slots on the same model.
+If exactly two slots use the same model, they get one concise and one detailed result. In Settings, **One model, two versions** keeps both slots on the same model.
 
-The model router supports the OpenCode Go and Gemini OpenAI-compatible chat endpoints. Gemini uses `.gemini_key` by default. The gateway URLs can be overridden for compatible endpoints, with behavior depending on the endpoint and model. See dated measurements, quota notes, and detailed settings in [Models & Quota](docs/MODELS-AND-QUOTA.md) and the [Runbook](docs/RUNBOOK.md#配置项速查).
+The model router supports the OpenCode Go and Gemini OpenAI-compatible chat endpoints. Gemini uses `.gemini_key` by default. The gateway URLs can be overridden for compatible endpoints, with behavior depending on the endpoint and model. See dated measurements, quota notes, and detailed settings in [Models & Quota](docs/MODELS-AND-QUOTA.md) and the [Runbook](docs/RUNBOOK.md#%E9%85%8D%E7%BD%AE%E9%A1%B9%E9%80%9F%E6%9F%A5).
 
 ## Privacy & Security
 
@@ -139,7 +141,7 @@ The model router supports the OpenCode Go and Gemini OpenAI-compatible chat endp
 
 | Guide | What you will find |
 | --- | --- |
-| [Runbook](docs/RUNBOOK.md) | Setup, window controls, [troubleshooting](docs/RUNBOOK.md#常见问题), and [known limits](docs/RUNBOOK.md#已知限制) |
+| [Runbook](docs/RUNBOOK.md) | Setup, window controls, [troubleshooting](docs/RUNBOOK.md#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98), and [known limits](docs/RUNBOOK.md#%E5%B7%B2%E7%9F%A5%E9%99%90%E5%88%B6) |
 | [Architecture](docs/ARCHITECTURE.md) | Windows hooks, UI threads, and data flow |
 | [Models & Quota](docs/MODELS-AND-QUOTA.md) | Model routing and dated measurements |
 | [Output Style](docs/OUTPUT-STYLE.md) | Style profiles, candidate angles, and detail |

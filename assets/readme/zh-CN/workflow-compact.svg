@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="362" height="490" viewBox="0 0 362 490" role="img" aria-labelledby="title"
+  >
+  <title id="title">工作流示意。草稿经并行改写产生候选，每条都可复制或替换。</title>
+  <rect x="1" y="1" width="360" height="488" rx="22" fill="#0B1020" stroke="#3D4962"/>
+  <text x="22" y="36" font-family="system-ui, 'Segoe UI', sans-serif" font-size="22" font-weight="720" fill="#F8FAFC">工作流示意</text>
+  <text x="22" y="58" font-family="system-ui, 'Segoe UI', sans-serif" font-size="13" font-weight="450" fill="#BBC6DB">虚构的草稿及改写示例</text>
+  <rect x="22" y="76" width="318" height="67" rx="12" fill="#222B3E" stroke="#495779"/>
+  <text x="37" y="100" font-family="system-ui, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#38BDF8">草稿</text>
+  <text x="37" y="125" font-family="system-ui, 'Segoe UI', sans-serif" font-size="15" font-weight="450" fill="#F8FAFC">看看发布说明……</text>
+  <path d="M181 143v10m0 32v9m-4-4 4 4 4-4" fill="none" stroke="#8B7ACA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="127" y="153" width="108" height="32" rx="8" fill="#A78BFA"/>
+  <text x="149" y="174" font-family="system-ui, 'Segoe UI', sans-serif" font-size="15" font-weight="750" fill="#0B1020">优化</text>
+  <text x="37" y="212" font-family="system-ui, 'Segoe UI', sans-serif" font-size="13" font-weight="650" fill="#BBC6DB">并行候选</text>
+  <rect x="22" y="222" width="318" height="114" rx="12" fill="#222B3E" stroke="#495779"/>
+  <text x="37" y="248" font-family="system-ui, 'Segoe UI', sans-serif" font-size="14" font-weight="680" fill="#C4B5FD">精简 · 模型 A</text>
+  <text x="37" y="274" font-family="system-ui, 'Segoe UI', sans-serif" font-size="14" font-weight="450" fill="#F8FAFC">审阅发布说明，</text>
+  <text x="37" y="292" font-family="system-ui, 'Segoe UI', sans-serif" font-size="14" font-weight="450" fill="#F8FAFC">在发布前标出表述含糊的变更。</text>
+  <rect x="36" y="305" width="53" height="22" rx="6" fill="#141C30"/>
+  <rect x="97" y="305" width="66" height="22" rx="6" fill="#C4B5FD"/>
+  <text x="47" y="320" font-family="system-ui, 'Segoe UI', sans-serif" font-size="12" font-weight="650" fill="#F8FAFC">复制</text>
+  <text x="106" y="320" font-family="system-ui, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#0B1020">替换</text>
+  <rect x="22" y="351" width="318" height="114" rx="12" fill="#222B3E" stroke="#495779"/>
+  <text x="37" y="377" font-family="system-ui, 'Segoe UI', sans-serif" font-size="14" font-weight="680" fill="#C4B5FD">详细 · 模型 B</text>
+  <text x="37" y="403" font-family="system-ui, 'Segoe UI', sans-serif" font-size="14" font-weight="450" fill="#F8FAFC">按影响程度归类变更。</text>
+  <text x="37" y="421" font-family="system-ui, 'Segoe UI', sans-serif" font-size="14" font-weight="450" fill="#F8FAFC">标出含糊表述并给出修改建议。</text>
+  <rect x="36" y="434" width="53" height="22" rx="6" fill="#141C30"/>
+  <rect x="97" y="434" width="66" height="22" rx="6" fill="#C4B5FD"/>
+  <text x="47" y="449" font-family="system-ui, 'Segoe UI', sans-serif" font-size="12" font-weight="650" fill="#F8FAFC">复制</text>
+  <text x="106" y="449" font-family="system-ui, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#0B1020">替换</text>
+</svg>

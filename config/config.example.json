@@ -2,6 +2,8 @@
   "gateway": "https://opencode.ai/inference/go/openai/v1/chat/completions",
   "model": "gpt-6-luna",
   "session": "prompt-optimizer",
+  "language": "zh-CN",
+  "theme": "light",
 
   "candidates": 3,
   "verbosity": "简要",
@@ -20,7 +22,7 @@
   "chip_rearm_distance": 120,
   "chip_alpha": 0.98,
   "chip_exclude": ["msedge.exe", "msedgewebview2.exe"],
-  "chip_width": 118,
+  "chip_width": 164,
   "chip_height": 36,
 
   "picker_enabled": true,

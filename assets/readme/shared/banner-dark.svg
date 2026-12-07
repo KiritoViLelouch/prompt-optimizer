@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="864" height="154" viewBox="0 0 864 154" role="img" aria-labelledby="title"
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="154" viewBox="0 0 864 154"
   >
-  <title id="title">Prompt Optimizer terminal and sparkle mark</title>
   <defs>
     <linearGradient id="panel" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#0B1020"/>

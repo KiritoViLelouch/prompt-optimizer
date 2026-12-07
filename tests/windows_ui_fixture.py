@@ -1,0 +1,70 @@
+"""Launch the native Windows app with synthetic responses and an isolated profile."""
+
+from argparse import ArgumentParser
+import os
+from pathlib import Path
+import sys
+from tempfile import mkdtemp
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    if sys.platform != "win32":
+        raise SystemExit("Run the native fixture in a Windows desktop session.")
+    parser = ArgumentParser()
+    parser.add_argument("--profile", type=Path, help="Reuse a disposable profile created by this fixture")
+    args = parser.parse_args()
+    if args.profile:
+        location = args.profile.resolve()
+        if not (location / ".prompt-optimizer-ui-fixture").is_file():
+            raise SystemExit("Choose a disposable profile created by the fixture.")
+    else:
+        location = Path(mkdtemp(prefix="prompt-optimizer-ui-fixture-"))
+        (location / ".prompt-optimizer-ui-fixture").touch()
+
+    # Use the program's supported path overrides and eliminate inherited overrides.
+    for key in list(os.environ):
+        if key.startswith("PROMPT_OPT_"):
+            del os.environ[key]
+    os.environ.update({
+        "PROMPT_OPT_CONFIG": str(location / "config.json"),
+        "PROMPT_OPT_STATS": str(location / "stats.json"),
+        "PROMPT_OPT_HISTORY": str(location / "history.jsonl"),
+        "PROMPT_OPT_CACHE": str(location / "cache.json"),
+        "PROMPT_OPT_LOG": str(location / "runs.log"),
+        "PROMPT_OPT_STYLE": str(location / "style.md"),
+        "PROMPT_OPT_KEY_FILE": str(location / ".unused-go-key"),
+        "PROMPT_OPT_GEMINI_KEY_FILE": str(location / ".unused-gemini-key"),
+        "CODEX_SESSIONS": str(location / "codex"),
+        "DSH_SESSIONS": str(location / "dsh"),
+    })
+    sys.path.insert(0, str(ROOT / "src"))
+    import prompt_optimizer_clipboard as app
+
+    def stream(system_prompt, _draft, *, on_delta=None, **_options):
+        time.sleep(0.15)
+        if "Action-first:" in system_prompt:
+            raise TimeoutError("Offline fixture timeout")
+        if "Cautious:" in system_prompt:
+            raise RuntimeError("Offline fixture error")
+        first = "Review the sample release notes and describe their main changes. "
+        if on_delta:
+            on_delta(first)
+        time.sleep(0.4)
+        next_text = "Include a concise summary and identify any ambiguous wording."
+        if on_delta:
+            on_delta(next_text)
+        return first + next_text
+
+    app._warmup = lambda: None
+    app._call_model_stream = stream
+    app._call_model = lambda *_args, **_options: "Review the fictional release notes."
+    print(f"Native UI fixture profile: {location}", flush=True)
+    print("Synthetic output. Use a disposable editor to exercise clipboard and paste.", flush=True)
+    return app.main()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
