@@ -1,8 +1,12 @@
 """Optical measurements for the two everyday overlay surfaces, in device-independent pixels."""
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont, QTextBlockFormat, QTextCursor
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtGui import QColor, QFont, QPainter, QTextBlockFormat, QTextCursor
+from PySide6.QtWidgets import QPushButton
 
-from .components import TextBlock
+from .components import TextBlock, button_icon
+from .icons import paint_icon
+from .overlay_material import button_surface
+from ui_tokens import BRAND
 
 
 CONTROL_LAYOUT = """
@@ -21,6 +25,44 @@ def face(family, pixels, weight=400, spacing=0):
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, spacing)
     f.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     return f
+
+
+class GlassButton(QPushButton):
+    def __init__(self, picker, kind, caption="", glyph=None, callback=None):
+        super().__init__(caption)
+        self.picker, self.kind, self.glyph = picker, kind, glyph
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        if glyph:
+            button_icon(self, glyph, picker.colors["text"])
+        if callback:
+            self.clicked.connect(callback)
+
+    def paintEvent(self, event):
+        if self.picker.mode not in ("compact","adjust") or self.picker.colors["background"] != BRAND["midnight"]:
+            return super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
+        if not self.isEnabled():
+            p.setOpacity(.43)
+        button_surface(p, self.rect(), self.kind, self.underMouse(), self.isDown(), self.hasFocus())
+        small = self.picker.mode=="compact"
+        if self.kind=="model":
+            f=self.font()
+        else:
+            f=face("Microsoft YaHei UI", 12 if self.kind != "chip" else 11, 500)
+        p.setFont(f)
+        text=self.text()
+        glyph=self.glyph
+        side=(13 if small else 14) if self.kind=="model" else (14 if small else 15)
+        gap=(4 if self.kind=="model" else 7) if text and glyph else 0
+        tw=p.fontMetrics().horizontalAdvance(text)
+        left=(self.width()-tw-gap-(side if glyph else 0))*.5
+        if glyph:
+            paint_icon(p,glyph,QRectF(left,(self.height()-side)*.5,side,side),"#fbfaff")
+            left+=side+gap
+        if text:
+            p.setPen(QColor("#faf8ff"))
+            p.drawText(QRectF(left,0,tw+1,self.height()),Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter,text)
 
 
 class OverlayResult(TextBlock):
@@ -74,10 +116,15 @@ def arrange(view, mode):
         head.mark.setFixedSize(21 if adjust else 20, 21 if adjust else 20)
         head.title_label.setWordWrap(False)
         head.title_label.setFont(face("Microsoft YaHei UI", 15 if adjust else 14, 600))
-        head.caption_layout.setSpacing(10)
+        head.caption_layout.setSpacing(11)
+        head.layout().setContentsMargins(12 if adjust else 11, 0, 2 if adjust else 0, 0)
+        head.mark.icon = "overlay_star"
+        head.close_button.icon = "overlay_close"
         view.divider.setFixedSize(1, 14 if adjust else 13)
         head.close_button.setFixedSize(28, 26)
     else:
+        view.head.mark.icon = "stars"
+        view.head.close_button.icon = "close"
         view.layout().setContentsMargins(20,14,20,14)
         view.layout().setSpacing(5)
         view.head.setMinimumHeight(0)

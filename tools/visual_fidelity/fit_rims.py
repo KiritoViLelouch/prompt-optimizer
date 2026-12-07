@@ -1,0 +1,72 @@
+"""Derive decoration-only nine-slice rims from measurements of unoccupied outer edge pixels."""
+import json
+import numpy as np
+from PIL import Image
+from reference import ROOT, STATES, read_gold
+
+DEST=ROOT/"src/ui/qt/assets"
+PADDING=20
+INSIDE=15
+
+
+def fit(name,s,source):
+    x,y,w,h=s["shell"];radius=s["radius"]
+    yy,xx=np.mgrid[-PADDING:h+PADDING,-PADDING:w+PADDING]
+    qx=abs(xx+.5-w/2)-(w/2-radius);qy=abs(yy+.5-h/2)-(h/2-radius)
+    outside=np.hypot(np.maximum(qx,0),np.maximum(qy,0))
+    distance=outside+np.minimum(np.maximum(qx,qy),0)-radius
+    # Pixels with any text, glyph, control or header divider are outside the asset.
+    keep=(distance > -INSIDE)&(distance < PADDING)
+    for k,box in {**s["shape"],**s["ink"]}.items():
+        a,b,bw,bh=box
+        overlaps=keep[b-y+PADDING:b-y+PADDING+bh,a-x+PADDING:a-x+PADDING+bw]
+        if overlaps.any():raise ValueError(f"{name}: content inside optical rim: {k}")
+    dy,dx=np.gradient(distance)
+    far=np.maximum(0,PADDING-distance)
+    bx=np.rint(x+xx+far*dx).astype(int);by=np.rint(y+yy+far*dy).astype(int)
+    bg=source[by,bx].astype(float)
+    rgb=source[yy+y,xx+x].astype(float)
+    diff=rgb-bg
+    need=np.max(np.where(diff>=0,diff/np.maximum(1,255-bg),-diff/np.maximum(1,bg)),axis=-1)
+    # Assume the outside matte changes slowly across a 20 px normal. Invert locally;
+    # only the exterior residual is extracted. It does not identify the original alpha.
+    outer=np.clip(need+.03,0,1)
+    reconstructed=np.clip(bg+diff/np.maximum(outer[:,:,None],.001),0,255)
+    interior=np.clip((distance+INSIDE)/6,0,1)
+    alpha=np.where(distance<=.5,interior,outer*np.clip((PADDING-distance)/5,0,1))
+    pixels=np.zeros((*keep.shape,4),np.uint8)
+    pixels[:,:,:3]=np.where((distance<=.5)[:,:,None],rgb,reconstructed).round().astype(np.uint8)
+    pixels[:,:,3]=np.where(keep,np.rint(255*alpha),0).astype(np.uint8)
+    pixels[~keep]=0
+    DEST.mkdir(exist_ok=True)
+    Image.fromarray(pixels).save(DEST/("overlay-rim-"+name+".png"),optimize=True)
+
+
+if __name__=="__main__":
+    raw=np.asarray(read_gold())
+    tiles=[]
+    for name,state in STATES.items():
+        fit(name,state,raw)
+        x,y,w,h=state["shell"]
+        split=state["header_end"]
+        for rect in ([x,y,w,split-y],[x,split,w,y+h-split]):
+            # Low-frequency colour field only. Exclude every measured foreground
+            # search window (including punctuation) and an additional 4 px guard.
+            a,b,tw,th=rect
+            yy,xx=np.mgrid[b:b+th,a:a+tw]
+            mask=(xx>x+15)&(xx<x+w-16)&(yy>y+14)&(yy<y+h-16)
+            for left,top,bw,bh in [*state["shape"].values(),*state["ink"].values()]:
+                mask &= ~((xx>=left-4)&(xx<left+bw+4)&(yy>=top-4)&(yy<top+bh+4))
+            sy,sx=np.nonzero(mask[::3,::3])
+            sx=a+sx*3;sy=b+sy*3
+            tile=np.zeros((13,27,3),np.uint8)
+            for j,fy in enumerate(np.linspace(b,b+th-1,13)):
+                for i,fx in enumerate(np.linspace(a,a+tw-1,27)):
+                    distance=(sx-fx)**2+(sy-fy)**2
+                    near=np.argpartition(distance,31)[:32]
+                    tile[j,i]=np.median(raw[sy[near],sx[near]],axis=0).round()
+            # Fit the tint for real translucency on the declared comparison matte.
+            opacity=.82 if b==y else .74
+            tint=(tile.astype(float)-(1-opacity)*np.array([25,25,48]))/opacity
+            tiles.append(np.uint8(np.clip(tint,0,255).round()))
+    Image.fromarray(np.vstack(tiles)).save(DEST/"overlay-fields.png")
