@@ -62,13 +62,28 @@ def main():
                     if n==1:
                         assert v.scroller.verticalScrollBar().maximum()==0
                         v.update_candidate(0,LONG*120,"success")
-                        settle(); assert v.scroller.verticalScrollBar().maximum()>0 and area.contains(v.geometry())
+                        # Native scroll area relayout and edge clamping arrive as separate posted events.
+                        for _ in range(20):
+                            settle()
+                            if v.scroller.verticalScrollBar().maximum()>0 and area.contains(v.geometry()):break
+                        assert v.scroller.verticalScrollBar().maximum()>0 and area.contains(v.geometry()), (
+                            lang,dpr,v.geometry().getRect(),area.getRect(),v.scroller.verticalScrollBar().maximum())
                         save(v,labels+"-long")
                         v.update_candidate(0,TEXT,"success")
-                        settle()
+                        for _ in range(20):
+                            settle()
+                            if v.scroller.verticalScrollBar().maximum()==0:break
+                        assert v.scroller.verticalScrollBar().maximum()==0, ("short result did not shrink",v.geometry())
                         if args.images:
-                            QTest.mouseMove(card.inline_regenerate,card.inline_regenerate.rect().center());settle()
-                            assert card.inline_regenerate.underMouse()
+                            # Move away from the screen edge once the edge-clamp case has passed.
+                            v.move(area.center()-v.rect().center());v.raise_();settle()
+                            button=card.inline_regenerate
+                            QCursor.setPos(v.mapToGlobal(QPoint(5,5)));settle()
+                            QCursor.setPos(button.mapToGlobal(button.rect().center()))
+                            for _ in range(12):
+                                settle()
+                                if button.underMouse():break
+                            assert button.underMouse(), (lang,button.geometry(),v.geometry(),QCursor.pos())
                             save(v,labels+"-hover")
                         QTest.mousePress(card.inline_adjust,Qt.MouseButton.LeftButton);assert card.inline_adjust.isDown()
                         save(v,labels+"-pressed")

@@ -53,18 +53,24 @@ def compare(folder,name,s,state,im,spec,expected_dpr):
     bounds=(x-m*d/scale,y-n*d/scale,x+(nominal[0]-m*d)/scale,y+(nominal[1]-n*d)/scale)
     target=im.transform(nominal,Image.Transform.EXTENT,bounds,Image.Resampling.BICUBIC)
     target.save(folder/(name+"-target.png"))
+    native_bounds=(bounds[0],bounds[1],x+(actual.width-m*d)/scale,y+(actual.height-n*d)/scale)
+    native_target=im.transform(actual.size,Image.Transform.EXTENT,native_bounds,Image.Resampling.BICUBIC)
+    native_target.save(folder/(name+"-target-native.png"))
     size=(max(target.width,actual.width),max(target.height,actual.height))
     def canvas(img):
         c=Image.new("RGB",size,(25,25,48));c.paste(img);return c
     ref,real=canvas(target),canvas(actual)
     pair=Image.new("RGB",(size[0]*2,size[1]));pair.paste(ref);pair.paste(real,(size[0],0))
     pair.save(folder/(name+"-pair.png"))
-    Image.blend(ref,real,.5).save(folder/(name+"-overlay.png"))
+    Image.blend(native_target,actual,.5).save(folder/(name+"-overlay.png"))
     a,b=np.array(ref),np.array(real)
     delta=np.abs(a.astype(float)-b.astype(float))
-    Image.fromarray(delta.astype("uint8")).save(folder/(name+"-diff.png"))
+    native_delta=np.abs(np.asarray(native_target,dtype=int)-np.asarray(actual,dtype=int))
+    Image.fromarray(native_delta.astype("uint8")).save(folder/(name+"-diff.png"))
     edges=[np.array(v.convert("L").filter(ImageFilter.FIND_EDGES)).astype(int) for v in (ref,real)]
-    edge=np.abs(edges[0]-edges[1]);Image.fromarray(edge.astype("uint8")).save(folder/(name+"-edges.png"))
+    edge=np.abs(edges[0]-edges[1])
+    native_edges=[np.array(v.convert("L").filter(ImageFilter.FIND_EDGES)).astype(int) for v in (native_target,actual)]
+    Image.fromarray(np.abs(native_edges[0]-native_edges[1]).astype("uint8")).save(folder/(name+"-edges.png"))
     mask=Image.new("L",size); draw=ImageDraw.Draw(mask)
     draw.rounded_rectangle((round(m*d),round(n*d),round(m*d+w*d)-1,round(n*d+sh*scale)-1),
                            radius=round(s["radius"]*scale),fill=255)

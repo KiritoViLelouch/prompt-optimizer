@@ -343,15 +343,15 @@
       "line1": {
         "search_px": [
           51,
-          93,
+          103,
           553,
-          28
+          21
         ],
         "actual_ink_px": [
           51,
           103,
-          529,
-          18
+          531,
+          21
         ],
         "target_ink_px": [
           52.09,
@@ -362,22 +362,22 @@
         "delta_dip": [
           -0.62,
           -0.55,
-          -3.6,
-          -2.42
+          -2.45,
+          -0.71
         ]
       },
       "line2": {
         "search_px": [
           51,
-          121,
+          139,
           553,
-          28
+          20
         ],
         "actual_ink_px": [
           51,
-          121,
-          531,
-          28
+          139,
+          181,
+          20
         ],
         "target_ink_px": [
           52.09,
@@ -387,9 +387,9 @@
         ],
         "delta_dip": [
           -0.62,
-          -10.03,
-          198.96,
-          4.24
+          0.25,
+          -1.04,
+          -0.34
         ]
       },
       "regen_icon": {
@@ -737,13 +737,14 @@
     ],
     "sha256": {
       "R0-desktop.png": "a415adbb864266cdb1dafec787283d29c322eeb89b1d299affa4d127cc7e8d63",
-      "R0-diff.png": "42dcae367d0342aa84e29ae644147a666da2e4061ec3f14b74980cf0aa514cf4",
-      "R0-edges.png": "248ea7fd07dd20476309f7dee04da867de338dbf5b90c777e69261dcc7d3de42",
-      "R0-overlay.png": "b4f3405dd7ad526bb5cedbd3263c7f511070af0fe230b43bbae0fa547a3be045",
+      "R0-diff.png": "39f844a0bdad1f13c1076d55a4c5ea996db85f10ae71439da41eb74404efa7a7",
+      "R0-edges.png": "51ddcaf6fd82376882da8af48542ad662d0cb909c4f26c65458e118759f37677",
+      "R0-overlay.png": "2db45d5f056f8fba26bc54ffc8e41c4d3fb1d686c16f86e0e85d23becb727643",
       "R0-pair.png": "9c2ed9a034c040af3dbd6a4a7d463857ca228d8ef14a9cbfd07c28c367c67651",
       "R0-profiles.png": "459489798f71f91aeafee6a19160367f70b2137f285fd64d17a7df82c95649a8",
       "R0-qt.png": "9902b9ce3f73857bee9b1983bc8d556ec3b275efc8e3b9f5907f97b97babdfff",
       "R0-second-matte.png": "7641c149ad39c9723c8004f82ef6310227066d4a1b0a3fa9ca963ff0a0129f79",
+      "R0-target-native.png": "967c2b162f21bdf357971761b41d09ea24e8424e0c70df72e75cdc79e7d21ae1",
       "R0-target.png": "a8e9945b39d29063628f57e47df01a1d296a87f1de8e4362ab73b9009f01a840"
     }
   },
@@ -1233,15 +1234,15 @@
       "line1": {
         "search_px": [
           52,
-          93,
+          103,
           584,
-          24
+          22
         ],
         "actual_ink_px": [
           54,
           103,
-          554,
-          14
+          563,
+          22
         ],
         "target_ink_px": [
           53.72,
@@ -1252,22 +1253,22 @@
         "delta_dip": [
           0.16,
           3.52,
-          -3.23,
-          -4.81
+          1.92,
+          -0.24
         ]
       },
       "line2": {
         "search_px": [
           52,
-          117,
+          138,
           584,
-          24
+          22
         ],
         "actual_ink_px": [
           54,
-          117,
-          563,
-          24
+          138,
+          193,
+          22
         ],
         "target_ink_px": [
           52.86,
@@ -1277,23 +1278,23 @@
         ],
         "delta_dip": [
           0.65,
-          -8.68,
-          212.32,
-          1.4
+          3.32,
+          0.89,
+          0.25
         ]
       },
       "placeholder": {
         "search_px": [
-          48,
-          187,
-          456,
-          33
+          52,
+          191,
+          586,
+          30
         ],
         "actual_ink_px": [
           61,
           193,
-          443,
-          27
+          511,
+          28
         ],
         "target_ink_px": [
           52.86,
@@ -1304,8 +1305,8 @@
         "delta_dip": [
           4.65,
           0.75,
-          -1.61,
-          2.12
+          37.25,
+          2.7
         ]
       },
       "count": {
@@ -1757,13 +1758,14 @@
     ],
     "sha256": {
       "R1-desktop.png": "d5dcc554ec5f75efb39efb792a5c545f5e1783b5bd36a6fed9eb0ecbe406cf61",
-      "R1-diff.png": "ddcd017a1b096ee9ab7e73db908f9e9f61446256d4e73c80e9a76228bbb5b71e",
-      "R1-edges.png": "c23c832323e338ab9c0f98fa2ed8b9be458527a90dd210ccd565387d1937be81",
-      "R1-overlay.png": "44ee73ec528630c0839c56994d512109191c1731e328d9612c08f27f87c95434",
+      "R1-diff.png": "db9ec3ffa9c67b7c6f869f7ffeee29ba9d105e10cbf3f33850e8ad2bc85ef638",
+      "R1-edges.png": "6b08a6b86e8a1dee087065ee4892d5e62365dcdc6c70cb9fe5bd674c4172b476",
+      "R1-overlay.png": "a390f846d230563b943beb45d06864bf14ec49edc764fc51cb507258401b3f34",
       "R1-pair.png": "a5ca570389662bd1e53b79e61c4c555ade69f182002d6e184f8c9e3c862eac6d",
       "R1-profiles.png": "a96a4ef9bcea9c98a8ae2db7f8b3d97fb24c6035c64ceb52710b4d647f429ed2",
       "R1-qt.png": "80e0b8b33b4e4eeff661ba634545af1f30ddcc53b0867ffa3dcc1675cc43e4b0",
       "R1-second-matte.png": "e33ced5db695cccdef40134d4e58cc0d729edc97fb65d029a9ba2f4a58a1ffca",
+      "R1-target-native.png": "63539aaa848d50ae867d29859dd5ab29acf34bf7c4d3a9ff6b6dbbb6b81eb58f",
       "R1-target.png": "c67bebfefa8396b1be222dacfd4f17ade15b8bd99f013875431be5cef4053aa6"
     }
   }

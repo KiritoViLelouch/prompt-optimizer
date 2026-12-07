@@ -343,9 +343,9 @@
       "line1": {
         "search_px": [
           54,
-          102,
+          106,
           556,
-          30
+          22
         ],
         "actual_ink_px": [
           55,
@@ -369,9 +369,9 @@
       "line2": {
         "search_px": [
           54,
-          131,
+          135,
           556,
-          30
+          22
         ],
         "actual_ink_px": [
           55,
@@ -737,13 +737,14 @@
     ],
     "sha256": {
       "R0-desktop.png": "63c2cf4c367d782d7fecd636ad2ee5c21ff847048edba1b2190a42c9bb97c535",
-      "R0-diff.png": "a4c27efdb9de85e88f09280f58dc421fe2f74724f80636b614f07caf2189aca1",
-      "R0-edges.png": "881811b577ba49bba0467904e4438badc6996d481a479aae0e42b8affd32dfac",
-      "R0-overlay.png": "ac49a184a4ad70b92491c9d5bcd3dec2fa41e31cf966535f7bb3e1823a1491bc",
+      "R0-diff.png": "43e2413d02b8f4550ba09b5c72c26e95095bbb9478a1776f42502096b3eaf440",
+      "R0-edges.png": "aaa025816b5a34b15c7d0c7b0a30216df031ecc60c9b398647b2b42fac24822f",
+      "R0-overlay.png": "6738ff804a4876d5688c750186148ee8841ab787c8baa7617198f04963d14868",
       "R0-pair.png": "d1800d7e67e70528bb384d82ec6df082f371c19b0417ea344132f55122b751fd",
       "R0-profiles.png": "cf5cc9ceb587eb7aeca5b3e6519beff78e493184439334db832580a6a9419147",
       "R0-qt.png": "9b692df8e16a30bfe996041a378640ff06564073c5f4b87e5fe8857c16f92ea4",
       "R0-second-matte.png": "ccfd54f344f6b0cd241661d1358d65ff134e50e9e5b823dfbd04614329455fda",
+      "R0-target-native.png": "ac1c494badf51f1e9893498ea84a3a28e4e83d73fc1cd6552f5b9c9699329ec4",
       "R0-target.png": "a8e9945b39d29063628f57e47df01a1d296a87f1de8e4362ab73b9009f01a840"
     }
   },
@@ -1233,9 +1234,9 @@
       "line1": {
         "search_px": [
           54,
-          96,
+          100,
           595,
-          30
+          22
         ],
         "actual_ink_px": [
           55,
@@ -1259,9 +1260,9 @@
       "line2": {
         "search_px": [
           54,
-          126,
+          130,
           595,
-          30
+          22
         ],
         "actual_ink_px": [
           54,
@@ -1284,16 +1285,16 @@
       },
       "placeholder": {
         "search_px": [
-          48,
-          187,
-          456,
-          33
+          54,
+          191,
+          583,
+          30
         ],
         "actual_ink_px": [
           63,
           193,
           222,
-          27
+          28
         ],
         "target_ink_px": [
           52.86,
@@ -1305,7 +1306,7 @@
           5.8,
           0.75,
           -127.9,
-          2.12
+          2.7
         ]
       },
       "count": {
@@ -1747,13 +1748,14 @@
     ],
     "sha256": {
       "R1-desktop.png": "faf286595971b9f0847f923ad946dbe0d4affd3b16fa80bba37b7fc14eaddb4e",
-      "R1-diff.png": "ed617e765a98a45d8ced95d3e8e7cd8d4fd885f903129c76987b420557f2d171",
-      "R1-edges.png": "ddffa95491dbd15ac623171dbf4ebdf20426d4f2d2c9e9fb4abbcf163935cbdd",
-      "R1-overlay.png": "4e936196f9626f7a4bd219772f1ed08bb54caa678014f3751ced235b44d1cd1f",
+      "R1-diff.png": "8a8b4b1413eacf33d0eb9b93474725114fa4edb18cf5c8159404f96e4cd1f300",
+      "R1-edges.png": "48ff524210a1e8097121e69a56f5af3936b245235be7d2f39be5b716ec68fc42",
+      "R1-overlay.png": "e641077117e6cc0dab55c9d5c385ab475b8d30423f3b2a8d5ed7ec385b4929b4",
       "R1-pair.png": "bdafba32c96d8a7510dc8d12d769b597a1d56498b434d7f8b4eee223cd57d3c5",
       "R1-profiles.png": "c7982aad0634daad7b5b8f111be409fa7d6c749356bcf5129ed092ca4b0c47be",
       "R1-qt.png": "6a97c3978df5fa64df50bd29c8180a88d557e14b786d7c0cc7e8dbcbe27fd237",
       "R1-second-matte.png": "0c0810c9f380dc18716aa465161f2132d5ed7aeecb7fa6704e63280dace2684d",
+      "R1-target-native.png": "03661e4d289821bc6ba4217ae3e6a17396aeae17e3c0133a12fd6cbc7bc875a3",
       "R1-target.png": "c67bebfefa8396b1be222dacfd4f17ade15b8bd99f013875431be5cef4053aa6"
     }
   }

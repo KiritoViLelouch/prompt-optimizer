@@ -27,7 +27,10 @@ def format_fields(value):
 
 for key, languages in STRINGS.items():
     assert len(languages) == 2 and all(languages), key
-    assert not CJK.search(languages[0]) and CJK.search(languages[1]), key
+    # A numeric counter such as "{count} / {limit}" is identical in both locales.
+    literals = "".join(literal for literal, *_ in Formatter().parse(languages[0]))
+    symbolic = languages[0] == languages[1] and not any(char.isalpha() for char in literals)
+    assert not CJK.search(languages[0]) and (CJK.search(languages[1]) or symbolic), key
     assert format_fields(languages[0]) == format_fields(languages[1]), key
 
 tree = ast.parse((ROOT / "src/prompt_optimizer_clipboard.py").read_text(encoding="utf-8"))
