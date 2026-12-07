@@ -1,0 +1,1491 @@
+{
+  "revision": "a50c3a6d46611aa0d9b1d3f239d73ab9b617d191",
+  "platform": "windows",
+  "dpr": 1.75,
+  "logical_screen": [
+    1463,
+    914
+  ],
+  "windows": {
+    "01-initial-disabled": {
+      "logical": [
+        746,
+        588
+      ],
+      "pixels": [
+        1306,
+        1029
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "primary": {
+          "rect": [
+            127,
+            484,
+            485,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "first_card": {
+          "rect": [
+            127,
+            192,
+            485,
+            51
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        }
+      }
+    },
+    "01-onboarding": {
+      "logical": [
+        746,
+        588
+      ],
+      "pixels": [
+        1306,
+        1029
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "primary": {
+          "rect": [
+            127,
+            484,
+            485,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "first_card": {
+          "rect": [
+            127,
+            192,
+            485,
+            51
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        }
+      }
+    },
+    "02-compact": {
+      "logical": [
+        372,
+        148
+      ],
+      "pixels": [
+        651,
+        259
+      ],
+      "ratio": 1.75,
+      "mode": "compact",
+      "cards": 1,
+      "scrollbar_maximum": 0,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            332,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "replace": {
+          "rect": [
+            259,
+            96,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            332,
+            85
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            30,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            49,
+            326,
+            85
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            55,
+            304,
+            34
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "02-expanded": {
+      "logical": [
+        394,
+        238
+      ],
+      "pixels": [
+        690,
+        417
+      ],
+      "ratio": 1.75,
+      "mode": "adjust",
+      "cards": 1,
+      "scrollbar_maximum": 0,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            354,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "feedback": {
+          "rect": [
+            40,
+            101,
+            308,
+            44
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "replace": {
+          "rect": [
+            272,
+            179,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            354,
+            175
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            30,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            49,
+            348,
+            175
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            55,
+            326,
+            34
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "02-expanded-focused": {
+      "logical": [
+        394,
+        238
+      ],
+      "pixels": [
+        690,
+        417
+      ],
+      "ratio": 1.75,
+      "mode": "adjust",
+      "cards": 1,
+      "scrollbar_maximum": 0,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            354,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "feedback": {
+          "rect": [
+            40,
+            101,
+            308,
+            44
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "replace": {
+          "rect": [
+            272,
+            179,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            354,
+            175
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            30,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            49,
+            348,
+            175
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            55,
+            326,
+            34
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "02-three-candidates": {
+      "logical": [
+        372,
+        471
+      ],
+      "pixels": [
+        651,
+        824
+      ],
+      "ratio": 1.75,
+      "mode": "compact",
+      "cards": 3,
+      "scrollbar_maximum": 0,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            332,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "replace": {
+          "rect": [
+            259,
+            139,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "model": {
+          "rect": [
+            40,
+            64,
+            82,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 700,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            332,
+            408
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            30,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            49,
+            326,
+            127
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            98,
+            304,
+            34
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "02-two-enabled": {
+      "logical": [
+        372,
+        340
+      ],
+      "pixels": [
+        651,
+        595
+      ],
+      "ratio": 1.75,
+      "mode": "compact",
+      "cards": 2,
+      "scrollbar_maximum": 0,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            332,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "replace": {
+          "rect": [
+            259,
+            139,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "model": {
+          "rect": [
+            40,
+            64,
+            82,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 700,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            332,
+            277
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            30,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            49,
+            326,
+            128
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            98,
+            304,
+            34
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "02-long-screen-edge": {
+      "logical": [
+        372,
+        854
+      ],
+      "pixels": [
+        651,
+        1495
+      ],
+      "ratio": 1.75,
+      "mode": "compact",
+      "cards": 1,
+      "scrollbar_maximum": 3355,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            332,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "replace": {
+          "rect": [
+            251,
+            4159,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            332,
+            791
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            30,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            49,
+            318,
+            4146
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            55,
+            296,
+            4098
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "03-iteration": {
+      "logical": [
+        760,
+        589
+      ],
+      "pixels": [
+        1330,
+        1031
+      ],
+      "ratio": 1.75,
+      "mode": "full",
+      "cards": 1,
+      "scrollbar_maximum": 0,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            720,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "primary": {
+          "rect": [
+            40,
+            396,
+            674,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "feedback": {
+          "rect": [
+            40,
+            253,
+            674,
+            49
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "replace": {
+          "rect": [
+            647,
+            460,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "model": {
+          "rect": [
+            94,
+            121,
+            82,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 700,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            720,
+            526
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "original": {
+          "rect": [
+            20,
+            49,
+            714,
+            51
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            164,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            106,
+            714,
+            389
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            165,
+            692,
+            18
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "03-iteration-v1": {
+      "logical": [
+        760,
+        589
+      ],
+      "pixels": [
+        1330,
+        1031
+      ],
+      "ratio": 1.75,
+      "mode": "full",
+      "cards": 1,
+      "scrollbar_maximum": 0,
+      "inside_screen": true,
+      "controls": {
+        "heading": {
+          "rect": [
+            20,
+            14,
+            720,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "primary": {
+          "rect": [
+            40,
+            396,
+            674,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "feedback": {
+          "rect": [
+            40,
+            253,
+            674,
+            49
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "replace": {
+          "rect": [
+            647,
+            460,
+            76,
+            28
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 600,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "model": {
+          "rect": [
+            94,
+            121,
+            82,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 700,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "settings_body": {
+          "rect": [
+            20,
+            49,
+            720,
+            526
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "original": {
+          "rect": [
+            20,
+            49,
+            714,
+            51
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            52,
+            14,
+            164,
+            30
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        },
+        "candidate": {
+          "rect": [
+            20,
+            106,
+            714,
+            389
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "result": {
+          "rect": [
+            31,
+            165,
+            692,
+            18
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "04-providers": {
+      "logical": [
+        844,
+        620
+      ],
+      "pixels": [
+        1477,
+        1085
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "heading": {
+          "rect": [
+            21,
+            14,
+            802,
+            38
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings_body": {
+          "rect": [
+            188,
+            61,
+            635,
+            539
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            53,
+            14,
+            662,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        }
+      }
+    },
+    "04-inactive-selected": {
+      "logical": [
+        844,
+        620
+      ],
+      "pixels": [
+        1477,
+        1085
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "heading": {
+          "rect": [
+            21,
+            14,
+            802,
+            38
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings_body": {
+          "rect": [
+            188,
+            61,
+            635,
+            539
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            53,
+            14,
+            662,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        }
+      }
+    },
+    "04-fixture-activated": {
+      "logical": [
+        844,
+        620
+      ],
+      "pixels": [
+        1477,
+        1085
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "heading": {
+          "rect": [
+            21,
+            14,
+            802,
+            38
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings_body": {
+          "rect": [
+            188,
+            61,
+            635,
+            539
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            53,
+            14,
+            662,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        }
+      }
+    },
+    "04-fixture-deactivated": {
+      "logical": [
+        844,
+        620
+      ],
+      "pixels": [
+        1477,
+        1085
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "heading": {
+          "rect": [
+            21,
+            14,
+            802,
+            38
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings_body": {
+          "rect": [
+            188,
+            61,
+            635,
+            539
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            53,
+            14,
+            662,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        }
+      }
+    },
+    "05-models": {
+      "logical": [
+        844,
+        620
+      ],
+      "pixels": [
+        1477,
+        1085
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "heading": {
+          "rect": [
+            21,
+            14,
+            802,
+            38
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings_body": {
+          "rect": [
+            188,
+            61,
+            635,
+            539
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            53,
+            14,
+            662,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        }
+      }
+    },
+    "05-collapsed-group": {
+      "logical": [
+        844,
+        620
+      ],
+      "pixels": [
+        1477,
+        1085
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "heading": {
+          "rect": [
+            21,
+            14,
+            802,
+            38
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings_body": {
+          "rect": [
+            188,
+            61,
+            635,
+            539
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 9.0,
+          "weight": 400,
+          "baseline_from_font_top": 12,
+          "line_spacing": 15
+        },
+        "heading_label": {
+          "rect": [
+            53,
+            14,
+            662,
+            20
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 11.0,
+          "weight": 700,
+          "baseline_from_font_top": 15,
+          "line_spacing": 19
+        }
+      }
+    },
+    "06-capsule-alpha": {
+      "logical": [
+        178,
+        50
+      ],
+      "pixels": [
+        312,
+        88
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "voice": {
+          "rect": [
+            7,
+            7,
+            33,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "optimize": {
+          "rect": [
+            40,
+            7,
+            98,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings": {
+          "rect": [
+            138,
+            7,
+            33,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "06-dwm-composite": {
+      "logical": [
+        208,
+        78
+      ],
+      "pixels": [
+        363,
+        134
+      ],
+      "ratio": 1.75,
+      "background": "#191f2e",
+      "body_crop_px": [
+        39,
+        36,
+        326,
+        100
+      ]
+    },
+    "06-optimize-hover": {
+      "logical": [
+        178,
+        50
+      ],
+      "pixels": [
+        312,
+        88
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "voice": {
+          "rect": [
+            7,
+            7,
+            33,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "optimize": {
+          "rect": [
+            40,
+            7,
+            98,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings": {
+          "rect": [
+            138,
+            7,
+            33,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    },
+    "06-cooldown": {
+      "logical": [
+        178,
+        50
+      ],
+      "pixels": [
+        312,
+        88
+      ],
+      "ratio": 1.75,
+      "controls": {
+        "voice": {
+          "rect": [
+            7,
+            7,
+            33,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "optimize": {
+          "rect": [
+            40,
+            7,
+            98,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        },
+        "settings": {
+          "rect": [
+            138,
+            7,
+            33,
+            36
+          ],
+          "font": "Microsoft YaHei UI",
+          "pt": 10.0,
+          "weight": 400,
+          "baseline_from_font_top": 13,
+          "line_spacing": 16
+        }
+      }
+    }
+  }
+}

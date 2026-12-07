@@ -4,8 +4,8 @@ import sys
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (
-    QAbstractTextDocumentLayout, QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QRadialGradient,
-    QPen, QTextDocument, QTextOption,
+    QAbstractTextDocumentLayout, QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPalette,
+    QPixmap, QRadialGradient, QPen, QTextDocument, QTextOption,
 )
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
@@ -58,6 +58,18 @@ def button(text, callback, *, primary=False, check=None):
     return control
 
 
+def button_icon(control, name, color, *, opacity=1.0):
+    pixmap = QPixmap(48, 48)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setOpacity(opacity)
+    paint_icon(painter, name, QRectF(1, 1, 46, 46), color)
+    painter.end()
+    control.setIcon(QIcon(pixmap))
+    control.setIconSize(QSize(15, 15))
+
+
 class RowButton(QPushButton):
     """A button whose size comes from its icon and text layout."""
 
@@ -80,6 +92,31 @@ class Glyph(QWidget):
         paint_icon(painter, self.icon, self.rect(), self.color)
 
 
+class ProviderGlyph(Glyph):
+    COLORS = {"opencode": "#4DAAF5", "gemini": "#4285F4", "openai": "#FAFAFF",
+              "anthropic": "#D99A72", "deepseek": "#627EFF"}
+
+    def __init__(self, provider, colors, size=24):
+        super().__init__(provider, colors["accent"], size)
+        self.active = False
+
+    def set_provider(self, provider):
+        if provider != self.icon:
+            self.icon = provider
+            self.update()
+
+    def set_active(self, active):
+        if active != self.active:
+            self.active = active
+            self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setOpacity(1.0 if self.active else .50)
+        paint_icon(painter, self.icon, self.rect(), self.COLORS[self.icon])
+
+
 class IconButton(QPushButton):
     def __init__(self, icon, caption, colors, *, size=30):
         super().__init__()
@@ -94,8 +131,17 @@ class IconButton(QPushButton):
         super().paintEvent(event)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        color = self.colors["text"] if self.underMouse() else self.colors["muted"]
-        paint_icon(painter, self.icon, self.rect().adjusted(6, 6, -6, -6), color)
+        color = self.colors["text"] if self.underMouse() or self.property("bright_glyph") else self.colors["muted"]
+        area = QRectF(self.rect())
+        side = min(area.width(), area.height()) - 10
+        if self.icon in ("overlay_close", "overlay_pin"):
+            side = 11 if self.icon == "overlay_close" else 14
+            color = self.colors["accent"] if self.isChecked() else self.colors["text"]
+        icon = QRectF(0, 0, side, side)
+        icon.moveCenter(area.center())
+        if self.icon in ("overlay_close","overlay_pin"):
+            icon.translate(self.property("optical_x") or 0,0)
+        paint_icon(painter, self.icon, icon, color)
 
 
 class TextBlock(QWidget):
@@ -116,6 +162,8 @@ class TextBlock(QWidget):
         self.set_text(text, muted=muted)
 
     def set_text(self, text, *, muted=False):
+        if self.accessibleName() == text and self.muted == muted and not self.document.isEmpty():
+            return
         self.muted = muted
         self.document.setPlainText(text)
         self.setAccessibleName(text)
@@ -222,17 +270,93 @@ def section(title=None):
     return frame, stack
 
 
+def glossy_edge(painter, box, radius, *, strong=False):
+    """Use a narrow spectral edge with a controlled alpha falloff."""
+    path = rounded(box, radius)
+    stops = ((0, "#9daaff"), (.23, "#53a5fb"), (.49, "#b3bdff"),
+             (.76, "#8065f5"), (1, "#e17bff"))
+    for width, opacity in ((9, 8), (6, 15), (3, 30), (1.15 if strong else 1, 218)):
+        rim = QLinearGradient(box.bottomLeft(), box.topRight())
+        for position, color in stops:
+            tint = QColor(color)
+            tint.setAlpha(opacity if strong or width < 2 else round(opacity * .6))
+            rim.setColorAt(position, tint)
+        painter.setPen(QPen(rim, width))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPath(path)
+
+
+class SurfacePanel(QFrame):
+    """Paint local highlights without making the contents or hit areas translucent."""
+
+    def __init__(self, colors, kind):
+        super().__init__()
+        self.colors, self.kind = colors, kind
+        self.emphasized = kind == "banner"
+        self.flat = False
+
+    def set_flat(self, flat):
+        if flat != self.flat:
+            self.flat = flat
+            self.update()
+
+    def set_emphasis(self, value):
+        if value != self.emphasized:
+            self.emphasized = value
+            self.update()
+
+    def paintEvent(self, event):
+        if self.flat:
+            return
+        box = QRectF(self.rect()).adjusted(2, 2, -2, -2)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        dark = self.colors["background"] == BRAND["midnight"]
+        path = rounded(box, 10)
+        painter.setPen(QPen(QColor(self.colors["border"]), 1))
+        painter.setBrush(gradient(box, self.colors["surface2"], self.colors["background"]))
+        painter.drawPath(path)
+        if dark and self.emphasized:
+            painter.save()
+            painter.setClipPath(path)
+            for point, color in ((box.topLeft(), "#388ce6"), (box.topRight(), "#812df6")):
+                sheen = QRadialGradient(point, box.width() * .66)
+                shade = QColor(color)
+                shade.setAlpha(58 if self.kind == "banner" else 35)
+                sheen.setColorAt(0, shade)
+                shade.setAlpha(0)
+                sheen.setColorAt(1, shade)
+                painter.fillRect(box, sheen)
+            if self.kind == "banner":
+                wave = QPainterPath()
+                wave.moveTo(box.left() + box.width()*.52, box.bottom()+3)
+                wave.cubicTo(box.left() + box.width()*.72, box.top() + box.height()*.02,
+                             box.left() + box.width()*.82, box.bottom() + box.height()*.46,
+                             box.right() - box.width()*.018, box.top()-2)
+                sheen = QLinearGradient(box.center(), box.topRight())
+                sheen.setColorAt(0, QColor("#00508cfa"))
+                sheen.setColorAt(.45, QColor("#b94b79ff"))
+                sheen.setColorAt(1, QColor("#fda158e8"))
+                for width, opacity in ((14, .13), (8, .24), (3, .5), (1, .85)):
+                    painter.setPen(QPen(sheen, width))
+                    painter.setOpacity(opacity)
+                    painter.drawPath(wave)
+            painter.restore()
+            glossy_edge(painter, box, 10, strong=self.kind != "banner")
+
+
 class Heading(QWidget):
     moved = Signal(QPointF)
     position_reset = Signal()
 
-    def __init__(self, title, subtitle, labels, colors, dismiss, *, compact=False, inline=False):
+    def __init__(self, title, subtitle, labels, colors, dismiss, *, compact=False, inline=False, window_buttons=False):
         super().__init__()
         self._pointer = None
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(10)
-        row.addWidget(Glyph("brand", colors["text"], 22 if compact else 30))
+        self.mark = Glyph("stars", colors["text"], 22 if compact else 30)
+        row.addWidget(self.mark)
         column = QHBoxLayout() if inline else QVBoxLayout()
         column.setSpacing(8 if inline else 2)
         name = label(title, title=True)
@@ -242,6 +366,7 @@ class Heading(QWidget):
         column.addWidget(name)
         self.title_label = name
         self.subtitle = label(subtitle or "", "muted")
+        self.caption_layout = column
         self.subtitle.setVisible(bool(subtitle))
         if inline:
             self.subtitle.setProperty("role", "model_badge")
@@ -250,11 +375,23 @@ class Heading(QWidget):
         if inline:
             column.addStretch()
         row.addLayout(column, 1)
+        if window_buttons:
+            minimize = IconButton("minimize", labels("minimize"), colors, size=24)
+            maximize = IconButton("maximize", labels("maximize"), colors, size=24)
+            minimize.clicked.connect(lambda: self.window().showMinimized())
+            maximize.clicked.connect(self.toggle_maximize)
+            row.addWidget(minimize)
+            row.addWidget(maximize)
         close = IconButton("close", labels("close"), colors)
+        self.close_button = close
         close.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         close.clicked.connect(dismiss)
         row.addWidget(close, 0, Qt.AlignmentFlag.AlignTop)
         self.setCursor(Qt.CursorShape.SizeAllCursor)
+
+    def toggle_maximize(self):
+        window = self.window()
+        (window.showNormal if window.isMaximized() else window.showMaximized)()
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -318,16 +455,19 @@ class Overlay(QWidget):
         painter.setPen(QPen(rim, 1))
         painter.setBrush(gradient(box, self.colors["surface"], self.colors["background"]))
         painter.drawPath(self.hit_path())
-        if self.ambient and self.colors["background"] == BRAND["midnight"]:
+        if self.colors["background"] == BRAND["midnight"]:
+            painter.save()
             painter.setClipPath(self.hit_path())
             for point, color in ((box.topLeft(), BRAND["sky"]), (box.bottomRight(), BRAND["violet"])):
                 glow = QRadialGradient(point, box.width() * .49)
                 shade = QColor(color)
-                shade.setAlpha(55)
+                shade.setAlpha(64 if self.ambient else 35)
                 glow.setColorAt(0, shade)
                 shade.setAlpha(0)
                 glow.setColorAt(1, shade)
                 painter.fillRect(box, glow)
+            painter.restore()
+            glossy_edge(painter, box, 17, strong=not self.ambient)
 
     def reveal(self):
         self.show()

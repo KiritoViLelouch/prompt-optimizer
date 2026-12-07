@@ -122,12 +122,12 @@ class Capsule(Overlay):
         box = self.body_rect().adjusted(.5, .5, -.5, -.5)
         scale = box.height() / 36
         rim = QLinearGradient(box.topLeft(), box.bottomRight())
-        for position, color in ((0, BRAND["sky"]), (.48, BRAND["edge_mid"]), (1, BRAND["violet"])):
+        for position, color in ((0, "#36d4f9"), (.31, "#5fa8ff"), (.65, "#a1a4ff"), (1, "#ea79ff")):
             rim.setColorAt(position, QColor(color))
         # Alpha feathers blend into the desktop. Drawing only on state changes
         # keeps the glow static and leaves the outside corners transparent.
         p.setBrush(Qt.BrushStyle.NoBrush)
-        for width, opacity in ((12, 7), (10, 9), (8, 12), (6, 15), (4, 18)):
+        for width, opacity in ((12, 8), (10, 11), (8, 14), (6, 20), (4, 28)):
             halo = QLinearGradient(rim)
             for position, color in rim.stops():
                 color.setAlpha(opacity)
@@ -165,7 +165,7 @@ class Capsule(Overlay):
         action = QRectF(control.geometry()).adjusted(pad, box.height()*.14, -pad, -box.height()*.14)
         start = BRAND["capsule_pressed"] if control.isDown() else (
             BRAND["capsule_hover"] if self.hovered == "optimize" else BRAND["card"])
-        action_rim = gradient(action, BRAND["edge_mid"], BRAND["violet"], horizontal=True)
+        action_rim = gradient(action, "#96c1ff", "#a150ef", horizontal=True)
         p.setPen(QPen(action_rim, max(.85, scale)))
         p.setBrush(gradient(action, start, BRAND["deep_violet"]))
         p.drawPath(rounded(action, action.height()/2))

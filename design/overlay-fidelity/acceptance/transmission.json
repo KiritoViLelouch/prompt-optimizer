@@ -1,0 +1,58 @@
+{
+  "R0": {
+    "header": {
+      "qt_median_alpha": 208.0,
+      "observed_light_minus_dark_rgb": [
+        38.0,
+        39.0,
+        37.0
+      ],
+      "observed_transmission_fraction": [
+        0.181,
+        0.1822,
+        0.1859
+      ]
+    },
+    "body": {
+      "qt_median_alpha": 188.0,
+      "observed_light_minus_dark_rgb": [
+        55.0,
+        56.0,
+        52.0
+      ],
+      "observed_transmission_fraction": [
+        0.2619,
+        0.2617,
+        0.2613
+      ]
+    }
+  },
+  "R1": {
+    "header": {
+      "qt_median_alpha": 208.0,
+      "observed_light_minus_dark_rgb": [
+        38.0,
+        39.0,
+        37.0
+      ],
+      "observed_transmission_fraction": [
+        0.181,
+        0.1822,
+        0.1859
+      ]
+    },
+    "body": {
+      "qt_median_alpha": 188.0,
+      "observed_light_minus_dark_rgb": [
+        55.0,
+        56.0,
+        52.0
+      ],
+      "observed_transmission_fraction": [
+        0.2619,
+        0.2617,
+        0.2613
+      ]
+    }
+  }
+}

@@ -1,0 +1,677 @@
+{
+  "baseline": {
+    "checks": {
+      "native_editor_clipboard_control": {
+        "status": "PASS",
+        "detail": ""
+      },
+      "held_default_hotkey": {
+        "status": "FAIL",
+        "detail": "Compact popup did not become visible"
+      },
+      "tapped_default_hotkey": {
+        "status": "FAIL",
+        "detail": "Compact popup did not become visible"
+      },
+      "capsule_preserves_selection": {
+        "status": "FAIL",
+        "detail": "Selected 13 of 33 characters; collected 33"
+      },
+      "clipboard_restored": {
+        "status": "PASS",
+        "detail": "original formats restored"
+      },
+      "installed_restored": {
+        "status": "PASS",
+        "detail": "Installed trial restarted; protected data bytes compared."
+      }
+    },
+    "held_shortcut": {
+      "picker_size": null,
+      "dpr": null,
+      "inside_workarea": null,
+      "mode": null,
+      "passive": null,
+      "characters": null,
+      "versions": [],
+      "visible_cards": null,
+      "complete": false,
+      "copies": [
+        {
+          "length": 0,
+          "valid_target": true,
+          "clipboard_sequence_changed": false,
+          "held_modifiers": [
+            17,
+            16,
+            18
+          ]
+        }
+      ],
+      "hotkeys": [
+        1
+      ],
+      "loads": [],
+      "toasts": [
+        "nothing_selected"
+      ],
+      "work": [],
+      "editor_foreground": false
+    },
+    "short_tap": {
+      "picker_size": null,
+      "dpr": null,
+      "inside_workarea": null,
+      "mode": null,
+      "passive": null,
+      "characters": null,
+      "versions": [],
+      "visible_cards": null,
+      "complete": false,
+      "copies": [
+        {
+          "length": 0,
+          "valid_target": true,
+          "clipboard_sequence_changed": false,
+          "held_modifiers": [
+            17,
+            16,
+            18
+          ]
+        },
+        {
+          "length": 0,
+          "valid_target": true,
+          "clipboard_sequence_changed": false,
+          "held_modifiers": [
+            17,
+            16,
+            18
+          ]
+        }
+      ],
+      "hotkeys": [
+        1,
+        1
+      ],
+      "loads": [],
+      "toasts": [
+        "nothing_selected",
+        "nothing_selected"
+      ],
+      "work": [],
+      "editor_foreground": false
+    },
+    "capsule": {
+      "picker_size": [
+        372,
+        446
+      ],
+      "dpr": 1.75,
+      "inside_workarea": true,
+      "mode": "compact",
+      "passive": true,
+      "characters": 33,
+      "versions": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "visible_cards": 3,
+      "complete": true,
+      "copies": [
+        {
+          "length": 0,
+          "valid_target": true,
+          "clipboard_sequence_changed": false,
+          "held_modifiers": [
+            17,
+            16,
+            18
+          ]
+        },
+        {
+          "length": 0,
+          "valid_target": true,
+          "clipboard_sequence_changed": false,
+          "held_modifiers": [
+            17,
+            16,
+            18
+          ]
+        },
+        {
+          "length": 33,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        }
+      ],
+      "hotkeys": [
+        1,
+        1
+      ],
+      "loads": [
+        {
+          "event": "picker-queued",
+          "time": 9.218,
+          "characters": 33
+        }
+      ],
+      "toasts": [
+        "nothing_selected",
+        "nothing_selected"
+      ],
+      "work": [
+        {
+          "at": 9.265,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 9.265,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 9.265,
+          "task": "quick",
+          "depth": "quick"
+        }
+      ],
+      "editor_foreground": true
+    }
+  },
+  "修复提交": {
+    "checks": {
+      "held_default_hotkey": {
+        "status": "PASS",
+        "detail": "Native compact window visible while preserving editor focus after keys release"
+      },
+      "cancel": {
+        "status": "PASS",
+        "detail": ""
+      },
+      "capsule_three_actions": {
+        "status": "PASS",
+        "detail": "Voice unavailable, Settings opened, Optimize kept the existing selection"
+      },
+      "settings_prediction_hotkeys": {
+        "status": "PASS",
+        "detail": ""
+      },
+      "expand_collapse_and_draft": {
+        "status": "PASS",
+        "detail": ""
+      },
+      "iteration_and_failed_generation": {
+        "status": "PASS",
+        "detail": "V2 from expanded and V3 from full, V1 copied, failed iteration retained all three versions"
+      },
+      "explicit_replace": {
+        "status": "PASS",
+        "detail": ""
+      },
+      "invalid_selection_copy_only": {
+        "status": "PASS",
+        "detail": ""
+      },
+      "clipboard_restored": {
+        "status": "PASS",
+        "detail": "original formats restored"
+      },
+      "installed_restored": {
+        "status": "PASS",
+        "detail": "Installed trial restarted; protected data bytes compared."
+      }
+    },
+    "held_shortcut": {
+      "picker_size": [
+        372,
+        453
+      ],
+      "dpr": 1.75,
+      "inside_workarea": true,
+      "mode": "compact",
+      "passive": true,
+      "characters": 33,
+      "versions": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "visible_cards": 3,
+      "complete": true,
+      "copies": [
+        {
+          "length": 33,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        }
+      ],
+      "hotkeys": [
+        1
+      ],
+      "loads": [
+        {
+          "event": "picker-queued",
+          "time": 0.985,
+          "characters": 33
+        }
+      ],
+      "toasts": [],
+      "work": [
+        {
+          "at": 0.985,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 1.0,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 1.0,
+          "task": "quick",
+          "depth": "quick"
+        }
+      ],
+      "editor_foreground": true
+    },
+    "capsule": {
+      "picker_size": [
+        372,
+        421
+      ],
+      "dpr": 1.75,
+      "inside_workarea": true,
+      "mode": "compact",
+      "passive": true,
+      "characters": 13,
+      "versions": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "visible_cards": 3,
+      "complete": true,
+      "copies": [
+        {
+          "length": 33,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        },
+        {
+          "length": 13,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        }
+      ],
+      "hotkeys": [
+        1
+      ],
+      "loads": [
+        {
+          "event": "picker-queued",
+          "time": 0.985,
+          "characters": 33
+        },
+        {
+          "event": "picker-queued",
+          "time": 3.016,
+          "characters": 13
+        }
+      ],
+      "toasts": [
+        "voice_unavailable"
+      ],
+      "work": [
+        {
+          "at": 0.985,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 1.0,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 1.0,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.016,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.016,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.016,
+          "task": "quick",
+          "depth": "quick"
+        }
+      ],
+      "editor_foreground": true
+    },
+    "iteration": {
+      "picker_size": [
+        760,
+        621
+      ],
+      "dpr": 1.75,
+      "inside_workarea": true,
+      "mode": "full",
+      "passive": false,
+      "characters": 33,
+      "versions": [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "visible_cards": 1,
+      "complete": true,
+      "copies": [
+        {
+          "length": 33,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        },
+        {
+          "length": 13,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        },
+        {
+          "length": 33,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        }
+      ],
+      "hotkeys": [
+        1,
+        2,
+        3,
+        1
+      ],
+      "loads": [
+        {
+          "event": "picker-queued",
+          "time": 0.985,
+          "characters": 33
+        },
+        {
+          "event": "picker-queued",
+          "time": 3.016,
+          "characters": 13
+        },
+        {
+          "event": "picker-queued",
+          "time": 3.906,
+          "characters": 33
+        }
+      ],
+      "toasts": [
+        "voice_unavailable",
+        "prediction_off"
+      ],
+      "work": [
+        {
+          "at": 0.985,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 1.0,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 1.0,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.016,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.016,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.016,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.906,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.906,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 3.906,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 5.86,
+          "task": "refine",
+          "depth": "quick"
+        },
+        {
+          "at": 7.438,
+          "task": "refine",
+          "depth": "quick"
+        },
+        {
+          "at": 8.078,
+          "task": "refine",
+          "depth": "quick"
+        }
+      ],
+      "editor_foreground": false
+    },
+    "protected_files_identical": true
+  },
+  "Windows_SendInput": {
+    "checks": {
+      "injected_xbutton2": {
+        "status": "PASS",
+        "detail": "Win32 SendInput down/up reached the production hook and reused the compact selection path"
+      },
+      "clipboard_restored": {
+        "status": "PASS",
+        "detail": "original formats restored"
+      },
+      "installed_restored": {
+        "status": "PASS",
+        "detail": "Installed trial restarted; protected data bytes compared."
+      }
+    },
+    "events": {
+      "picker_size": [
+        372,
+        405
+      ],
+      "dpr": 1.75,
+      "inside_workarea": true,
+      "mode": "compact",
+      "passive": true,
+      "characters": 33,
+      "versions": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "visible_cards": 3,
+      "complete": true,
+      "copies": [
+        {
+          "length": 33,
+          "valid_target": true,
+          "clipboard_sequence_changed": true,
+          "held_modifiers": []
+        }
+      ],
+      "hotkeys": [],
+      "loads": [
+        {
+          "event": "picker-queued",
+          "time": 0.578,
+          "characters": 33
+        }
+      ],
+      "toasts": [],
+      "work": [
+        {
+          "at": 0.438,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 0.438,
+          "task": "quick",
+          "depth": "quick"
+        },
+        {
+          "at": 0.438,
+          "task": "quick",
+          "depth": "quick"
+        }
+      ],
+      "editor_foreground": true,
+      "side_transitions": [
+        [
+          523,
+          2,
+          true,
+          1
+        ],
+        [
+          524,
+          2,
+          true,
+          1
+        ]
+      ]
+    },
+    "protected_files_identical": true
+  },
+  "实体前进键": {
+    "checks": {
+      "physical_xbutton2": {
+        "status": "NOT RUN",
+        "detail": "No complete qualifying physical button and selection sequence in the allotted window"
+      },
+      "clipboard_restored": {
+        "status": "PASS",
+        "detail": "original formats restored"
+      },
+      "installed_restored": {
+        "status": "PASS",
+        "detail": "Installed trial restarted; protected data bytes compared."
+      }
+    },
+    "protected_files_identical": true,
+    "events": {
+      "picker_size": null,
+      "dpr": null,
+      "inside_workarea": null,
+      "mode": null,
+      "passive": null,
+      "characters": null,
+      "versions": [],
+      "visible_cards": null,
+      "complete": false,
+      "copies": [],
+      "hotkeys": [],
+      "loads": [],
+      "toasts": [],
+      "work": [],
+      "editor_foreground": false,
+      "side_transitions": []
+    }
+  },
+  "offline_preview": {
+    "checks": {
+      "offline_preview": {
+        "status": "PASS",
+        "detail": "Real Qt launcher and offline editor opened and exited"
+      },
+      "clipboard_restored": {
+        "status": "PASS",
+        "detail": "original formats restored"
+      },
+      "installed_restored": {
+        "status": "PASS",
+        "detail": "Installed trial restarted; protected data bytes compared."
+      }
+    },
+    "protected_files_identical": true
+  }
+}

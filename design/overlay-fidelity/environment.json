@@ -1,0 +1,85 @@
+{
+  "platform": "windows",
+  "windows": "10.0.26200",
+  "qt": "6.8.3",
+  "pyside": "6.8.3",
+  "screen_count": 1,
+  "screen_logical": [
+    1463,
+    914
+  ],
+  "screen_physical": [
+    2560,
+    1600
+  ],
+  "dpr": 1.75,
+  "logical_dpi": 96.0,
+  "dwm": true,
+  "qt_scale_env": {},
+  "format": "Qt QWidget.grab RGBA; desktop Pillow ImageGrab with layered windows RGB",
+  "color": "numeric sRGB assumption; HDR/ICC transform not determined",
+  "source": {
+    "git": "281f12c54ac67be6096dd362353288091c13d6f1",
+    "src_sha256": "3aad9cedf6adc1871f13ea0e0095fe48073c67fefe8d03b9d13795455616d078"
+  },
+  "window_dpi": 168,
+  "per_monitor_v2": true,
+  "fonts": [
+    {
+      "request": "Microsoft YaHei UI",
+      "resolved": "Microsoft YaHei UI",
+      "file": "msyh.ttc",
+      "version": "Version 6.31",
+      "sha256": "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f"
+    },
+    {
+      "request": "Microsoft YaHei UI",
+      "resolved": "Microsoft YaHei UI",
+      "file": "msyhbd.ttc",
+      "version": "Version 6.31",
+      "sha256": "4508821b3dffe01f0ef5e5326a3e60df705a44633858811f67b6982dce3f6ee6"
+    },
+    {
+      "request": "DengXian",
+      "resolved": "DengXian",
+      "file": "Deng.ttf",
+      "version": "Version 1.22",
+      "sha256": "e051009b42b454352a90ae0c9b8adb58bbdbcd168768750b35bc3357510de141"
+    },
+    {
+      "request": "Segoe UI",
+      "resolved": "Segoe UI",
+      "file": "segoeui.ttf",
+      "version": "Version 5.72",
+      "sha256": "704eada12961a27fd271f7d3b09e2066520e758390c1776744eff430fee30f6e"
+    }
+  ],
+  "windows_font_smoothing": {
+    "enabled": 1,
+    "type": 2,
+    "contrast": 1200
+  },
+  "renderer": "Qt Widgets raster backing store, live QTextDocument glyph runs and QPainter SVG paths",
+  "color_comparison": "8-bit PNG; numerical sRGB assumption. Original untagged. HDR/monitor ICC and panel output not independently measured.",
+  "alpha_model": "Interior field compensated for dark matte RGB(25,25,48); .82 / .74 painter opacity; Win32 per-pixel composition.",
+  "font_strategy": "Overlay family chosen from actual Windows fonts. QFont PreferNoHinting; color fringing and rasterizer provenance cannot uniquely identify the original font. Font binaries not bundled.",
+  "other_dpi": "100,125,150,200% separate Qt offscreen processes. Windows monitor settings unchanged.",
+  "native_mattes": {
+    "dark": [
+      25,
+      25,
+      48
+    ],
+    "second": [
+      96,
+      115,
+      107
+    ],
+    "light": [
+      235,
+      239,
+      247
+    ],
+    "pattern": "light blue / lilac / teal curves, 24 DIP fine grid"
+  }
+}

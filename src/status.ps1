@@ -3,6 +3,9 @@
 $ErrorActionPreference = "SilentlyContinue"
 $dir = Join-Path $env:USERPROFILE ".prompt-optimizer"
 $configFile = if ($env:PROMPT_OPT_CONFIG) { $env:PROMPT_OPT_CONFIG } else { Join-Path $dir "config.json" }
+$src = Join-Path $PSScriptRoot "prompt_optimizer_clipboard.py"
+$cachePath = if ($env:PROMPT_OPT_CACHE) { $env:PROMPT_OPT_CACHE } else { Join-Path $dir "result_cache.json" }
+$log = if ($env:PROMPT_OPT_LOG) { $env:PROMPT_OPT_LOG } else { Join-Path $dir "runs.log" }
 if (-not $Language -and (Test-Path -LiteralPath $configFile)) {
     $Language = (Get-Content -LiteralPath $configFile -Raw -Encoding UTF8 | ConvertFrom-Json).language
 }
@@ -56,11 +59,15 @@ Write-Host ""
 
 Write-Host $text.Process
 $procs = Get-CimInstance Win32_Process | Where-Object {
-    $_.Name -eq "pythonw.exe" -and $_.CommandLine -like "*prompt_optimizer_clipboard*"
+    $_.Name -in @("python.exe", "pythonw.exe") -and
+        $_.CommandLine -match [regex]::Escape($src)
 }
 if ($procs) {
+    $launchers = @($procs.ParentProcessId)
     foreach ($p in $procs) {
-        Write-Host ($text.Running -f $p.ProcessId) -ForegroundColor Green
+        if ($p.ProcessId -notin $launchers) {
+            Write-Host ($text.Running -f $p.ProcessId) -ForegroundColor Green
+        }
     }
 } else {
     Write-Host $text.Stopped -ForegroundColor Yellow
@@ -68,12 +75,9 @@ if ($procs) {
 
 Write-Host ""
 Write-Host $text.Prediction
-$src = Join-Path $dir "prompt_optimizer_clipboard.py"
-if (-not (Test-Path $src)) { $src = Join-Path (Split-Path -Parent $PSScriptRoot) "src\prompt_optimizer_clipboard.py" }
 # predict.py 不是 import 进来的，是按路径用 importlib 懒加载，所以查文件名引用而不是 import 语句。
 $referenced = Select-String -Path $src -Pattern 'predict\.py|import predict' -Quiet
-$predictExists = Test-Path (Join-Path $dir "predict.py")
-if (-not $predictExists) { $predictExists = Test-Path (Join-Path (Split-Path -Parent $PSScriptRoot) "src\predict.py") }
+$predictExists = Test-Path -LiteralPath (Join-Path $PSScriptRoot "predict.py")
 if ($referenced -and $predictExists) {
     Write-Host $text.PredictionPresent -ForegroundColor Green
 } elseif ($referenced) {
@@ -84,7 +88,6 @@ if ($referenced -and $predictExists) {
 
 Write-Host ""
 Write-Host $text.Cache
-$cachePath = Join-Path $dir "result_cache.json"
 if (Test-Path $cachePath) {
     $cache = Get-Content $cachePath -Raw -Encoding UTF8 | ConvertFrom-Json
     $n = @($cache.entries.PSObject.Properties).Count
@@ -107,7 +110,6 @@ if (Test-Path $cachePath) {
 
 Write-Host ""
 Write-Host $text.Activity
-$log = Join-Path $dir "runs.log"
 $lines = Get-Content $log -Encoding UTF8 | Select-String "optimized:|predict:|candidates ready|cache hit" | Select-Object -Last 5
 if ($lines) {
     foreach ($l in $lines) { Write-Host ("    " + $l.Line) }

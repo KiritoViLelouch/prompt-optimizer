@@ -1,0 +1,2 @@
+Rollback complete. Legacy optimizer PID 28956 is running. Current user data was retained.
+PASS: isolated legacy process and original startup link restored; three candidates and post-trial data retained.

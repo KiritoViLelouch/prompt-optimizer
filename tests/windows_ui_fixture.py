@@ -16,6 +16,10 @@ def main():
     parser = ArgumentParser()
     parser.add_argument("--profile", type=Path, help="Reuse a disposable profile created by this fixture")
     parser.add_argument("--ui", choices=("qt", "tk"), default="qt", help="Select a native frontend explicitly")
+    parser.add_argument(
+        "--no-global-input", action="store_true",
+        help="Open the isolated frontend without registering hotkeys or installing a mouse hook",
+    )
     args = parser.parse_args()
     if args.profile:
         location = args.profile.resolve()
@@ -69,6 +73,11 @@ def main():
     app._warmup = lambda: None
     app._call_model_stream = stream
     app._call_model = lambda *_args, **_options: "Review the fictional release notes."
+    if args.no_global_input:
+        app._register_input = lambda: True
+        app.start_mouse_hook = lambda: False
+        app._release_input = lambda: app.log("stopped")
+        print("Global hotkeys and mouse hook are bypassed. Use the capsule to trigger optimization.", flush=True)
     print(f"Native UI fixture profile: {location}", flush=True)
     print("Synthetic output. Use a disposable editor to exercise clipboard and paste.", flush=True)
     return app.main()

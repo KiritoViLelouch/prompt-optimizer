@@ -1,0 +1,9285 @@
+{
+  "platform": "windows",
+  "dpr": 1.75,
+  "source": "4a2ce723e217537147191df444c4719d9bb907a0",
+  "operations": [
+    {
+      "step": "01-providers",
+      "label": "供应商",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 3,
+      "child_paints": 60,
+      "recorded_after_click": true
+    },
+    {
+      "step": "02-provider",
+      "label": "OpenAI",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 3,
+      "child_paints": 43,
+      "recorded_after_click": true
+    },
+    {
+      "step": "03-provider-again",
+      "label": "OpenAI",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 2,
+      "child_paints": 20,
+      "recorded_after_click": true
+    },
+    {
+      "step": "04-provider",
+      "label": "Google Gemini",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 3,
+      "child_paints": 44,
+      "recorded_after_click": true
+    },
+    {
+      "step": "05-models",
+      "label": "模型",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 4,
+      "child_paints": 87,
+      "recorded_after_click": true
+    },
+    {
+      "step": "06-group-close",
+      "label": "OpenCode Go",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 4,
+      "child_paints": 68,
+      "recorded_after_click": true
+    },
+    {
+      "step": "07-group-open",
+      "label": "OpenCode Go",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 4,
+      "child_paints": 81,
+      "recorded_after_click": true
+    },
+    {
+      "step": "08-refinement",
+      "label": "改写",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 3,
+      "child_paints": 47,
+      "recorded_after_click": true
+    },
+    {
+      "step": "09-count",
+      "label": "2",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 5,
+      "child_paints": 53,
+      "recorded_after_click": true
+    },
+    {
+      "step": "10-count-again",
+      "label": "2",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 2,
+      "child_paints": 14,
+      "recorded_after_click": true
+    },
+    {
+      "step": "11-count-restore",
+      "label": "3",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 5,
+      "child_paints": 51,
+      "recorded_after_click": true
+    },
+    {
+      "step": "12-providers",
+      "label": "供应商",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 3,
+      "child_paints": 65,
+      "recorded_after_click": true
+    },
+    {
+      "step": "13-providers-again",
+      "label": "供应商",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 2,
+      "child_paints": 6,
+      "recorded_after_click": true
+    },
+    {
+      "step": "14-appearance",
+      "label": "外观",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 3,
+      "child_paints": 19,
+      "recorded_after_click": true
+    },
+    {
+      "step": "15-theme-light",
+      "label": "浅色",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 1,
+      "shell_paints": 4,
+      "child_paints": 59,
+      "recorded_after_click": true
+    },
+    {
+      "step": "16-theme-light-again",
+      "label": "浅色",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 2,
+      "child_paints": 16,
+      "recorded_after_click": true
+    },
+    {
+      "step": "17-theme-dark",
+      "label": "深色",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 1,
+      "shell_paints": 4,
+      "child_paints": 57,
+      "recorded_after_click": true
+    },
+    {
+      "step": "18-models",
+      "label": "模型",
+      "qt_id_before": 2112727122304,
+      "qt_id_after": 2112727122304,
+      "handle_before": 15599914,
+      "handle_after": 15599914,
+      "show_hide": 0,
+      "qss": 0,
+      "shell_paints": 4,
+      "child_paints": 79,
+      "recorded_after_click": true
+    }
+  ],
+  "captured_frames": 24,
+  "encoder_exit": 0,
+  "frames": 24,
+  "frame_samples": [
+    {
+      "t": 2.953,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0000.jpg"
+    },
+    {
+      "t": 5.547,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0001.jpg"
+    },
+    {
+      "t": 7.422,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0002.jpg"
+    },
+    {
+      "t": 9.547,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0003.jpg"
+    },
+    {
+      "t": 10.031,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0004.jpg"
+    },
+    {
+      "t": 12.156,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0005.jpg"
+    },
+    {
+      "t": 14.172,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0006.jpg"
+    },
+    {
+      "t": 15.156,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0007.jpg"
+    },
+    {
+      "t": 15.313,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0008.jpg"
+    },
+    {
+      "t": 17.219,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0009.jpg"
+    },
+    {
+      "t": 17.406,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0010.jpg"
+    },
+    {
+      "t": 19.188,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0011.jpg"
+    },
+    {
+      "t": 21.188,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0012.jpg"
+    },
+    {
+      "t": 22.922,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0013.jpg"
+    },
+    {
+      "t": 23.125,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0014.jpg"
+    },
+    {
+      "t": 23.25,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0015.jpg"
+    },
+    {
+      "t": 23.953,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0016.jpg"
+    },
+    {
+      "t": 25.797,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0017.jpg"
+    },
+    {
+      "t": 26.0,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0018.jpg"
+    },
+    {
+      "t": 26.11,
+      "center": [
+        48,
+        39,
+        72
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0019.jpg"
+    },
+    {
+      "t": 27.641,
+      "center": [
+        57,
+        70,
+        95
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0020.jpg"
+    },
+    {
+      "t": 29.25,
+      "center": [
+        57,
+        70,
+        95
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0021.jpg"
+    },
+    {
+      "t": 30.922,
+      "center": [
+        57,
+        70,
+        95
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0022.jpg"
+    },
+    {
+      "t": 31.141,
+      "center": [
+        57,
+        70,
+        95
+      ],
+      "shell": [
+        11,
+        16,
+        32
+      ],
+      "name": "frame-0023.jpg"
+    }
+  ],
+  "events": [
+    {
+      "t": 0.031,
+      "step": "opening",
+      "type": "application-qss"
+    },
+    {
+      "t": 0.031,
+      "step": "opening",
+      "type": "StyleChange",
+      "window": 2112727122304,
+      "page": null
+    },
+    {
+      "t": 0.203,
+      "step": "opening",
+      "type": "WinIdChange",
+      "window": 2112727122304,
+      "page": "general"
+    },
+    {
+      "t": 0.203,
+      "step": "opening",
+      "type": "Resize",
+      "window": 2112727122304,
+      "page": "general",
+      "size": [
+        844,
+        620
+      ]
+    },
+    {
+      "t": 0.219,
+      "step": "opening",
+      "type": "Show",
+      "window": 2112727122304,
+      "page": "general"
+    },
+    {
+      "t": 0.235,
+      "step": "opening",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "general",
+      "rect": [
+        0,
+        0,
+        844,
+        620
+      ]
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30476,
+      "widget": "Heading"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 484,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13240,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 10592,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 900,
+      "widget": "IconButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 83545,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2224,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 204930,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9488,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30243,
+      "widget": "RowButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1365,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 529,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8160,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 324,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30243,
+      "widget": "RowButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1365,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 529,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8160,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 324,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30243,
+      "widget": "RowButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1365,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 529,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8160,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 324,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30243,
+      "widget": "RowButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1365,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 529,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8160,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 324,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30243,
+      "widget": "RowButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1365,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 529,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8160,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 324,
+      "widget": "Glyph"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 124200,
+      "widget": "QFrame"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9488,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9488,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9488,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9488,
+      "widget": "QLabel"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9488,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 17790,
+      "widget": "Choices"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 15418,
+      "widget": "CheckBox"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1779,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 0.25,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 0.266,
+      "step": "opening",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "general",
+      "rect": [
+        725,
+        21,
+        98,
+        579
+      ]
+    },
+    {
+      "t": 0.266,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "Heading"
+    },
+    {
+      "t": 0.266,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 0.266,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 0.266,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 0.266,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 0.266,
+      "step": "opening",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 2.703,
+      "step": "01-providers",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "general",
+      "rect": [
+        29,
+        21,
+        720,
+        141
+      ]
+    },
+    {
+      "t": 2.703,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "Heading"
+    },
+    {
+      "t": 2.703,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 2.703,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 2.703,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.703,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.719,
+      "step": "01-providers",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "general",
+      "rect": [
+        29,
+        97,
+        139,
+        65
+      ]
+    },
+    {
+      "t": 2.719,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9035,
+      "widget": "QFrame"
+    },
+    {
+      "t": 2.719,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.719,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.719,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.719,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.719,
+      "step": "01-providers",
+      "type": "changed-observed",
+      "name": "page",
+      "value": "providers"
+    },
+    {
+      "t": 2.735,
+      "step": "01-providers",
+      "type": "button-clicked"
+    },
+    {
+      "t": 2.735,
+      "step": "01-providers",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 2.735,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 2.735,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 2.735,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 2.735,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 2.735,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 42143,
+      "widget": "SurfacePanel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1024,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 14456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8896,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 67774,
+      "widget": "QFrame"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2784,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 135877,
+      "widget": "QFrame"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1369,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1870,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1760,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5312,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6064,
+      "widget": "QLabel"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 10528,
+      "widget": "QLineEdit"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5550,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5520,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 379,
+      "widget": "QFrame"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 12128,
+      "widget": "QFrame"
+    },
+    {
+      "t": 2.75,
+      "step": "01-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5744,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        29,
+        132,
+        349,
+        205
+      ]
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QFrame"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        204,
+        288,
+        174,
+        49
+      ]
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QFrame"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "changed-observed",
+      "name": "provider",
+      "value": "openai"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "button-clicked"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        204,
+        155,
+        546,
+        182
+      ]
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 99372,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 99372,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 99372,
+      "widget": "QWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 99372,
+      "widget": "QWidget"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 28014,
+      "widget": "QFrame"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 41454,
+      "widget": "QFrame"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1369,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1012,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1760,
+      "widget": "QLabel"
+    },
+    {
+      "t": 3.938,
+      "step": "02-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 10528,
+      "widget": "QLineEdit"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        204,
+        288,
+        174,
+        49
+      ]
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QFrame"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 5.766,
+      "step": "03-provider-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        204,
+        288,
+        174,
+        49
+      ]
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QFrame"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "changed-observed",
+      "name": "provider",
+      "value": "openai"
+    },
+    {
+      "t": 5.781,
+      "step": "03-provider-again",
+      "type": "button-clicked"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        204,
+        232,
+        174,
+        105
+      ]
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18270,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18270,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18270,
+      "widget": "QWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18270,
+      "widget": "QWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18270,
+      "widget": "QFrame"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        204,
+        232,
+        174,
+        49
+      ]
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QFrame"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "changed-observed",
+      "name": "provider",
+      "value": "gemini"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "button-clicked"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        204,
+        155,
+        444,
+        182
+      ]
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 80808,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 80808,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 80808,
+      "widget": "QWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 80808,
+      "widget": "QWidget"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18270,
+      "widget": "QFrame"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9534,
+      "widget": "QFrame"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1369,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1980,
+      "widget": "QLabel"
+    },
+    {
+      "t": 7.641,
+      "step": "04-provider",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1760,
+      "widget": "QLabel"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        29,
+        167,
+        349,
+        114
+      ]
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QWidget"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "QFrame"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        29,
+        132,
+        139,
+        65
+      ]
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9035,
+      "widget": "QFrame"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 9.75,
+      "step": "05-models",
+      "type": "changed-observed",
+      "name": "page",
+      "value": "models"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "button-clicked"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 41607,
+      "widget": "SurfacePanel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1024,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 14248,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 17388,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7616,
+      "widget": "Choices"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 85698,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 63128,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 85698,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 63128,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31050,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31050,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 19872,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1821,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1821,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 10.031,
+      "step": "05-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        815,
+        61,
+        8,
+        539
+      ]
+    },
+    {
+      "t": 10.047,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 10.047,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 10.047,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.047,
+      "step": "05-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        29,
+        167,
+        773,
+        30
+      ]
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        195,
+        173,
+        607,
+        22
+      ]
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 10.391,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "changed-observed",
+      "name": "model_group",
+      "value": [
+        "opencode",
+        false
+      ]
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "button-clicked"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        195,
+        173,
+        607,
+        128
+      ]
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 77696,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 77696,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 77696,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 77696,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 77696,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 42143,
+      "widget": "SurfacePanel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1024,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 14456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8896,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 17612,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7728,
+      "widget": "Choices"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20128,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 86802,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 63960,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20910,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5552,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4858,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20910,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5552,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4858,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20910,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5552,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4858,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31450,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9840,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9840,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31450,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9840,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9840,
+      "widget": "QLabel"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31450,
+      "widget": "QFrame"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9840,
+      "widget": "QWidget"
+    },
+    {
+      "t": 10.406,
+      "step": "06-group-close",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9840,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        195,
+        173,
+        615,
+        22
+      ]
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QFrame"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        195,
+        173,
+        615,
+        22
+      ]
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QFrame"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13530,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "changed-observed",
+      "name": "model_group",
+      "value": [
+        "opencode",
+        true
+      ]
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "button-clicked"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 41607,
+      "widget": "SurfacePanel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1024,
+      "widget": "Glyph"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 14248,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 17388,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7616,
+      "widget": "Choices"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 85698,
+      "widget": "QFrame"
+    },
+    {
+      "t": 12.36,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 63128,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 85698,
+      "widget": "QFrame"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 63128,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31050,
+      "widget": "QFrame"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31050,
+      "widget": "QFrame"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 19872,
+      "widget": "QFrame"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1821,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1821,
+      "widget": "QLabel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        815,
+        61,
+        8,
+        539
+      ]
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 12.375,
+      "step": "07-group-open",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        29,
+        173,
+        773,
+        59
+      ]
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QWidget"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QWidget"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QFrame"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        29,
+        167,
+        139,
+        65
+      ]
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9035,
+      "widget": "QFrame"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 14.328,
+      "step": "08-refinement",
+      "type": "changed-observed",
+      "name": "page",
+      "value": "refinement"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "button-clicked"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 82399,
+      "widget": "QFrame"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 16828,
+      "widget": "Choices"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 15626,
+      "widget": "CheckBox"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 84915,
+      "widget": "QFrame"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 16828,
+      "widget": "Choices"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18030,
+      "widget": "Choices"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 106301,
+      "widget": "QFrame"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 14.344,
+      "step": "08-refinement",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        29,
+        96,
+        226,
+        136
+      ]
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "Choices"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        231,
+        96,
+        53,
+        28
+      ]
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "Choices"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "changed-observed",
+      "name": "count",
+      "value": 2
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "button-clicked"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        202,
+        259,
+        601,
+        243
+      ]
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 146043,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 146043,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 146043,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 146043,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "Choices"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 87145,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 26444,
+      "widget": "QLabel"
+    },
+    {
+      "t": 15.313,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 25843,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 26444,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        188,
+        259,
+        629,
+        255
+      ]
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "Choices"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 54094,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 15.328,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        202,
+        259,
+        127,
+        28
+      ]
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "Choices"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.344,
+      "step": "09-count",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        231,
+        96,
+        24,
+        28
+      ]
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "Choices"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        231,
+        96,
+        24,
+        28
+      ]
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QFrame"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "Choices"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "changed-observed",
+      "name": "count",
+      "value": 2
+    },
+    {
+      "t": 15.594,
+      "step": "10-count-again",
+      "type": "button-clicked"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        231,
+        96,
+        53,
+        28
+      ]
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "Choices"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        231,
+        96,
+        53,
+        28
+      ]
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1484,
+      "widget": "Choices"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "changed-observed",
+      "name": "count",
+      "value": 3
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "button-clicked"
+    },
+    {
+      "t": 17.406,
+      "step": "11-count-restore",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        188,
+        259,
+        629,
+        255
+      ]
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 160395,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "Choices"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 106301,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "TextBlock"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        202,
+        259,
+        127,
+        28
+      ]
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3556,
+      "widget": "Choices"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.422,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        202,
+        259,
+        98,
+        28
+      ]
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2744,
+      "widget": "Choices"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.438,
+      "step": "11-count-restore",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        29,
+        96,
+        255,
+        66
+      ]
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "Choices"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "refinement",
+      "rect": [
+        29,
+        132,
+        139,
+        100
+      ]
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13900,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "changed-observed",
+      "name": "page",
+      "value": "providers"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "button-clicked"
+    },
+    {
+      "t": 17.75,
+      "step": "12-providers",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 42143,
+      "widget": "SurfacePanel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1024,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 14456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8896,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 67774,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2784,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8526,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 441,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1456,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 169,
+      "widget": "Glyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 135877,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1369,
+      "widget": "ProviderGlyph"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1980,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1760,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5312,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6064,
+      "widget": "QLabel"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 10528,
+      "widget": "QLineEdit"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5550,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5520,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 379,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2160,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 12128,
+      "widget": "QFrame"
+    },
+    {
+      "t": 17.766,
+      "step": "12-providers",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5744,
+      "widget": "QLabel"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        29,
+        132,
+        139,
+        30
+      ]
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        29,
+        132,
+        139,
+        30
+      ]
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "changed-observed",
+      "name": "page",
+      "value": "providers"
+    },
+    {
+      "t": 19.438,
+      "step": "13-providers-again",
+      "type": "button-clicked"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        29,
+        132,
+        139,
+        170
+      ]
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 23630,
+      "widget": "QFrame"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "providers",
+      "rect": [
+        29,
+        132,
+        139,
+        170
+      ]
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 23630,
+      "widget": "QFrame"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "changed-observed",
+      "name": "page",
+      "value": "appearance"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "button-clicked"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QFrame"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18030,
+      "widget": "Choices"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 21.375,
+      "step": "14-appearance",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        29,
+        96,
+        274,
+        206
+      ]
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QFrame"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "Choices"
+    },
+    {
+      "t": 23.11,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        202,
+        96,
+        101,
+        30
+      ]
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QFrame"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "Choices"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "changed-observed",
+      "name": "theme",
+      "value": "light"
+    },
+    {
+      "t": 23.125,
+      "step": "15-theme-light",
+      "type": "application-qss"
+    },
+    {
+      "t": 23.172,
+      "step": "15-theme-light",
+      "type": "StyleChange",
+      "window": 2112727122304,
+      "page": "appearance"
+    },
+    {
+      "t": 23.203,
+      "step": "15-theme-light",
+      "type": "StyleChange",
+      "window": 2112727122304,
+      "page": "appearance"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "button-clicked"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        0,
+        0,
+        844,
+        620
+      ]
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30476,
+      "widget": "Heading"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 484,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13240,
+      "widget": "QLabel"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 10592,
+      "widget": "QLabel"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 900,
+      "widget": "IconButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 83545,
+      "widget": "QFrame"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2224,
+      "widget": "QLabel"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.266,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QFrame"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18030,
+      "widget": "Choices"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        188,
+        61,
+        629,
+        77
+      ]
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QWidget"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QFrame"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18030,
+      "widget": "Choices"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 23.281,
+      "step": "15-theme-light",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        255,
+        21,
+        494,
+        105
+      ]
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "Heading"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QWidget"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QWidget"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QFrame"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "Choices"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        255,
+        96,
+        48,
+        30
+      ]
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QWidget"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QWidget"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QFrame"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "Choices"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "changed-observed",
+      "name": "theme",
+      "value": "light"
+    },
+    {
+      "t": 24.11,
+      "step": "16-theme-light-again",
+      "type": "button-clicked"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        202,
+        96,
+        101,
+        30
+      ]
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QWidget"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QWidget"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QFrame"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "Choices"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 25.985,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        202,
+        96,
+        101,
+        30
+      ]
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QWidget"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QWidget"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "QFrame"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 3030,
+      "widget": "Choices"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "changed-observed",
+      "name": "theme",
+      "value": "dark"
+    },
+    {
+      "t": 26.0,
+      "step": "17-theme-dark",
+      "type": "application-qss"
+    },
+    {
+      "t": 26.047,
+      "step": "17-theme-dark",
+      "type": "StyleChange",
+      "window": 2112727122304,
+      "page": "appearance"
+    },
+    {
+      "t": 26.063,
+      "step": "17-theme-dark",
+      "type": "StyleChange",
+      "window": 2112727122304,
+      "page": "appearance"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "button-clicked"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        0,
+        0,
+        844,
+        620
+      ]
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 30476,
+      "widget": "Heading"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 484,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13240,
+      "widget": "QLabel"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 10592,
+      "widget": "QLabel"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 900,
+      "widget": "IconButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 83545,
+      "widget": "QFrame"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 2224,
+      "widget": "QLabel"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QWidget"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QFrame"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18030,
+      "widget": "Choices"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.125,
+      "step": "17-theme-dark",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        188,
+        61,
+        629,
+        77
+      ]
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QWidget"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QWidget"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 48433,
+      "widget": "QFrame"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9616,
+      "widget": "QLabel"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18030,
+      "widget": "Choices"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 26.141,
+      "step": "17-theme-dark",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1440,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        29,
+        21,
+        720,
+        176
+      ]
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "Heading"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 720,
+      "widget": "IconButton"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QFrame"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "appearance",
+      "rect": [
+        29,
+        167,
+        139,
+        135
+      ]
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 18765,
+      "widget": "QFrame"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4170,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 225,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.828,
+      "step": "18-models",
+      "type": "changed-observed",
+      "name": "page",
+      "value": "models"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "button-clicked"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        188,
+        61,
+        635,
+        539
+      ]
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 342265,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 337953,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 41607,
+      "widget": "SurfacePanel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1024,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 14248,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 8768,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 17388,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1680,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 7616,
+      "widget": "Choices"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1120,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 672,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 85698,
+      "widget": "QFrame"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 63128,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 85698,
+      "widget": "QFrame"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 63128,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 20638,
+      "widget": "ModelRow"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 400,
+      "widget": "Glyph"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 5424,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4746,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 6360,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31050,
+      "widget": "QFrame"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 31050,
+      "widget": "QFrame"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 9712,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 19872,
+      "widget": "QFrame"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 13354,
+      "widget": "QPushButton"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1821,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 1821,
+      "widget": "QLabel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "Paint",
+      "window": 2112727122304,
+      "page": "models",
+      "rect": [
+        815,
+        61,
+        8,
+        539
+      ]
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QStackedWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "ScrollPanel"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QWidget"
+    },
+    {
+      "t": 27.844,
+      "step": "18-models",
+      "type": "child-paint",
+      "window": 2112727122304,
+      "area": 4312,
+      "widget": "QScrollBar"
+    },
+    {
+      "t": 31.797,
+      "step": "18-models",
+      "type": "Hide",
+      "window": 2112727122304,
+      "page": "models"
+    },
+    {
+      "t": 31.797,
+      "step": "18-models",
+      "type": "WinIdChange",
+      "window": 2112727122304,
+      "page": "models"
+    }
+  ]
+}

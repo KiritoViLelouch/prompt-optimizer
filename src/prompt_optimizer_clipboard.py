@@ -198,6 +198,10 @@ SLOT_COUNT = 6
 SLOT_LABELS = [f"回答 {i + 1}" for i in range(SLOT_COUNT)]
 
 
+def _use_compact_single_default():
+    return _cfg.get("overlay_mode") == "compact" and _cfg.get("compact_single_default", False)
+
+
 def set_candidate_count(n: int) -> bool:
     """Change how many answers a trigger produces, persist it, and apply immediately."""
     global CANDIDATES
@@ -207,7 +211,10 @@ def set_candidate_count(n: int) -> bool:
         return False
     n = max(1, min(SLOT_COUNT, n))
     with _config_lock:
-        if not save_config({"candidates": n}):
+        updates = {"candidates": n}
+        if _use_compact_single_default():
+            updates["compact_single_default"] = False
+        if not save_config(updates):
             return False
         CANDIDATES = n
         return True
@@ -215,7 +222,7 @@ def set_candidate_count(n: int) -> bool:
 
 def same_model_mode() -> bool:
     """True when the fixed "two answers, one model, one terse one detailed" mode is on."""
-    return bool(_cfg.get("same_model_mode", False))
+    return bool(_cfg.get("same_model_mode", False)) and not _use_compact_single_default()
 
 
 def set_same_model_mode(on: bool) -> bool:
@@ -228,14 +235,19 @@ def set_same_model_mode(on: bool) -> bool:
     with _config_lock:
         if not on:
             return save_config({"same_model_mode": False})
-        if not save_config({"same_model_mode": True, "candidates": 2}):
+        updates = {"same_model_mode": True, "candidates": 2}
+        if _use_compact_single_default():
+            updates["compact_single_default"] = False
+        if not save_config(updates):
             return False
         CANDIDATES = 2
         return True
 
 
 def active_slots() -> int:
-    """How many answers this trigger produces. The fixed mode always yields two."""
+    """Resolve the initial compact default before the configured candidate count."""
+    if _use_compact_single_default():
+        return 1
     if same_model_mode():
         return 2
     return max(1, min(SLOT_COUNT, CANDIDATES))
@@ -301,8 +313,8 @@ STATS_PATH = os.environ.get("PROMPT_OPT_STATS", os.path.join(os.path.expanduser(
 _stats_cache = {"data": None}
 
 
-def load_model_stats() -> dict:
-    if _stats_cache["data"] is not None:
+def load_model_stats(*, refresh=False) -> dict:
+    if not refresh and _stats_cache["data"] is not None:
         return _stats_cache["data"]
     try:
         with open(STATS_PATH, "r", encoding="utf-8") as f:
@@ -468,6 +480,8 @@ kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
 user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT]
 user32.RegisterHotKey.restype = wintypes.BOOL
+user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+user32.GetAsyncKeyState.restype = wintypes.SHORT
 user32.UnregisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.UnregisterHotKey.restype = wintypes.BOOL
 user32.GetMessageW.argtypes = [ctypes.POINTER(wintypes.MSG), wintypes.HWND, wintypes.UINT, wintypes.UINT]
@@ -529,6 +543,10 @@ user32.GetForegroundWindow.argtypes = []
 user32.GetForegroundWindow.restype = wintypes.HWND
 user32.SetForegroundWindow.argtypes = [wintypes.HWND]
 user32.SetForegroundWindow.restype = wintypes.BOOL
+user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+user32.IsChild.restype = wintypes.BOOL
+user32.SetFocus.argtypes = [wintypes.HWND]
+user32.SetFocus.restype = wintypes.HWND
 user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
 user32.AttachThreadInput.restype = wintypes.BOOL
 user32.SetWindowRgn.argtypes = [wintypes.HWND, wintypes.HRGN, wintypes.BOOL]
@@ -591,6 +609,11 @@ def tap_ctrl(cvk):
     user32.keybd_event(cvk, 0, 0, 0)
     user32.keybd_event(cvk, 0, KEYEVENTF_KEYUP, 0)
     user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
+
+
+def _shortcut_modifiers_held():
+    return any(user32.GetAsyncKeyState(key) & 0x8000 for key in (VK_CONTROL, VK_SHIFT, VK_MENU))
+
 
 def log(msg: str) -> None:
     try:
@@ -1017,7 +1040,8 @@ def _work_area(win, point):
             info = _MonitorInfo(size=ctypes.sizeof(_MonitorInfo))
             if monitor and get_monitor_info(monitor, ctypes.byref(info)):
                 work = info.work
-                return work.left, work.top, work.right, work.bottom
+                if work.right > work.left and work.bottom > work.top:
+                    return work.left, work.top, work.right, work.bottom
         except (AttributeError, OSError):
             pass
     return 0, 0, win.winfo_screenwidth(), win.winfo_screenheight()
@@ -1314,6 +1338,37 @@ def _preference(updates):
     if not ok:
         show_toast(tr("save_error"), "warn")
     return ok
+
+
+def get_overlay_mode():
+    return "adjust" if _cfg.get("overlay_mode") == "adjust" else "compact"
+
+
+def set_overlay_mode(mode):
+    if mode not in ("compact", "adjust"):
+        return False
+    with _config_lock:
+        previous = _cfg.get("overlay_mode")
+        if previous == mode:
+            return True
+        updates = {"overlay_mode": mode}
+        if "compact_single_default" not in _cfg and "compact" in (previous, mode):
+            # A saved compact mode predating this preference has an established count.
+            updates["compact_single_default"] = previous != "compact"
+        return _preference(updates)
+
+
+def set_first_run_preferences(scene, mode):
+    """Commit the two explicit choices together, leaving established profiles alone."""
+    if scene not in SCENARIOS or mode not in ("compact", "adjust"):
+        return False
+    with _config_lock:
+        updates = {"scenario": scene, "overlay_mode": mode}
+        if mode == "compact":
+            if "candidates" not in _cfg:
+                updates["candidates"] = CANDIDATES
+            updates["compact_single_default"] = True
+        return save_config(updates)
 
 
 def diversify_slots():
@@ -2473,13 +2528,14 @@ def _chip_dictate() -> None:
 
 
 def _begin_capsule_rewrite(hide, defer) -> None:
-    """Select the focused editor and let the existing worker run."""
+    """Use the current selection, or the focused field when it has no selection."""
     if _chip.get("hiding") or _chip["busy"]:
         return
     try:
         hide()
-        tap_ctrl(0x41)  # Ctrl+A
-        defer(150, lambda: threading.Thread(target=process_selection, daemon=True).start())
+        defer(150, lambda: threading.Thread(
+            target=process_selection, kwargs={"select_field": True}, daemon=True,
+        ).start())
     except Exception as e:
         log(f"chip rewrite error: {e}")
 
@@ -2936,6 +2992,27 @@ def _selection_target():
     return None
 
 
+def _restore_editor_input(target):
+    """Restore the captured child only when its editor frame has reclaimed focus."""
+    if not target:
+        return
+    editor, control = target
+    frame_focus = (editor, editor)
+    if control == editor or _selection_target() != frame_focus or not user32.IsChild(editor, control):
+        return
+    thread = user32.GetWindowThreadProcessId(editor, None)
+    if not thread or user32.GetWindowThreadProcessId(control, None) != thread:
+        return
+    caller = threading.get_native_id()
+    if not user32.AttachThreadInput(caller, thread, True):
+        return
+    try:
+        if _selection_target() == frame_focus and user32.IsChild(editor, control):
+            user32.SetFocus(control)
+    finally:
+        user32.AttachThreadInput(caller, thread, False)
+
+
 def _selection_anchor(target):
     if target:
         info = _GuiThreadInfo(size=ctypes.sizeof(_GuiThreadInfo))
@@ -2947,13 +3024,18 @@ def _selection_anchor(target):
     return _cursor_pos()
 
 
-def _copy_current_selection(target):
+def _copy_current_selection(target, *, retry=False):
     if target is None or _selection_target() != target:
         return None
     sequence = user32.GetClipboardSequenceNumber()
     tap_ctrl(VK_C)
     time.sleep(.28)
     copied = user32.GetClipboardSequenceNumber()
+    if retry and copied == sequence and _selection_target() == target and not _shortcut_modifiers_held():
+        # The editor can still be processing the hotkey's queued messages.
+        tap_ctrl(VK_C)
+        time.sleep(.28)
+        copied = user32.GetClipboardSequenceNumber()
     if copied == sequence or _selection_target() != target:
         return None
     value = get_clipboard_text()
@@ -2981,8 +3063,11 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
         show_toast(tr("paste_error"), "err")
 
 
-def process_selection() -> None:
+def process_selection(*, select_field=False, retry_copy=False) -> None:
     """Capture the draft and deliver only this request's updates to its picker."""
+    if _ui_sink is not None and not get_scenario():
+        _ui_post(("onboarding",))
+        return
     request = object()
     _ui_post(("chip_busy", request, True))
     try:
@@ -2990,7 +3075,11 @@ def process_selection() -> None:
         with _selection_lock:
             target = _selection_target()
             before = get_clipboard_text()
-            captured = _copy_current_selection(target)
+            captured = _copy_current_selection(target, retry=retry_copy)
+            if select_field and not (captured and captured.strip()) and target and _selection_target() == target:
+                tap_ctrl(0x41)  # Preserve the capsule's whole-field action when nothing is selected.
+                time.sleep(.08)
+                captured = _copy_current_selection(target)
         draft = captured if captured and captured.strip() else before or ""
         if not captured or not captured.strip():
             target = None
@@ -3006,13 +3095,13 @@ def process_selection() -> None:
             log(f"skipped oversized draft ({len(draft)} chars)")
             show_toast(tr("too_long", count=MAX_CHARS), "warn")
             return
-        if not PICKER_ENABLED:
+        qt = _ui_sink is not None
+        if not PICKER_ENABLED and not qt:
             _apply_choice(draft, optimize_text(draft), target)
             return
 
         anchor = _selection_anchor(target)
         session = new_enhancement_session(draft)
-        qt = _ui_sink is not None
         _ui_post(("picker", draft, anchor, request, target, session) if qt
                  else ("picker", draft, anchor, request, target))
         log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
@@ -3078,6 +3167,11 @@ def _restore_focus(prev_fg, *, own_only=False) -> None:
         log(f"focus restore failed: {e}")
 
 
+def optimize_shortcut():
+    key = f"F{VK_P - 0x6F}" if 0x70 <= VK_P <= 0x87 else chr(VK_P)
+    return f"Ctrl+Shift+Alt+{key}"
+
+
 def _register_input():
     # Hidden message-only window is enough for RegisterHotKey(NULL).
     if not user32.RegisterHotKey(None, HOTKEY_ID, MODS, VK_P):
@@ -3103,7 +3197,7 @@ def _start_services(prev_fg, mouse_on):
     # Prediction is opt-in and persisted: restore it from config if it was left on.
     if _cfg.get("predict_enabled"):
         threading.Thread(target=ensure_predictor, daemon=True).start()
-    log(f"started | hotkey=Ctrl+Shift+Alt+P | settings=Ctrl+Shift+Alt+O | predict=Ctrl+Shift+Alt+I | side_button={MOUSE_SIDE_BUTTON if mouse_on else 'off'} | picker={'on' if PICKER_ENABLED else 'off'} | chip={'on' if CHIP_ENABLED else 'off'} | candidates={CANDIDATES} | predict_toggle={'on' if _cfg.get('predict_enabled') else 'off'}")
+    log(f"started | hotkey=Ctrl+Shift+Alt+P | settings=Ctrl+Shift+Alt+O | predict=Ctrl+Shift+Alt+I | side_button={MOUSE_SIDE_BUTTON if mouse_on else 'off'} | picker={'on' if PICKER_ENABLED else 'off'} | chip={'on' if CHIP_ENABLED else 'off'} | candidates={active_slots()} | predict_toggle={'on' if _cfg.get('predict_enabled') else 'off'}")
     # Show a short toast once local services have started.
     if SHOW_ON_START:
         show_toast(tr("startup"), "ok")
@@ -3116,13 +3210,32 @@ def _pump_input():
         if ret <= 0:
             break
         if msg.message == WM_HOTKEY and msg.wParam == HOTKEY_ID:
-            threading.Thread(target=process_selection, daemon=True).start()
+            threading.Thread(target=_optimize_hotkey, daemon=True).start()
         elif msg.message == WM_HOTKEY and msg.wParam == HOTKEY_ID_SETTINGS:
             _open_settings()
         elif msg.message == WM_HOTKEY and msg.wParam == HOTKEY_ID_PREDICT:
             threading.Thread(target=_run_prediction, daemon=True).start()
         user32.TranslateMessage(ctypes.byref(msg))
         user32.DispatchMessageW(ctypes.byref(msg))
+
+
+def _optimize_hotkey():
+    """Wait for Windows to release the shortcut before sending Ctrl+C to the editor."""
+    target = _selection_target()
+    foreground = user32.GetForegroundWindow()
+    deadline = time.monotonic() + 2.0
+    released = None
+    while (now := time.monotonic()) < deadline:
+        if _shortcut_modifiers_held():
+            released = None
+        elif released is None:
+            released = now
+        elif now - released >= .045:
+            if user32.GetForegroundWindow() == foreground and _selection_target() == target:
+                process_selection(retry_copy=True)
+            return
+        time.sleep(.015)
+    show_toast(tr("release_optimize_shortcut"), "warn")
 
 
 def _release_input():
@@ -3161,7 +3274,7 @@ def main() -> int:
                     print("Install requirements-qt.txt or set PROMPT_OPT_UI=tk.", file=sys.stderr)
                 return 1
         else:
-            return run(sys.modules[__name__])
+            return run(sys.modules[__name__], open_settings="--settings" in sys.argv[1:])
     return _tk_main()
 
 
