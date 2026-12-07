@@ -1328,6 +1328,14 @@ def _preference(updates):
     return ok
 
 
+def get_overlay_mode():
+    return "adjust" if _cfg.get("overlay_mode") == "adjust" else "compact"
+
+
+def set_overlay_mode(mode):
+    return mode in ("compact", "adjust") and _preference({"overlay_mode": mode})
+
+
 def diversify_slots():
     """Spread duplicated answers across models and detail levels.
 

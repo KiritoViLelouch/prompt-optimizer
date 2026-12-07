@@ -1,8 +1,8 @@
 """The first-run scene selector and reusable scenario cards."""
 
 from PySide6.QtCore import QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QRadialGradient
-from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QRadialGradient
+from PySide6.QtWidgets import QButtonGroup, QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from ui_tokens import BRAND
 
@@ -59,6 +59,7 @@ class Onboarding(Overlay):
     def __init__(self, labels, colors):
         super().__init__(colors, passive=False, ambient=True)
         self.setWindowTitle("Prompt Optimizer 2.1")
+        self.setObjectName("onboarding")
         self.selected = None
         body = QVBoxLayout(self)
         body.setContentsMargins(23, 13, 23, 20)
@@ -74,7 +75,8 @@ class Onboarding(Overlay):
         stack = QVBoxLayout(self.strip)
         stack.setContentsMargins(0, 0, 0, 0)
         stack.setSpacing(6)
-        stack.addWidget(Glyph("scene_hero", colors["accent"], 67), 0, Qt.AlignmentFlag.AlignHCenter)
+        hero = Glyph("scene_hero", colors["accent"], 67)
+        stack.addWidget(hero, 0, Qt.AlignmentFlag.AlignHCenter)
         title = label(labels("choose_scenario"), title=True)
         font = typography(colors, 21)
         font.setBold(True)
@@ -91,6 +93,31 @@ class Onboarding(Overlay):
         self.start.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         stack.addSpacing(7)
         stack.addWidget(self.start)
+        if colors["background"] == BRAND["midnight"]:
+            self.setStyleSheet(self.styleSheet() + """
+                #onboarding QPushButton[role="scene"] {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                        stop:0 #1b2b47, stop:.64 #142039, stop:1 #1a2851);
+                    border-color: #2c3f67;
+                }
+                #onboarding QPushButton[role="scene"]:hover { border-color: #859ce5; }
+                #onboarding QPushButton[role="scene"]:checked {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                        stop:0 #382462, stop:.56 #292448, stop:1 #3b2863);
+                    border-color: #a86dff;
+                }
+                #onboarding QPushButton[role="primary"]:enabled {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                        stop:0 #a552ff, stop:.32 #8438f6, stop:1 #5d27e4);
+                    border-color: #b472ff;
+                }
+            """)
+            for widget, color, blur in ((hero, "#6754ef", 31), (self.start, "#612be2", 24)):
+                glow = QGraphicsDropShadowEffect(widget)
+                glow.setBlurRadius(blur)
+                glow.setOffset(0, 3)
+                glow.setColor(QColor(color))
+                widget.setGraphicsEffect(glow)
         hint = label(labels("scenario_note"), "muted")
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         stack.addWidget(hint)
@@ -107,24 +134,50 @@ class Onboarding(Overlay):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setClipPath(self.hit_path())
-        width, height = box.width(), box.height()
-        corners = ((box.topLeft(), 1, "#239afa"), (box.bottomRight(), -1, "#943ff3"))
-        for origin, sign, color in corners:
-            def point(x, y):
-                return origin + QPointF(sign * width * x, sign * height * y)
-
-            arc = QPainterPath(point(-.015, .30))
-            arc.cubicTo(point(.045, .15), point(.105, .067), point(.24, -.012))
-            glow = QRadialGradient(point(.043, .125), min(width, height) * .33)
-            for distance, opacity in ((0, 190), (.45, 93), (1, 0)):
-                shade = QColor(color)
-                shade.setAlpha(opacity)
-                glow.setColorAt(distance, shade)
-            for thickness, opacity in ((21, .16), (10, .32), (3, .65), (1, 1)):
-                painter.setOpacity(opacity)
-                painter.setPen(QPen(glow, thickness))
-                painter.drawPath(arc)
+        base = QLinearGradient(box.topLeft(), box.bottomRight())
+        base.setColorAt(0, QColor("#101a39"))
+        base.setColorAt(.45, QColor("#0c112b"))
+        base.setColorAt(1, QColor("#181347"))
+        painter.fillRect(box.adjusted(1, 1, -1, -1), base)
+        paint_corner_light(painter, box, box.topLeft(), 1, "#1cbbff", "#253496")
+        paint_corner_light(painter, box, box.bottomRight(), -1, "#a24fff", "#362999")
+        title_bar = QLinearGradient(box.topLeft(), box.topRight())
+        title_bar.setColorAt(0, QColor("#dd0e1b34"))
+        title_bar.setColorAt(1, QColor("#ea10162d"))
+        painter.fillRect(box.adjusted(1, 1, -1, 37 - box.height()), title_bar)
 
     def choose(self, key):
         self.selected = key
         self.start.setEnabled(True)
+
+
+def paint_corner_light(painter, box, origin, direction, bright, reflected):
+    def point(x, y):
+        return origin + QPointF(direction * box.width() * x, direction * box.height() * y)
+
+    center = point(.047, .17)
+    ambient = QRadialGradient(center, box.width() * .36)
+    ambient.setColorAt(0, QColor(reflected))
+    ambient.setColorAt(1, QColor(Qt.GlobalColor.transparent))
+    painter.setOpacity(.62)
+    painter.fillRect(box, ambient)
+
+    edge = QPainterPath(point(-.015, .305))
+    edge.cubicTo(point(.042, .165), point(.119, .087), point(.247, -.005))
+    ribbon = QPainterPath(edge)
+    ribbon.lineTo(point(.31, -.003))
+    ribbon.cubicTo(point(.171, .12), point(.081, .208), point(-.015, .45))
+    ribbon.closeSubpath()
+    glow = QRadialGradient(center, box.width() * .29)
+    for distance, alpha in ((0, 255), (.35, 153), (1, 0)):
+        shade = QColor(bright)
+        shade.setAlpha(alpha)
+        glow.setColorAt(distance, shade)
+    painter.setOpacity(.27)
+    painter.fillPath(ribbon, glow)
+    for width, opacity in ((52, .022), (46, .026), (40, .031), (34, .039),
+                           (28, .054), (22, .073), (16, .098), (10, .14), (5, .22), (1.2, .9)):
+        painter.setOpacity(opacity)
+        painter.setPen(QPen(glow, width))
+        painter.drawPath(edge)
+    painter.setOpacity(1)

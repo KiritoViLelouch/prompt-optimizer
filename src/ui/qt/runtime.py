@@ -187,7 +187,10 @@ class QtRuntime(QObject):
         else:
             candidates = [c.slot_model(i) for i in range(c.active_slots())]
             scenario = c.get_scenario()
-        self.picker = picker = Picker(draft, candidates, labels, self.colors, scenario=scenario, models=MODELS)
+        self.picker = picker = Picker(
+            draft, candidates, labels, self.colors, scenario=scenario, models=MODELS,
+            initial_mode=c.get_overlay_mode(),
+        )
         picker.dismissed.connect(lambda: self.dismiss_picker(picker))
         picker.mode_changed.connect(self.change_picker_mode)
         picker.regenerate_requested.connect(lambda index: self.iterate(index))
@@ -499,6 +502,7 @@ class QtRuntime(QObject):
                 duplicates.append(c.tr("duplicates", slots="/".join(map(str, indices)), model=name, detail=level))
         options = ("简要", "详细") if global_target else ("", "简要", "详细")
         return SimpleNamespace(count=count, locked=locked, model=model, detail=detail, models=models,
+                               overlay_mode=c.get_overlay_mode(),
                                model_stats=stats,
                                model_groups=self.model_groups, scenario=c.get_scenario(),
                                provider=self.provider, provider_testing=self.provider in self.provider_operations,
@@ -555,6 +559,10 @@ class QtRuntime(QObject):
                 return
             if not c.set_scenario(value):
                 c.show_toast(c.tr("save_error"), "warn")
+        elif name == "overlay_mode":
+            if c.get_overlay_mode() == value:
+                return
+            c.set_overlay_mode(value)
         elif name == "model_group":
             provider, expanded = value
             if expanded == (provider in self.model_groups):

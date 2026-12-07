@@ -38,6 +38,8 @@ PATHS = {
     "close": '<path d="M6 6l12 12M18 6 6 18"/>',
     "minimize": '<path d="M5 12h14"/>',
     "maximize": '<rect x="5.4" y="5.4" width="13.2" height="13.2" rx="1.6"/>',
+    "expand": '<path d="M5 5h14m-11 7 4 4 4-4M5 20h14"/>',
+    "collapse": '<path d="M5 5h14m-11 11 4-4 4 4M5 20h14"/>',
     "pin": '<path d="m9 4 9 4-2 3 .4 4-4-1.7-4.6 7m6-6.4-4.7-2.1L7.5 9 9 4z"/>',
     "copy": '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 5V4H6a2 2 0 0 0-2 2v9h1"/>',
     "replace": '<path d="m16 4 4 4-4 4M4 8h16M8 12l-4 4 4 4m12-4H4"/>',

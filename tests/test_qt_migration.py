@@ -216,15 +216,14 @@ class QtTests(unittest.TestCase):
         first = r.settings
         r.show_settings()
         self.assertIs(r.settings, first)
-        self.click(self.choose(c.tr("refinement")))
+        self.assertNotIn("refinement", first.nav_buttons)
+        self.click(self.choose(c.tr("models")))
         page = first.scroller
         self.click(self.choose("6"))
         self.assertEqual(c.active_slots(), 6)
         slot = [b for b in page.findChildren(QPushButton) if b.text() == "6"][-1]
         self.click(slot)
-        self.click(self.choose(c.tr("models")))
         self.click(self.choose(model_name("gemini:gemini-3.1-flash-lite")))
-        self.click(self.choose(c.tr("refinement")))
         self.assertIs(first.scroller, page)
         self.click(self.choose(c.tr("more_detail")))
         self.assertEqual(c.slot_model(5), "gemini:gemini-3.1-flash-lite")
@@ -245,6 +244,39 @@ class QtTests(unittest.TestCase):
         self.assertEqual(saved["theme"], "dark")
         self.assertEqual(saved["legacy_extra"], ["keep"])
         self.assertTrue(r.settings.screen().availableGeometry().contains(r.settings.geometry()))
+
+    def test_models_combines_output_length_candidate_count_and_diversity(self):
+        r, c = self.runtime, self.core
+        r.show_settings()
+        self.click(self.choose(c.tr("models")))
+        self.click(self.choose("3"))
+        self.click(self.choose(c.tr("less_detail")))
+        self.assertEqual(c.get_verbosity(), "简要")
+        self.assertEqual(c.active_slots(), 3)
+        self.click(self.choose(c.tr("diversify")))
+        self.assertEqual(len({c.slot_model(i) for i in range(3)}), 3)
+        self.assertEqual([c.slot_verbosity(i) for i in range(3)], ["简要", "详细", "简要"])
+
+    def test_general_sets_opening_mode_without_turning_the_window_toggle_into_a_preference(self):
+        r, c = self.runtime, self.core
+        self.assertEqual(c.get_overlay_mode(), "compact")
+        r.show_settings()
+        self.click(self.choose(c.tr("overlay_expanded")))
+        self.assertEqual(json.loads(Path(c.CONFIG_PATH).read_text(encoding="utf-8"))["overlay_mode"], "adjust")
+        r.settings.close()
+        r.open_picker("An example draft", (40, 40), object())
+        picker = r.picker
+        self.assertEqual(picker.mode, "adjust")
+        self.assertFalse(picker.passive)
+        self.assertTrue(picker.feedback_frame.isVisible())
+        self.click(picker.mode_toggle)
+        self.assertEqual(picker.mode, "compact")
+        self.assertTrue(picker.passive)
+        self.assertFalse(picker.feedback_frame.isVisible())
+        self.assertEqual(c.get_overlay_mode(), "adjust")
+        r.close_picker()
+        r.open_picker("Another example", (40, 40), object())
+        self.assertEqual(r.picker.mode, "adjust")
 
     def test_progressive_refinement_only_commits_valid_versions(self):
         c, r = self.core, self.runtime
@@ -269,7 +301,7 @@ class QtTests(unittest.TestCase):
 
         with patch.object(c, "run_enhancement") as generate:
             self.assertFalse(picker.cards[0].adjust.isVisible())
-            picker.cards[0].adjust_action.trigger()
+            self.click(picker.cards[0].inline_adjust)
             self.settle()
             self.assertEqual(picker.mode, "adjust")
             self.assertTrue(picker.feedback_frame.isVisible())
@@ -278,9 +310,9 @@ class QtTests(unittest.TestCase):
             self.assertIs(r.picker, picker)
             self.click(picker.chips["concise"])
             feedback = picker.feedback.toPlainText()
-            picker.cards[0].compact_action.trigger()
+            self.click(picker.mode_toggle)
             self.assertEqual(picker.mode, "compact")
-            picker.cards[0].adjust_action.trigger()
+            self.click(picker.mode_toggle)
             self.assertEqual(picker.feedback.toPlainText(), feedback)
             generate.assert_not_called()
             picker.adjust_depth.setCurrentIndex(1)

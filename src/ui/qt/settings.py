@@ -17,7 +17,7 @@ from .theme import application_palette, stylesheet, typography
 
 PAGES = (
     ("general", "gear"), ("providers", "layers"), ("models", "cube"),
-    ("refinement", "edit"), ("usage", "chart"), ("appearance", "circle"), ("language", "globe"),
+    ("usage", "chart"), ("appearance", "circle"), ("language", "globe"),
 )
 
 
@@ -161,7 +161,7 @@ class Settings(Overlay):
         layout.addLayout(columns, 1)
         self.builders = {
             "general": self.general, "providers": self.providers, "models": self.models,
-            "refinement": self.generation, "usage": self.usage, "appearance": self.appearance,
+            "usage": self.usage, "appearance": self.appearance,
             "language": self.language,
         }
         self.update_state(state, page, target)
@@ -229,6 +229,11 @@ class Settings(Overlay):
         self.updaters[self.page].append(callback)
 
     def general(self):
+        overlay = self.group("overlay_open_mode")
+        self.choices(overlay, "overlay_mode",
+                     lambda: [("compact", self.labels("overlay_compact")),
+                              ("adjust", self.labels("overlay_expanded"))],
+                     lambda: self.state.overlay_mode)
         scenarios = self.group("scenario")
         group = scenario_cards(scenarios, self.labels, self.colors, self.state.scenario,
                                lambda value: self.change("scenario", value))
@@ -385,23 +390,7 @@ class Settings(Overlay):
     def models(self):
         self.scroller.content.setSpacing(6)
         self.banner("lightweight_models", "models_note", "cube")
-        assignment = QWidget()
-        assignments = QHBoxLayout(assignment)
-        assignments.setContentsMargins(6, 0, 5, 0)
-        assignments.addWidget(label(self.labels("assign_to"), "muted", word_wrap=False))
-        self.choices(assignments, "target", self.targets, lambda: self.target)
-        inherit = button(self.labels("inherit"), lambda: self.change("model", ""), check=False)
-        inherit.setAutoExclusive(True)
-        inherit.setProperty("compact", True)
-        assignments.addWidget(inherit)
-        assignments.addStretch()
-        self.scroller.content.addWidget(assignment)
-
-        def refresh_inherit():
-            inherit.setVisible(self.target >= 0)
-            inherit.setChecked(not self.state.model)
-
-        self.watch(refresh_inherit)
+        self.candidate_options()
         for key, provider in PROVIDERS.items():
             panel, group_layout = section()
             panel.setProperty("role", "model_panel")
@@ -482,46 +471,55 @@ class Settings(Overlay):
 
         self.watch(refresh)
 
-    def generation(self):
+    def candidate_options(self):
         t = self.labels
-        general = self.group("candidate_count")
-        self.choices(general, "count", lambda: [(i, str(i)) for i in range(1, 7)], lambda: self.state.count,
+        options = self.group("candidate_settings")
+        count = QHBoxLayout()
+        count.addWidget(label(t("candidate_count"), "muted"))
+        self.choices(count, "count", lambda: [(i, str(i)) for i in range(1, 7)], lambda: self.state.count,
                      enabled=lambda: not self.state.locked)
-        self.switch(general, "locked", "same_model", lambda: self.state.locked)
-        self.describe(general, "same_model_hint")
-        models = self.group("detail")
-        self.describe(models, "assign_to")
-        self.choices(models, "target", self.targets, lambda: self.target)
-        self.choices(models, "detail", lambda: self.state.detail_options, lambda: self.state.detail)
+        options.addLayout(count)
 
-        panel, summary = section()
-        self.scroller.content.addWidget(panel)
-        heading = label("", "accent", title=True)
-        summary.addWidget(heading)
-        rows = [TextBlock("", self.colors, points=9) for _ in range(6)]
-        for row in rows:
-            summary.addWidget(row)
-        notes = [label("", "warning") for _ in range(3)]
-        for note in notes:
-            summary.addWidget(note)
+        assignments = QHBoxLayout()
+        assignments.addWidget(label(t("assign_to"), "muted"))
+        self.choices(assignments, "target", self.targets, lambda: self.target)
+        options.addLayout(assignments)
+
+        detail = QHBoxLayout()
+        detail.addWidget(label(t("detail"), "muted"))
+        self.choices(detail, "detail", lambda: self.state.detail_options, lambda: self.state.detail)
+        inherit = button(t("inherit_model"), lambda: self.change("model", ""), check=False)
+        inherit.setAutoExclusive(True)
+        inherit.setProperty("compact", True)
+        detail.addWidget(inherit)
+        options.addLayout(detail)
+
+        actions = QHBoxLayout()
+        self.switch(actions, "locked", "same_model", lambda: self.state.locked)
+        actions.addStretch()
         diversify = button(t("diversify"), lambda: self.change("diversify"))
-        summary.addWidget(diversify, 0, Qt.AlignmentFlag.AlignLeft)
+        diversify.setProperty("compact", True)
+        actions.addWidget(diversify)
+        options.addLayout(actions)
+        hint = label(t("same_model_hint"), "muted")
+        options.addWidget(hint)
+        summary = TextBlock("", self.colors, points=9)
+        options.addWidget(summary)
+        warning = label("", "warning")
+        options.addWidget(warning)
 
-        def resolved():
+        def refresh():
             state = self.state
-            text_if_changed(heading, t("candidates", count=state.count))
-            for index, row in enumerate(rows):
-                row.setVisible(index < state.count)
-                if index < state.count:
-                    _, model, detail = state.resolved[index]
-                    row.set_text(f"{t('candidate', number=index + 1)}   ·   {model}   ·   {detail}")
-            for index, note in enumerate(notes):
-                note.setVisible(index < len(state.duplicates))
-                if index < len(state.duplicates):
-                    text_if_changed(note, state.duplicates[index])
-            diversify.setVisible(bool(state.duplicates))
+            inherit.setVisible(self.target >= 0)
+            inherit.setChecked(not state.model)
+            diversify.setEnabled(state.count > 1 and not state.locked)
+            hint.setVisible(state.locked)
+            summary.set_text("\n".join(f"{t('candidate', number=index + 1)}   ·   {model}   ·   {level}"
+                                       for index, model, level in state.resolved))
+            warning.setVisible(bool(state.duplicates))
+            text_if_changed(warning, "\n".join(state.duplicates))
 
-        self.watch(resolved)
+        self.watch(refresh)
 
     def usage(self):
         bench = self.group("benchmark")

@@ -3,7 +3,7 @@
 from functools import partial
 
 from PySide6.QtCore import QPointF, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QAction, QColor, QPainter, QPen
 from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QVBoxLayout, QWidget
 
 from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button, button_icon, label, section
@@ -78,9 +78,12 @@ class CandidateCard:
         footer.setSpacing(6)
         footer.addStretch()
         self.inline_regenerate = picker.icon("refresh", "regenerate", self.regenerate.click)
-        self.inline_regenerate.setProperty("role", "picker_tool")
+        self.inline_adjust = picker.icon("edit", "adjust", partial(picker.enter_feedback, index))
+        for control in (self.inline_regenerate, self.inline_adjust):
+            control.setFixedSize(40, 32)
+            control.setProperty("role", "picker_tool")
         self.more.setProperty("role", "picker_tool")
-        for control in (self.inline_regenerate, self.more, self.edit, self.copy, self.replace):
+        for control in (self.inline_regenerate, self.inline_adjust, self.more, self.edit, self.copy, self.replace):
             footer.addWidget(control)
         layout.addWidget(self.footer)
 
@@ -91,6 +94,8 @@ class CandidateCard:
         self.copy_action = self.menu.addAction(self.labels("copy"), self.copy.click)
         self.original_action = self.menu.addAction(self.labels("original"), picker.toggle_draft)
         self.menu.addAction(self.labels("compare"), partial(picker.set_mode, "compare", index))
+        self.menu.addSeparator()
+        self.menu.addAction(picker.pin)
         self.update("", "loading")
 
     def show_menu(self):
@@ -220,10 +225,10 @@ class Picker(Overlay):
     size_delta = Signal(str, QPointF)
     content_changed = Signal()
 
-    def __init__(self, draft, candidates, labels, colors, *, scenario=None, models=()):
-        super().__init__(colors)
+    def __init__(self, draft, candidates, labels, colors, *, scenario=None, models=(), initial_mode="compact"):
+        super().__init__(colors, passive=initial_mode == "compact")
         self.draft, self.labels, self.scenario = draft, labels, scenario
-        self.mode, self.current = "compact", 0
+        self.mode, self.current = initial_mode, 0
         self.editor_values = {}
         self.setWindowTitle("Prompt Optimizer")
         self.setMinimumSize(310, 92)
@@ -233,9 +238,11 @@ class Picker(Overlay):
         self.head = Heading(labels("optimize_title"), None, labels, colors, self.close, compact=True, inline=True)
         self.head.moved.connect(self.shift)
         self.head.position_reset.connect(self.position_reset.emit)
-        self.pin = self.icon("pin", "pin_position", lambda: self.position_pinned.emit(self.pin.isChecked()))
+        self.pin = QAction(labels("pin_position"), self)
         self.pin.setCheckable(True)
-        self.head.layout().insertWidget(self.head.layout().count() - 1, self.pin)
+        self.pin.triggered.connect(self.position_pinned.emit)
+        self.mode_toggle = self.icon("expand", "expand_overlay", self.toggle_overlay)
+        self.head.layout().insertWidget(self.head.layout().count() - 1, self.mode_toggle)
         self.header_card = None
         layout.addWidget(self.head)
         self.scroller = ScrollPanel()
@@ -379,6 +386,9 @@ class Picker(Overlay):
     def select_other(self, index):
         self.set_mode(self.mode, index)
 
+    def toggle_overlay(self):
+        self.set_mode("adjust" if self.mode == "compact" else "compact")
+
     def set_mode(self, mode, index=None):
         index = self.current if index is None else index
         if self.current != index:
@@ -401,20 +411,26 @@ class Picker(Overlay):
         full = self.mode == "full"
         refining = adjust or full
         focused = self.cards[self.current]
-        header_card = focused if adjust else None
+        single_header = adjust or (self.mode == "compact" and len(self.cards) == 1)
+        header_card = focused if single_header else None
         if header_card is not self.header_card:
             if self.header_card:
                 footer = self.header_card.footer.layout()
-                footer.insertWidget(2, self.header_card.more)
+                footer.insertWidget(3, self.header_card.more)
             if header_card:
                 head = self.head.layout()
-                head.insertWidget(head.count() - 1, header_card.more)
+                head.insertWidget(head.indexOf(self.mode_toggle), header_card.more)
             self.header_card = header_card
         if refining and self.feedback_frame.parentWidget() is not focused.frame:
             self.feedback_frame.parentWidget().layout().removeWidget(self.feedback_frame)
             card_layout = focused.frame.layout()
             card_layout.insertWidget(card_layout.count() - 1, self.feedback_frame)
-        single_header = adjust or (self.mode == "compact" and len(self.cards) == 1)
+        self.mode_toggle.setVisible(not detail)
+        caption = self.labels("collapse_overlay" if adjust else "expand_overlay")
+        self.mode_toggle.icon = "collapse" if adjust else "expand"
+        self.mode_toggle.setAccessibleName(caption)
+        self.mode_toggle.setToolTip(caption)
+        self.mode_toggle.update()
         self.head.title_label.setText("Prompt Optimizer 2.1" if detail else self.labels("optimize_title"))
         badge = scenario_labels(self.labels, self.scenario)[1] if detail and self.scenario else ""
         self.head.subtitle.setText(model_name(focused.model) if single_header else badge)
@@ -437,6 +453,7 @@ class Picker(Overlay):
             card.adjust.setVisible(detail)
             card.deep.setVisible(self.mode == "compare")
             card.inline_regenerate.setVisible(self.mode == "compact")
+            card.inline_adjust.setVisible(self.mode == "compact")
             card.more.setVisible(not detail)
             for control in (card.copy, card.edit):
                 control.setVisible(detail)
@@ -446,7 +463,7 @@ class Picker(Overlay):
             other = self.other_buttons[index]
             other.setText(self.labels("candidate", number=index + 1) + " · " + model_name(card.model))
             other.setVisible(not current)
-        self.other_frame.setVisible(detail and len(self.cards) > 1)
+        self.other_frame.setVisible((detail or adjust) and len(self.cards) > 1)
         self.feedback_frame.setVisible(refining)
         self.feedback.setFixedHeight(49 if full else 44)
         for control in (self.feedback_title, self.depth_row, self.model_row, self.generate, self.append_note):
