@@ -1387,7 +1387,10 @@ def _render_settings(root) -> None:
 
     win = tk.Toplevel(root)
     _settings["win"] = win
-    win.title("设置")
+    # Undecorated like the popover. Without this the OS adds its own title bar, so the
+    # panel showed two "设置" headings and two close buttons, and the window manager
+    # cascaded the frame to the upper left instead of honouring our geometry.
+    win.overrideredirect(True)
     win.configure(bg=UI["surface"])
     win.attributes("-topmost", True)
 
@@ -1397,12 +1400,16 @@ def _render_settings(root) -> None:
 
     head = tk.Frame(outer, bg=UI["surface"])
     head.pack(fill="x", padx=16, pady=(14, 10))
-    tk.Label(head, text="设置", bg=UI["surface"], fg=UI["text"],
-             font=(UI["font"], 12, "bold")).pack(side="left")
+    title = tk.Label(head, text="设置", bg=UI["surface"], fg=UI["text"],
+                     font=(UI["font"], 12, "bold"))
+    title.pack(side="left")
     close = tk.Label(head, text="✕", bg=UI["surface"], fg=UI["muted"],
                      font=(UI["font"], 11), cursor="hand2")
     close.pack(side="right")
     close.bind("<Button-1>", lambda e: _close_settings())
+
+    # The header doubles as the drag handle now that there is no OS title bar.
+    _make_draggable(win, [head, title])
 
     # ---- assignment summary: global + the three answer slots
     cur = tk.Frame(outer, bg=UI["surface2"])
@@ -1412,15 +1419,59 @@ def _render_settings(root) -> None:
                          wraplength=SETTINGS_W - 60)
     cur_label.pack(fill="x", padx=10, pady=7)
 
+    # Shown only when two answers resolve to the same model + verbosity.
+    dup_label = tk.Label(cur, text="", bg=UI["surface2"], fg="#a35a00",
+                         font=(UI["font"], 8), anchor="w", justify="left",
+                         wraplength=SETTINGS_W - 80)
+
+    diversify_btn = tk.Label(cur, text="错开配置", bg=UI["surface2"], fg=UI["accent"],
+                             font=(UI["font"], 8), cursor="hand2")
+
+    def diversify_slots():
+        """Give duplicated answers different models and pin them.
+
+        Slots left on "follow global" are pinned to the model they resolve to now,
+        otherwise changing the global model later would collapse them together again.
+        """
+        n = active_slots()
+        pool = [c["name"] for c in CURATED_MODELS]
+        resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
+        counts = {}
+        for key in resolved:
+            counts[key] = counts.get(key, 0) + 1
+        duplicated = {k for k, c in counts.items() if c > 1}
+
+        used = []
+        changed = 0
+        for i in range(n):
+            cur_model = slot_model(i)
+            if resolved[i] in duplicated and not slot_models()[i]:
+                # Pin to the effective model so it stops tracking the global setting.
+                set_slot_model(i, cur_model)
+            if cur_model in used:
+                for cand in pool:
+                    if cand not in used:
+                        set_slot_model(i, cand)
+                        cur_model = cand
+                        changed += 1
+                        break
+            used.append(cur_model)
+        refresh_summary()
+        show_toast(f"已错开 {changed} 个回答的模型" if changed else "无可错开的模型",
+                   "ok" if changed else "warn")
+
+    diversify_btn.bind("<Button-1>", lambda e: diversify_slots())
+
     def refresh_summary():
         names = slot_models()
         vlevels = slot_verbosity_levels()
         n = active_slots()
-        # Group consecutive slots that share the same config, so six answers do not
-        # produce six near-identical lines and push the rest of the panel off-screen.
+        # Show what each answer actually runs with, not the raw "follow global" marker:
+        # otherwise two slots look identical while their effective settings differ.
+        resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
+
         groups = []
-        for i in range(n):
-            key = (names[i] or "跟随全局", vlevels[i] or "跟随全局")
+        for i, key in enumerate(resolved):
             if groups and groups[-1][0] == key:
                 groups[-1][2] = i + 1
             else:
@@ -1434,6 +1485,31 @@ def _render_settings(root) -> None:
             cur_label.configure(text="\n".join(lines))
         except Exception:
             pass
+
+        # Flag slots that would spend tokens on the same model at the same length; they
+        # still differ by rewrite angle, but the user should know before paying twice.
+        counts = {}
+        for key in resolved:
+            counts[key] = counts.get(key, 0) + 1
+        dups = [k for k, c in counts.items() if c > 1]
+        if dups:
+            parts = []
+            for key in dups:
+                idxs = [str(i + 1) for i, r in enumerate(resolved) if r == key]
+                parts.append(f"回答{'/'.join(idxs)} 同为 {key[0]} · {key[1]}")
+            try:
+                dup_label.configure(text="⚠ " + "；".join(parts) +
+                                         "，只会因角度不同而略有差异")
+                dup_label.pack(fill="x", padx=10, pady=(0, 2))
+                diversify_btn.pack(anchor="e", padx=10, pady=(0, 7))
+            except Exception:
+                pass
+        else:
+            try:
+                dup_label.pack_forget()
+                diversify_btn.pack_forget()
+            except Exception:
+                pass
         _settings["summary"] = refresh_summary
 
     refresh_summary()
@@ -1711,10 +1787,20 @@ def _render_settings(root) -> None:
     win.update_idletasks()
     sw = win.winfo_screenwidth()
     sh = win.winfo_screenheight()
-    # Height follows the content instead of a fixed number, so switching between 1 and 6
-    # answers cannot clip the footer. Capped by the screen.
-    h = min(max(int(win.winfo_reqheight()) + 4, 600), 900, sh - 80)
-    win.geometry(f"{SETTINGS_W}x{h}+{(sw-SETTINGS_W)//2}+{max(20, (sh-h)//3)}")
+    # Give the model list whatever is left after the rest of the panel, instead of a fixed
+    # height: the summary grows with the answer count (up to one line per slot), and a
+    # fixed list pushed the footer off the bottom.
+    fixed = max(0, int(win.winfo_reqheight()) - int(canvas.winfo_reqheight()))
+    avail_h = min(900, sh - 80)
+    list_h = max(120, avail_h - fixed - 8)
+    canvas.configure(height=list_h)
+    # Height is derived from the parts rather than re-measured: an extra update_idletasks()
+    # here makes Tk map the undecorated window at 0,0 first and our placement is lost.
+    h = min(max(fixed + list_h + 4, 600), avail_h)
+    # Centre on both axes: reopening after a count change should not drift to a corner.
+    gx = max(20, (sw - SETTINGS_W) // 2)
+    gy = max(20, (sh - h) // 2)
+    win.geometry(f"{SETTINGS_W}x{h}+{gx}+{gy}")
     win.lift()
 
 
