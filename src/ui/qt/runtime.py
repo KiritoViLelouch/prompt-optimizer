@@ -574,8 +574,6 @@ class QtRuntime(QObject):
             if not c.set_scenario(value):
                 c.show_toast(c.tr("save_error"), "warn")
         elif name == "overlay_mode":
-            if c.get_overlay_mode() == value:
-                return
             c.set_overlay_mode(value)
         elif name == "candidate_count":
             if not c.same_model_mode() and c.active_slots() != value and not c.set_candidate_count(value):

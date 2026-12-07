@@ -354,6 +354,36 @@ class QtTests(unittest.TestCase):
         r.open_picker("Another example", (40, 40), object())
         self.assertEqual(r.picker.mode, "adjust")
 
+    def test_first_compact_choice_starts_one_without_losing_the_three_candidate_profile(self):
+        r, c = self.runtime, self.core
+        self.assertTrue(c.set_candidate_count(3))
+        self.assertTrue(c.set_slot_model(1, "gemini:gemini-3.1-flash-lite"))
+        self.assertEqual(c.get_overlay_mode(), "compact")
+        self.assertEqual(c.active_slots(), 3)
+        r.show_settings()
+        compact = self.choose(c.tr("overlay_compact"))
+        expanded = self.choose(c.tr("overlay_expanded"))
+        self.click(compact)
+        self.assertEqual(c.active_slots(), 1)
+        session = c.new_enhancement_session("Review a fictional draft.")
+        self.assertEqual(len(session.candidate_ids), 1)
+        r.open_picker(session.original_draft, (40, 40), object(), session=session)
+        self.assertEqual(len(r.picker.cards), 1)
+        r.close_picker()
+        self.click(expanded)
+        self.assertEqual(c.active_slots(), 3)
+        self.assertEqual(c.slot_model(1), "gemini:gemini-3.1-flash-lite")
+
+        self.click(compact)
+        self.click(self.choose("2"))
+        self.assertEqual(c.active_slots(), 2)
+        self.click(expanded)
+        self.click(compact)
+        self.assertEqual(c.active_slots(), 2)
+        saved = json.loads(Path(c.CONFIG_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(saved["candidates"], 2)
+        self.assertFalse(saved["compact_single_default"])
+
     def test_progressive_refinement_only_commits_valid_versions(self):
         c, r = self.core, self.runtime
         c.CANDIDATES = 2

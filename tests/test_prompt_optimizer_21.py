@@ -418,6 +418,14 @@ class CoreTests(TestCase):
         self.assertEqual([app.slot_verbosity(i) for i in range(2)], ["简要", "详细"])
         self.assertEqual(app.slot_model(0), app.slot_model(1))
 
+    def test_previous_compact_choice_keeps_its_configured_count(self):
+        fixture = UIFixture(config={"scenario": "writing", "overlay_mode": "compact", "candidates": 3})
+        self.addCleanup(fixture.close)
+        app = fixture.app
+        self.assertTrue(app.set_overlay_mode("adjust"))
+        self.assertTrue(app.set_overlay_mode("compact"))
+        self.assertEqual(app.active_slots(), 3)
+
     def test_startup_and_legacy_benchmark_are_local(self):
         self.app._warmup()
         self.app.fetch_models(probe=True)
