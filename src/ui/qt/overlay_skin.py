@@ -44,12 +44,13 @@ class GlassButton(QPushButton):
         p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
         if not self.isEnabled():
             p.setOpacity(.43)
-        button_surface(p, self.rect(), self.kind, self.underMouse(), self.isDown(), self.hasFocus())
+        button_surface(p, self.rect(), self.kind, self.underMouse(), self.isDown(), self.hasFocus(),
+                       expanded=self.picker.mode=="adjust")
         small = self.picker.mode=="compact"
         if self.kind=="model":
             f=self.font()
         else:
-            f=face("Microsoft YaHei UI", 12 if self.kind != "chip" else 11, 500)
+            f=face("Microsoft YaHei UI", 12 if self.kind != "chip" else 11, 600 if self.kind in ("chip","primary") else 500)
         p.setFont(f)
         text=self.text()
         glyph=self.glyph
@@ -76,8 +77,8 @@ class OverlayResult(TextBlock):
             return
         self.presentation = mode
         self.document.setDefaultFont(
-            face("Microsoft YaHei UI", 12, spacing=.5) if mode == "compact" else
-            face("DengXian", 13, spacing=.25) if mode == "adjust" else self.standard_font)
+            face("Microsoft YaHei UI", 12, spacing=.64) if mode == "compact" else
+            face("Microsoft YaHei UI", 13, spacing=.23) if mode == "adjust" else self.standard_font)
         self.apply_leading()
         self.updateGeometry()
         self.update()
@@ -110,12 +111,11 @@ def arrange(view, mode):
         view.layout().setSpacing(0)
         head = view.head
         head.setFixedHeight(40 if adjust else 38)
-        head.layout().setContentsMargins(11 if adjust else 10, 0, 0, 0)
         head.layout().setSpacing(7 if adjust else 6)
         head.layout().setAlignment(head.close_button, Qt.AlignmentFlag.AlignVCenter)
         head.mark.setFixedSize(21 if adjust else 20, 21 if adjust else 20)
         head.title_label.setWordWrap(False)
-        head.title_label.setFont(face("Microsoft YaHei UI", 15 if adjust else 14, 600))
+        head.title_label.setFont(face("Microsoft YaHei UI", 15 if adjust else 14, 500))
         head.caption_layout.setSpacing(11)
         head.layout().setContentsMargins(12 if adjust else 11, 0, 2 if adjust else 0, 0)
         head.mark.icon = "overlay_star"
@@ -131,10 +131,27 @@ def arrange(view, mode):
         view.head.setMaximumHeight(16777215)
         view.head.layout().setContentsMargins(0,0,0,0)
         view.head.layout().setSpacing(6)
+        view.head.layout().setAlignment(view.head.close_button,Qt.AlignmentFlag.AlignTop)
         view.head.mark.setFixedSize(22,22)
         view.head.title_label.setFont(view.standard_title_font)
+        view.head.title_label.setWordWrap(True)
         view.head.caption_layout.setSpacing(8)
         view.head.close_button.setFixedSize(30,30)
+        view.head.close_button.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+    if not adjust and getattr(view,"_last_optical_mode",None)=="adjust":
+        view.chip_row.setSpacing(5)
+        for chip in view.chips.values():
+            chip.setProperty("role","chip")
+            chip.setMinimumSize(0,0)
+            chip.setMaximumSize(16777215,16777215)
+            chip.style().unpolish(chip)
+            chip.style().polish(chip)
+        view.feedback.setFont(view.standard_feedback_font)
+        view.feedback.counter.setStyleSheet(view.standard_counter_style)
+        view.feedback_layout.setSpacing(5)
+        view.adjust_footer.layout().setContentsMargins(0,8,0,0)
+        view.adjust_footer.layout().setSpacing(-1)
+    view._last_optical_mode = mode
     view.feedback.setPlaceholderText(view.labels("overlay_feedback_hint" if adjust else "feedback_hint"))
     for card in view.cards:
         card.content.set_presentation(mode if single else None)
@@ -144,12 +161,15 @@ def arrange(view, mode):
     view.scroller.content.setContentsMargins(0,0,0,0)
     layout = card.frame.layout()
     if adjust:
-        layout.setContentsMargins(6,3,6,0)
-        layout.setSpacing(7)
+        layout.setContentsMargins(6,0,6,0)
+        layout.setSpacing(10)
         card.content_holder.layout().setContentsMargins(8,0,8,0)
         view.feedback_layout.setContentsMargins(0,0,0,0)
         view.feedback_layout.setSpacing(7)
         view.feedback.setFixedHeight(44)
+        view.feedback.setFont(face("Microsoft YaHei UI",11))
+        view.feedback.counter.setStyleSheet("background:transparent; font-size:9px; color:#b4bbd5;" if
+                                           view.colors["background"]==BRAND["midnight"] else "background:transparent; font-size:9px;")
         for key, chip in view.chips.items():
             chip.setProperty("role","overlay_chip")
             chip.setFixedHeight(21)
@@ -164,5 +184,5 @@ def arrange(view, mode):
         layout.setContentsMargins(5,5,5,0)
         card.content_holder.layout().setContentsMargins(8,0,6,0)
         layout.setSpacing(11)
-        card.footer.layout().setSpacing(10)
+        card.footer.layout().setSpacing(9)
 

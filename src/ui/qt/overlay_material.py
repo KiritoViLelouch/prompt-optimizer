@@ -10,7 +10,7 @@ from .components import rounded
 ASSETS = Path(__file__).with_name("assets")
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=5)
 def material_file(name):
     pix = QPixmap(str(ASSETS / name))
     if pix.isNull():
@@ -66,10 +66,11 @@ FILLS = {
     "tool": ("#2b2a4f","#28274c","#25264c","#29254d","#38385f"),
     "chip": ("#302e56","#2c2b51","#2a294f","#2b284f","#302d55"),
     "model": ("#2a2d50","#242943","#20243f","#242742","#373b64"),
+    "depth": ("#1d2347","#1b203f","#1b203e","#1e2242","#363b66"),
 }
 
 
-def button_surface(p, rect, kind, hover, down, focus):
+def button_surface(p, rect, kind, hover, down, focus, *, expanded=False):
     top,a,b,bottom,edge = FILLS[kind]
     r=QRectF(rect).adjusted(.46,.46,-.46,-.46)
     radius=5 if kind=="model" else 10 if kind=="chip" else 7.6
@@ -82,4 +83,13 @@ def button_surface(p, rect, kind, hover, down, focus):
     p.setPen(QPen(QColor("#aaa0ea" if focus else edge),.78))
     p.setBrush(fill)
     p.drawRoundedRect(r,radius,radius)
+    if kind=="primary":
+        p.save()
+        p.setClipPath(rounded(r.adjusted(.45,.45,-.45,-.45),radius-.45))
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        tex=material_file("overlay-primary-R1.png" if expanded else "overlay-primary-R0.png")
+        p.drawPixmap(r,tex,QRectF(tex.rect()))
+        if hover or down:
+            p.fillRect(r,QColor(17,8,40,60) if down else QColor(238,226,255,26))
+        p.restore()
 

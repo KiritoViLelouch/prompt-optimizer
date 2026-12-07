@@ -16,8 +16,8 @@ from unittest.mock import patch
 from PIL import Image, ImageGrab
 import psutil
 from PySide6 import __version__
-from PySide6.QtCore import QPoint, Qt, qVersion
-from PySide6.QtGui import QFontInfo
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, qVersion
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -31,6 +31,25 @@ TEXT = "帮我检查当前项目，找出可以改进的地方，并给出清晰
 MODEL = "opencode:gpt-6-luna"
 MATTE = (25, 25, 48)
 SECOND = (96, 115, 107)
+LIGHT = (235, 239, 247)
+
+
+class Backdrop(QWidget):
+    rgb=MATTE
+    patterned=False
+
+    def paintEvent(self,event):
+        p=QPainter(self)
+        p.fillRect(self.rect(),QColor(*self.rgb))
+        if self.patterned:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            for index,color in enumerate(("#7887da","#d5b8ed","#d6e5f9","#64aab8")):
+                path=QPainterPath(QPointF(-100,240-index*52))
+                path.cubicTo(130,20-index*30,260,290-index*45,540,22-index*27)
+                p.setPen(QPen(QColor(color),30))
+                p.drawPath(path)
+            p.setPen(QPen(QColor("#e0eaf6"),1))
+            for x in range(0,self.width(),24):p.drawLine(x,0,x,self.height())
 
 
 def dump(path, data):
@@ -66,7 +85,7 @@ def controls(view):
     return {k:widget_box(view,v) for k,v in items.items() if v is not None and v.isVisible()}
 
 
-def screen_png(view, out, name, matte):
+def screen_png(view, out, name, matte, deck):
     user = ctypes.windll.user32
     rect = wintypes.RECT()
     if not user.GetWindowRect(int(view.winId()), ctypes.byref(rect)):
@@ -76,10 +95,17 @@ def screen_png(view, out, name, matte):
     im = ImageGrab.grab(bbox=bb, include_layered_windows=True, all_screens=True).convert("RGB")
     w,h = im.size
     # Reject captures on another desktop, on an obscured surface or without our matte.
-    if any(im.getpixel(p) != matte for p in [(1,1),(w-2,1),(1,h-2),(w-2,h-2)]):
+    if deck.patterned:
+        point=deck.mapFromGlobal(view.mapToGlobal(QPoint()))
+        q=deck.grab(view.rect().translated(point)).toImage()
+        background=Image.fromqimage(q).convert("RGBA")
+    else:
+        background=Image.new("RGBA",(w,h),matte+(255,))
+    if any(sum(abs(a-b) for a,b in zip(im.getpixel(p),background.getpixel(p)))>12
+           for p in [(1,1),(w-2,1),(1,h-2),(w-2,h-2)]):
         raise RuntimeError("Synthetic backdrop is not visible on every corner")
     rgba = Image.open(out / (name.split("-")[0] + "-qt.png")).convert("RGBA")
-    composed = Image.alpha_composite(Image.new("RGBA", rgba.size, matte+(255,)), rgba)
+    composed = Image.alpha_composite(background.crop((0,0,*rgba.size)), rgba)
     probe = [(int(w*t), int(h*.19)) for t in (.25,.5,.7)]
     if max(min(sum(abs(a-b) for a,b in zip(im.getpixel((x,y)), composed.getpixel((x+dx,y+dy))[:3]))
                for dx in (-1,0,1) for dy in (-1,0,1)) for x,y in probe) > 45:
@@ -90,7 +116,7 @@ def screen_png(view, out, name, matte):
 
 def source():
     h=hashlib.sha256()
-    for p in sorted((ROOT/"src").rglob("*.py")):
+    for p in sorted(p for p in (ROOT/"src").rglob("*") if p.suffix in (".py",".png",".svg")):
         h.update(p.relative_to(ROOT).as_posix().encode()+b"\0"+p.read_bytes())
     return {"git":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
             "src_sha256":h.hexdigest()}
@@ -116,12 +142,13 @@ def main():
     core.set_candidate_count(1)
     core.set_slot_model(0,MODEL)
     core.set_slot_verbosity(0,"简要")
-    deck=QWidget(None,Qt.WindowType.Tool|Qt.WindowType.FramelessWindowHint|
+    deck=Backdrop(None,Qt.WindowType.Tool|Qt.WindowType.FramelessWindowHint|
                  Qt.WindowType.WindowStaysOnTopHint|Qt.WindowType.WindowDoesNotAcceptFocus)
     deck.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
     deck.setGeometry(origin.x()-20,origin.y()-20,490,370)
-    def backdrop(rgb):
-        deck.setStyleSheet("background:rgb(%d,%d,%d);"%rgb)
+    def backdrop(rgb,pattern=False):
+        deck.rgb,deck.patterned=rgb,pattern
+        deck.update()
         app.processEvents()
         QTest.qWait(75)
     anchor=to_native(origin,screen)
@@ -158,8 +185,9 @@ def main():
                     # Original output is Quick. The screenshot's next rewrite is Full.
                     view.adjust_depth.setCurrentIndex(1)
                 view.move(origin)
-                view.clearFocus()
+                QTest.qWait(100)
                 if app.focusWidget(): app.focusWidget().clearFocus()
+                view.setFocus(Qt.FocusReason.OtherFocusReason)
                 QTest.qWait(140)
                 shot=view.grab()
                 if not shot.save(str(out/(name+"-qt.png"))): raise OSError("PNG save failed")
@@ -170,9 +198,13 @@ def main():
                          selected=core.slot_model(0),current_depth=view.cards[0].depth,
                          next_depth=view.cards[0].requested_depth)
                 if not args.qt_only:
-                    rec["desktop"]=screen_png(view,out,name+"-desktop",MATTE)
+                    rec["desktop"]=screen_png(view,out,name+"-desktop",MATTE,deck)
                     backdrop(SECOND)
-                    screen_png(view,out,name+"-second-matte",SECOND)
+                    screen_png(view,out,name+"-second-matte",SECOND,deck)
+                    backdrop(LIGHT)
+                    screen_png(view,out,name+"-light",LIGHT,deck)
+                    backdrop(LIGHT,True)
+                    screen_png(view,out,name+"-pattern",LIGHT,deck)
                     backdrop(MATTE)
                 results[name]=rec
             env["window_dpi"]=ctypes.windll.user32.GetDpiForWindow(int(view.winId()))

@@ -112,11 +112,16 @@ def compare(folder,name,s,state,im,spec,expected_dpr):
         search=[max(0,px-5),max(0,py-5),pw+10,ph+10]
         if k in ("line1","line2"):
             bx,by,bw,bh=state["controls"]["body"]
+            # The glyph's nominal height is not typographic leading. Split actual visible
+            # ink at the measured blank scanlines inside the live result control.
+            ix,iy,iw,ih=[round(t*d) for t in (bx,by,bw,bh)]
+            body=b[iy:iy+ih,ix:ix+iw]
+            rows=np.flatnonzero((body@LUMA>135).any(axis=1))
+            runs=[g for g in np.split(rows,np.where(np.diff(rows)>2)[0]+1) if len(g)>2]
             idx=int(k[-1])-1
-            rows=state["lines"]
-            if len(rows)>idx:
-                top=(by+(rows[idx-1]["height"] if idx else 0))*d
-                search=[round(bx*d),round(top),round(bw*d),round(rows[idx]["height"]*d)]
+            if len(runs)>idx:
+                group=runs[idx]
+                search=[ix,iy+int(group[0]),iw,int(group[-1]-group[0])+1]
         found=detect_ink(b,search,k)
         inks[k]=dict(search_px=search,actual_ink_px=found,target_ink_px=np.round(bb,2).tolist(),
                      delta_dip=np.round((np.array(found)-bb)/d,2).tolist() if found else None)

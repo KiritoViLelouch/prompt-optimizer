@@ -3,7 +3,7 @@
 from functools import partial
 
 from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QAction, QActionGroup, QPainter
+from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter
 from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
 from ui_tokens import BRAND
@@ -12,7 +12,7 @@ from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel,
 from .design import PROVIDERS, model_name, scenario_labels
 from .icons import paint_icon
 from . import overlay_skin
-from .overlay_material import paint_surface
+from .overlay_material import button_surface, paint_surface
 
 
 STATUS = {
@@ -303,6 +303,18 @@ class RewriteDepthCombo(QComboBox):
         self.setMinimumWidth(112)
 
     def paintEvent(self, event):
+        if self.colors["background"] == BRAND["midnight"]:
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            button_surface(p,self.rect(),"depth",self.underMouse(),False,self.hasFocus())
+            ink=self.colors["text"]
+            paint_icon(p,"layers",QRectF(10,(self.height()-16)/2,16,16),ink)
+            paint_icon(p,"down",QRectF(self.width()-24,(self.height()-18)/2,18,18),ink)
+            p.setFont(overlay_skin.face("Microsoft YaHei UI",11,500))
+            p.setPen(QColor(ink))
+            p.drawText(self.rect().adjusted(34,0,-23,0),
+                       Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter,self.currentText())
+            return
         super().paintEvent(event)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -419,6 +431,8 @@ class Picker(Overlay):
         self.feedback_title = label(labels("feedback"), title=True)
         panel.addWidget(self.feedback_title)
         self.feedback = FeedbackEdit(labels)
+        self.standard_feedback_font = self.feedback.font()
+        self.standard_counter_style = self.feedback.counter.styleSheet()
         self.feedback.textChanged.connect(self.refresh_generation)
         panel.addWidget(self.feedback)
         chips = QHBoxLayout()
@@ -648,6 +662,12 @@ class Picker(Overlay):
         card = self.cards[self.current]
         self.generation_requested.emit(self.current, self.feedback.toPlainText(),
                                        card.requested_depth, card.requested_model)
+
+    def hit_path(self):
+        mode = getattr(self, "mode", None)
+        if self.colors["background"] == BRAND["midnight"] and mode in ("compact","adjust"):
+            return rounded(self.body_rect(), 28*374/759 if mode=="adjust" else 27*352/748)
+        return super().hit_path()
 
     def paintEvent(self, event):
         if self.colors["background"] != BRAND["midnight"] or self.mode in ("compare", "full"):

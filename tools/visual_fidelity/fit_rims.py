@@ -70,3 +70,19 @@ if __name__=="__main__":
             tint=(tile.astype(float)-(1-opacity)*np.array([25,25,48]))/opacity
             tiles.append(np.uint8(np.clip(tint,0,255).round()))
     Image.fromarray(np.vstack(tiles)).save(DEST/"overlay-fields.png")
+    for name,state in STATES.items():
+        x,y,w,h=state["shape"]["replace"]
+        yy,xx=np.mgrid[y:y+h,x:x+w]
+        mask=(xx>x+4)&(xx<x+w-5)&(yy>y+2)&(yy<y+h-3)
+        mask &= ~(((xx<x+13)|(xx>x+w-14))&((yy<y+10)|(yy>y+h-11)))
+        for key in ("replace_icon","replace_text"):
+            a,b,bw,bh=state["ink"][key]
+            mask &= ~((xx>=a-3)&(xx<a+bw+3)&(yy>=b-3)&(yy<b+bh+3))
+        sy,sx=np.nonzero(mask)
+        sy+=y;sx+=x
+        tile=np.zeros((11,17,3),np.uint8)
+        for j,fy in enumerate(np.linspace(y,y+h-1,11)):
+            for i,fx in enumerate(np.linspace(x,x+w-1,17)):
+                near=np.argpartition((sx-fx)**2+(sy-fy)**2,17)[:18]
+                tile[j,i]=np.median(raw[sy[near],sx[near]],axis=0).round()
+        Image.fromarray(tile).save(DEST/("overlay-primary-"+name+".png"))

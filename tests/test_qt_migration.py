@@ -61,6 +61,22 @@ class QtTests(unittest.TestCase):
         return next(button for button in self.runtime.settings.findChildren(QPushButton)
                     if button.isVisible() and text in (button.text(), button.accessibleName()))
 
+    def switch_overlay(self, picker):
+        card = picker.cards[picker.current]
+        if picker.mode == "compact":
+            self.assertTrue(card.inline_adjust.isVisible())
+            self.click(card.inline_adjust)
+            return
+        self.assertTrue(card.model_label.isVisible())
+        self.click(card.model_label)
+        card.model_menu.setActiveAction(card.menu.menuAction())
+        QTest.keyClick(card.model_menu, Qt.Key.Key_Right)
+        self.settle()
+        self.assertTrue(card.menu.isVisible())
+        target = card.menu.actionGeometry(card.compact_action).center()
+        QTest.mouseClick(card.menu, Qt.MouseButton.LeftButton, pos=target)
+        self.settle()
+
     def test_capsule_independent_hits_busy_and_alpha(self):
         runtime, core = self.runtime, self.core
         runtime.ensure_capsule()
@@ -278,7 +294,7 @@ class QtTests(unittest.TestCase):
             self.assertEqual(c.slot_model(0), next_model)
             self.assertEqual(c.slot_verbosity(0), "详细")
             self.assertEqual(card.text, "Existing result.")
-            self.click(picker.mode_toggle)
+            self.switch_overlay(picker)
             self.assertEqual(picker.mode, "adjust")
             self.assertTrue(card.model_label.isVisible())
             self.assertTrue(card.model_actions[next_model].isChecked())
@@ -306,7 +322,7 @@ class QtTests(unittest.TestCase):
         self.assertEqual(picker.mode, "adjust")
         self.assertFalse(picker.passive)
         self.assertTrue(picker.feedback_frame.isVisible())
-        self.click(picker.mode_toggle)
+        self.switch_overlay(picker)
         self.assertEqual(picker.mode, "compact")
         self.assertTrue(picker.passive)
         self.assertFalse(picker.feedback_frame.isVisible())
@@ -347,9 +363,9 @@ class QtTests(unittest.TestCase):
             self.assertIs(r.picker, picker)
             self.click(picker.chips["concise"])
             feedback = picker.feedback.toPlainText()
-            self.click(picker.mode_toggle)
+            self.switch_overlay(picker)
             self.assertEqual(picker.mode, "compact")
-            self.click(picker.mode_toggle)
+            self.switch_overlay(picker)
             self.assertEqual(picker.feedback.toPlainText(), feedback)
             generate.assert_not_called()
             picker.adjust_depth.setCurrentIndex(1)
