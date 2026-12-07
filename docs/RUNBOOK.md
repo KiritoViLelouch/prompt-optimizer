@@ -1,67 +1,66 @@
 # 运行与调试说明
 
-## 环境要求
+## 环境要求与安装
 
-- Windows 10 / 11
-- Python 3.10+（开发环境是 3.12）
-- 可选：`pip install uiautomation`（输入框内胶囊功能需要；不装则只能用热键和侧键）
+按[快速上手](../README.zh-CN.md#快速上手)从私库克隆源码，检查 Windows 上的 Python 3.10+ 和 Tk，再建立 `%USERPROFILE%\.prompt-optimizer`。代码可以放在任意目录。下文命令从仓库根目录执行。
 
-主程序除 `uiautomation` 外**无第三方依赖**。
-
-## 安装
+主程序使用 Python 标准库。悬浮芯片可选装 `uiautomation`，读取压缩 dsh 会话时可选装 `zstandard`。
 
 ```powershell
-# 1. 放到固定目录
-#    默认路径：C:\Users\<你>\.prompt-optimizer
-
-# 2. 装可选依赖
 python -m pip install uiautomation
-
-# 3. 配置 API key（单独文件，不进 config.json）
-#    新建 .prompt-optimizer\.gokey，内容为一行 key
+python -m pip install zstandard
 ```
-
-`config.json` 里的 `gateway` / `model` 指向你要用的后端。
 
 ## 启动
 
 ```powershell
-# 前台运行（能看到日志输出，调试用）
-python prompt_optimizer_clipboard.py
-
-# 后台隐藏运行（日常用）
-wscript.exe launch.vbs
+python .\src\prompt_optimizer_clipboard.py
+# 日常使用时也可以用以下命令静默启动。需要 pythonw.exe 已在 PATH 上。
+wscript.exe .\src\launch.vbs
 ```
 
-`launch.vbs` 用 `pythonw.exe` 无窗口启动。要开机自启，把 `launch.vbs` 的快捷方式放进：
+程序默认弹出短暂的就绪提示。静默启动时，可把 `src\launch.vbs` 的快捷方式放到 Windows 的 `shell:startup` 文件夹实现登录自启。
 
-```
-%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\
-```
+从另一终端运行 `powershell.exe -NoProfile -File .\src\status.ps1`。脚本的进程检查只匹配 `pythonw.exe`，所以不会把前台的 `python.exe` 显示为运行中。它还检查预测模块文件、结果缓存和近期日志。`started |` 日志表示主热键已注册并且启动流程已走到事件循环前，模型连通需从一次实际改写判断。
 
 ## 使用
 
 | 操作 | 效果 |
 |---|---|
-| 选中文字 + 按鼠标侧键（默认前进键） | 弹出浮窗，给三条候选 |
+| 选中文字 + 按鼠标侧键（默认前进键） | 弹出浮窗，默认三条候选，可设为 1–6 条 |
 | 选中文字 + `Ctrl+Shift+Alt+P` | 同上 |
 | 输入框内 hover 0.12 秒 | 出现胶囊（三格：麦克风 / 铅笔 / 齿轮） |
 | 点胶囊左格 | 提示听写未接入 |
 | 点胶囊中格 | 全选输入框内容并改写 |
 | 点胶囊右格，或 `Ctrl+Shift+Alt+O` | 打开设置面板 |
 | `Ctrl+Shift+Alt+I` | 请求一次输入预测（需先在设置里开启开关） |
-| 浮窗里按 `1` `2` `3` | 选对应候选并粘贴 |
-| 浮窗里按 `Esc` | 关闭 |
+| 候选卡片的「复制」或「替换」 | 写入剪贴板，或向当前活动应用粘贴 |
+| 浮窗可接收按键时按 `1`–`6` 或 `Esc` | 选择已生成的候选，或关闭浮窗。这些是 Tk 绑定，编辑器有焦点时优先用鼠标。 |
+
+### 选区与草稿长度
+
+触发会模拟 `Ctrl+C`，并读取 Windows 剪贴板。如果目标没有复制新内容，可能会沿用原有剪贴板。芯片的铅笔按钮会先发出 `Ctrl+A`，其作用范围由前台应用决定。选好草稿后再触发，替换前保持目标和选区。
+
+| 去除首尾空白后的长度 | 默认行为 |
+| --- | --- |
+| 空或 1 字符 | 提示后停止，最短长度默认 2 |
+| 2–11 字符 | 添加扩写短种子的指令 |
+| 12–12,000 字符 | 按结尾判断是补完还是改写 |
+| 超过 12,000 字符 | 跳过 |
+
+缺少句末标点，或以逗号、「然后」「顺便」等衔接词结尾，通常会触发补完。「谢谢」「感谢」等客气话结尾视为已经写完。
 
 ## 设置面板
 
-`Ctrl+Shift+Alt+O` 或点胶囊右格打开，尺寸 420×700。三件事都在这里改，**不需要手改配置文件**。
+下文已有的窗口尺寸、耗时和测速来自 2026-12-07 的仓库历史快照，本次文档审计未在 Windows 复测。
+
+`Ctrl+Shift+Alt+O` 或点胶囊右格打开，设置窗口宽 420 像素，基本高度 800 像素。三件事都在这里改，**不需要手改配置文件**。
 
 ### 1. 每个回答位可以指定模型
 
 面板顶部显示当前绑定：
 
-```
+```text
 全局：gpt-6-luna · 简要
 每次生成 3 个回答
 回答1：deepseek-v4.1-flash · 详细
@@ -71,9 +70,9 @@ wscript.exe launch.vbs
 
 摘要里显示的是**实际生效**的模型和详略，不是「跟随全局」这种原始值——否则两个槽位看起来一样，实际配置却可能不同。
 
-**回答数量可调（1–6，默认 3）**：面板里「回答数量」那一排数字按钮，点几就是几。改完立刻生效，不用重启。
+**回答数量可调（1–6，默认 3）**：面板里「回答数量」那一排数字按钮，点几就是几。通过面板保存的改动立即生效。
 
-- 选 1 时只跑一个模型，最省
+- 选 1 时仅启用一个候选槽位
 - 选 6 时六路并行，六种角度各一条
 - 相邻且配置相同的槽位会合并成一行，例如 `回答4–6：跟随全局 · 跟随全局`
 
@@ -88,9 +87,9 @@ wscript.exe launch.vbs
 
 **不需要任何设置。** 只要同时满足「回答数 = 2」和「两路解析出同一个模型」，第二路会自动变成「详细」，第一路是「简要」。
 
-理由很直接：同一个模型用同一个详略跑两遍，两条结果几乎一样，等于为一份内容付两次钱。加了这条规则之后，同样的两路会给出**长度差 2–4 倍**的两个版本。
+这个规则让两个槽位使用不同的详略指令。实际字数会随草稿和模型变化。
 
-实测（同一草稿，gpt-6-luna，2 路）：
+2026-12-07 的历史记录（同一草稿，gpt-6-luna，2 路）：
 
 | 回答 | 详略 | 字数 |
 |---|---|---|
@@ -122,9 +121,9 @@ wscript.exe launch.vbs
 
 关掉模式后，回答数保持 2 不变，两路恢复各用各的模型。
 
-摘要区会直接写明当前处于哪种状态：
+摘要区会显示当前状态：
 
-```
+```text
 全局：gpt-6-luna · 简要
 同模型简略 · 固定 2 个回答      ← 普通的 2 路会显示「每次生成 2 个回答」
 回答1：gpt-6-luna · 简要
@@ -135,7 +134,7 @@ wscript.exe launch.vbs
 
 如果两个回答解析出**同一个模型 + 同一个详略**，摘要下方会出现黄色提示和「错开配置」：
 
-```
+```text
 ⚠ 回答1/2 同为 gpt-6-luna · 简要，只会因角度不同而略有差异
                                               错开配置
 ```
@@ -146,12 +145,12 @@ wscript.exe launch.vbs
 
 点一下，它会同时错开**模型**和**详略**：
 
-1. 重复的那几路换成还没被占用的模型，并从「跟随全局」**钉成具体模型**——否则你以后改全局模型时它们又会撞在一起
+1. 重复且继承全局模型的槽位换成尚未占用的模型，并从「跟随全局」**钉成具体模型**——否则你以后改全局模型时它们又会撞在一起
 2. 详略按位置交替：第 1、3、5 位是简要，第 2、4、6 位是详细，**并且显式写入配置**，这样以后改全局详略也不会破坏这个节奏
 
 实测六路全默认时点一次：
 
-```
+```text
 回答1  gpt-6-luna             简要
 回答2  deepseek-v4.1-flash    详细
 回答3  glm-5.3-flash          简要
@@ -174,6 +173,8 @@ wscript.exe launch.vbs
 简要路平均 63 字，详细路平均 176 字，差约 2.8 倍——长度上的区分是真实存在的，不是配置里的一个标签。
 
 连点两次结果稳定，不会反复改写。
+
+仅配置 Go 密钥时，使用「错开配置」后请逐位确认模型路由。自动分配可能选到需要 Gemini 密钥的模型。
 
 ### 窗口位置
 
@@ -257,7 +258,7 @@ wscript.exe launch.vbs
 
 键由六项拼成，任一不同都不命中：
 
-```
+```text
 原文（规范化） + 改写角度 + 详略 + 模型 + 请求形态 + 风格档案指纹
 ```
 
@@ -299,7 +300,7 @@ wscript.exe launch.vbs
 
 **日志**每次命中写一行：
 
-```
+```text
 candidate 0 (gpt-6-luna, 精简/简要): cache hit
 ```
 
@@ -309,7 +310,7 @@ candidate 0 (gpt-6-luna, 精简/简要): cache hit
 powershell -File src\status.ps1
 ```
 
-```
+```text
 [3] 改写结果缓存
     条目 13 条，4.6 KB
     最近写入 2026-12-07 14:03
@@ -394,6 +395,7 @@ m.cache_clear()
 点右下角「测速这 3 路」会用当前三个回答位的模型各跑一次，结果存进 `model_stats.json`。
 
 **保留清单与额度详见 `docs/MODELS-AND-QUOTA.md`。**
+
 ### 3. 输入预测开关与触发
 
 先分清两件事：
@@ -406,7 +408,7 @@ m.cache_clear()
 | 开关 | 按 `Ctrl+Shift+Alt+I` | 结果 |
 |---|---|---|
 | 关 | 按了 | 提示"预测未开启"，**0 次模型调用** |
-| 开 | 按了 | 读一次上下文，产生一次预测 |
+| 开 | 按了 | 通过节流且找到上下文时，请求预测，空响应或错误可重试一次 |
 | 开 | 不按 | **一次都不跑**，零消耗 |
 
 预测结果会弹一个小窗，带「填入」和「复制」两个按钮，位置跟着鼠标。
@@ -415,7 +417,7 @@ m.cache_clear()
 
 ### 面板尺寸注意
 
-模型列表固定 250px 高可滚动。这个高度是刻意的——不给固定高度时，33 行模型会把窗口撑到 780px，把预测开关挤出可视区域。
+模型列表固定 280px 高可滚动。这个高度是刻意的——不给固定高度时，33 行模型会把窗口撑到 780px，把预测开关挤出可视区域。
 
 ## 配置项速查
 
@@ -428,22 +430,23 @@ m.cache_clear()
   "model": "gpt-6-luna",        // 换模型
   "chip_dwell_sec": 0.12,       // 停留多久出胶囊，调大更安静
   "chip_rearm_sec": 1.6,        // 隐藏后同点静默时长
-  "candidates": 3,              // 每次生成几条（2-5）
-  "picker_enabled": true        // false = 不弹窗，直接贴第一条
+  "candidates": 3,              // 每次生成几条（1–6）
+  "picker_enabled": true        // false = 走单条生成并粘贴，仍会投递浮窗骨架
 }
 ```
 
 ### 后端切换
 
-```jsonc
-// 当前：OpenCode Go
-"gateway": "https://opencode.ai/inference/go/openai/v1/chat/completions",
-"model": "gpt-6-luna"
+| 提供商 | 模型路由 | 本地默认密钥文件 | 端点配置项 |
+| --- | --- | --- | --- |
+| OpenCode Go | 列表中的 Go 模型，以及未识别且名称不以 `gemini` 或 `gemma` 开头的模型 | `.gokey` | `gateway` |
+| Gemini | 列表中的 Gemini 模型，以及名称以 `gemini` 或 `gemma` 开头的未知模型 | `.gemini_key` | `gemini_gateway` |
 
-// 回退：本地 Magpie 网关
-"gateway": "http://127.0.0.1:3425/v1/chat/completions",
-"model": "auto/gpt-6-luna"
-```
+仅用 Gemini 时，在配置中把 `model` 设为账号可用的 Gemini 模型，例如模板所列产品模型中与账号匹配的 `gemini-3.1-flash-lite`。令活跃 `slot_models` 留空继承它，或填入其他 Gemini 模型。将一行密钥存到 `%USERPROFILE%\.prompt-optimizer\.gemini_key`。可复用[快速上手](../README.zh-CN.md#快速上手)里的密钥命令，将目标文件名和提示词改为 Gemini。启动的模型预热走全局模型，另外仍会尝试连接 OpenCode 主机。
+
+`gateway` 和 `gemini_gateway` 可覆盖成兼容的聊天补全 URL。自定义服务的请求格式、流式行为和模型可用性要单独确认。模板内 `gemini_key_file`、`style_profile` 和 `predict_hotkey` 当前不控制运行时路径或热键。自定义密钥和风格档案路径分别使用 `PROMPT_OPT_GEMINI_KEY_FILE`、`PROMPT_OPT_KEY_FILE` 和 `PROMPT_OPT_STYLE`。设置 `PROMPT_OPT_MODEL` 或 `PROMPT_OPT_GATEWAY` 时，环境变量优先。
+
+保持密钥文件为本地明文，访问权限沿用所在目录的 Windows ACL。迁移时单独安全传递密钥。仅需示例风格时，可参考[风格档案样例](../config/style_profile.example.md)。
 
 ## 调试
 
@@ -453,7 +456,8 @@ m.cache_clear()
 Get-Content "$env:USERPROFILE\.prompt-optimizer\runs.log" -Tail 30
 ```
 
-日志包含：
+日志可能包含运行设置、文件或窗口相关诊断、耗时和异常。分享前检查以下记录与剪贴板、历史及缓存文件：
+
 - 启动参数（模型、网关、钩子状态）
 - `chip watch: polls=N hits=M` — 每 60 秒一次心跳，`hits` 为 0 说明检测不到输入框
 - `chip shown at (x,y)` — 胶囊出现
@@ -464,40 +468,41 @@ Get-Content "$env:USERPROFILE\.prompt-optimizer\runs.log" -Tail 30
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| 热键无反应 | 被其他软件占用 | 改 `config.json` 里的键位或换热键 |
+| 热键无反应 | 可能被其他软件占用 | 检查 `RegisterHotKey failed`，释放冲突组合后重启。热键由源码定义。 |
 | 胶囊完全不出现 | `uiautomation` 未安装 | `pip install uiautomation` |
-| 胶囊不出现 | 日志 `hits=0` | 该应用的输入框 UIA 检测不到 |
+| 胶囊不出现 | UIA 无法识别输入框，或进程被排除 | 检查 `hits` 和 `chip_exclude`。默认排除 Edge 与 Edge WebView。 |
+| 输入预测为空 | 未启用、被节流、无有效会话或模型请求失败 | 检查 `predict:` 日志。压缩 dsh 会话需要 `zstandard`，程序比较可用 dsh 与 Codex 来源的新鲜度。 |
 | 胶囊出现在错误位置 | 自绘应用兜底估算偏差 | 调整 `_qt_fallback_rect` 里的比例系数 |
 | 侧键无反应 | 鼠标驱动占用了侧键 | 在鼠标驱动里把侧键设为"默认" |
 | 改写很慢 | 模型慢或网络差 | 换 `model`，或降低 `candidates` |
 | 浏览器后退了 | `swallow_side_button` 为 false | 设为 `true` |
 
-### 手动测试单个模块
+### 手动验证
 
 ```powershell
-# 测试检测逻辑
-python -c "import importlib.util as u; s=u.spec_from_file_location('po', r'C:\Users\<你>\.prompt-optimizer\prompt_optimizer_clipboard.py'); m=u.module_from_spec(s); s.loader.exec_module(m); d={}; print(m._read_focus(d), d)"
-
-# 测试生成（需网络和 key）
-python -c "import importlib.util as u; s=u.spec_from_file_location('po', r'C:\Users\<你>\.prompt-optimizer\prompt_optimizer_clipboard.py'); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.optimize_text('帮我看看这个脚本 然后'))"
+python -m py_compile .\src\prompt_optimizer_clipboard.py .\src\predict.py
+powershell.exe -NoProfile -File .\src\status.ps1
 ```
 
-## 卸载
+真实模型验证请使用虚构草稿。检查热键、鼠标侧键、候选焦点、复制和替换。随后用每个已授权的提供商配置分别验证连接。
+
+## 停止与卸载
+
+在前台终端用 `Ctrl+C` 停止。如仍在运行，或使用了静默启动，可确认优化器 PID 后定向停止：
 
 ```powershell
-# 停进程
-Get-Process pythonw | Where-Object { $_.CommandLine -like '*prompt_optimizer*' } | Stop-Process
-
-# 删开机自启
-Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\PromptOptimizer.lnk"
-
-# 删程序目录
-Remove-Item "$env:USERPROFILE\.prompt-optimizer" -Recurse
+Get-CimInstance Win32_Process -Filter "Name = 'python.exe' OR Name = 'pythonw.exe'" |
+    Where-Object { $_.CommandLine -like '*prompt_optimizer_clipboard.py*' } |
+    Select-Object ProcessId, Name, CommandLine
+$optimizerPid = [int](Read-Host '确认要停止的 Prompt Optimizer PID')
+Stop-Process -Id $optimizerPid
 ```
+
+也可在任务管理器「详细信息」确认命令行后结束对应进程。卸载时删除为优化器创建的启动快捷方式。按需备份本地配置后再手动删除 `%USERPROFILE%\.prompt-optimizer`，该目录可能含密钥、草稿历史和缓存。
 
 ## 性能参考
 
-在本机（2560×1600）实测：
+2026-12-07 仓库历史记录，设备分辨率 2560×1600。本次未复测。
 
 | 指标 | 数值 |
 |---|---|
