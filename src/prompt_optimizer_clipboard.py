@@ -3254,7 +3254,7 @@ def main() -> int:
                     print("Install requirements-qt.txt or set PROMPT_OPT_UI=tk.", file=sys.stderr)
                 return 1
         else:
-            return run(sys.modules[__name__])
+            return run(sys.modules[__name__], open_settings="--settings" in sys.argv[1:])
     return _tk_main()
 
 

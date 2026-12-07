@@ -20,7 +20,7 @@ except ImportError:
 
 if QApplication:
     from ui.qt.capsule import Capsule
-    from ui.qt.components import TextBlock
+    from ui.qt.components import CheckBox, TextBlock
     from ui.qt.design import model_name
     from ui.qt.runtime import QtRuntime, run
     from ui.qt.windows import from_native, to_native
@@ -255,6 +255,25 @@ class QtTests(unittest.TestCase):
         self.assertEqual(saved["theme"], "dark")
         self.assertEqual(saved["legacy_extra"], ["keep"])
         self.assertTrue(r.settings.screen().availableGeometry().contains(r.settings.geometry()))
+
+    def test_general_restores_candidate_count_same_model_and_diversification(self):
+        r, c = self.runtime, self.core
+        r.show_settings()
+        self.click(self.choose("4"))
+        self.assertEqual(c.active_slots(), 4)
+        diversify = self.choose(c.tr("diversify"))
+        self.click(diversify)
+        self.assertEqual([c.slot_verbosity(i) for i in range(4)], ["简要", "详细", "简要", "详细"])
+        same_model = next(control for control in r.settings.findChildren(CheckBox)
+                          if control.text() == c.tr("same_model"))
+        self.click(same_model)
+        self.assertTrue(c.same_model_mode())
+        self.assertEqual(c.active_slots(), 2)
+        self.assertFalse(diversify.isEnabled())
+        self.assertFalse(self.choose("4").isEnabled())
+        self.click(same_model)
+        self.assertTrue(self.choose("4").isEnabled())
+        self.assertTrue(diversify.isEnabled())
 
     def test_model_evaluation_refreshes_saved_results_without_running_a_model(self):
         r, c = self.runtime, self.core

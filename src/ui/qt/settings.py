@@ -236,6 +236,17 @@ class Settings(Overlay):
                      lambda: [("compact", self.labels("overlay_compact")),
                               ("adjust", self.labels("overlay_expanded"))],
                      lambda: self.state.overlay_mode)
+        candidates = self.group("candidate_settings")
+        candidates.addWidget(label(self.labels("candidate_count")))
+        self.choices(candidates, "candidate_count",
+                     lambda: [(count, str(count)) for count in range(1, self.state.candidate_limit + 1)],
+                     lambda: self.state.candidate_count, enabled=lambda: not self.state.same_model)
+        self.switch(candidates, "same_model", "same_model", lambda: self.state.same_model)
+        self.describe(candidates, "same_model_hint")
+        diversify = button(self.labels("diversify"), lambda: self.change("diversify"))
+        candidates.addWidget(diversify, 0, Qt.AlignmentFlag.AlignLeft)
+        self.watch(lambda: diversify.setEnabled(self.state.candidate_count > 1 and not self.state.same_model))
+        self.describe(candidates, "overlay_model_hint")
         scenarios = self.group("scenario")
         group = scenario_cards(scenarios, self.labels, self.colors, self.state.scenario,
                                lambda value: self.change("scenario", value))

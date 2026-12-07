@@ -63,6 +63,8 @@ STRINGS = {
     "rewrite_depth": ("Rewrite depth", "改写深度"),
     "use_model": ("Model", "使用模型"),
     "overlay_model_options": ("Choose model and detail", "切换模型和详略"),
+    "overlay_model_hint": ("Click the model name above a candidate in the overlay to change the model and detail.",
+                           "在优化浮窗里，点击候选上方的模型名称即可切换模型和详略。"),
     "overlay_model_next": ("Next generation · {choice}", "下次生成 · {choice}"),
     "overlay_model_result": ("Displayed result · {model} · {detail}", "当前结果 · {model} · {detail}"),
     "current_model": ("Use current model", "沿用当前模型"),
