@@ -1,0 +1,113 @@
+{
+  "01-onboarding": {
+    "navy_body": {
+      "reference": "#0a0f2a",
+      "native": "#0c0f2e"
+    },
+    "selected_card": {
+      "reference": "#2e2556",
+      "native": "#2e2556"
+    },
+    "inactive_card": {
+      "reference": "#172541",
+      "native": "#172541"
+    },
+    "cta_top": {
+      "reference": "#8841fb",
+      "native": "#8b43fc"
+    },
+    "cta_mid": {
+      "reference": "#6c35f2",
+      "native": "#7338f4"
+    },
+    "cta_end": {
+      "reference": "#6631f0",
+      "native": "#a96af5"
+    },
+    "violet_arc": {
+      "reference": "#6423b6",
+      "native": "#642ca5"
+    }
+  },
+  "02-compact": {
+    "header": {
+      "reference": "#181d3c",
+      "native": "#1c2040"
+    },
+    "body": {
+      "reference": "#161a38",
+      "native": "#141631"
+    },
+    "tool_fill": {
+      "reference": "#26284e",
+      "native": "#2b2c52"
+    },
+    "cta_top": {
+      "reference": "#7957fd",
+      "native": "#8458fc"
+    },
+    "cta_end": {
+      "reference": "#6729f3",
+      "native": "#6227f2"
+    }
+  },
+  "02-expanded": {
+    "feedback_glass": {
+      "reference": "#1d223f",
+      "native": "#1d223f"
+    },
+    "suggestion": {
+      "reference": "#2a2a52",
+      "native": "#282951"
+    },
+    "depth_control": {
+      "reference": "#1a1f3f",
+      "native": "#1a1f3f"
+    }
+  },
+  "compact_buttons": {
+    "reference_approx_pixels": [
+      [
+        80,
+        61
+      ],
+      [
+        80,
+        61
+      ],
+      [
+        158,
+        61
+      ]
+    ],
+    "reference_scaled_to_352_logical": [
+      [
+        37.6,
+        28.7
+      ],
+      [
+        37.6,
+        28.7
+      ],
+      [
+        74.4,
+        28.7
+      ]
+    ],
+    "native_logical": [
+      [
+        38,
+        29
+      ],
+      [
+        38,
+        29
+      ],
+      [
+        75,
+        29
+      ]
+    ],
+    "native_dpr": 1.75
+  }
+}
