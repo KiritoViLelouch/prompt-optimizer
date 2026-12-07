@@ -1368,10 +1368,7 @@ def set_first_run_preferences(scene, mode):
             if "candidates" not in _cfg:
                 updates["candidates"] = CANDIDATES
             updates["compact_single_default"] = True
-        if not save_config(updates):
-            return False
-        CANDIDATES = updates.get("candidates", CANDIDATES)
-        return True
+        return save_config(updates)
 
 
 def diversify_slots():
