@@ -703,6 +703,73 @@ def set_popover_pos(pos):
     save_config({"popover_pos": list(pos) if pos else None})
 
 
+# ---- manual resize ---------------------------------------------------------
+# The four corner grips let the user set width and height independently. A manual
+# size wins over the content-derived sizing in _fit_popover until it is cleared.
+RESIZE_MIN_W = 300           # narrower than this and the cards cannot wrap sensibly
+RESIZE_MIN_H = 190           # header + one readable line + footer
+RESIZE_GRIP = 12             # hit area of each corner, in px
+_popover_size = {"loaded": False, "size": None}
+
+
+def load_popover_size():
+    """Read the remembered popover size once, then cache it."""
+    if not _popover_size["loaded"]:
+        raw = _cfg.get("popover_size")
+        if isinstance(raw, (list, tuple)) and len(raw) == 2:
+            try:
+                _popover_size["size"] = (int(raw[0]), int(raw[1]))
+            except Exception:
+                _popover_size["size"] = None
+        _popover_size["loaded"] = True
+    return _popover_size["size"]
+
+
+def set_popover_size(size):
+    """Remember (or clear) the user's chosen size and persist it."""
+    _popover_size["size"] = tuple(size) if size else None
+    _popover_size["loaded"] = True
+    save_config({"popover_size": list(size) if size else None})
+
+
+def _clamp_size(w, h, sw, sh):
+    """Keep a size usable and inside the screen."""
+    w = max(RESIZE_MIN_W, min(int(w), max(RESIZE_MIN_W, sw - 16)))
+    h = max(RESIZE_MIN_H, min(int(h), max(RESIZE_MIN_H, sh - 16)))
+    return w, h
+
+
+def _reset_popover_size(win):
+    """Drop the manual size so the popover goes back to sizing itself from content."""
+    set_popover_size(None)
+    _picker_state["user_size"] = None
+    _place_popover(win, _picker_state.get("anchor"))
+    show_toast("尺寸已复位", "ok")
+
+
+def _reflow_width(w):
+    """Re-wrap the cards for a new width.
+
+    Card labels get their wraplength when the popover is built, from the count-derived
+    width. Resizing the window afterwards would otherwise leave them wrapping at the old
+    width, so text wider than the frame got clipped.
+    """
+    try:
+        canvas = _picker_state.get("canvas")
+        inner_win = _picker_state.get("inner_win")
+        if canvas and inner_win:
+            canvas.itemconfigure(inner_win, width=max(140, int(w) - 34))
+        wrap = max(140, int(w) - 56)
+        for card in _picker_state.get("cards") or []:
+            try:
+                card["body"].configure(wraplength=wrap)
+            except Exception:
+                pass
+        _picker_state["reflow_w"] = int(w)
+    except Exception as e:
+        log(f"reflow error: {e}")
+
+
 def _make_draggable(win, handles):
     """Let the given widgets drag the window; persist the drop position."""
     st = {"dx": 0, "dy": 0, "dragging": False, "moved": False}
@@ -735,6 +802,100 @@ def _make_draggable(win, handles):
             w.bind("<ButtonRelease-1>", release, add="+")
         except Exception:
             pass
+
+
+def _make_resizable(win, container):
+    """Add four corner grips that resize the window freely (width and height apart).
+
+    The grips are separate widgets placed over the container's corners, so the header's
+    drag-to-move binding is untouched: a press that lands on a corner resizes, a press
+    anywhere else on the header still moves.
+    """
+    st = {"corner": None, "px": 0, "py": 0,
+          "x": 0, "y": 0, "w": 0, "h": 0}
+
+    def press(ev, corner):
+        st.update(corner=corner, px=ev.x_root, py=ev.y_root,
+                  x=win.winfo_x(), y=win.winfo_y(),
+                  w=win.winfo_width(), h=win.winfo_height())
+        return "break"
+
+    def motion(ev):
+        if not st["corner"]:
+            return "break"
+        dx = ev.x_root - st["px"]
+        dy = ev.y_root - st["py"]
+        x, y, w, h = st["x"], st["y"], st["w"], st["h"]
+
+        # West/north edges move the origin as well as the size; east/south only resize.
+        if "w" in st["corner"]:
+            nw = max(RESIZE_MIN_W, w - dx)
+            x = x + (w - nw)
+        else:
+            nw = max(RESIZE_MIN_W, w + dx)
+        if "n" in st["corner"]:
+            nh = max(RESIZE_MIN_H, h - dy)
+            y = y + (h - nh)
+        else:
+            nh = max(RESIZE_MIN_H, h + dy)
+
+        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+        nw, nh = _clamp_size(nw, nh, sw, sh)
+        # Never let a drag push the frame past the screen edge.
+        x = max(0, min(x, sw - nw))
+        y = max(0, min(y, sh - nh))
+        win.geometry(f"{nw}x{nh}+{x}+{y}")
+        # Re-wrap only when the width moved enough to matter, so dragging stays smooth.
+        if abs(nw - _picker_state.get("reflow_w", 0)) >= 8:
+            _reflow_width(nw)
+        return "break"
+
+    def release(ev):
+        if st["corner"]:
+            w, h = win.winfo_width(), win.winfo_height()
+            _reflow_width(w)
+            _picker_state["user_size"] = (w, h)
+            set_popover_size((w, h))
+            log(f"popover resized -> {w}x{h}")
+        st["corner"] = None
+        return "break"
+
+    # nw / ne / sw / se. The cursor names are the real Windows ones.
+    specs = (
+        ("nw", "nw", 0.0, 0.0, "size_nw_se"),
+        ("ne", "ne", 1.0, 0.0, "size_ne_sw"),
+        ("sw", "sw", 0.0, 1.0, "size_nw_se"),
+        ("se", "se", 1.0, 1.0, "size_ne_sw"),
+    )
+    handles = []
+    for corner, anchor, rx, ry, cursor in specs:
+        grip = tk.Frame(container, bg=UI["surface"], cursor=cursor,
+                        width=RESIZE_GRIP, height=RESIZE_GRIP)
+        grip.place(relx=rx, rely=ry, anchor=anchor,
+                   width=RESIZE_GRIP, height=RESIZE_GRIP)
+        grip.bind("<Button-1>", lambda e, c=corner: press(e, c), add="+")
+        grip.bind("<B1-Motion>", motion, add="+")
+        grip.bind("<ButtonRelease-1>", release, add="+")
+        # Double-click mirrors the header's reset: forget the manual size and go back to
+        # sizing from content.
+        grip.bind("<Double-Button-1>", lambda e: _reset_popover_size(win), add="+")
+        # A faint L-shaped bracket so the grip is visible without adding chrome.
+        inset = 3
+        arm = 7
+        horizontal = tk.Frame(grip, bg=UI["border"], height=1, width=arm)
+        vertical = tk.Frame(grip, bg=UI["border"], width=1, height=arm)
+        if "n" in corner:
+            horizontal.place(x=inset, y=inset)
+        else:
+            horizontal.place(x=inset, rely=1.0, y=-inset - 1)
+        if "w" in corner:
+            vertical.place(x=inset, y=inset)
+        else:
+            vertical.place(relx=1.0, x=-inset - 1, y=inset)
+        handles.append(grip)
+        grip.lift()
+
+    return handles
 
 
 def popover_metrics(n=None):
@@ -917,7 +1078,7 @@ def _skeleton(root, draft: str, anchor=None):
     vbar = tk.Scrollbar(wrap, orient="vertical", command=canvas.yview, width=10)
     inner = tk.Frame(canvas, bg=UI["surface"])
     inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-    canvas.create_window((0, 0), window=inner, anchor="nw", width=pw - 34)
+    inner_win = canvas.create_window((0, 0), window=inner, anchor="nw", width=pw - 34)
     canvas.configure(yscrollcommand=vbar.set)
     canvas.pack(side="left", fill="both", expand=True, padx=(12, 0), pady=8)
     vbar.pack(side="right", fill="y", pady=8, padx=(0, 6))
@@ -926,7 +1087,8 @@ def _skeleton(root, draft: str, anchor=None):
         canvas.yview_scroll(int(-1 * (ev.delta / 120)), "units")
     canvas.bind_all("<MouseWheel>", _wheel)
 
-    _picker_state.update({"canvas": canvas, "inner": inner, "wrap": wrap})
+    _picker_state.update({"canvas": canvas, "inner": inner, "wrap": wrap,
+                            "inner_win": inner_win})
 
     for i in range(CANDIDATES):
         block = tk.Frame(inner, bg=UI["surface"])
@@ -978,6 +1140,9 @@ def _skeleton(root, draft: str, anchor=None):
     tk.Label(foot, text=hint, bg=UI["surface"], fg=UI["muted"],
              font=(UI["font"], 8)).pack(side="left")
 
+    # Corner grips: created last so they sit above every other child and win the hit test.
+    _picker_state["grips"] = _make_resizable(win, outer)
+
     def on_key(ev):
         if ev.keysym == "Escape":
             _close_picker()
@@ -1027,6 +1192,21 @@ def _fit_popover(win=None):
         if chrome is None:
             chrome = max(64, int(win.winfo_reqheight()) - int(canvas.winfo_reqheight()))
             _picker_state["chrome"] = chrome
+
+        # Once the user has resized the frame, their size wins over the content-derived
+        # one. The canvas still takes whatever vertical room is left, so the cards stay
+        # scrollable instead of being clipped.
+        manual = _picker_state.get("user_size") or load_popover_size()
+        if manual:
+            sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+            w, h = _clamp_size(manual[0], manual[1], sw, sh)
+            canvas.configure(height=max(44, h - chrome))
+            # Cards were wrapped for the count-derived width; match them to this one.
+            if int(w) != _picker_state.get("reflow_w"):
+                _reflow_width(w)
+            _picker_state["win_size"] = (w, h)
+            return w, h
+
         avail = max(60, ph - chrome)
         ch = max(44, min(content, avail))
         canvas.configure(height=ch)
