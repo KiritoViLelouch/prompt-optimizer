@@ -93,6 +93,9 @@ class QtRuntime(QObject):
                     self.capsule.busy = bool(active)
                     self.capsule.update()
             elif kind == "chip_track":
+                if self.onboarding and self.onboarding.isVisible():
+                    self.hide_capsule()
+                    return
                 self.core._track_capsule(args[0], ensure=self.ensure_capsule, show=self.show_capsule,
                                          hide=self.hide_capsule, cool=self.cool_capsule,
                                          picker_open=lambda: self.picker is not None and self.picker.isVisible())
@@ -364,6 +367,8 @@ class QtRuntime(QObject):
         def start(scene, mode):
             if self.core.set_first_run_preferences(scene, mode):
                 window.close()
+                message = "onboarding_ready_capsule" if self.core.CHIP_ENABLED else "onboarding_ready"
+                self.show_toast(self.core.tr(message, shortcut=self.core.optimize_shortcut()), "ok", duration_ms=6500)
             else:
                 self.show_toast(self.core.tr("save_error"), "warn")
 
@@ -670,7 +675,7 @@ class QtRuntime(QObject):
                 window.provider_status.setText(window.labels(status))
         self.show_toast(self.core.tr(status), "ok" if status == "connected" else "warn")
 
-    def show_toast(self, message, level="info"):
+    def show_toast(self, message, level="info", *, duration_ms=2200):
         if self.toast:
             self.toast.close()
             self.toast.deleteLater()
@@ -679,12 +684,14 @@ class QtRuntime(QObject):
         colors = {**self.colors, "text": self.colors[tone]}
         layout = QVBoxLayout(window)
         layout.setContentsMargins(16, 12, 16, 12)
-        layout.addWidget(TextBlock(message, colors, points=9))
-        window.resize(330, 60)
+        text = TextBlock(message, colors, points=9)
+        layout.addWidget(text)
+        width = 330
+        window.resize(width, max(60, text.heightForWidth(width - 32) + 24))
         area = screen_for_native(self.core._cursor_pos()).availableGeometry()
         window.move(area.bottomRight()-QPoint(window.width()+18, window.height()+30))
         self.reveal(window)
-        QTimer.singleShot(2200, window, window.hide)
+        QTimer.singleShot(duration_ms, window, window.hide)
 
     def show_prediction(self, text):
         if self.prediction:

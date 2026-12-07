@@ -51,14 +51,15 @@ def worker(folder,owner,observe=False):
     core._call_model_stream=stream
     core._call_model=core._model_client.open_request=core.test_provider_connection=core.benchmark_many=denied
     core.MOUSE_SIDE_BUTTON="off"
-    core.CHIP_ENABLED=core.SHOW_ON_START=False
+    core.SHOW_ON_START=False
     core.start_mouse_hook=lambda:False
     original_register=core._register_input
     def register():
-        for p,o,i in ((0x78,0x79,0x7a),(0x75,0x76,0x77)):
+        bindings = ((ord("P"),ord("O"),ord("I")),(0x78,0x79,0x7a),(0x75,0x76,0x77))
+        for p,o,i in bindings:
             core.VK_P,core.VK_O,core.VK_I=p,o,i
             if original_register():
-                (folder/"shortcut").write_text("Ctrl+Shift+Alt+F"+str(p-0x6f),encoding="ascii")
+                (folder/"shortcut").write_text(core.optimize_shortcut(),encoding="ascii")
                 return True
         return False
     core._register_input=register
@@ -70,21 +71,36 @@ def worker(folder,owner,observe=False):
         def tick():
             if (folder/"quit").exists() or ctypes.windll.kernel32.WaitForSingleObject(alive,0)==0:
                 QApplication.quit();return
-            if not observe:return
-            p=self.picker
-            def point(v):
-                return to_native(v.mapToGlobal(v.rect().center()),v.screen()) if v.isVisible() else None
-            state={"onboarding":bool(self.onboarding and self.onboarding.isVisible()),"picker":None}
-            if p and p.isVisible():
-                card=p.cards[p.current]
-                state.update(picker=int(p.winId()),mode=p.mode,complete=card.complete,target=self.target,
-                             passive=p.passive,feedback_focus=p.feedback.hasFocus(),feedback=p.feedback.toPlainText(),
-                             adjust=point(card.inline_adjust),replace=point(p.adjust_replace if p.mode=="adjust" else card.replace))
+            state = dict(ready=bool(core.get_scenario()), capsule_enabled=core.CHIP_ENABLED)
+            if observe:
+                state.update(native_state(self))
             if state!=getattr(self,"observed",None):
                 tmp=folder/"state.tmp";tmp.write_text(json.dumps(state),encoding="utf-8")
                 try:tmp.replace(folder/"state.json")
                 except PermissionError:return
                 self.observed=state
+
+        def native_state(runtime):
+            picker = runtime.picker
+            wizard = runtime.onboarding
+            capsule = runtime.capsule
+            def point(v):
+                return to_native(v.mapToGlobal(v.rect().center()),v.screen()) if v.isVisible() else None
+            state = dict(onboarding=bool(wizard and wizard.isVisible()), picker=None,
+                         toast=bool(runtime.toast and runtime.toast.isVisible()),
+                         optimize=point(capsule.segments["optimize"]) if capsule else None)
+            if state["onboarding"]:
+                state.update(wizard_hwnd=int(wizard.winId()), writing=point(wizard.group.buttons()[3]),
+                             next=point(wizard.start), compact=point(wizard.mode_buttons["compact"]),
+                             finish=point(wizard.finish))
+            if picker and picker.isVisible():
+                card=picker.cards[picker.current]
+                state.update(picker=int(picker.winId()), mode=picker.mode, complete=card.complete,
+                             target=runtime.target, passive=picker.passive,
+                             feedback_focus=picker.feedback.hasFocus(), feedback=picker.feedback.toPlainText(),
+                             adjust=point(card.inline_adjust),
+                             replace=point(picker.adjust_replace if picker.mode=="adjust" else card.replace))
+            return state
         self.preview_clock=QTimer(self);self.preview_clock.timeout.connect(tick);self.preview_clock.start(60)
     QtRuntime.__init__=attach
     try:return core.main()
@@ -113,17 +129,32 @@ def preview():
         folder=Path(temp)
         window=QWidget();window.setWindowTitle("Prompt Optimizer · 离线玻璃预览")
         layout=QVBoxLayout(window)
-        hint=QLabel("首次打开请先选择场景和浮窗模式。")
+        hint=QLabel("先选一个场景，再点「下一步 · 选择浮窗模式」。")
+        hint.setWordWrap(True)
         editor=QPlainTextEdit(DRAFT);editor.setAccessibleName("合成示例文字")
-        layout.addWidget(hint);layout.addWidget(editor);window.resize(500,180);window.show()
+        layout.addWidget(hint);layout.addWidget(editor);window.resize(520,195);window.show()
         child=start(folder)
+        was_ready = False
         def update():
+            nonlocal was_ready
             if child.poll() is not None:
                 hint.setText("离线进程已退出。请关闭本窗口后重新打开。");timer.stop();return
-            if (folder/"shortcut").is_file():
-                key=(folder/"shortcut").read_text(encoding="ascii")
-                hint.setText("首次请选择场景和模式。选中下方示例文字后按 "+key+"。\n关闭示例编辑器即可结束试用。")
-                timer.stop()
+            try:
+                state = json.loads((folder/"state.json").read_text(encoding="utf-8"))
+                key = (folder/"shortcut").read_text(encoding="ascii")
+            except (OSError, ValueError):
+                return
+            if not state.get("ready"):
+                return
+            guidance = f"设置完成。选中下方文字后按 {key}。"
+            if state.get("capsule_enabled"):
+                guidance += "\n也可以点一下下方输入框，鼠标停留片刻后点击悬浮胶囊的「优化」。"
+            guidance += "\n关闭这个窗口即可结束离线试用。"
+            if hint.text() != guidance:
+                hint.setText(guidance)
+            if not was_ready:
+                was_ready = True
+                window.alert(0)
         timer=QTimer(window);timer.timeout.connect(update);timer.start(250)
         try:return app.exec()
         finally:stop(child,folder)

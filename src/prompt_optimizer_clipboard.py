@@ -3147,6 +3147,11 @@ def _restore_focus(prev_fg, *, own_only=False) -> None:
         log(f"focus restore failed: {e}")
 
 
+def optimize_shortcut():
+    key = f"F{VK_P - 0x6F}" if 0x70 <= VK_P <= 0x87 else chr(VK_P)
+    return f"Ctrl+Shift+Alt+{key}"
+
+
 def _register_input():
     # Hidden message-only window is enough for RegisterHotKey(NULL).
     if not user32.RegisterHotKey(None, HOTKEY_ID, MODS, VK_P):

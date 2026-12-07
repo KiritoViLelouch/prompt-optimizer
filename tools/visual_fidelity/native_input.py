@@ -33,7 +33,8 @@ def main():
             io.set_text(qa.a,DRAFT);qa.select(qa.a)
             assert io.foreground()==int(qa.editor.winId())
             io.set_cursor(*io.center(qa.a))
-            io.key(0x11,0x10,0x12,0x6f+int((path/"shortcut").read_text().split("F")[-1]))
+            key = (path/"shortcut").read_text(encoding="ascii").rsplit("+",1)[-1]
+            io.key(0x11,0x10,0x12,0x6f+int(key[1:]) if key.startswith("F") else ord(key))
             wait_for(lambda:state().get("complete"),"No offline candidate from preview shortcut")
             assert state()["target"]==[int(qa.editor.winId()),qa.a]
             assert state()["passive"] and io.foreground()==int(qa.editor.winId())

@@ -20,6 +20,7 @@ except ImportError:
 
 if QApplication:
     from ui.qt.capsule import Capsule
+    from ui.qt.components import TextBlock
     from ui.qt.design import model_name
     from ui.qt.runtime import QtRuntime, run
     from ui.qt.windows import from_native, to_native
@@ -496,6 +497,7 @@ class QtTests(unittest.TestCase):
         r, c = self.runtime, self.core
         with patch.object(c, "run_enhancement") as generate:
             r.show_onboarding()
+            self.assertEqual(r.onboarding.start.text(), c.tr("onboarding_continue"))
             self.assertFalse(r.onboarding.start.isEnabled())
             self.click(r.onboarding.group.buttons()[3])
             self.assertTrue(r.onboarding.start.isEnabled())
@@ -510,6 +512,10 @@ class QtTests(unittest.TestCase):
             self.assertEqual(saved["scenario"], "writing")
             self.assertEqual(saved["overlay_mode"], "compact")
             self.assertEqual(c.active_slots(), 1)
+            self.assertIsNotNone(r.toast)
+            message = "onboarding_ready_capsule" if c.CHIP_ENABLED else "onboarding_ready"
+            self.assertEqual(r.toast.findChild(TextBlock).document.toPlainText(),
+                             c.tr(message, shortcut=c.optimize_shortcut()))
             r.show_onboarding()
             generate.assert_not_called()
 
