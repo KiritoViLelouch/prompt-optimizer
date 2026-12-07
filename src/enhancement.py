@@ -215,12 +215,14 @@ class Session:
         candidate.claimed = False
         return pending
 
-    def start_initial(self, candidate_id):
+    def start_initial(self, candidate_id, *, model=None, depth=None):
         with self._lock:
             candidate = self._candidate(candidate_id)
             if candidate.versions or candidate.pending:
                 raise ModelError("initial_already_started")
-            return self._start(candidate_id, candidate.settings, "initial")
+            settings = replace(candidate.settings, model=model or candidate.settings.model,
+                               depth=depth or candidate.settings.depth)
+            return self._start(candidate_id, settings, "initial")
 
     def prepare(self, candidate_id, action, *, feedback="", scenario_override=None, model=None, depth=None):
         if action not in ("regenerate", "refine", "more_complete"):

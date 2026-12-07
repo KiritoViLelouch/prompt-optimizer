@@ -131,8 +131,12 @@ class IconButton(QPushButton):
         super().paintEvent(event)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        color = self.colors["text"] if self.underMouse() else self.colors["muted"]
-        paint_icon(painter, self.icon, self.rect().adjusted(6, 6, -6, -6), color)
+        color = self.colors["text"] if self.underMouse() or self.property("bright_glyph") else self.colors["muted"]
+        area = QRectF(self.rect())
+        side = min(area.width(), area.height()) - 10
+        icon = QRectF(0, 0, side, side)
+        icon.moveCenter(area.center())
+        paint_icon(painter, self.icon, icon, color)
 
 
 class TextBlock(QWidget):
@@ -357,6 +361,7 @@ class Heading(QWidget):
         column.addWidget(name)
         self.title_label = name
         self.subtitle = label(subtitle or "", "muted")
+        self.caption_layout = column
         self.subtitle.setVisible(bool(subtitle))
         if inline:
             self.subtitle.setProperty("role", "model_badge")

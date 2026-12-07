@@ -58,6 +58,9 @@ def capture(directory):
             wizard.group.buttons()[0].click()
             grab(wizard, f"{language}-01-onboarding")
             wizard.start.click()
+            grab(wizard, f"{language}-01-overlay-choice")
+            wizard.mode_buttons["compact"].click()
+            wizard.finish.click()
             app.processEvents()
 
             session, view = picker(1, loading=True)

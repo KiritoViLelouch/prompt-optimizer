@@ -17,7 +17,7 @@ from .theme import application_palette, stylesheet, typography
 
 PAGES = (
     ("general", "gear"), ("providers", "layers"), ("models", "cube"),
-    ("usage", "chart"), ("appearance", "circle"), ("language", "globe"),
+    ("appearance", "circle"), ("language", "globe"),
 )
 
 
@@ -29,9 +29,9 @@ def text_if_changed(widget, value):
 class Choices(QWidget):
     """Keep the buttons when only the selected option or enabled state changes."""
 
-    def __init__(self, activate, *, compact=False):
+    def __init__(self, activate):
         super().__init__()
-        self.activate, self.compact = activate, compact
+        self.activate = activate
         self.options = ()
         self.buttons = {}
         self.group = QButtonGroup(self)
@@ -52,8 +52,6 @@ class Choices(QWidget):
             self.buttons = {}
             for value, title in options:
                 control = button(title, lambda _checked, key=value: self.activate(key), check=False)
-                if self.compact:
-                    control.setProperty("compact", True)
                 self.group.addButton(control)
                 self.row.insertWidget(self.row.count() - 1, control)
                 self.buttons[value] = control
@@ -71,8 +69,13 @@ class ModelRow(RowButton):
     def __init__(self, model, activate, colors, *, icon="diamond", provider=None):
         super().__init__()
         self.setAccessibleName(model)
-        self.setCheckable(True)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setCheckable(activate is not None)
+        if activate is None:
+            self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        else:
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.clicked.connect(activate)
         self.setProperty("role", "provider_row" if provider else "model_row")
         content = QHBoxLayout(self)
         content.setContentsMargins(10, 9 if provider else 2, 8, 9 if provider else 2)
@@ -98,7 +101,6 @@ class ModelRow(RowButton):
             content.addWidget(Glyph("right", colors["muted"], 13))
         for child in (self.findChildren(Glyph) + self.findChildren(QLabel)):
             child.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.clicked.connect(activate)
 
     def nextCheckState(self):
         # Selection is applied from the controller after the action.
@@ -116,11 +118,11 @@ class ModelRow(RowButton):
 class Settings(Overlay):
     changed = Signal(str, object)
 
-    def __init__(self, labels, colors, state, *, page="general", target=-1):
+    def __init__(self, labels, colors, state, *, page="general"):
         super().__init__(colors, passive=False, ambient=True)
         self.labels, self.state = labels, state
         self.setWindowTitle(labels("settings"))
-        self.page, self.target = None, target
+        self.page = None
         self.panels, self.updaters, self.nav_buttons = {}, {}, {}
         self.provider_columns = None
         self.provider_revision = 0
@@ -161,16 +163,16 @@ class Settings(Overlay):
         layout.addLayout(columns, 1)
         self.builders = {
             "general": self.general, "providers": self.providers, "models": self.models,
-            "usage": self.usage, "appearance": self.appearance,
+            "appearance": self.appearance,
             "language": self.language,
         }
-        self.update_state(state, page, target)
+        self.update_state(state, page)
 
     def page_title(self, page):
         return self.labels("language_nav" if page == "language" else page)
 
-    def update_state(self, state, page, target):
-        self.state, self.target = state, target
+    def update_state(self, state, page):
+        self.state = state
         if page not in self.panels:
             panel = ScrollPanel()
             self.stack.addWidget(panel)
@@ -389,8 +391,10 @@ class Settings(Overlay):
 
     def models(self):
         self.scroller.content.setSpacing(6)
-        self.banner("lightweight_models", "models_note", "cube")
-        self.candidate_options()
+        self.banner("benchmark_title", "benchmark_model_note", "chart")
+        refresh = button(self.labels("refresh_benchmark"), lambda: self.change("refresh_benchmark"))
+        refresh.setProperty("compact", True)
+        self.scroller.content.addWidget(refresh, 0, Qt.AlignmentFlag.AlignLeft)
         for key, provider in PROVIDERS.items():
             panel, group_layout = section()
             panel.setProperty("role", "model_panel")
@@ -408,7 +412,7 @@ class Settings(Overlay):
             models = [(identity, title) for identity, title in self.state.models if identity.partition(":")[0] == key]
             for identity, title in models:
                 icon = "moon" if "luna" in identity else "bolt" if "glm" in identity else "diamond"
-                row = ModelRow(title, lambda _checked, model=identity: self.change("model", model), self.colors, icon=icon)
+                row = ModelRow(title, None, self.colors, icon=icon)
                 layout.addWidget(row)
                 self.watch(lambda row=row, identity=identity, provider=provider, key=key:
                            self.refresh_model(row, identity, provider, key))
@@ -438,7 +442,7 @@ class Settings(Overlay):
                               cost=self.labels("unverified"),
                               quality=str(quality) if isinstance(quality, (int, float)) else self.labels("unverified"))
         status = self.labels("key_configured" if key in state.providers_active else "key_missing")
-        row.update_row(f"{provider}   ·   {status}", metrics, identity == state.model)
+        row.update_row(f"{provider}   ·   {status}", metrics, False)
 
     def change(self, name, value=None):
         self.changed.emit(name, value)
@@ -451,11 +455,8 @@ class Settings(Overlay):
     def describe(self, layout, key):
         layout.addWidget(TextBlock(self.labels(key), self.colors, muted=True, points=9))
 
-    def targets(self):
-        return [(-1, self.labels("global"))] + [(i, str(i + 1)) for i in range(self.state.count)]
-
     def choices(self, layout, name, options, selected, *, enabled=lambda: True):
-        control = Choices(lambda value: self.change(name, value), compact=name in ("count", "target"))
+        control = Choices(lambda value: self.change(name, value))
         layout.addWidget(control)
         self.watch(lambda: control.update_choices(options(), selected(), enabled()))
 
@@ -468,69 +469,6 @@ class Settings(Overlay):
             with QSignalBlocker(control):
                 control.setChecked(value())
             control.setEnabled(enabled())
-
-        self.watch(refresh)
-
-    def candidate_options(self):
-        t = self.labels
-        options = self.group("candidate_settings")
-        count = QHBoxLayout()
-        count.addWidget(label(t("candidate_count"), "muted"))
-        self.choices(count, "count", lambda: [(i, str(i)) for i in range(1, 7)], lambda: self.state.count,
-                     enabled=lambda: not self.state.locked)
-        options.addLayout(count)
-
-        assignments = QHBoxLayout()
-        assignments.addWidget(label(t("assign_to"), "muted"))
-        self.choices(assignments, "target", self.targets, lambda: self.target)
-        options.addLayout(assignments)
-
-        detail = QHBoxLayout()
-        detail.addWidget(label(t("detail"), "muted"))
-        self.choices(detail, "detail", lambda: self.state.detail_options, lambda: self.state.detail)
-        inherit = button(t("inherit_model"), lambda: self.change("model", ""), check=False)
-        inherit.setAutoExclusive(True)
-        inherit.setProperty("compact", True)
-        detail.addWidget(inherit)
-        options.addLayout(detail)
-
-        actions = QHBoxLayout()
-        self.switch(actions, "locked", "same_model", lambda: self.state.locked)
-        actions.addStretch()
-        diversify = button(t("diversify"), lambda: self.change("diversify"))
-        diversify.setProperty("compact", True)
-        actions.addWidget(diversify)
-        options.addLayout(actions)
-        hint = label(t("same_model_hint"), "muted")
-        options.addWidget(hint)
-        summary = TextBlock("", self.colors, points=9)
-        options.addWidget(summary)
-        warning = label("", "warning")
-        options.addWidget(warning)
-
-        def refresh():
-            state = self.state
-            inherit.setVisible(self.target >= 0)
-            inherit.setChecked(not state.model)
-            diversify.setEnabled(state.count > 1 and not state.locked)
-            hint.setVisible(state.locked)
-            summary.set_text("\n".join(f"{t('candidate', number=index + 1)}   ·   {model}   ·   {level}"
-                                       for index, model, level in state.resolved))
-            warning.setVisible(bool(state.duplicates))
-            text_if_changed(warning, "\n".join(state.duplicates))
-
-        self.watch(refresh)
-
-    def usage(self):
-        bench = self.group("benchmark")
-        self.describe(bench, "benchmark_note")
-        trigger = button("", lambda: self.change("benchmark"), primary=True)
-        bench.addWidget(trigger, 0, Qt.AlignmentFlag.AlignLeft)
-
-        def refresh():
-            busy = self.state.bench_running
-            trigger.setEnabled(not busy)
-            text_if_changed(trigger, self.labels("benchmark_busy" if busy else "benchmark"))
 
         self.watch(refresh)
 

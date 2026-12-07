@@ -2,12 +2,15 @@
 
 from functools import partial
 
-from PySide6.QtCore import QPointF, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QAction, QColor, QPainter, QPen
-from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QVBoxLayout, QWidget
+from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt, Signal
+from PySide6.QtGui import QAction, QActionGroup, QColor, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
-from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button, button_icon, label, section
-from .design import model_name, scenario_labels
+from ui_tokens import BRAND
+
+from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button, button_icon, label, rounded, section
+from .design import PROVIDERS, model_name, scenario_labels
+from .icons import paint_icon
 
 
 STATUS = {
@@ -16,14 +19,49 @@ STATUS = {
     "error": ("error", "status_error"), "timeout": ("warning", "status_warn"),
 }
 
+PICKER_BUTTON_SIZING = """
+    QPushButton#overlay_compact_action, QPushButton#overlay_replace {
+        min-height: 17px; max-height: 17px; padding-top: 5px; padding-bottom: 5px;
+    }
+    QComboBox[role="overlay_depth"] { padding-left: 28px; padding-right: 19px; }
+    QComboBox[role="overlay_depth"]::drop-down {
+        subcontrol-origin: padding; subcontrol-position: top right; width: 21px; border: none;
+    }
+    QComboBox[role="overlay_depth"]::down-arrow { image: none; }
+"""
+PICKER_GLASS_QSS = """
+    QPushButton[role="overlay_model"] {
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #302f59,stop:1 #202444);
+        border: 1px solid #454771; border-radius: 6px; padding: 3px 7px;
+        min-height: 13px; text-align: left; color: #f1eeff;
+    }
+    QPushButton[role="overlay_model"]:hover, QPushButton[role="overlay_model"]:focus { border-color: #9b8ee1; }
+    QPushButton[role="picker_tool"] {
+        background: qlineargradient(x1:0,y1:0,x2:.8,y2:1,stop:0 #303159,stop:1 #242448);
+        border-color: #383760; border-radius: 8px;
+    }
+    QPushButton[role="picker_tool"]:hover { background: #3e3668; border-color: #8577bc; }
+    QPushButton#overlay_replace:enabled, QPushButton#overlay_replace_wide:enabled {
+        background: qlineargradient(x1:0,y1:0,x2:.36,y2:1,
+            stop:0 #9276ff,stop:.42 #7d48fa,stop:1 #6227f2);
+        border-color: #9563ff;
+    }
+    QFrame#overlay_feedback { background: transparent; border: none; }
+    QPlainTextEdit[role="feedback"] { background: #1d223f; border: 1px solid #464b75; }
+    QPlainTextEdit[role="feedback"]:focus { border-color: #8e83ce; }
+    QPushButton[role="chip"] { background: #282951; border-color: #36375e; }
+    QComboBox[role="overlay_depth"] { background: #1a1f3f; border-color: #363b66; }
+"""
+
 
 class CandidateCard:
-    def __init__(self, picker, index, model):
+    def __init__(self, picker, index, model, depth):
         self.labels, self.colors = picker.labels, picker.colors
-        self.text, self.depth = "", "quick"
+        self.text, self.depth = "", depth
         self.complete, self.busy = False, True
         self.position, self.versions = 0, 0
         self.model = model
+        self.requested_model, self.requested_depth = model, depth
         self.frame = SurfacePanel(self.colors, "candidate")
         layout = QVBoxLayout(self.frame)
         layout.setContentsMargins(11, 6, 11, 7)
@@ -31,9 +69,34 @@ class CandidateCard:
         headline = QHBoxLayout()
         headline.setSpacing(6)
         self.rewrite_title = label(self.labels("quick_result"), title=True, word_wrap=False)
-        self.model_label = label(model_name(model), "accent", title=True, word_wrap=False)
-        self.model_label.setProperty("role", "model_badge")
-        self.model_label.setContentsMargins(6, 2, 6, 2)
+        self.model_label = QPushButton()
+        self.model_label.setProperty("role", "overlay_model")
+        self.model_label.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.model_menu = QMenu(self.model_label)
+        self.model_label.clicked.connect(
+            lambda: self.model_menu.popup(self.model_label.mapToGlobal(self.model_label.rect().bottomLeft()))
+        )
+        self.model_actions = {}
+        self.detail_actions = {}
+        model_group = QActionGroup(self.model_menu)
+        for key, provider in PROVIDERS.items():
+            catalog = [identity for identity in picker.catalog if identity.partition(":")[0] == key]
+            if not catalog:
+                continue
+            self.model_menu.addSection(provider)
+            for identity in catalog:
+                action = self.model_menu.addAction(model_name(identity),
+                                                   partial(picker.preference_requested.emit, index, "model", identity))
+                action.setCheckable(True)
+                model_group.addAction(action)
+                self.model_actions[identity] = action
+        self.model_menu.addSection(self.labels("detail"))
+        detail_group = QActionGroup(self.model_menu)
+        for level, key in (("quick", "less_detail"), ("deep", "more_detail")):
+            action = self.model_menu.addAction(self.labels(key), partial(picker.preference_requested.emit, index, "depth", level))
+            action.setCheckable(True)
+            detail_group.addAction(action)
+            self.detail_actions[level] = action
         headline.addWidget(self.rewrite_title)
         headline.addWidget(self.model_label)
         headline.addStretch()
@@ -49,7 +112,12 @@ class CandidateCard:
         self.headline.setLayout(headline)
         layout.addWidget(self.headline)
         self.content = TextBlock("", self.colors, points=10)
-        layout.addWidget(self.content)
+        self.content_holder = QWidget()
+        self.content_holder.setSizePolicy(self.content.sizePolicy())
+        content_layout = QVBoxLayout(self.content_holder)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.addWidget(self.content)
+        layout.addWidget(self.content_holder)
 
         self.regenerate = picker.icon("refresh", "regenerate", partial(picker.regenerate_requested.emit, index))
         self.more = picker.icon("more", "more_actions", self.show_menu)
@@ -58,7 +126,8 @@ class CandidateCard:
         self.copy = button(self.labels("copy"), partial(picker.copy_requested.emit, index))
         self.edit = button(self.labels("edit"), partial(picker.edit_requested.emit, index))
         self.replace = button(self.labels("replace"), partial(picker.replace_requested.emit, index), primary=True)
-        self.replace.setMinimumWidth(76)
+        self.replace.setFixedSize(75, 29)
+        self.replace.setObjectName("overlay_replace")
         button_icon(self.replace, "replace", self.colors["on_action"])
         for control in (self.adjust, self.deep, self.copy, self.edit, self.replace):
             control.setProperty("compact", True)
@@ -75,13 +144,15 @@ class CandidateCard:
         self.footer = QWidget()
         footer = QHBoxLayout(self.footer)
         footer.setContentsMargins(0, 0, 0, 0)
-        footer.setSpacing(6)
+        footer.setSpacing(9)
         footer.addStretch()
         self.inline_regenerate = picker.icon("refresh", "regenerate", self.regenerate.click)
         self.inline_adjust = picker.icon("edit", "adjust", partial(picker.enter_feedback, index))
         for control in (self.inline_regenerate, self.inline_adjust):
-            control.setFixedSize(40, 32)
+            control.setFixedSize(38, 29)
             control.setProperty("role", "picker_tool")
+            control.setProperty("bright_glyph", True)
+            control.setObjectName("overlay_compact_action")
         self.more.setProperty("role", "picker_tool")
         for control in (self.inline_regenerate, self.inline_adjust, self.more, self.edit, self.copy, self.replace):
             footer.addWidget(control)
@@ -101,6 +172,21 @@ class CandidateCard:
     def show_menu(self):
         self.menu.popup(self.more.mapToGlobal(self.more.rect().bottomLeft()))
 
+    def refresh_preferences(self):
+        detail = self.labels("less_detail" if self.requested_depth == "quick" else "more_detail")
+        caption = f"{model_name(self.requested_model)} · {detail}"
+        metrics = self.model_label.fontMetrics()
+        self.model_label.setText(metrics.elidedText(caption, Qt.TextElideMode.ElideRight, 122) + " ⌄")
+        self.model_label.setAccessibleName(self.labels("overlay_model_options"))
+        help_text = self.labels("overlay_model_next", choice=caption)
+        if self.complete and (self.requested_model, self.requested_depth) != (self.model, self.depth):
+            help_text += "\n" + self.labels("overlay_model_result", model=model_name(self.model),
+                                            detail=self.labels("less_detail" if self.depth == "quick" else "more_detail"))
+        self.model_label.setToolTip(help_text)
+        if self.requested_model in self.model_actions:
+            self.model_actions[self.requested_model].setChecked(True)
+        self.detail_actions[self.requested_depth].setChecked(True)
+
     def show_status(self, state):
         fg, bg = STATUS.get(state, ("muted", "shade"))
         self.status.setStyleSheet(
@@ -116,7 +202,7 @@ class CandidateCard:
         self.position, self.versions = position, versions
         self.model = model or self.model
         self.depth = depth or self.depth
-        self.model_label.setText(model_name(self.model))
+        self.refresh_preferences()
         self.rewrite_title.setText(self.labels("deep" if self.depth == "deep" else "quick_result"))
         self.badge.setText(f"V{position + 1} / {versions}")
         self.previous.setEnabled(position > 0)
@@ -124,7 +210,7 @@ class CandidateCard:
         self.show_status(state)
         shown = raw or (self.labels("candidate_" + state) if state in ("timeout", "error") else "")
         self.content.set_text(shown, muted=not bool(raw))
-        self.content.setVisible(bool(shown))
+        self.content_holder.setVisible(bool(shown))
         for control in (self.replace, self.copy, self.edit, self.copy_action):
             control.setEnabled(self.complete)
         self.regenerate.setEnabled(not self.busy)
@@ -171,6 +257,21 @@ class FeedbackEdit(QPlainTextEdit):
         self.position_counter()
 
 
+class RewriteDepthCombo(QComboBox):
+    def __init__(self, colors):
+        super().__init__()
+        self.colors = colors
+        self.setProperty("role", "overlay_depth")
+        self.setMinimumWidth(112)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        paint_icon(painter, "layers", QRectF(9, (self.height()-15)/2, 15, 15), self.colors["text"])
+        paint_icon(painter, "down", QRectF(self.width()-18, (self.height()-13)/2, 13, 13), self.colors["text"])
+
+
 class Corner(QWidget):
     dragged = Signal(str, QPointF)
     finished = Signal()
@@ -200,14 +301,6 @@ class Corner(QWidget):
     def mouseDoubleClickEvent(self, event):
         self.reset.emit()
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setPen(QPen(QColor(self.parentWidget().colors["border"]), 1))
-        x, y = (3 if "w" in self.edge else 10), (3 if "n" in self.edge else 10)
-        painter.drawLine(x, y, x + (5 if "w" in self.edge else -5), y)
-        painter.drawLine(x, y, x, y + (5 if "n" in self.edge else -5))
-
-
 class Picker(Overlay):
     copy_requested = Signal(int)
     replace_requested = Signal(int)
@@ -215,6 +308,7 @@ class Picker(Overlay):
     version_requested = Signal(int, int)
     edit_requested = Signal(int)
     generation_requested = Signal(int, str, str, object)
+    preference_requested = Signal(int, str, str)
     mode_changed = Signal(str)
     dismissed = Signal()
     position_reset = Signal()
@@ -228,6 +322,9 @@ class Picker(Overlay):
     def __init__(self, draft, candidates, labels, colors, *, scenario=None, models=(), initial_mode="compact"):
         super().__init__(colors, passive=initial_mode == "compact")
         self.draft, self.labels, self.scenario = draft, labels, scenario
+        self.catalog = tuple(models)
+        glass = PICKER_GLASS_QSS if colors["background"] == BRAND["midnight"] else ""
+        self.setStyleSheet(self.styleSheet() + PICKER_BUTTON_SIZING + glass)
         self.mode, self.current = initial_mode, 0
         self.editor_values = {}
         self.setWindowTitle("Prompt Optimizer")
@@ -236,6 +333,7 @@ class Picker(Overlay):
         layout.setContentsMargins(20, 14, 20, 14)
         layout.setSpacing(5)
         self.head = Heading(labels("optimize_title"), None, labels, colors, self.close, compact=True, inline=True)
+        self.head.layout().setSpacing(6)
         self.head.moved.connect(self.shift)
         self.head.position_reset.connect(self.position_reset.emit)
         self.pin = QAction(labels("pin_position"), self)
@@ -256,12 +354,14 @@ class Picker(Overlay):
         draft_layout.addWidget(TextBlock(draft, colors, muted=True))
         stack.addWidget(self.original_frame)
         self.cards = []
-        for index, model in enumerate(candidates):
-            card = CandidateCard(self, index, model)
+        for index, (model, depth) in enumerate(candidates):
+            card = CandidateCard(self, index, model, depth)
             self.cards.append(card)
             stack.addWidget(card.frame)
 
         self.feedback_frame, panel = section()
+        self.feedback_frame.setObjectName("overlay_feedback")
+        self.feedback_layout = panel
         panel.setContentsMargins(8, 6, 8, 6)
         panel.setSpacing(5)
         self.feedback_title = label(labels("feedback"), title=True)
@@ -294,18 +394,6 @@ class Picker(Overlay):
         depths.addStretch()
         panel.addWidget(self.depth_row)
 
-        self.model_row = QWidget()
-        model_layout = QHBoxLayout(self.model_row)
-        model_layout.setContentsMargins(0, 0, 0, 0)
-        model_layout.addWidget(label(labels("use_model")))
-        self.models = QComboBox()
-        self.models.setProperty("compact", True)
-        self.models.setAccessibleName(labels("models"))
-        self.models.addItem(labels("current_model"), None)
-        for identity in models:
-            self.models.addItem(model_name(identity), identity)
-        model_layout.addWidget(self.models, 1)
-        panel.addWidget(self.model_row)
         self.generate = button(labels("generate"), self.submit, primary=True)
         button_icon(self.generate, "stars", self.colors["on_action"])
         panel.addWidget(self.generate)
@@ -314,8 +402,8 @@ class Picker(Overlay):
 
         self.adjust_footer = QWidget()
         row = QHBoxLayout(self.adjust_footer)
-        row.setContentsMargins(0, 0, 0, 0)
-        self.adjust_depth = QComboBox()
+        row.setContentsMargins(0, 8, 0, 0)
+        self.adjust_depth = RewriteDepthCombo(colors)
         self.adjust_depth.setAccessibleName(labels("rewrite_depth"))
         self.adjust_depth.addItems([labels("quick"), labels("deep")])
         self.adjust_depth.currentIndexChanged.connect(self.choose_depth)
@@ -324,7 +412,8 @@ class Picker(Overlay):
         self.adjust_generate = button(labels("regenerate"), self.submit)
         button_icon(self.adjust_generate, "refresh", self.colors["text"])
         self.adjust_replace = button(labels("replace"), lambda: self.replace_requested.emit(self.current), primary=True)
-        self.adjust_replace.setMinimumWidth(76)
+        self.adjust_replace.setFixedSize(80, 30)
+        self.adjust_replace.setObjectName("overlay_replace_wide")
         button_icon(self.adjust_replace, "replace", self.colors["on_action"])
         for action in (self.adjust_generate, self.adjust_replace):
             action.setProperty("compact", True)
@@ -366,13 +455,27 @@ class Picker(Overlay):
         self.feedback.setPlainText(" ".join(filter(None, (self.feedback.toPlainText().strip(), self.labels(key)))))
 
     def depth_changed(self):
-        with QSignalBlocker(self.adjust_depth):
-            self.adjust_depth.setCurrentIndex(int(self.deep.isChecked()))
-        self.refresh_generation()
+        self.preference_requested.emit(self.current, "depth", "deep" if self.deep.isChecked() else "quick")
 
     def choose_depth(self, index):
-        (self.deep if index == 1 else self.quick).setChecked(True)
-        self.refresh_generation()
+        self.preference_requested.emit(self.current, "depth", "deep" if index == 1 else "quick")
+
+    def sync_depth_controls(self):
+        deep = self.cards[self.current].requested_depth == "deep"
+        (self.deep if deep else self.quick).setChecked(True)
+        with QSignalBlocker(self.adjust_depth):
+            self.adjust_depth.setCurrentIndex(int(deep))
+
+    def apply_preference(self, index, option, value):
+        card = self.cards[index]
+        if option == "model":
+            card.requested_model = value
+        else:
+            card.requested_depth = value
+        card.refresh_preferences()
+        if index == self.current:
+            self.sync_depth_controls()
+        self.content_changed.emit()
 
     def enter_feedback(self, index):
         if self.mode == "full":
@@ -392,14 +495,8 @@ class Picker(Overlay):
     def set_mode(self, mode, index=None):
         index = self.current if index is None else index
         if self.current != index:
-            self.editor_values[self.current] = (
-                self.feedback.toPlainText(), self.deep.isChecked(), self.models.currentIndex(),
-            )
-            feedback, deep, model = self.editor_values.get(index, ("", False, 0))
-            self.feedback.setPlainText(feedback)
-            (self.deep if deep else self.quick).setChecked(True)
-            self.models.setCurrentIndex(model)
-            self.depth_changed()
+            self.editor_values[self.current] = self.feedback.toPlainText()
+            self.feedback.setPlainText(self.editor_values.get(index, ""))
         self.mode, self.current = mode, index
         self.update_layout()
         self.mode_changed.emit(mode)
@@ -417,9 +514,12 @@ class Picker(Overlay):
             if self.header_card:
                 footer = self.header_card.footer.layout()
                 footer.insertWidget(3, self.header_card.more)
+                self.header_card.headline.layout().insertWidget(1, self.header_card.model_label)
             if header_card:
                 head = self.head.layout()
                 head.insertWidget(head.indexOf(self.mode_toggle), header_card.more)
+                caption_layout = self.head.caption_layout
+                caption_layout.insertWidget(caption_layout.count() - 1, header_card.model_label)
             self.header_card = header_card
         if refining and self.feedback_frame.parentWidget() is not focused.frame:
             self.feedback_frame.parentWidget().layout().removeWidget(self.feedback_frame)
@@ -431,9 +531,11 @@ class Picker(Overlay):
         self.mode_toggle.setAccessibleName(caption)
         self.mode_toggle.setToolTip(caption)
         self.mode_toggle.update()
+        self.scroller.content.setContentsMargins(0, 0, 2 if single_header else 6, 0)
+        self.feedback_layout.setContentsMargins(3 if adjust else 8, 6, 0 if adjust else 8, 6)
         self.head.title_label.setText("Prompt Optimizer 2.1" if detail else self.labels("optimize_title"))
         badge = scenario_labels(self.labels, self.scenario)[1] if detail and self.scenario else ""
-        self.head.subtitle.setText(model_name(focused.model) if single_header else badge)
+        self.head.subtitle.setText(badge)
         self.head.subtitle.setVisible(bool(self.head.subtitle.text()))
         self.original_frame.setVisible(self.expanded or detail)
         self.detail_footer.setVisible(detail)
@@ -443,7 +545,12 @@ class Picker(Overlay):
             card.frame.setVisible(current or self.mode == "compact")
             card.frame.set_flat(single_header)
             card.frame.set_emphasis(current and detail)
-            card.model_label.setVisible(not single_header)
+            card.frame.layout().setContentsMargins(0 if adjust else 11,
+                                                  9 if single_header and not adjust else 6,
+                                                  1 if single_header else 11, 7)
+            card.frame.layout().setSpacing(11 if single_header and not adjust else 5)
+            card.content_holder.layout().setContentsMargins(11 if adjust else 0, 0, 0, 0)
+            card.model_label.setVisible(True)
             card.rewrite_title.setVisible(detail)
             card.headline.setVisible(not single_header or card.status.isVisibleTo(card.frame))
             for control in card.version_controls:
@@ -466,9 +573,10 @@ class Picker(Overlay):
         self.other_frame.setVisible((detail or adjust) and len(self.cards) > 1)
         self.feedback_frame.setVisible(refining)
         self.feedback.setFixedHeight(49 if full else 44)
-        for control in (self.feedback_title, self.depth_row, self.model_row, self.generate, self.append_note):
+        for control in (self.feedback_title, self.depth_row, self.generate, self.append_note):
             control.setVisible(full)
         self.adjust_footer.setVisible(adjust)
+        self.sync_depth_controls()
         self.refresh_generation()
 
     def refresh_generation(self):
@@ -479,9 +587,54 @@ class Picker(Overlay):
         self.adjust_replace.setEnabled(card.complete)
 
     def submit(self):
+        card = self.cards[self.current]
         self.generation_requested.emit(self.current, self.feedback.toPlainText(),
-                                       "deep" if self.deep.isChecked() else "quick",
-                                       self.models.currentData() if self.mode == "full" else None)
+                                       card.requested_depth, card.requested_model)
+
+    def paintEvent(self, event):
+        if self.colors["background"] != BRAND["midnight"] or self.mode in ("compare", "full"):
+            super().paintEvent(event)
+            return
+        box = self.body_rect()
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        path = self.hit_path()
+        for spread, alpha in ((8, 9), (5, 15), (2, 24)):
+            painter.fillPath(rounded(box.adjusted(-spread, -spread, spread, spread), 17 + spread),
+                             QColor(12, 10, 39, alpha))
+        fill = QLinearGradient(box.topLeft(), box.bottomRight())
+        fill.setColorAt(0, QColor(18, 22, 47, 250))
+        fill.setColorAt(.54, QColor(19, 22, 48, 244))
+        fill.setColorAt(1, QColor(26, 23, 58, 248))
+        painter.fillPath(path, fill)
+        painter.save()
+        painter.setClipPath(path)
+        title = QLinearGradient(box.topLeft(), box.topRight())
+        title.setColorAt(0, QColor("#202649"))
+        title.setColorAt(.49, QColor("#1a203f"))
+        title.setColorAt(1, QColor("#232044"))
+        painter.fillRect(box.adjusted(0, 0, 0, 35 - box.height()), title)
+        painter.restore()
+        rim = QLinearGradient(box.bottomLeft(), box.topRight())
+        for stop, color in ((0, "#575df2"), (.28, "#53669e"), (.54, "#7776ad"), (.79, "#8d68d7"), (1, "#b36bfd")):
+            rim.setColorAt(stop, QColor(color))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for width, alpha in ((6, .06), (3, .16), (1, .88)):
+            painter.setOpacity(alpha)
+            painter.setPen(QPen(rim, width))
+            painter.drawPath(path)
+        painter.setOpacity(1)
+        for y, left, middle, right in ((box.top() + .5, "#536f9c", "#dfebff", "#553f86"),
+                                        (box.bottom() - .5, "#5287d6", "#eee5ff", "#b56ff4")):
+            start = QPointF(box.left() + 18, y)
+            end = QPointF(box.right() - 18, y)
+            reflection = QLinearGradient(start, end)
+            for stop, color in ((0, "#00000000"), (.17, left), (.48, middle), (.83, right), (1, "#00000000")):
+                reflection.setColorAt(stop, QColor(color))
+            streak = QPainterPath(start)
+            streak.lineTo(end)
+            painter.setPen(QPen(reflection, .8))
+            painter.drawPath(streak)
 
     def resizeEvent(self, event):
         inset = self.margin + 3

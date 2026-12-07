@@ -219,15 +219,9 @@ class QtTests(unittest.TestCase):
         self.assertNotIn("refinement", first.nav_buttons)
         self.click(self.choose(c.tr("models")))
         page = first.scroller
-        self.click(self.choose("6"))
-        self.assertEqual(c.active_slots(), 6)
-        slot = [b for b in page.findChildren(QPushButton) if b.text() == "6"][-1]
-        self.click(slot)
-        self.click(self.choose(model_name("gemini:gemini-3.1-flash-lite")))
+        self.click(self.choose("OpenCode Go"))
         self.assertIs(first.scroller, page)
-        self.click(self.choose(c.tr("more_detail")))
-        self.assertEqual(c.slot_model(5), "gemini:gemini-3.1-flash-lite")
-        self.assertEqual(c.slot_verbosity(5), "详细")
+        self.assertNotIn("opencode", r.model_groups)
         self.click(self.choose(c.tr("language_nav")))
         self.click(self.choose(c.tr("english")))
         self.click(self.choose(c.tr("appearance")))
@@ -245,17 +239,60 @@ class QtTests(unittest.TestCase):
         self.assertEqual(saved["legacy_extra"], ["keep"])
         self.assertTrue(r.settings.screen().availableGeometry().contains(r.settings.geometry()))
 
-    def test_models_combines_output_length_candidate_count_and_diversity(self):
+    def test_model_evaluation_refreshes_saved_results_without_running_a_model(self):
         r, c = self.runtime, self.core
-        r.show_settings()
-        self.click(self.choose(c.tr("models")))
-        self.click(self.choose("3"))
-        self.click(self.choose(c.tr("less_detail")))
-        self.assertEqual(c.get_verbosity(), "简要")
-        self.assertEqual(c.active_slots(), 3)
-        self.click(self.choose(c.tr("diversify")))
-        self.assertEqual(len({c.slot_model(i) for i in range(3)}), 3)
-        self.assertEqual([c.slot_verbosity(i) for i in range(3)], ["简要", "详细", "简要"])
+        identity = "gemini:gemini-3.1-flash-lite"
+        with patch.object(c, "benchmark_many") as bench:
+            r.show_settings()
+            self.click(self.choose(c.tr("models")))
+            self.assertNotIn("usage", r.settings.nav_buttons)
+            self.assertNotIn(identity, c.load_model_stats())
+            Path(c.STATS_PATH).write_text(json.dumps({
+                identity: {"ok": True, "total_sec": 1.25, "quality_score": 88},
+            }), encoding="utf-8")
+            self.click(self.choose(c.tr("refresh_benchmark")))
+            self.assertEqual(c.load_model_stats()[identity]["quality_score"], 88)
+            bench.assert_not_called()
+
+    def test_overlay_badge_sets_next_model_and_detail_in_compact_and_expanded(self):
+        r, c = self.runtime, self.core
+        current, next_model = "opencode:gpt-6-luna", "opencode:glm-5.3-flash"
+        c.set_candidate_count(1)
+        c.set_slot_model(0, current)
+        c.set_slot_verbosity(0, "简要")
+        session = c.new_enhancement_session("Review a fictional proposal.")
+        r.open_picker(session.original_draft, (40, 40), object(), session=session)
+        picker = r.picker
+        key = session.candidate_ids[0]
+        initial = session.start_initial(key)
+        session.finish(initial.ids, "Existing result.")
+        r.dispatch(("session_event", initial.ids, "success"))
+        card = picker.cards[0]
+        self.click(card.model_label)
+        self.assertTrue(card.model_menu.isVisible())
+        with patch.object(c, "run_enhancement") as generate:
+            card.model_actions[next_model].trigger()
+            card.detail_actions["deep"].trigger()
+            card.model_menu.close()
+            generate.assert_not_called()
+            self.assertEqual(c.slot_model(0), next_model)
+            self.assertEqual(c.slot_verbosity(0), "详细")
+            self.assertEqual(card.text, "Existing result.")
+            self.click(picker.mode_toggle)
+            self.assertEqual(picker.mode, "adjust")
+            self.assertTrue(card.model_label.isVisible())
+            self.assertTrue(card.model_actions[next_model].isChecked())
+            self.assertEqual(picker.adjust_depth.currentIndex(), 1)
+            invoked = threading.Event()
+            generate.side_effect = lambda *_args, **_kwargs: invoked.set()
+            self.click(picker.adjust_generate)
+            self.assertTrue(invoked.wait(1))
+            generated = generate.call_args.args[1]
+            self.assertEqual((generated.settings.model, generated.settings.depth), (next_model, "deep"))
+        r.close_picker()
+        reopened = c.new_enhancement_session("Review a second fictional proposal.")
+        chosen = reopened.settings(reopened.candidate_ids[0])
+        self.assertEqual((chosen.model, chosen.depth), (next_model, "deep"))
 
     def test_general_sets_opening_mode_without_turning_the_window_toggle_into_a_preference(self):
         r, c = self.runtime, self.core
@@ -439,7 +476,7 @@ class QtTests(unittest.TestCase):
         self.assertEqual(c.user32.AttachThreadInput.call_count, 2)
         self.assertFalse(c.user32.AttachThreadInput.call_args.args[-1])
 
-    def test_new_profile_scenario_persists_without_generation(self):
+    def test_first_run_waits_for_mode_and_compact_starts_one_candidate(self):
         r, c = self.runtime, self.core
         with patch.object(c, "run_enhancement") as generate:
             r.show_onboarding()
@@ -447,9 +484,16 @@ class QtTests(unittest.TestCase):
             self.click(r.onboarding.group.buttons()[3])
             self.assertTrue(r.onboarding.start.isEnabled())
             self.click(r.onboarding.start)
+            self.assertIsNone(c.get_scenario())
+            self.assertFalse(r.onboarding.finish.isEnabled())
+            self.assertFalse(any(button.isChecked() for button in r.onboarding.mode_buttons.values()))
+            self.click(r.onboarding.mode_buttons["compact"])
+            self.click(r.onboarding.finish)
             self.assertEqual(c.get_scenario(), "writing")
             saved = json.loads(Path(c.CONFIG_PATH).read_text(encoding="utf-8"))
             self.assertEqual(saved["scenario"], "writing")
+            self.assertEqual(saved["overlay_mode"], "compact")
+            self.assertEqual(c.active_slots(), 1)
             r.show_onboarding()
             generate.assert_not_called()
 

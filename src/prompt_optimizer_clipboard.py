@@ -301,8 +301,8 @@ STATS_PATH = os.environ.get("PROMPT_OPT_STATS", os.path.join(os.path.expanduser(
 _stats_cache = {"data": None}
 
 
-def load_model_stats() -> dict:
-    if _stats_cache["data"] is not None:
+def load_model_stats(*, refresh=False) -> dict:
+    if not refresh and _stats_cache["data"] is not None:
         return _stats_cache["data"]
     try:
         with open(STATS_PATH, "r", encoding="utf-8") as f:
@@ -1334,6 +1334,21 @@ def get_overlay_mode():
 
 def set_overlay_mode(mode):
     return mode in ("compact", "adjust") and _preference({"overlay_mode": mode})
+
+
+def set_first_run_preferences(scene, mode):
+    """Commit the two explicit choices together, leaving established profiles alone."""
+    global CANDIDATES
+    if scene not in SCENARIOS or mode not in ("compact", "adjust"):
+        return False
+    with _config_lock:
+        updates = {"scenario": scene, "overlay_mode": mode}
+        if mode == "compact":
+            updates.update(candidates=1, same_model_mode=False)
+        if not save_config(updates):
+            return False
+        CANDIDATES = updates.get("candidates", CANDIDATES)
+        return True
 
 
 def diversify_slots():
@@ -3030,6 +3045,9 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
 
 def process_selection(*, select_field=False, retry_copy=False) -> None:
     """Capture the draft and deliver only this request's updates to its picker."""
+    if _ui_sink is not None and not get_scenario():
+        _ui_post(("onboarding",))
+        return
     request = object()
     _ui_post(("chip_busy", request, True))
     try:

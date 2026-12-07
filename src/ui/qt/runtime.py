@@ -12,7 +12,7 @@ from PySide6.QtCore import QObject, QPoint, QSize, Qt, Signal, Slot, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QInputDialog, QMessageBox, QVBoxLayout
 
 from model_client import MODELS, ModelError, Operation
-from ui_strings import DETAIL_KEYS, translate
+from ui_strings import translate
 
 from .capsule import Capsule
 from .components import Heading, Overlay, ScrollPanel, TextBlock, button
@@ -39,7 +39,7 @@ class QtRuntime(QObject):
         self.provider_results = {}
         self.provider_operations = set()
         self.user_size = None
-        self.settings_page, self.settings_target, self.bench_running = "general", -1, False
+        self.settings_page = "general"
         self.colors = {}
         self.incoming.connect(self.dispatch, Qt.ConnectionType.QueuedConnection)
         self.fit_timer = QTimer(self)
@@ -98,12 +98,6 @@ class QtRuntime(QObject):
                                          picker_open=lambda: self.picker is not None and self.picker.isVisible())
             elif kind == "settings":
                 self.show_settings()
-            elif kind == "settings_bench_done":
-                self.bench_running = False
-                self.show_toast(self.core.tr("benchmark_done" if args[0] is not None else "benchmark_failed"),
-                                "ok" if args[0] is not None else "err")
-                if self.settings and self.settings.isVisible():
-                    self.update_settings()
             elif kind == "prediction":
                 self.show_prediction(args[0])
             elif kind == "close_picker":
@@ -168,9 +162,6 @@ class QtRuntime(QObject):
         else:
             self.core._begin_capsule_rewrite(self.hide_capsule, QTimer.singleShot)
 
-    def detail(self, value):
-        return self.core.tr(DETAIL_KEYS.get(value, "inherit"))
-
     def open_picker(self, draft, anchor, request, target=None, session=None):
         self.close_picker()
         self.hide_capsule()
@@ -182,10 +173,10 @@ class QtRuntime(QObject):
         labels = partial(translate, language)
         if session:
             frozen = [session.settings(key) for key in session.candidate_ids]
-            candidates = [item.model for item in frozen]
+            candidates = [(item.model, item.depth) for item in frozen]
             scenario = frozen[0].scenario
         else:
-            candidates = [c.slot_model(i) for i in range(c.active_slots())]
+            candidates = [(c.slot_model(i), c.VERBOSITY_RULES[c.slot_verbosity(i)]) for i in range(c.active_slots())]
             scenario = c.get_scenario()
         self.picker = picker = Picker(
             draft, candidates, labels, self.colors, scenario=scenario, models=MODELS,
@@ -195,6 +186,7 @@ class QtRuntime(QObject):
         picker.mode_changed.connect(self.change_picker_mode)
         picker.regenerate_requested.connect(lambda index: self.iterate(index))
         picker.generation_requested.connect(self.iterate)
+        picker.preference_requested.connect(self.change_candidate_preference)
         picker.version_requested.connect(self.version)
         picker.edit_requested.connect(self.edit_candidate)
         saved_pos = c.load_popover_pos()
@@ -270,15 +262,47 @@ class QtRuntime(QObject):
             position=versions.index(selected) if selected else 0, depth=selected.settings.depth if selected else None,
         )
 
+    def change_candidate_preference(self, index, option, value):
+        picker = self.picker
+        if picker is None or not 0 <= index < len(picker.cards):
+            return
+        c = self.core
+        if option == "model":
+            slot = 0 if c.same_model_mode() else index
+            saved = c.slot_model(slot) == value or c.set_slot_model(slot, value)
+        elif option == "depth" and value in ("quick", "deep"):
+            level = "简要" if value == "quick" else "详细"
+            saved = c.slot_verbosity(index) == level or c.set_slot_verbosity(index, level)
+        else:
+            return
+        if saved:
+            indices = range(len(picker.cards)) if option == "model" and c.same_model_mode() else (index,)
+            for i in indices:
+                picker.apply_preference(i, option, value)
+        else:
+            picker.cards[index].refresh_preferences()
+            picker.sync_depth_controls()
+            self.show_toast(c.tr("save_error"), "warn")
+
     def iterate(self, index, feedback=None, depth=None, model=None):
         session, picker = self.session, self.picker
         if not session or not picker or picker.cards[index].busy:
             return
         key = session.candidate_ids[index]
         action = "refine" if feedback and feedback.strip() else "more_complete" if depth == "deep" else "regenerate"
+        card = picker.cards[index]
+        model = model or card.requested_model
+        depth = depth or card.requested_depth
         try:
-            if action == "regenerate" and not session.versions(key):
-                pending = session.start_initial(key)
+            if not session.versions(key):
+                previous_provider = session.settings(key).model.partition(":")[0]
+                provider = model.partition(":")[0]
+                if previous_provider != provider:
+                    if not self.confirm(picker, picker.labels("provider_confirm", provider=PROVIDERS[provider]), "generate"):
+                        return
+                    if session is not self.session:
+                        return
+                pending = session.start_initial(key, model=model, depth=depth)
             else:
                 plan = session.prepare(key, action, feedback=feedback or "", model=model, depth=depth)
                 confirmed = None
@@ -337,8 +361,8 @@ class QtRuntime(QObject):
             return
         self.onboarding = window = Onboarding(self.core.tr, self.colors)
 
-        def start(scene):
-            if self.core.set_scenario(scene):
+        def start(scene, mode):
+            if self.core.set_first_run_preferences(scene, mode):
                 window.close()
             else:
                 self.show_toast(self.core.tr("save_error"), "warn")
@@ -484,32 +508,16 @@ class QtRuntime(QObject):
     def settings_state(self):
         c = self.core
         data = c._cfg
-        count, locked = c.active_slots(), c.same_model_mode()
-        if self.settings_target >= count:
-            self.settings_target = -1
-        target = self.settings_target
-        global_target = target < 0
-        model = c.get_model() if global_target else c.slot_models()[0 if locked else target]
-        detail = c.get_verbosity() if global_target else c.slot_verbosity_levels()[target]
         stats = c.load_model_stats()
         models = [(name, model_name(name)) for name in MODELS]
         provider_state = {key: self.provider_snapshot(key) for key in PROVIDERS}
-        resolved = [(i, model_name(c.slot_model(i)), self.detail(c.slot_verbosity(i))) for i in range(count)]
-        duplicates = []
-        for name, level in sorted({(name, level) for _, name, level in resolved}):
-            indices = [i+1 for i, other, other_level in resolved if other == name and other_level == level]
-            if len(indices) > 1:
-                duplicates.append(c.tr("duplicates", slots="/".join(map(str, indices)), model=name, detail=level))
-        options = ("简要", "详细") if global_target else ("", "简要", "详细")
-        return SimpleNamespace(count=count, locked=locked, model=model, detail=detail, models=models,
+        return SimpleNamespace(models=models,
                                overlay_mode=c.get_overlay_mode(),
                                model_stats=stats,
                                model_groups=self.model_groups, scenario=c.get_scenario(),
                                provider=self.provider, provider_testing=self.provider in self.provider_operations,
                                provider_status={key: entry[1] for key, entry in provider_state.items()},
                                providers_active={key for key, entry in provider_state.items() if entry[0]},
-                               detail_options=[(value, self.detail(value)) for value in options],
-                               resolved=resolved, duplicates=duplicates, bench_running=self.bench_running,
                                mouse_side_button=str(data.get("mouse_side_button", "xbutton2")).lower(),
                                swallow_side_button=c._boolean_setting("swallow_side_button"),
                                uia=c.UIA_OK, chip_requested=c._boolean_setting("chip_enabled"),
@@ -526,8 +534,7 @@ class QtRuntime(QObject):
                 self.settings.activateWindow()
             return
         state = self.settings_state()
-        self.settings = window = Settings(self.core.tr, self.colors, state, page=self.settings_page,
-                                          target=self.settings_target)
+        self.settings = window = Settings(self.core.tr, self.colors, state, page=self.settings_page)
         window.changed.connect(self.setting_changed)
         area = screen_for_native(self.core._cursor_pos()).availableGeometry()
         window.resize(min(844, area.width()), min(620, area.height()))
@@ -538,7 +545,7 @@ class QtRuntime(QObject):
     def update_settings(self):
         if self.settings is not None:
             state = self.settings_state()
-            self.settings.update_state(state, self.settings_page, self.settings_target)
+            self.settings.update_state(state, self.settings_page)
 
     @Slot(str, object)
     def setting_changed(self, name, value):
@@ -568,40 +575,8 @@ class QtRuntime(QObject):
             if expanded == (provider in self.model_groups):
                 return
             (self.model_groups.add if expanded else self.model_groups.discard)(provider)
-        elif name == "target":
-            if self.settings_target == value:
-                return
-            self.settings_target = value
-        elif name == "count":
-            if c.active_slots() == value:
-                return
-            if c.set_candidate_count(value):
-                self.settings_target = -1
-            else:
-                c.show_toast(c.tr("save_error"), "warn")
-        elif name == "locked":
-            if c.same_model_mode() == value:
-                return
-            self.settings_target = -1
-            if not c.set_same_model_mode(value):
-                c.show_toast(c.tr("save_error"), "warn")
-        elif name == "detail":
-            if self.settings.state.detail == value:
-                return
-            ok = c.set_verbosity(value) if self.settings_target < 0 else c.set_slot_verbosity(self.settings_target, value)
-            if not ok:
-                c.show_toast(c.tr("save_error"), "warn")
-        elif name == "model":
-            if self.settings.state.model == value:
-                return
-            slot = 0 if c.same_model_mode() else self.settings_target
-            ok = c.set_model(value) if self.settings_target < 0 else c.set_slot_model(slot, value)
-            if not ok:
-                c.show_toast(c.tr("save_error"), "warn")
-        elif name == "diversify":
-            c.diversify_slots()
-        elif name == "benchmark":
-            self.run_benchmark()
+        elif name == "refresh_benchmark":
+            c.load_model_stats(refresh=True)
         elif name == "prediction":
             if c.predict_is_on() == value:
                 return
@@ -694,24 +669,6 @@ class QtRuntime(QObject):
             if window.provider_revision == revision:
                 window.provider_status.setText(window.labels(status))
         self.show_toast(self.core.tr(status), "ok" if status == "connected" else "warn")
-
-    def run_benchmark(self):
-        if self.bench_running:
-            return
-        self.bench_running = True
-        self.update_settings()
-        c = self.core
-        active = list(dict.fromkeys(c.slot_model(i) for i in range(c.active_slots())))
-
-        def worker():
-            try:
-                data = c.benchmark_many(active)
-            except Exception as exc:
-                c.log(f"benchmark error: {exc}")
-                data = None
-            c._ui_post(("settings_bench_done", data))
-
-        threading.Thread(target=worker, daemon=True).start()
 
     def show_toast(self, message, level="info"):
         if self.toast:
