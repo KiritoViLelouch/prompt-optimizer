@@ -2,6 +2,7 @@
 
 import ctypes
 import importlib.util
+import json
 import os
 from pathlib import Path
 import sys
@@ -23,9 +24,11 @@ SAMPLE = {
 
 
 class UIFixture:
-    def __init__(self, source=None):
+    def __init__(self, source=None, config=None, mock_legacy_actions=True):
         self.profile = TemporaryDirectory()
         location = Path(self.profile.name)
+        if config is not None:
+            (location / "config.json").write_text(json.dumps(config), encoding="utf-8")
         self.env = patch.dict(os.environ, {
             **{key: "" for key in os.environ if key.startswith("PROMPT_OPT_")},
             "PROMPT_OPT_CONFIG": str(location / "config.json"),
@@ -55,8 +58,12 @@ class UIFixture:
                 patch.object(ctypes, "WINFUNCTYPE", ctypes.CFUNCTYPE, create=True):
             spec.loader.exec_module(app)
         self.app = app
-        # _warmup also uses a raw socket. Replace it before any view callbacks run.
-        app._warmup = MagicMock()
+        if hasattr(app, "_model_client"):
+            app._model_client.open_request = MagicMock(side_effect=AssertionError("Network is disabled"))
+        # The baseline's warm-up is disabled for comparative runs.
+        if mock_legacy_actions:
+            app._warmup = MagicMock()
+            app.benchmark_many = MagicMock(return_value={})
         app._make_noactivate = MagicMock()
         app._apply_round_region = MagicMock()
         app._proc_name_of = MagicMock(return_value="fixture-editor.exe")
@@ -64,7 +71,6 @@ class UIFixture:
         app._cursor_pos = MagicMock(return_value=(400, 280))
         app._paste = MagicMock()
         app.set_clipboard_text = MagicMock()
-        app.benchmark_many = MagicMock(return_value={})
 
     def close(self):
         self.network.stop()

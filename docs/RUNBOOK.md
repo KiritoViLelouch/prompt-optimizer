@@ -437,16 +437,14 @@ m.cache_clear()
 
 ### 后端切换
 
-| 提供商 | 模型路由 | 本地默认密钥文件 | 端点配置项 |
-| --- | --- | --- | --- |
-| OpenCode Go | 列表中的 Go 模型，以及未识别且名称不以 `gemini` 或 `gemma` 开头的模型 | `.gokey` | `gateway` |
-| Gemini | 列表中的 Gemini 模型，以及名称以 `gemini` 或 `gemma` 开头的未知模型 | `.gemini_key` | `gemini_gateway` |
+| 提供商 | 路由 | 原有密钥文件 |
+| --- | --- | --- |
+| OpenCode Go | `opencode:gpt-6-luna`、`opencode:deepseek-v4.1-flash`、`opencode:glm-5.3-flash` | `.gokey` |
+| Gemini | `gemini:gemini-3.1-flash-lite`、`gemini:gemini-3.5-flash-lite`、`gemini:gemini-3.8-flash` | `.gemini_key` |
 
-仅用 Gemini 时，在配置中把 `model` 设为账号可用的 Gemini 模型，例如模板所列产品模型中与账号匹配的 `gemini-3.1-flash-lite`。令活跃 `slot_models` 留空继承它，或填入其他 Gemini 模型。将一行密钥存到 `%USERPROFILE%\.prompt-optimizer\.gemini_key`。可复用[快速上手](../README.zh-CN.md#快速上手)里的密钥命令，将目标文件名和提示词改为 Gemini。启动的模型预热走全局模型，另外仍会尝试连接 OpenCode 主机。
+仅用 Gemini 时，把 `model` 设为上表中账号可用的模型。活跃槽位可以留空继承全局模型，或配置其他已准入模型。旧密钥文件和环境变量的读取顺序、固定端点、凭据删除及旧版本回退见 [2.1 核心交接](PROMPT-OPTIMIZER-2.1-HANDOFF.md)。
 
-`gateway` 和 `gemini_gateway` 可覆盖成兼容的聊天补全 URL。自定义服务的请求格式、流式行为和模型可用性要单独确认。模板内 `gemini_key_file`、`style_profile` 和 `predict_hotkey` 当前不控制运行时路径或热键。自定义密钥和风格档案路径分别使用 `PROMPT_OPT_GEMINI_KEY_FILE`、`PROMPT_OPT_KEY_FILE` 和 `PROMPT_OPT_STYLE`。设置 `PROMPT_OPT_MODEL` 或 `PROMPT_OPT_GATEWAY` 时，环境变量优先。
-
-保持密钥文件为本地明文，访问权限沿用所在目录的 Windows ACL。迁移时单独安全传递密钥。仅需示例风格时，可参考[风格档案样例](../config/style_profile.example.md)。
+模板里的 `gemini_key_file`、`style_profile` 和 `predict_hotkey` 不控制运行时路径或热键。密钥文件和风格档案路径分别通过 `PROMPT_OPT_GEMINI_KEY_FILE`、`PROMPT_OPT_KEY_FILE` 和 `PROMPT_OPT_STYLE` 覆盖。模型可由 `PROMPT_OPT_MODEL` 覆盖，值仍需通过请求层准入。
 
 ## 调试
 

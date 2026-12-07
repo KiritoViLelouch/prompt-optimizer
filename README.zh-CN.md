@@ -34,7 +34,7 @@ Prompt Optimizer 是为经常给 AI 助手写提示词的人设计的 Windows �
 <table>
   <tr>
     <td width="50%" valign="top"><img src="assets/readme/shared/icon-optimize.svg" alt="" width="24" height="24"><br><strong>一键优化</strong><br>选中草稿，在当前应用里按热键或鼠标侧键。</td>
-    <td width="50%" valign="top"><img src="assets/readme/shared/icon-parallel.svg" alt="" width="24" height="24"><br><strong>并行候选</strong><br>一次最多生成六种改写角度。候选随文字流式更新，默认三条。</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-parallel.svg" alt="" width="24" height="24"><br><strong>并行候选</strong><br>一次最多生成六种改写角度。候选随文字流式更新，新配置默认生成一条 Quick Enhance 候选。</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="assets/readme/shared/icon-controls.svg" alt="" width="24" height="24"><br><strong>逐候选选模型</strong><br>每张卡片可单独指定模型和详略，也可沿用全局设置。</td>
@@ -42,7 +42,7 @@ Prompt Optimizer 是为经常给 AI 助手写提示词的人设计的 Windows �
   </tr>
 </table>
 
-短种子会收到扩写指令，未完成的草稿会收到补完指令。独立的下一句预测默认关闭。开启后，按 **Ctrl+Shift+Alt+I** 可根据本地最近的 Codex 或 dsh 会话请求一条建议。
+Quick Enhance 理清短种子和未完成草稿，保留明确约束及草稿语言。明确要求完整改写或在槽位选择详细时，使用 Deep Enhance。独立的下一句预测默认关闭。开启后，按 **Ctrl+Shift+Alt+I** 可根据本地最近的 Codex 或 dsh 会话请求一条建议。
 
 候选浮窗的设计目标是保留编辑器焦点。「替换」会向当前活动目标发送粘贴操作，选择候选前请保持原编辑器和选区。可选浮动胶囊依赖 Windows UI Automation 和兼容的输入框。中段优化当前输入框，齿轮打开设置，语音区域会显示不可用状态。
 
@@ -118,7 +118,7 @@ flowchart TD
 
 ## 模型与配置
 
-按 **Ctrl+Shift+Alt+O** 打开设置。也可直接编辑 `%USERPROFILE%\.prompt-optimizer\config.json`，保存后重启。模板默认选择 OpenCode Go 的 `gpt-6-luna`，生成**三条**候选，详略为**简要**。`slot_models` 和 `slot_verbosity` 的空项继承全局值。
+按 **Ctrl+Shift+Alt+O** 打开设置。也可直接编辑 `%USERPROFILE%\.prompt-optimizer\config.json`，保存后重启。模板默认使用 `opencode:gpt-6-luna`，生成**一条 Quick Enhance** 候选。已有配置保留槽位和详略。`slot_models` 和 `slot_verbosity` 的空项继承全局值。
 
 | 设置 | 用途 |
 | --- | --- |
@@ -129,11 +129,11 @@ flowchart TD
 
 候选数为两条且使用同一模型时，程序会分配一条简要、一条详细。设置中的**同模型简略**可将两条候选固定为同一模型。
 
-模型路由支持 OpenCode Go 和 Gemini 的 OpenAI 兼容聊天端点。Gemini 默认使用 `.gemini_key`。可以覆盖网关 URL 以使用兼容端点，具体行为取决于服务和模型。带日期的测量记录、额度及更多设置见[模型与额度](docs/MODELS-AND-QUOTA.md)和[运行手册](docs/RUNBOOK.md#配置项速查)。
+核心分支在固定的 OpenCode Go 和 Gemini 端点保留六个基线模型标识。已知的旧模型名迁移为带供应商的标识。遇到无法识别的模型或未经验证的旧网关时，需改用已准入路由。OpenAI、Anthropic、DeepSeek 直连等待实测。[核心交接与验证](docs/PROMPT-OPTIMIZER-2.1-HANDOFF.md)
 
 ## 隐私与安全
 
-- **改写。** 缓存未命中时，采集的草稿和已配置的风格档案会发送给各活跃候选所用的端点。启动时程序会尝试建立 OpenCode TLS 连接，并向全局模型发送一条预热请求。手动测速也会发送内置样例。
+- **改写。** 缓存未命中时，采集的草稿和已配置的风格档案会发送给各活跃候选所用的端点。启动和选择模型时均不请求模型。Benchmark 2.0 离线运行器使用模拟响应。
 - **预测。** 开启后，手动触发可能将一段受长度限制的近期本地 Codex 或 dsh 会话发送给全局模型。可在设置中关闭，或将 `predict_enabled` 改为 `false` 后重启。
 - **本地文件。** 密钥以明文保存于 `%USERPROFILE%\.prompt-optimizer`。分享 `runs.log` 前请检查，它会记录配置、模型、耗时和异常。`history.jsonl` 可能保留粘贴操作对应的草稿及结果片段，`result_cache.json` 保存生成文字和槽位信息。
 - **减少本地留存。** 在本地配置中将 `history_enabled` 和 `cache_enabled` 设为 `false` 并重启。已有文件需要自行清理。停止进程即可关闭所有全局触发。

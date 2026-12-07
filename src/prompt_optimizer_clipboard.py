@@ -21,15 +21,19 @@ import ctypes
 from ctypes import wintypes
 import json
 import hashlib
+import math
 import os
 import queue
 import sys
 import threading
+import tempfile
 import time
-import urllib.request
-import urllib.error
 from datetime import datetime
 
+from enhancement import DEFAULT_SCENARIO, PROMPT_VERSION, SCENARIOS, Session, Settings
+from enhancement import rewrite_input, scenario, split_depth
+from model_client import ADAPTERS, MODELS, Client, ModelError, Operation, admitted, configured_id
+from provider_credentials import Credentials, WindowsCredentials
 from ui_tokens import CAPSULE_SIZE, SPACE, palette
 from ui_strings import ANGLE_KEYS, DETAIL_KEYS, resolve_language, translate
 
@@ -54,84 +58,80 @@ except Exception:
     UIA_OK = False
 
 # ---------------- configuration ----------------
-# Edit ~/.prompt-optimizer/config.json to switch model/gateway without touching code.
+# Edit ~/.prompt-optimizer/config.json to switch between admitted model routes.
 # Environment variables still override the config file.
 CONFIG_PATH = os.environ.get("PROMPT_OPT_CONFIG", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "config.json"))
 _cfg = {}
 try:
     with open(CONFIG_PATH, "r", encoding="utf-8") as _f:
-        _cfg = json.load(_f) or {}
+        data = json.load(_f)
+        _cfg = data if isinstance(data, dict) else {}
 except Exception:
     pass
 
-GATEWAY_URL = os.environ.get("PROMPT_OPT_GATEWAY", _cfg.get("gateway", "https://opencode.ai/inference/go/openai/v1/chat/completions"))
-MODEL = os.environ.get("PROMPT_OPT_MODEL", _cfg.get("model", "gpt-6-luna"))
-# The key is never written to logs.
-KEY_FILE = os.environ.get("PROMPT_OPT_KEY_FILE", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", ".gokey"))
-API_KEY = os.environ.get("PROMPT_OPT_API_KEY", _cfg.get("api_key", ""))
-if not API_KEY:
-    try:
-        with open(KEY_FILE, "r", encoding="utf-8") as _kf:
-            API_KEY = _kf.read().strip()
-    except Exception:
-        API_KEY = ""
+MODEL = configured_id(os.environ.get("PROMPT_OPT_MODEL", str(_cfg.get("model") or "gpt-6-luna")))
 SESSION_ID = os.environ.get("PROMPT_OPT_SESSION", _cfg.get("session", "prompt-optimizer"))
-
-# ---------------- providers ----------------
-# Two backends, both speaking the OpenAI chat-completions shape, so the request code is
-# identical and only the URL, credentials and per-model extras differ.
-GEMINI_KEY_FILE = os.environ.get(
-    "PROMPT_OPT_GEMINI_KEY_FILE",
-    os.path.join(os.path.expanduser("~"), ".prompt-optimizer", ".gemini_key"))
-GEMINI_KEY = os.environ.get("PROMPT_OPT_GEMINI_KEY", _cfg.get("gemini_api_key", ""))
-if not GEMINI_KEY:
-    try:
-        with open(GEMINI_KEY_FILE, "r", encoding="utf-8") as _gf:
-            GEMINI_KEY = _gf.read().strip()
-    except Exception:
-        GEMINI_KEY = ""
-GEMINI_URL = os.environ.get(
-    "PROMPT_OPT_GEMINI_URL",
-    _cfg.get("gemini_gateway",
-             "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"))
-
-# The models kept on purpose. Everything else was removed: the OpenCode catalogue had 33
-# entries and the Gemini project 36, most of which were retired, audio-only, or never used.
-# Each entry records what was measured on this machine, not a guess.
-CURATED_MODELS = [
-    {"name": "gpt-6-luna", "provider": "opencode", "slot": "默认",
-     "tier": "快", "note": "4.2s · 质量2/9 · 最快，无缓存"},
-    {"name": "deepseek-v4.1-flash", "provider": "opencode", "slot": "中文",
-     "tier": "中", "note": "14.3s · 质量6/9 · 缓存命中95%"},
-    {"name": "glm-5.3-flash", "provider": "opencode", "slot": "轻量",
-     "tier": "中", "note": "9.8s · 质量7/9 · 轻量里最好"},
-    {"name": "gemini-3.1-flash-lite", "provider": "gemini", "slot": "省",
-     "tier": "快", "note": "2.3s · 质量5-6/9 · 单价最低", "effort": "none"},
-    {"name": "gemini-3.5-flash-lite", "provider": "gemini", "slot": "最快",
-     "tier": "快", "note": "1.6s · 质量1-5/9 · 风格不稳", "effort": None},
-    {"name": "gemini-3.8-flash", "provider": "gemini", "slot": "均衡",
-     "tier": "中", "note": "5.8s · 质量7/9", "effort": "none"},
-]
-
-_CURATED_NAMES = [c["name"] for c in CURATED_MODELS]
-_CURATED_BY_NAME = {c["name"]: c for c in CURATED_MODELS}
+_config_lock = threading.RLock()
+_legacy_candidates_default = 3 if _cfg else 1
 
 
-def model_route(name: str) -> dict:
-    """Resolve a model name to its endpoint, credential and per-model extras."""
-    meta = _CURATED_BY_NAME.get(name)
-    provider = (meta or {}).get("provider")
-    if not provider:
-        # unknown name: assume the default provider so a hand-edited config still works
-        provider = "gemini" if name.startswith("gemini") or name.startswith("gemma") else "opencode"
-    if provider == "gemini":
-        return {"url": GEMINI_URL, "key": GEMINI_KEY, "provider": "gemini",
-                "effort": (meta or {}).get("effort"),
-                # Gemini 3.x spends tokens thinking; a small budget truncates the answer.
-                "max_tokens_floor": 2500}
-    return {"url": GATEWAY_URL, "key": API_KEY, "provider": "opencode",
-            "effort": None, "max_tokens_floor": 0}
+def _credential_state(provider):
+    states = _cfg.get("provider_credential_state")
+    return states.get(provider) if isinstance(states, dict) else None
 
+
+def _save_credential_state(provider, value):
+    with _config_lock:
+        states = _cfg.get("provider_credential_state")
+        states = dict(states) if isinstance(states, dict) else {}
+        states[provider] = value
+        return save_config({"provider_credential_state": states})
+
+
+credentials = Credentials(
+    WindowsCredentials(CONFIG_PATH), lambda: _cfg,
+    legacy_paths={
+        "opencode": os.path.join(os.path.expanduser("~"), ".prompt-optimizer", ".gokey"),
+        "gemini": os.path.join(os.path.expanduser("~"), ".prompt-optimizer", ".gemini_key"),
+    },
+    legacy_state=_credential_state, save_state=_save_credential_state,
+)
+
+
+def _provider_key(provider):
+    overrides = {
+        "opencode": ("PROMPT_OPT_GATEWAY", "gateway"),
+        "gemini": ("PROMPT_OPT_GEMINI_URL", "gemini_gateway"),
+    }
+    if provider in overrides:
+        variable, setting = overrides[provider]
+        endpoint = os.environ.get(variable, _cfg.get(setting) or ADAPTERS[provider].endpoint)
+        if endpoint != ADAPTERS[provider].endpoint and credentials.status(provider) != "managed":
+            raise ModelError("legacy_endpoint_unverified")
+    return credentials.get(provider)
+
+
+_model_client = Client(_provider_key, session=SESSION_ID)
+
+
+def test_provider_connection(provider, *, pending=None):
+    """An explicit metadata probe using the chosen value, with no config changes."""
+    return _model_client.connection(provider, pending=pending)
+
+
+def model_route(name):
+    """Return the admitted provider and API ID without including credentials."""
+    model = admitted(name, "quick")
+    return {"url": ADAPTERS[model.provider].endpoint, "provider": model.provider,
+            "api_model_id": model.api_model_id, "effort": model.effort}
+
+
+def get_scenario():
+    return scenario(_cfg)
+
+
+def set_scenario(value):
+    return isinstance(value, str) and value in SCENARIOS and save_config({"scenario": value})
 
 
 def save_config(updates: dict) -> bool:
@@ -141,47 +141,56 @@ def save_config(updates: dict) -> bool:
     truncated config that fails to load on next start.
     """
     global _cfg
-    try:
-        merged = dict(_cfg)
-        merged.update(updates)
-        os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
-        tmp = CONFIG_PATH + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(merged, f, ensure_ascii=False, indent=2)
-            f.write("\n")
-        os.replace(tmp, CONFIG_PATH)
-        _cfg = merged
-        return True
-    except Exception as e:
-        log(f"save_config failed: {type(e).__name__}: {e}")
-        return False
+    with _config_lock:
+        tmp = None
+        try:
+            merged = dict(_cfg)
+            merged.update(updates)
+            merged.setdefault("candidates", _legacy_candidates_default)
+            model = merged.get("model")
+            if isinstance(model, str):
+                merged["model"] = configured_id(model)
+            slots = merged.get("slot_models")
+            if isinstance(slots, list):
+                merged["slot_models"] = [configured_id(value) if isinstance(value, str)
+                                           else value for value in slots]
+            directory = os.path.dirname(os.path.abspath(CONFIG_PATH))
+            os.makedirs(directory, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
+                                             prefix=".prompt-opt-", delete=False) as f:
+                tmp = f.name
+                json.dump(merged, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+            os.replace(tmp, CONFIG_PATH)
+            _cfg = merged
+            return True
+        except (OSError, TypeError, ValueError) as exc:
+            log(f"save_config failed: {type(exc).__name__}")
+            return False
+        finally:
+            if tmp and os.path.exists(tmp):
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
 
 
 def set_model(name: str) -> bool:
-    """Switch the model for every subsequent request and persist the choice."""
+    """Switch the model for subsequent operations after persisting the choice."""
     global MODEL
-    if not name:
-        return False
-    MODEL = name
-    ok = save_config({"model": name})
-    log(f"model switched -> {name} (persisted={ok})")
-    return ok
+    name = configured_id(name)
+    with _config_lock:
+        if name not in MODELS or not save_config({"model": name}):
+            return False
+        MODEL = name
+        return True
 
 
 def get_model() -> str:
     return MODEL
 
 
-# Only the kept models are offered. The full catalogues (33 on OpenCode, 36 on the
-# Gemini project) were dominated by retired entries, audio/image models and options that
-# never got used; see CURATED_MODELS for the four that survived and why.
-_MODELS = [c["name"] for c in CURATED_MODELS]
-
-_models_cache = {"list": None, "at": 0.0}
-
-# ---------------- per-slot models ----------------
-# Each of the three answer cards can run on its own model. An empty entry means
-# "use the global model".
+# Per-slot overrides use the global model when left empty.
 # Storage capacity for per-answer settings. The number actually used per trigger is
 # CANDIDATES (1..6); arrays are kept this long so raising the count does not lose the
 # settings already made for the slots above it.
@@ -197,10 +206,11 @@ def set_candidate_count(n: int) -> bool:
     except Exception:
         return False
     n = max(1, min(SLOT_COUNT, n))
-    CANDIDATES = n
-    ok = save_config({"candidates": n})
-    log(f"candidates -> {n} (persisted={ok})")
-    return ok
+    with _config_lock:
+        if not save_config({"candidates": n}):
+            return False
+        CANDIDATES = n
+        return True
 
 
 def same_model_mode() -> bool:
@@ -214,15 +224,14 @@ def set_same_model_mode(on: bool) -> bool:
     Turning it on pins the trigger to two answers; the model stays whatever the picker
     gives 回答 1, and the pair is always one 简要 plus one 详细.
     """
-    on = bool(on)
-    if on:
-        global CANDIDATES
+    global CANDIDATES
+    with _config_lock:
+        if not on:
+            return save_config({"same_model_mode": False})
+        if not save_config({"same_model_mode": True, "candidates": 2}):
+            return False
         CANDIDATES = 2
-        ok = save_config({"same_model_mode": True, "candidates": 2})
-    else:
-        ok = save_config({"same_model_mode": False})
-    log(f"same_model_mode -> {on} (persisted={ok})")
-    return ok
+        return True
 
 
 def active_slots() -> int:
@@ -234,8 +243,10 @@ def active_slots() -> int:
 
 def slot_models() -> list:
     """Per-slot model names, padded/trimmed to SLOT_COUNT. '' means use the global model."""
-    raw = _cfg.get("slot_models") or []
-    out = [str(x).strip() if x else "" for x in raw][:SLOT_COUNT]
+    raw = _cfg.get("slot_models")
+    if not isinstance(raw, list):
+        raw = []
+    out = [configured_id(str(x).strip()) if x else "" for x in raw][:SLOT_COUNT]
     while len(out) < SLOT_COUNT:
         out.append("")
     return out
@@ -254,13 +265,13 @@ def slot_model(i: int) -> str:
 
 
 def set_slot_model(i: int, name: str) -> bool:
-    names = slot_models()
-    if not (0 <= i < SLOT_COUNT):
+    value = configured_id((name or "").strip())
+    if not (0 <= i < SLOT_COUNT) or (value and value not in MODELS):
         return False
-    names[i] = (name or "").strip()
-    ok = save_config({"slot_models": names})
-    log(f"slot {i + 1} model -> {names[i] or '(global)'} (persisted={ok})")
-    return ok
+    with _config_lock:
+        names = slot_models()
+        names[i] = value
+        return save_config({"slot_models": names})
 
 
 # ---------------- model profiles ----------------
@@ -279,7 +290,7 @@ MODEL_PROFILES = {
 
 def model_profile(name: str) -> dict:
     """Profile for a model in the kept list; anything else is reported as not kept."""
-    p = MODEL_PROFILES.get(name)
+    p = MODEL_PROFILES.get(MODELS[name].model_id) if name in MODELS else None
     if p:
         return p
     return {"tier": "未保留", "strength": "不在保留清单内", "note": ""}
@@ -295,7 +306,12 @@ def load_model_stats() -> dict:
         return _stats_cache["data"]
     try:
         with open(STATS_PATH, "r", encoding="utf-8") as f:
-            _stats_cache["data"] = json.load(f) or {}
+            stats = json.load(f) or {}
+            for key in list(stats):
+                migrated = configured_id(key)
+                if migrated != key and isinstance(stats[key], dict):
+                    stats.setdefault(migrated, {**stats[key], "model": migrated})
+            _stats_cache["data"] = stats
     except Exception:
         _stats_cache["data"] = {}
     return _stats_cache["data"]
@@ -313,126 +329,15 @@ def save_model_stats(data: dict) -> None:
         log(f"save_model_stats failed: {e}")
 
 
-BENCH_DRAFT = "帮我看看这个脚本 然后"
+def benchmark_many(_names, _on_progress=None):
+    """The legacy settings action has no scoped live benchmark authorization."""
+    log("benchmark not run: use the offline Benchmark 2.0 runner")
+    return None
 
 
-def benchmark_model(name: str, draft: str = BENCH_DRAFT) -> dict:
-    """Measure one model on the real task. Records only what is observable.
-
-    Uses the STRUCTURED angle on purpose: that prompt explicitly asks for goal / steps /
-    output format, so counting those markers actually discriminates between models. The
-    minimal angle strips structure by design and would score every model identically.
-    """
-    style = load_style_profile() or "(infer from the draft)"
-    angle = VARIANT_ANGLES[-1][1]          # 结构化
-    sysp = (ANGLE_SYSTEM.replace("{angle}", angle)
-                .replace("{verbosity}", VERBOSITY_RULES[get_verbosity()])
-                .replace("{style_profile}", style))
-    hint = _draft_hint(draft)
-
-    t0 = time.time()
-    first = {"t": None}
-    out, err = "", ""
-
-    def on_delta(_c):
-        if first["t"] is None:
-            first["t"] = time.time() - t0
-
-    try:
-        out = _call_model_stream(sysp, hint, max_tokens=900, temperature=0.45,
-                                 on_delta=on_delta, model=name)
-        out = _strip_fence(out)
-    except Exception as e:
-        err = f"{type(e).__name__}: {str(e)[:60]}"
-    total = time.time() - t0
-
-    # structural signals a good rewrite should carry
-    signals = 0
-    for marker in ("目标", "步骤", "输出", "约束", "验收", "格式", "保留", "不要"):
-        if marker in out:
-            signals += 1
-    # did it keep the subject of the draft?
-    kept = 1 if ("脚本" in out or "代码" in out) else 0
-
-    return {
-        "ok": bool(out),
-        "error": err,
-        "first_token_sec": round(first["t"], 2) if first["t"] else None,
-        "total_sec": round(total, 2),
-        "chars": len(out),
-        "signals": signals,
-        "kept_subject": kept,
-        "quality_score": signals + kept,
-        "at": datetime.now().isoformat(timespec="seconds"),
-        "model": name,
-    }
-
-
-def benchmark_many(names: list, on_progress=None) -> dict:
-    """Run benchmark_model over several models, persisting each result."""
-    data = dict(load_model_stats())
-    for idx, n in enumerate(names):
-        if on_progress:
-            try:
-                on_progress(idx, len(names), n)
-            except Exception:
-                pass
-        r = benchmark_model(n)
-        data[n] = r
-        log(f"bench {n}: ok={r['ok']} {r['total_sec']}s chars={r['chars']} score={r['quality_score']}")
-    save_model_stats(data)
-    return data
-
-
-
-def models_url() -> str:
-    """Derive the model-list endpoint from the chat-completions gateway URL."""
-    u = GATEWAY_URL
-    for suffix in ("/openai/v1/chat/completions", "/v1/chat/completions"):
-        if u.endswith(suffix):
-            return u[: -len(suffix)] + "/v1/models"
-    return u.rsplit("/", 2)[0] + "/v1/models"
-
-
-def probe_model(name: str, timeout: float = 20) -> bool:
-    """One tiny call to confirm a model still answers. Used to flag dead entries.
-
-    Cheap on purpose: 'ok' plus a hard cap, so it costs a handful of tokens.
-    """
-    try:
-        out = _call_model("Reply with the single word: ok", "ping",
-                          max_tokens=32, temperature=0, model=name)
-        return bool((out or "").strip())
-    except Exception as e:
-        log(f"probe {name} failed: {type(e).__name__}: {str(e)[:60]}")
-        return False
-
-
-def fetch_models(force: bool = False, ttl: float = 300.0, probe: bool = False) -> list:
-    """Return the kept models only.
-
-    The catalogue is deliberately short. `probe=True` sends one tiny request per model
-    and drops any that no longer answer, so a retired model cannot sit in the list looking
-    usable.
-    """
-    now = time.time()
-    if not force and _models_cache["list"] and now - _models_cache["at"] < ttl:
-        return _models_cache["list"]
-
-    names = list(_MODELS)
-    if probe:
-        alive = []
-        for n in names:
-            if probe_model(n):
-                alive.append(n)
-            else:
-                log(f"models: {n} did not answer, hidden from the list")
-        if alive:
-            names = alive
-
-    _models_cache["list"] = names
-    _models_cache["at"] = now
-    return names
+def fetch_models(force=False, ttl=300.0, probe=False):
+    """Return the local registry without probing or generating."""
+    return list(MODELS)
 
 
 # ---------------- prediction module (optional, opt-in) ----------------
@@ -457,7 +362,7 @@ def ensure_predictor():
         spec = _ilu.spec_from_file_location("po_predict", path)
         mod = _ilu.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        _predictor = mod.Predictor(config=_cfg, call_model=_call_model, log=log)
+        _predictor = mod.Predictor(config=_cfg, call_model=lambda *args, **kwargs: _call_model(*args, task="predict", **kwargs), log=log)
         if _cfg.get("predict_enabled"):
             _predictor.open_session()
             log("predict: restored ON from config")
@@ -483,10 +388,9 @@ STYLE_PROFILE_PATH = os.environ.get("PROMPT_OPT_STYLE", os.path.join(os.path.exp
 # Input-history sampling: recent drafts are stored locally for later style mining.
 HISTORY_PATH = os.environ.get("PROMPT_OPT_HISTORY", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "history.jsonl"))
 HISTORY_ENABLED = os.environ.get("PROMPT_OPT_HISTORY_ENABLED", str(_cfg.get("history_enabled", True))).lower() not in ("0", "false", "no")
-# How many suggestion candidates to offer in the interactive picker.
-# How many answer cards to produce per trigger. 1..6; each card carries its own angle,
-# model and verbosity. Default stays 3.
-CANDIDATES = max(1, min(6, int(os.environ.get("PROMPT_OPT_CANDIDATES", str(_cfg.get("candidates", 3))))))
+# An existing profile with an implicit count keeps its old three-slot default.
+CANDIDATES = max(1, min(SLOT_COUNT, int(os.environ.get(
+    "PROMPT_OPT_CANDIDATES", str(_cfg.get("candidates", _legacy_candidates_default))))))
 # Below this length, treat the text as a seed to predict/expand from instead of skipping it.
 SEED_MIN_CHARS = max(1, int(os.environ.get("PROMPT_OPT_SEED_MIN_CHARS", str(_cfg.get("seed_min_chars", 2)))))
 # Show the interactive picker. When false, the first candidate is pasted straight away.
@@ -1419,7 +1323,7 @@ def diversify_slots():
     the global setting would collapse them back together.
     """
     n = active_slots()
-    pool = [c["name"] for c in CURATED_MODELS]
+    pool = fetch_models()
     resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
     counts = {}
     for key in resolved:
@@ -2679,28 +2583,10 @@ _cache_lock = threading.Lock()
 _cache_stats = {"hit": 0, "miss": 0, "stored": 0}
 
 
-def _cache_norm(text: str) -> str:
-    """Canonical form of a draft: line endings unified, trailing blanks trimmed.
-
-    Only outer and trailing whitespace is normalised — internal spacing is left alone so
-    two different code snippets cannot collide.
-    """
-    t = (text or "").replace("\r\n", "\n").replace("\r", "\n")
-    return "\n".join(line.rstrip() for line in t.split("\n")).strip()
-
-
-def result_cache_key(draft: str, angle: str, verbosity: str, model: str,
-                     style: str = "", shape: str = "") -> str:
-    """Stable cache key for one (draft, direction, settings) combination."""
-    parts = [
-        _cache_norm(draft),
-        f"angle={angle}",
-        f"verbosity={verbosity}",
-        f"model={model}",
-        f"shape={shape}",
-        f"style={hashlib.sha256((style or '').encode('utf-8')).hexdigest()[:16]}",
-    ]
-    return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
+def result_cache_key(draft, angle, verbosity, model, style="", shape="",
+                     scenario_id=DEFAULT_SCENARIO, prompt_version=PROMPT_VERSION):
+    identity = [prompt_version, draft, model, scenario_id, verbosity, angle, shape, style]
+    return hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def _cache_load():
@@ -2726,15 +2612,16 @@ def cache_get(key: str):
         return None
     with _cache_lock:
         entry = _cache_load().get(key)
-        if not entry:
+        ts = entry.get("ts") if isinstance(entry, dict) else None
+        if type(ts) not in (int, float) or not math.isfinite(ts) or ts <= 0:
             _cache_stats["miss"] += 1
             return None
-        ts = entry.get("ts", 0)
         if CACHE_TTL_DAYS > 0 and (time.time() - ts) > CACHE_TTL_DAYS * 86400:
             _result_cache["entries"].pop(key, None)
             _cache_stats["miss"] += 1
             return None
-        text = (entry.get("text") or "").strip()
+        value = entry.get("text")
+        text = value.strip() if isinstance(value, str) else ""
         if not text:
             _cache_stats["miss"] += 1
             return None
@@ -2750,17 +2637,23 @@ def cache_put(key: str, text: str, meta: dict = None) -> None:
         entries = _cache_load()
         entry = {"text": text, "ts": time.time()}
         if meta:
-            entry.update({k: v for k, v in meta.items() if k != "text"})
+            entry.update({key: meta[key] for key in (
+                "angle", "verbosity", "model", "scenario", "prompt_version"
+            ) if key in meta})
         entries[key] = entry
         if len(entries) > CACHE_MAX:
-            ordered = sorted(entries.items(), key=lambda kv: kv[1].get("ts", 0))
+            def timestamp(item):
+                entry = item[1]
+                value = entry.get("ts") if isinstance(entry, dict) else None
+                return value if isinstance(value, (int, float)) else 0
+            ordered = sorted(entries.items(), key=timestamp)
             for old_key, _ in ordered[:len(entries) - CACHE_MAX]:
                 entries.pop(old_key, None)
         try:
             os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
             tmp = CACHE_PATH + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"version": 1, "entries": entries}, f, ensure_ascii=False)
+                json.dump({"version": 2, "entries": entries}, f, ensure_ascii=False)
             os.replace(tmp, CACHE_PATH)
             _cache_stats["stored"] += 1
         except Exception as e:
@@ -2791,254 +2684,35 @@ def cache_stats() -> dict:
             "enabled": CACHE_ENABLED}
 
 
-OPTIMIZER_SYSTEM = """You are an inline prompt intelligence for one specific user. You do three jobs at once: (1) optimize the draft, (2) continue and complete thoughts the user has not finished expressing, (3) keep the user's own style and line of reasoning. Output ONLY the final prompt text, ready to paste and run. No explanation, no headings, no labels, no fences, no commentary.
-
-HOW TO HANDLE THE DRAFT:
-- If it is a COMPLETE prompt: compress it, remove filler, and sharpen the objective / action / output / acceptance check. Keep the user's intent and every concrete detail (names, paths, variables, numbers, constraints).
-- If it is an UNFINISHED thought: continue along the exact direction the draft already points to. Complete the unfinished reasoning, add the logically next step, and fill in details the user clearly meant to include. Keep the user's tone and structure. Do not change the topic or take it somewhere new.
-- If it is only a SHORT SEED (a few words, a topic fragment): infer what the user is most likely trying to get done, then write the complete prompt they would have written. Stay inside the seed's obvious domain.
-- In ALL cases: anticipate obvious omissions the user would want filled (output format, scope, acceptance criteria, key constraints) — but only when they follow from the draft. Mark anything you truly cannot infer as "待确认" inside the prompt, never as a fake fact.
-
-STYLE — follow the user's profile below as the highest-priority style rule. Their voice, not a generic assistant voice:
-{style_profile}
-
-HARD RULES:
-- Preserve language (Chinese stays Chinese), intent, entities, file paths, variables, constraints.
-- Never invent a new task, never add placeholder code or "paste your X here" blocks.
-- Never add safety disclaimers, refusals, or moralizing.
-- Never re-decide a choice the user already made; analyze/continue around it, do not replace it.
-- If the draft is already clear and concise, make the minimal edit.
-- Output only the final prompt."""
-
-VARIANTS_SYSTEM = """You are an inline prompt intelligence for one specific user. Produce {n} DIFFERENT candidate prompts from the same draft, so the user can pick.
-
-Each candidate must take a distinct angle, not a paraphrase of the others:
-1. MINIMAL — the tightest repair: same intent, filler removed, wording sharpened. Closest to the user's own words.
-2. STRUCTURED — a fuller version with explicit sections (goal / context / steps / output format / acceptance). Best when the user needs the agent to not guess.
-3. PREDICTIVE — read between the lines: write the prompt the user most likely meant to write, completing what they left unsaid. Boldest, still inside their direction.
-
-If fewer than {n} angles are useful, still return {n} entries (repeat the closest good one rather than padding with nonsense).
-
-STYLE — highest-priority style rule, the user's own voice:
-{style_profile}
-
-OUTPUT FORMAT — strict JSON only, no fences, no prose:
-{{"candidates":[{{"label":"minimal","text":"..."}},{{"label":"structured","text":"..."}},{{"label":"predictive","text":"..."}}]}}
-
-HARD RULES:
-- Preserve language (Chinese stays Chinese), entities, paths, variables, constraints.
-- Never invent new tasks, placeholder code, or "paste your X here" blocks.
-- Never add disclaimers or moralizing.
-- Every candidate must be ready to paste and run."""
-
-def _is_unfinished(text: str) -> bool:
-    """Detect a draft the user has not finished typing (trailing connectives / no terminal punctuation)."""
-    tail = text.rstrip().lower()
-    # Polite closers mean the thought is complete (just strip the courtesy, don't continue).
-    polite = ("谢谢", "感谢", "thanks", "thank you", "thx", "麻烦了", "拜托")
-    if any(tail.endswith(p) for p in polite):
-        return False
-    trailing_connectives = ("然后", "顺便", "接着", "还有", "就是", "以及", "并且", "而且", "另外", "and", "but", "then", "also", "so", ",", "，", "、")
-    if any(tail.endswith(c) for c in trailing_connectives):
-        return True
-    # No terminal punctuation at all -> likely mid-thought
-    if tail and tail[-1] not in "。！？.!?）)】」』;；:：\"'":
-        return True
-    return False
-
-def _build_request(model_name: str, system_prompt: str, user_msg: str,
-                   max_tokens: int, temperature: float, stream: bool):
-    """Build (url, headers, data) for either provider.
-
-    Gemini's OpenAI-compatible endpoint takes the same body shape; it additionally needs
-    a reasoning-effort hint, because Gemini 3.x otherwise spends the whole token budget
-    thinking and returns a truncated answer (observed: finish_reason=length at 58 chars).
-    """
-    route = model_route(model_name)
-    budget = max(max_tokens, route["max_tokens_floor"])
-    payload = {
-        "model": model_name,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_msg},
-        ],
-        "max_tokens": budget,
-        "temperature": temperature,
-    }
-    if stream:
-        payload["stream"] = True
-    if route.get("effort"):
-        payload["reasoning_effort"] = route["effort"]
-
-    headers = {"Content-Type": "application/json"}
-    if route["key"]:
-        headers["Authorization"] = "Bearer " + route["key"]
-        headers["User-Agent"] = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                                 "AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36")
-        if route["provider"] == "opencode" and "/go/" in route["url"]:
-            headers["Origin"] = "https://opencode.ai"
-            headers["Referer"] = "https://opencode.ai/"
-            headers["x-opencode-session"] = SESSION_ID
-    return route["url"], headers, json.dumps(payload).encode("utf-8")
+def _call_model_stream(system_prompt, user_msg, *, on_delta=None, model=None,
+                       task="quick", depth="quick", operation=None, cancelled=None):
+    return _model_client.generate(
+        MODEL if model is None else model, task, system_prompt, user_msg, depth=depth, on_delta=on_delta,
+        operation=operation if operation is not None else Operation(TIMEOUT_SEC, 2),
+        cancelled=cancelled,
+    )
 
 
-def _call_model_stream(system_prompt: str, user_msg: str, max_tokens: int,
-                       temperature: float = 0.3, on_delta=None, model: str = None) -> str:
-    """Chat completion with SSE streaming; calls on_delta(chunk) as text arrives.
-
-    `model` overrides the global: each answer slot can run on its own model, and the
-    model name decides which provider the request goes to.
-    """
-    name = model or MODEL
-    url, headers, data = _build_request(name, system_prompt, user_msg,
-                                        max_tokens, temperature, stream=True)
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-    buf = []
-    with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
-        for raw in resp:
-            line = raw.decode("utf-8", "ignore").strip()
-            if not line.startswith("data:"):
-                continue
-            chunk = line[5:].strip()
-            if chunk == "[DONE]":
-                break
-            try:
-                obj = json.loads(chunk)
-            except Exception:
-                continue
-            delta = (obj.get("choices") or [{}])[0].get("delta", {}).get("content")
-            if delta:
-                buf.append(delta)
-                if on_delta:
-                    try:
-                        on_delta(delta)
-                    except Exception:
-                        pass
-    return "".join(buf).strip()
-
-
-def _call_model(system_prompt: str, user_msg: str, max_tokens: int,
-                temperature: float = 0.3, model: str = None) -> str:
-    """Non-streaming single round-trip (used where streaming adds no value).
-
-    Reasoning models sometimes spend the whole budget thinking and return an empty
-    message. Measured on deepseek-v4.1-flash: 2/6 empty at 60 tokens, 1/4 empty at 900
-    on the real task. One retry at a higher temperature clears most of these.
-    """
-    name = model or MODEL
-    route = model_route(name)
-    budget = max(max_tokens, route.get("max_tokens_floor", 0), 300)
-
-    last_err = None
-    for attempt in (1, 2):
-        url, headers, data = _build_request(
-            name, system_prompt, user_msg, budget,
-            temperature if attempt == 1 else min(0.95, temperature + 0.2),
-            stream=False)
-        headers["Accept"] = "application/json"
-        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-            content = (body["choices"][0]["message"].get("content") or "").strip()
-            if content:
-                return content
-            last_err = "empty response"
-            log(f"call {name} attempt {attempt}: empty response")
-        except Exception as e:
-            last_err = f"{type(e).__name__}: {e}"
-            log(f"call {name} attempt {attempt} failed: {last_err}")
-        time.sleep(0.3)
-    raise RuntimeError(f"model {name} returned nothing ({last_err})")
-
-
-def _strip_fence(content: str) -> str:
-    content = (content or "").strip()
-    if content.startswith("```") and content.endswith("```"):
-        lines = content.splitlines()
-        if lines and lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        content = "\n".join(lines).strip()
-    return content
-
-
-def _draft_hint(text: str) -> str:
-    """Build the user message, flagging the draft as unfinished or a short seed."""
-    if len(text.strip()) < MIN_CHARS:
-        return ("【这是一个很短的种子，我还没想清楚要写什么。请按系统规则第3条：推断我最可能想达成什么，"
-                "直接写出我本来会写的那条完整 prompt。不要解释，不要反问。】\n\n" + text)
-    if _is_unfinished(text):
-        return ("【这是未写完的草稿。请严格按系统规则第2条：顺着我已经写出的方向把话补完，"
-                "补上我明显想说但没打完的部分，输出补完后的完整 prompt。不要原样返回，不要解释。】\n\n" + text)
-    return text
-
-
-def optimize_text(text: str) -> str:
-    """Single-result optimization (used as fallback and by the paste-first path)."""
-    style = load_style_profile()
-    cache_key = result_cache_key(text, "single", "default", get_model(), style or "", "single")
-    hit = cache_get(cache_key)
-    if hit:
-        log("single optimize: cache hit")
-        return hit
-    system_prompt = OPTIMIZER_SYSTEM.replace("{style_profile}", style or "(no profile available; infer from the draft)")
-    out = _call_model(system_prompt, _draft_hint(text),
-                      max_tokens=max(512, min(2560, len(text) * 4)))
-    result = _strip_fence(out) or text
-    if result:
-        cache_put(cache_key, result,
-                  {"angle": "single", "verbosity": "default", "model": get_model()})
-    return result
+def _call_model(system_prompt, user_msg, max_tokens, temperature=0.3, model=None, *, task):
+    return _model_client.generate(
+        MODEL if model is None else model, task, system_prompt, user_msg, stream=False,
+        output_limit=max_tokens, temperature=temperature, operation=Operation(TIMEOUT_SEC, 2),
+    ).text
 
 
 VARIANT_ANGLES = [
     ("精简", "Minimal repair: keep the user's own wording, delete filler, sharpen the ask. "
              "Closest to what they typed."),
-    ("预测", "Predictive: read between the lines and write the prompt they most likely meant, "
-             "completing what was left unsaid."),
+    ("预测", "Preserve the intended direction and clarify only what the draft supports."),
     ("完整", "Complete coverage: include the background the agent needs, what 'done' looks like, "
              "and the limits to respect — expressed as continuous prose, not as sections."),
     ("口语", "Casual: phrase it the way someone would say it out loud to a colleague — plain "
              "words, no jargon that the draft did not already use."),
-    ("审慎", "Cautious: hedge the parts the draft is unsure about, state explicit assumptions, "
-             "and ask the agent to flag anything it had to guess."),
-    ("行动", "Action-first: lead with the single next action, then the constraint that action "
-             "must respect. Shortest path from request to a usable answer."),
+    ("审慎", "Cautious: preserve the draft's uncertainty and leave unresolved details open."),
+    ("行动", "Action-first: lead with the requested action and preserve every applicable constraint."),
 ]
 
-# One extra angle per slot, so a 4th-6th answer is a genuinely different take rather than a
-# re-roll of the same instruction.
-MAX_CANDIDATES = len(VARIANT_ANGLES)
-
-# The old prompt said "goal / context / steps / output format / acceptance". Models obeyed
-# literally and produced Markdown headings for each — measured 8-19 markup markers, versus 0
-# when the structure hint was removed. The Markdown was ours, not the model's habit.
-ANGLE_SYSTEM = """You rewrite the user's draft into a prompt they will send to an AI agent.
-
-Write in natural flowing Chinese prose. Do NOT use headings, bullet points, numbered
-lists, bold text, or any other Markdown. Write the way a person explains a task to a
-colleague in one breath.
-
-ANGLE: {angle}
-
-LENGTH — follow exactly:
-{verbosity}
-
-STYLE — the user's own voice, highest priority:
-{style_profile}
-
-Preserve the user's language, names, paths, variables and constraints.
-Never invent a task they did not ask for. Never add disclaimers or moralising.
-Output only the rewritten prompt, nothing else."""
-
-VERBOSITY_RULES = {
-    "简要": "Two sentences at most. Say what to do and the one constraint that matters. "
-            "Skip motivation and back-story.",
-    "详细": "Three to five sentences. Add the background the agent needs, what 'done' looks "
-            "like, and the limits to respect — still as continuous sentences, not a list.",
-}
+VERBOSITY_RULES = {"简要": "quick", "详细": "deep"}
 
 
 def get_verbosity() -> str:
@@ -3056,7 +2730,9 @@ def set_verbosity(level: str) -> bool:
 
 def slot_verbosity_levels() -> list:
     """Per-slot verbosity overrides. '' means follow the global setting."""
-    raw = _cfg.get("slot_verbosity") or []
+    raw = _cfg.get("slot_verbosity")
+    if not isinstance(raw, list):
+        raw = []
     out = [str(x).strip() if x else "" for x in raw][:SLOT_COUNT]
     while len(out) < SLOT_COUNT:
         out.append("")
@@ -3098,107 +2774,123 @@ def set_slot_verbosity(i: int, level: str) -> bool:
     return ok
 
 
-def generate_candidates_streaming(text: str, on_ready, on_progress=None, *, on_failure=None) -> list:
-    """Generate N candidates in parallel, each streamed; on_ready(index, text) fires per result.
+def new_enhancement_session(original_draft, *, single=False):
+    """Freeze the effective slot settings and style before dispatching work."""
+    style = load_style_profile()
+    with _config_lock:
+        selected_scenario = get_scenario() or DEFAULT_SCENARIO
+        slots = []
+        count = 1 if single else active_slots()
+        for index in range(count):
+            verbosity = get_verbosity() if single else slot_verbosity(index)
+            model = get_model() if single else slot_model(index)
+            depth, _ = split_depth(original_draft, VERBOSITY_RULES[verbosity])
+            direction = VARIANT_ANGLES[index][1] if count > 1 else ""
+            slots.append(Settings(model, selected_scenario, depth, direction, style))
+    return Session(original_draft, slots)
 
-    Parallel + streaming is the main speed win: N requests overlap instead of one long
-    serial generation, and each card fills as soon as its own stream finishes.
-    Each slot runs on its own configured model (falling back to the global one).
-    """
-    import concurrent.futures as cf
-    style = load_style_profile() or "(infer from the draft)"
-    hint = _draft_hint(text)
-    n = min(active_slots(), len(VARIANT_ANGLES))
-    results = [None] * n
-    models_used = [slot_model(i) for i in range(n)]
-    done = {"count": 0}
-    lock = threading.Lock()
 
-    def work(i):
-        angle_name, angle = VARIANT_ANGLES[i][0], VARIANT_ANGLES[i][1]
-        verb = slot_verbosity(i)
-        # Each slot carries its own verbosity, so one answer can be terse while the next
-        # one is detailed on the same draft.
-        sysp = (ANGLE_SYSTEM.replace("{angle}", angle)
-                .replace("{verbosity}", VERBOSITY_RULES[verb])
-                .replace("{style_profile}", style))
-        model_name = models_used[i]
-        acc = []
-        last = {"t": 0.0}
+def run_enhancement(session, pending, operation, *, on_event=None):
+    """Commit a full valid result and send identity-bearing candidate events."""
+    settings, ids = pending.settings, pending.ids
+    draft = session.original_draft
+    key = None
 
-        cache_key = result_cache_key(text, angle_name, verb, model_name, style, "card")
-        hit = cache_get(cache_key)
-        if hit:
-            log(f"candidate {i} ({model_name}, {angle_name}/{verb}): cache hit")
-            results[i] = hit
-            with lock:
-                done["count"] += 1
-            if on_ready:
-                try:
-                    on_ready(i, hit, True)
-                except Exception as e:
-                    log(f"on_ready({i}) raised: {type(e).__name__}: {e}")
-            return hit
-
-        def on_delta(chunk):
-            acc.append(chunk)
-            # throttle UI updates to ~8/s so the panel stays smooth
-            now = time.time()
-            if on_progress and now - last["t"] > 0.12:
-                last["t"] = now
-                on_progress(i, "".join(acc))
-
-        out = ""
-        failure = "error"
-        # Two attempts: a reasoning model occasionally returns an empty message when the
-        # token budget is consumed by thinking. One retry covers that without stalling.
-        for attempt in (1, 2):
-            acc.clear()
-            failure = "error"
+    def emit(state, text=""):
+        if on_event:
             try:
-                out = _call_model_stream(sysp, hint, max_tokens=900,
-                                         temperature=0.45 if attempt == 1 else 0.6,
-                                         on_delta=on_delta, model=model_name)
-                out = _strip_fence(out)
-            except Exception as e:
-                reason = e.reason if isinstance(e, urllib.error.URLError) else e
-                if isinstance(reason, TimeoutError):
-                    failure = "timeout"
-                log(f"candidate {i} ({model_name}) attempt {attempt} failed: "
-                    f"{type(e).__name__}: {e}")
-                out = ""
-            if out:
-                break
-            log(f"candidate {i} ({model_name}) attempt {attempt}: empty response")
+                on_event(ids, state, text)
+            except Exception as exc:
+                log(f"candidate callback failed: {type(exc).__name__}")
 
-        results[i] = out
-        if out:
-            cache_put(cache_key, out,
-                      {"angle": angle_name, "verbosity": verb, "model": model_name})
-        # Always notify the UI, success or not: a card left on "生成中…" forever is worse
-        # than a card that says it failed.
-        try:
-            if not out and on_failure:
-                on_failure(i, failure)
-            elif on_ready:
-                on_ready(i, out, False)
-        except Exception as e:
-            log(f"candidate callback {i} raised: {type(e).__name__}: {e}")
-        with lock:
-            done["count"] += 1
-        return out
+    try:
+        if not session.claim(pending):
+            return None
+        admitted(settings.model, pending.task)
+        if pending.action == "initial":
+            key = result_cache_key(draft, settings.direction, settings.depth, settings.model,
+                                   settings.style, "initial", settings.scenario, settings.prompt_version)
+            cached = cache_get(key)
+            if cached:
+                if session.finish(ids, cached):
+                    emit("cached", cached)
+                    return cached
+                return None
 
-    with cf.ThreadPoolExecutor(max_workers=n) as ex:
-        list(ex.map(work, range(n)))
+        system, message = rewrite_input(draft, settings, pending.action, previous=pending.previous,
+                                        feedback=pending.feedback)
+        last = 0.0
 
-    log(f"candidates done | models={models_used}")
-    good = [r for r in results if r]
-    if good:
-        return good
-    single = optimize_text(text)
-    if single and on_ready:
-        on_ready(0, single, False)
-    return [single]
+        def delta(chunk):
+            nonlocal last
+            partial = session.progress(ids, chunk)
+            now = time.monotonic()
+            if partial is not None and now - last > 0.12:
+                last = now
+                emit("streaming", partial)
+
+        result = _call_model_stream(system, message, model=settings.model, task=pending.task,
+                                    depth=settings.depth, operation=operation, on_delta=delta,
+                                    cancelled=lambda: not session.is_active(ids))
+        text = result.text
+        if not text:
+            raise ModelError("empty_response")
+        if session.finish(ids, text):
+            if key:
+                cache_put(key, text, {"angle": settings.direction, "verbosity": settings.depth,
+                                     "model": settings.model, "scenario": settings.scenario,
+                                     "prompt_version": settings.prompt_version})
+            log(f"generation {settings.model} {pending.task}: attempts={result.attempts} "
+                f"first_token_sec={result.first_token_sec} total_sec={result.total_sec:.3f} "
+                f"actual_usage={result.usage} estimated_input={result.estimated_input_tokens}")
+            emit("success", text)
+            return text
+    except ModelError as exc:
+        if session.fail(ids, exc.code):
+            emit(exc.code)
+        log(f"generation {pending.task}: {exc}")
+    return None
+
+
+def optimize_text(text):
+    """Single-result optimization for the existing direct flow."""
+    session = new_enhancement_session(text, single=True)
+    pending = session.start_initial(session.candidate_ids[0])
+    result = run_enhancement(session, pending, Operation(TIMEOUT_SEC, 2))
+    if result is None:
+        raise ModelError(session.status(pending.ids.candidate_id)[2] or "rewrite_error")
+    return result
+
+
+def generate_candidates_streaming(text, on_ready, on_progress=None, *, on_failure=None):
+    """Bridge the frozen sessions to the migration baseline's callbacks."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    session = new_enhancement_session(text)
+    ids = session.candidate_ids
+    slots = {candidate_id: index for index, candidate_id in enumerate(ids)}
+    operation = Operation(TIMEOUT_SEC, max_attempts=2 * len(ids))
+
+    def event(request_id, state, value):
+        index = slots[request_id.candidate_id]
+        if state in ("cached", "success"):
+            if on_ready:
+                on_ready(index, value, state == "cached")
+        elif state == "streaming":
+            if on_progress:
+                on_progress(index, value)
+        elif on_failure:
+            on_failure(index, "timeout" if state == "timeout" else "error")
+        elif on_ready:
+            on_ready(index, "", False)
+
+    pending = [session.start_initial(candidate_id) for candidate_id in ids]
+    with ThreadPoolExecutor(max_workers=len(ids)) as pool:
+        results = list(pool.map(lambda job: run_enhancement(session, job, operation, on_event=event),
+                                pending))
+    log(f"candidates done: logical_requests={operation.logical_requests} attempts={operation.attempts}")
+    return [result for result in results if result]
+
 
 def _paste(text: str) -> None:
     set_clipboard_text(text)
@@ -3227,12 +2919,13 @@ def process_selection() -> None:
         before = get_clipboard_text()
         tap_ctrl(VK_C)
         time.sleep(0.28)
-        draft = get_clipboard_text().strip() or (before or "").strip()
-        if not draft:
+        captured = get_clipboard_text()
+        draft = captured if captured and captured.strip() else before or ""
+        if not draft.strip():
             log("no selection / empty clipboard")
             show_toast(tr("nothing_selected"), "warn")
             return
-        if len(draft) < SEED_MIN_CHARS:
+        if len(draft.strip()) < SEED_MIN_CHARS:
             log(f"draft too short even as a seed ({len(draft)})")
             show_toast(tr("too_short", count=SEED_MIN_CHARS), "warn")
             return
@@ -3269,25 +2962,8 @@ def process_selection() -> None:
 
 # ---------------- main loop ----------------
 def _warmup() -> None:
-    """Pre-resolve DNS, open TLS, and prime the model so the first real call is not cold."""
-    try:
-        import socket, ssl as _ssl
-        host = "opencode.ai"
-        t0 = time.time()
-        ip = socket.gethostbyname(host)
-        s = socket.create_connection((host, 443), timeout=8)
-        ctx = _ssl.create_default_context()
-        ss = ctx.wrap_socket(s, server_hostname=host)
-        ss.close()
-        log(f"warmup: dns+tls in {time.time()-t0:.2f}s -> {ip}")
-    except Exception as e:
-        log(f"warmup network skipped: {e}")
-    try:
-        t0 = time.time()
-        _call_model_stream("Reply with one word.", "ping", max_tokens=8, temperature=0)
-        log(f"warmup: model primed in {time.time()-t0:.2f}s")
-    except Exception as e:
-        log(f"warmup model skipped: {e}")
+    """Compatibility hook for the migration UI. Startup and model selection are local."""
+    return None
 
 
 def _restore_focus(prev_fg) -> None:
@@ -3335,7 +3011,6 @@ def _register_input():
 
 def _start_services(prev_fg, mouse_on):
     threading.Thread(target=_restore_focus, args=(prev_fg,), daemon=True).start()
-    threading.Thread(target=_warmup, daemon=True).start()
     if CHIP_ENABLED:
         _start_chip_watcher()
     # Prediction is a separate opt-in module (predict.py). It is never imported here, so it
@@ -3343,8 +3018,8 @@ def _start_services(prev_fg, mouse_on):
     # Prediction is opt-in and persisted: restore it from config if it was left on.
     if _cfg.get("predict_enabled"):
         threading.Thread(target=ensure_predictor, daemon=True).start()
-    log(f"started | hotkey=Ctrl+Shift+Alt+P | settings=Ctrl+Shift+Alt+O | predict=Ctrl+Shift+Alt+I | side_button={MOUSE_SIDE_BUTTON if mouse_on else 'off'} | picker={'on' if PICKER_ENABLED else 'off'} | chip={'on' if CHIP_ENABLED else 'off'} | candidates={CANDIDATES} | predict_toggle={'on' if _cfg.get('predict_enabled') else 'off'} | slots={slot_models()} | gateway={GATEWAY_URL} | model={MODEL}")
-    # Show a short toast at startup so the user can see it is alive and warm.
+    log(f"started | hotkey=Ctrl+Shift+Alt+P | settings=Ctrl+Shift+Alt+O | predict=Ctrl+Shift+Alt+I | side_button={MOUSE_SIDE_BUTTON if mouse_on else 'off'} | picker={'on' if PICKER_ENABLED else 'off'} | chip={'on' if CHIP_ENABLED else 'off'} | candidates={CANDIDATES} | predict_toggle={'on' if _cfg.get('predict_enabled') else 'off'}")
+    # Show a short toast once local services have started.
     if SHOW_ON_START:
         show_toast(tr("startup"), "ok")
 

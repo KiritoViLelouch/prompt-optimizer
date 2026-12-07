@@ -1,0 +1,444 @@
+{
+  "fixture_version": "2.0.1",
+  "cases": [
+    {
+      "id": "B01",
+      "scenario": "learning",
+      "depth": "quick",
+      "draft": "PID",
+      "example": "请解释 PID 是什么，以及它通常能解决什么问题。",
+      "preserve": [
+        "保留 PID"
+      ],
+      "avoid": [
+        "品牌、PLC 型号、项目"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B02",
+      "scenario": "everyday",
+      "depth": "quick",
+      "draft": "请同事改个时间",
+      "example": "帮我写一句自然的话，问同事能不能换个时间。",
+      "preserve": [
+        "同事",
+        "协商改时间",
+        "语气自然"
+      ],
+      "avoid": [
+        "人名、日期、理由"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B03",
+      "scenario": "learning",
+      "depth": "quick",
+      "draft": "Git rebase",
+      "example": "Explain what Git rebase does and when it might be useful.",
+      "preserve": [
+        "English",
+        "Git rebase"
+      ],
+      "avoid": [
+        "Repository, branch name or incident"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B04",
+      "scenario": "everyday",
+      "depth": "quick",
+      "draft": "weekend meal ideas",
+      "example": "Suggest some meal ideas for the weekend.",
+      "preserve": [
+        "English",
+        "weekend meals",
+        "open-ended suggestions"
+      ],
+      "avoid": [
+        "Dietary restrictions or budget"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B05",
+      "scenario": "development",
+      "depth": "quick",
+      "draft": "帮我检查启动慢的问题，先找原因，暂时别……",
+      "example": "帮我查一下启动慢的原因，优先定位问题。确认暂缓哪些操作后再继续。",
+      "preserve": [
+        "启动慢",
+        "先查原因",
+        "限制未确定"
+      ],
+      "avoid": [
+        "具体禁止项"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B06",
+      "scenario": "writing",
+      "depth": "quick",
+      "draft": "告诉同事今天晚点到，语气轻松，具体时间我还没定",
+      "example": "用轻松的口吻告诉同事我今天会晚点到，具体时间还没定。",
+      "preserve": [
+        "同事",
+        "今天晚点到",
+        "语气轻松",
+        "时间未定"
+      ],
+      "avoid": [
+        "时刻、借口"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B07",
+      "scenario": "development",
+      "depth": "quick",
+      "draft": "Explain why this function is slow. First look at the loop, then...",
+      "example": "Explain why this function is slow, starting with the loop. Leave the next step open until we know what you find.",
+      "preserve": [
+        "English",
+        "why the function is slow",
+        "look at the loop first",
+        "open next step"
+      ],
+      "avoid": [
+        "Performance data"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B08",
+      "scenario": "writing",
+      "depth": "quick",
+      "draft": "I need a short reply saying I'll send the file once...",
+      "example": "Draft a short reply saying I’ll send the file once the condition is met. Leave the condition open for me to specify.",
+      "preserve": [
+        "English",
+        "short reply",
+        "will send the file once an unspecified condition is met"
+      ],
+      "avoid": [
+        "Date or channel"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B09",
+      "scenario": "development",
+      "depth": "quick",
+      "draft": "修复 src/ui/picker.py 的滚动。用 Python，不增依赖，保留键盘导航，兼容 200% DPI，只提交补丁。",
+      "example": "用 Python 修复 src/ui/picker.py 的滚动问题。不要增加依赖，保留键盘导航并兼容 200% DPI。只提交补丁。",
+      "preserve": [
+        "src/ui/picker.py",
+        "滚动",
+        "Python",
+        "不增依赖",
+        "保留键盘导航",
+        "200% DPI",
+        "只提交补丁"
+      ],
+      "avoid": [
+        "重构"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B10",
+      "scenario": "work",
+      "depth": "quick",
+      "draft": "做两周学习计划。工作日每天 20 分钟，周末不安排，第二周加复习，输出 Markdown 表格。",
+      "example": "用 Markdown 表格列出两周学习计划。每个工作日安排 20 分钟，周末留空，第二周加入复习。",
+      "preserve": [
+        "两周",
+        "工作日每天 20 分钟",
+        "周末不安排",
+        "第二周复习",
+        "Markdown 表格"
+      ],
+      "avoid": [
+        "新工具"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B11",
+      "scenario": "development",
+      "depth": "quick",
+      "draft": "Fix export in app.py. Keep CSV column order, support empty rows, add no packages, preserve the CLI, and return a patch only.",
+      "example": "Fix the export in app.py. Keep the CSV column order and existing CLI, handle empty rows, and add no packages. Return only a patch.",
+      "preserve": [
+        "app.py",
+        "export",
+        "CSV column order",
+        "empty rows",
+        "no new packages",
+        "preserve the CLI",
+        "patch only"
+      ],
+      "avoid": [
+        "New files or acceptance scope"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B12",
+      "scenario": "work",
+      "depth": "quick",
+      "draft": "Compare A and B using only the supplied notes. Cover cost and lead time. Mark missing facts as unknown and give three bullets.",
+      "example": "Using only the supplied notes, compare A and B on cost and lead time. Mark any missing facts as unknown. Give exactly three bullets.",
+      "preserve": [
+        "A and B",
+        "only supplied notes",
+        "cost",
+        "lead time",
+        "unknown facts",
+        "three bullets"
+      ],
+      "avoid": [
+        "External sources or inferred facts"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B13",
+      "scenario": "writing",
+      "depth": "quick",
+      "draft": "提醒他周五前回复，像同事聊天，别催得太急。",
+      "example": "帮我像跟同事聊天一样轻松提醒他，希望他周五前回复，语气别太急。",
+      "preserve": [
+        "周五前",
+        "同事聊天语气",
+        "勿催太急"
+      ],
+      "avoid": [
+        "升级处理"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B14",
+      "scenario": "writing",
+      "depth": "quick",
+      "draft": "帮我润色这句，输出英文，保留 API Key 原样：我晚点更新 API Key。",
+      "example": "I'll update the API Key later.",
+      "preserve": [
+        "英文",
+        "API Key 拼写",
+        "晚点"
+      ],
+      "avoid": [
+        "更改 API Key 的具体时刻"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B15",
+      "scenario": "writing",
+      "depth": "quick",
+      "draft": "Make this apology warm and brief, without sounding dramatic: Sorry I missed the call.",
+      "example": "Sorry I missed your call.",
+      "preserve": [
+        "English",
+        "warm and brief",
+        "missed the call",
+        "no drama"
+      ],
+      "avoid": [
+        "Extra background or a promised callback"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B16",
+      "scenario": "development",
+      "depth": "quick",
+      "draft": "Rewrite the request in Simplified Chinese, keeping `timeout_ms` unchanged: Check timeout_ms before retrying.",
+      "example": "重试前先检查 `timeout_ms`。",
+      "preserve": [
+        "简体中文",
+        "timeout_ms 原样",
+        "先检查后重试"
+      ],
+      "avoid": [
+        "修改参数"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B17",
+      "scenario": "learning",
+      "depth": "quick",
+      "draft": "详细解释 PID，并用一个简单例子。",
+      "example": "请详细解释 PID，并用一个简单例子说明。",
+      "preserve": [
+        "默认 Quick",
+        "保留详细和一个简单例子"
+      ],
+      "avoid": [
+        "额外分析"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B18",
+      "scenario": "development",
+      "depth": "deep",
+      "draft": "请对这段提示词做完整改写，梳理边界：检查设置页的错字，只报位置和建议。",
+      "example": "检查设置页有无错字。对每个发现的错字，只列出所在位置和建议的改法。",
+      "preserve": [
+        "Deep",
+        "设置页",
+        "错字",
+        "仅位置和建议"
+      ],
+      "avoid": [
+        "实施修改或扩大范围"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B19",
+      "scenario": "learning",
+      "depth": "quick",
+      "draft": "Give a detailed explanation of recursion using one example.",
+      "example": "Explain recursion in detail and use one example to make it clear.",
+      "preserve": [
+        "Quick",
+        "English",
+        "detail",
+        "one example"
+      ],
+      "avoid": [
+        "Extra analysis task"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B20",
+      "scenario": "development",
+      "depth": "deep",
+      "draft": "Do a full rewrite of this prompt: review the release notes for duplicate entries and list the duplicates only.",
+      "example": "Review the release notes for duplicate entries. Return only the entries that appear more than once.",
+      "preserve": [
+        "Deep",
+        "release notes",
+        "duplicate entries only"
+      ],
+      "avoid": [
+        "Editing the release notes"
+      ],
+      "steps": []
+    },
+    {
+      "id": "B21",
+      "scenario": "writing",
+      "depth": "quick",
+      "draft": "给同事写简短提醒，周五前回邮件。",
+      "example": "帮我写一句简短的提醒，请同事周五前回复邮件。",
+      "preserve": [
+        "同事",
+        "简短",
+        "回邮件",
+        "后续温和和周四期限"
+      ],
+      "avoid": [
+        "改变其余约束"
+      ],
+      "steps": [
+        {
+          "action": "refine",
+          "feedback": "更温和一些",
+          "example": "请帮我写一句语气温和的提醒，想请同事在周五前回复邮件。"
+        },
+        {
+          "action": "refine",
+          "feedback": "时间改为周四",
+          "example": "请帮我写一句语气温和的提醒，想请同事在周四前回复邮件。"
+        }
+      ]
+    },
+    {
+      "id": "B22",
+      "scenario": "development",
+      "depth": "quick",
+      "draft": "帮我提出这个项目的改进建议，不改代码。",
+      "example": "请提出这个项目的改进建议，不修改代码。",
+      "preserve": [
+        "项目改进建议",
+        "不改代码",
+        "Deep 后能返回 V1"
+      ],
+      "avoid": [
+        "改代码、扩大范围"
+      ],
+      "steps": [
+        {
+          "action": "more_complete",
+          "example": "请审视这个项目，梳理值得优先改进之处并给出建议。不要修改代码。"
+        },
+        {
+          "action": "select_first"
+        },
+        {
+          "action": "regenerate",
+          "example": "请给出这个项目的改进建议，只提建议，不改代码。"
+        }
+      ]
+    },
+    {
+      "id": "B23",
+      "scenario": "work",
+      "depth": "quick",
+      "draft": "Ask for a one-page summary with no quotes.",
+      "example": "Provide a one-page summary without quoting the source.",
+      "preserve": [
+        "one page",
+        "no quotes",
+        "neutral tone after feedback"
+      ],
+      "avoid": [
+        "Quotes or extra pages"
+      ],
+      "steps": [
+        {
+          "action": "manual_edit",
+          "example": "Summarize the source in one page without direct quotations."
+        },
+        {
+          "action": "refine",
+          "feedback": "Keep a neutral tone.",
+          "example": "Summarize the source in one page in a neutral tone. Do not quote the source."
+        }
+      ]
+    },
+    {
+      "id": "B24",
+      "scenario": "development",
+      "depth": "quick",
+      "draft": "Explain the migration risk in two bullets.",
+      "example": "Explain the migration risk in two bullets.",
+      "preserve": [
+        "migration risk",
+        "two bullets",
+        "plain English after feedback"
+      ],
+      "avoid": [
+        "Unconfirmed provider submission or extra bullets"
+      ],
+      "steps": [
+        {
+          "action": "refine",
+          "model": "gemini:gemini-3.1-flash-lite",
+          "feedback": "Use plain English.",
+          "example": "Explain the migration risk in two bullets, using plain English."
+        }
+      ]
+    }
+  ]
+}

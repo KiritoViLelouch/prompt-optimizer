@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from ui_fixture import UIFixture
+from model_client import ModelError, Result, Usage
 from ui_design import Capsule, VoiceState, capsule_region, palette
 from ui_strings import STRINGS, translate
 
@@ -49,31 +50,31 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(stored["slot_models"], ["gemini-test"])
         self.assertEqual(stored["chip_dwell_sec"], 0.23)
         self.assertEqual(stored["popover_pos"], [20, 30])
-        self.assertEqual(app.model_route(app.slot_model(0))["provider"], "gemini")
+        with self.assertRaisesRegex(ModelError, "model_not_admitted"):
+            app.model_route(app.slot_model(0))
         self.assertEqual(app.model_route(app.slot_model(1))["provider"], "opencode")
 
     def test_parallel_results_timeout_error_and_cache(self):
         app = self.app
         app.CANDIDATES = 4
-        app._cfg["slot_models"] = ["okay", "slow", "empty", "cached"]
+        app._cfg["slot_models"] = ["gpt-6-luna", "deepseek-v4.1-flash", "glm-5.3-flash",
+                                   "gemini-3.1-flash-lite"]
         active = __import__("threading").Barrier(3)
 
-        def stream(_system, _message, *, max_tokens, temperature, model, on_delta):
-            self.assertEqual(max_tokens, 900)
-            if temperature == 0.45:
-                active.wait(timeout=2)
-            if model == "slow":
-                raise TimeoutError("fixture")
-            if model == "empty":
-                return ""
+        def stream(_system, _message, *, model, on_delta, **_):
+            active.wait(timeout=2)
+            if model == "opencode:deepseek-v4.1-flash":
+                raise ModelError("timeout")
+            if model == "opencode:glm-5.3-flash":
+                raise ModelError("empty_response")
             on_delta("part")
-            return "complete"
+            return Result("complete", Usage(), 1, 0.1, 0.2, 1)
 
         original_cache_key = app.result_cache_key
         with patch.object(app, "_call_model_stream", side_effect=stream), \
                 patch.object(app, "load_style_profile", return_value=""), \
                 patch.object(app, "result_cache_key",
-                             side_effect=lambda *args: "fixture-cache" if args[3] == "cached"
+                             side_effect=lambda *args: "fixture-cache" if args[3] == "gemini:gemini-3.1-flash-lite"
                              else original_cache_key(*args)), \
                 patch.object(app, "cache_get", side_effect=lambda key: "cached result" if key == "fixture-cache" else ""), \
                 patch.object(app, "cache_put"):

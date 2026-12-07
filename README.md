@@ -34,7 +34,7 @@ An unfinished thought can lose its intent after several rewrites. Keep the draft
 <table>
   <tr>
     <td width="50%" valign="top"><img src="assets/readme/shared/icon-optimize.svg" alt="" width="24" height="24"><br><strong>One-click optimization</strong><br>Select a draft and use a hotkey or mouse side button in the app you are already using.</td>
-    <td width="50%" valign="top"><img src="assets/readme/shared/icon-parallel.svg" alt="" width="24" height="24"><br><strong>Parallel candidates</strong><br>Get up to six angles in one run. Cards update as text streams in. The default is three.</td>
+    <td width="50%" valign="top"><img src="assets/readme/shared/icon-parallel.svg" alt="" width="24" height="24"><br><strong>Parallel candidates</strong><br>Get up to six angles in one run. Cards update as text streams in. New profiles start with one Quick Enhance candidate.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="assets/readme/shared/icon-controls.svg" alt="" width="24" height="24"><br><strong>Per-slot model control</strong><br>Set a model and level of detail for each card, or let the card inherit your global choices.</td>
@@ -42,7 +42,7 @@ An unfinished thought can lose its intent after several rewrites. Keep the draft
   </tr>
 </table>
 
-Short seeds and unfinished drafts receive different instructions for expansion or completion. The separate next-message prediction feature is off by default. With prediction enabled, press **Ctrl+Shift+Alt+I** to request a suggestion from recent local Codex or dsh session text.
+Quick Enhance clarifies short seeds and unfinished drafts while preserving explicit constraints and the draft’s language. Deep Enhance expands the rewrite when explicitly requested or configured on a slot. The separate next-message prediction feature is off by default. With prediction enabled, press **Ctrl+Shift+Alt+I** to request a suggestion from recent local Codex or dsh session text.
 
 The Windows picker is designed to preserve editor focus. Replace sends a paste to the active target, so keep the original editor and selection active until you choose. The optional hover capsule depends on Windows UI Automation and compatible fields. Its center action optimizes the current field, the gear opens Settings, and Voice shows its unavailable status.
 
@@ -118,7 +118,7 @@ The chip's rewrite action first tries to select the whole field. Hotkey and mous
 
 ## Models & Configuration
 
-Press **Ctrl+Shift+Alt+O** for settings. Use `%USERPROFILE%\.prompt-optimizer\config.json` for file-based changes and restart afterward. The template defaults to OpenCode Go with `gpt-6-luna`, **three** candidates, and **concise** detail. Empty entries in `slot_models` and `slot_verbosity` inherit the global values.
+Press **Ctrl+Shift+Alt+O** for settings. Use `%USERPROFILE%\.prompt-optimizer\config.json` for file-based changes and restart afterward. The template defaults to `opencode:gpt-6-luna`, **one** candidate, and **Quick Enhance**. Existing profiles keep their configured slots and detail. Empty entries in `slot_models` and `slot_verbosity` inherit the global values.
 
 | Setting | What it controls |
 | --- | --- |
@@ -129,13 +129,13 @@ Press **Ctrl+Shift+Alt+O** for settings. Use `%USERPROFILE%\.prompt-optimizer\co
 
 If exactly two slots use the same model, they get one concise and one detailed result. In Settings, **One model, two versions** keeps both slots on the same model.
 
-The model router supports the OpenCode Go and Gemini OpenAI-compatible chat endpoints. Gemini uses `.gemini_key` by default. The gateway URLs can be overridden for compatible endpoints, with behavior depending on the endpoint and model. See dated measurements, quota notes, and detailed settings in [Models & Quota](docs/MODELS-AND-QUOTA.md) and the [Runbook](docs/RUNBOOK.md#%E9%85%8D%E7%BD%AE%E9%A1%B9%E9%80%9F%E6%9F%A5).
+The core branch enables the six legacy model identities at their fixed OpenCode Go and Gemini endpoints. Known legacy names migrate to provider-qualified identities. An unrecognized model or an unverified legacy gateway must be replaced before generation. OpenAI, Anthropic and DeepSeek direct routes are pending live validation. [Core handoff and validation](docs/PROMPT-OPTIMIZER-2.1-HANDOFF.md)
 
 ## Privacy & Security
 
-- **Rewrite.** On a cache miss, the captured draft and any configured style profile go to the endpoint for each active slot. At launch, the app attempts an OpenCode TLS connection and sends a small warm-up request to the global model. Manual model benchmarks also send a built-in sample.
+- **Rewrite.** On a cache miss, the captured draft and any configured style profile go to the endpoint for each active slot. Startup and model selection make zero model calls. The Benchmark 2.0 fixture runner uses synthetic responses.
 - **Prediction.** An enabled, manual prediction can send a bounded excerpt from a recent local Codex or dsh session to the global model. Turn it off in Settings or set `predict_enabled` to `false` and restart.
-- **Local files.** The key files are plaintext under `%USERPROFILE%\.prompt-optimizer`. `runs.log` records settings, model names, timings and errors. Review it before sharing. `history.jsonl` can contain draft and result excerpts after a paste, and `result_cache.json` stores generated text and slot metadata.
+- **Local files.** Legacy key files are plaintext under `%USERPROFILE%\.prompt-optimizer`. `runs.log` records settings, model names, timings and errors. Review it before sharing. `history.jsonl` can contain draft and result excerpts after a paste, and `result_cache.json` stores generated text and slot metadata.
 - **Keep less data.** Set `history_enabled` and `cache_enabled` to `false` in local configuration and restart. Existing files remain on disk until you remove them. Stop the process to disable all global triggers.
 
 ## Documentation
