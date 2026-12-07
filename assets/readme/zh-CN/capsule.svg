@@ -1,22 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="128" viewBox="0 0 400 128" role="img" aria-labelledby="title">
   <title id="title">浮动胶囊示意</title>
   <defs>
-    <linearGradient id="edge"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#38BDF8"/><stop offset=".5" stop-color="#6C9EF6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+    <linearGradient id="shell" x2="0" y2="1"><stop stop-color="#1A253D"/><stop offset="1" stop-color="#0B1020"/></linearGradient>
+    <linearGradient id="inner" x2="1" y2="1"><stop stop-color="#222B3E"/><stop offset="1" stop-color="#2A1E47"/></linearGradient>
   </defs>
-  <rect x="1" y="1" width="398" height="126" rx="20" fill="#0B1020" stroke="url(#edge)"/>
-  <rect x="125" y="17" width="150" height="67" rx="12" fill="#222B3E"/>
-  <path d="M125 24v50m150-50v50" stroke="#344055"/>
-  <rect x="56" y="25" width="11" height="20" rx="5" fill="none" stroke="#94A3B8" stroke-width="2"/>
-  <path d="M52 40a10 10 0 0 0 20 0m-10 10v6" fill="none" stroke="#94A3B8" stroke-width="2"/>
-  <circle cx="200" cy="40" r="17" fill="#0B1020" stroke="url(#edge)"/>
-  <path d="m191 35 7 5-7 5m9 0h8m0-14v7m-4-3h8" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="338" cy="40" r="9" fill="none" stroke="#C4B5FD" stroke-width="2"/>
-  <circle cx="338" cy="40" r="3" fill="#C4B5FD"/>
-  <path d="M338 27v4m0 18v4m-13-13h4m18 0h4m-22-9 3 3m12 12 3 3m0-18-3 3m-12 12-3 3" stroke="#C4B5FD" stroke-width="2"/>
-  <g text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="17" font-weight="650">
-    <text x="62" y="74" fill="#94A3B8">语音</text>
-    <text x="200" y="74" fill="#F8FAFC">优化</text>
-    <text x="338" y="74" fill="#F8FAFC">设置</text>
+  <rect x="11" y="15" width="378" height="83" rx="42" fill="#0B1020"/>
+  <rect x="17" y="20" width="366" height="72" rx="36" fill="none" stroke="url(#edge)" stroke-width="8" opacity=".15"/>
+  <rect x="17" y="20" width="366" height="72" rx="36" fill="url(#shell)" stroke="url(#edge)" stroke-width="2.5"/>
+  <path d="M90 38v36m220-36v36" stroke="#596882"/>
+  <rect x="103" y="30" width="194" height="52" rx="26" fill="url(#inner)" stroke="#8470BD" stroke-width="1.5"/>
+  <g transform="translate(42 40) scale(1.4)" fill="none" stroke="#B4C0D8" stroke-width="1.65" stroke-linecap="round">
+    <rect x="8" y="1" width="8" height="13" rx="4"/>
+    <path d="M4.7 9v2a7.3 7.3 0 0 0 14.6 0V9M12 18.3v4m-4 0h8"/>
   </g>
-  <text x="200" y="108" fill="#94A3B8" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14">当前无法使用语音输入</text>
+  <g transform="translate(155 39) scale(1.4)" fill="none" stroke="#F8FAFC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2.8" y="4.7" width="18" height="17.2" rx="4.2" stroke="url(#edge)"/>
+    <path d="m6.6 10 5.2 4-5.2 4m6.9 0h3.7"/>
+    <path d="m18.8 .35 1.5 3.9 3.7 1.65-3.7 1.7-1.5 3.8-1.55-3.8-3.75-1.7 3.75-1.65z" fill="#C4B5FD" stroke="none"/>
+  </g>
+  <g transform="translate(330 39) scale(1.45)" fill="none" stroke="#DFE8FA" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 2.5h6l1.6 2.7 3.1 1.2 1.9 4.5-1.1 2.8-1.1 3.2-4 2.4-2.9-.5-3.2.8-4.4-2.6-1.3-3.4-1-2.8L4.8 6.4l3-1.2z"/>
+    <circle cx="12" cy="11.5" r="3.5"/>
+  </g>
+  <text x="196" y="64" fill="#F8FAFC" font-family="system-ui, 'Segoe UI', sans-serif" font-size="22" font-weight="700">优化</text>
+  <text x="200" y="115" fill="#94A3B8" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13">当前无法使用语音输入</text>
 </svg>

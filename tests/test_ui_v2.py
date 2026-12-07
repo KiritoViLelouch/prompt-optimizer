@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from string import Formatter
 import tkinter as tk
+from tkinter import ttk
 from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
@@ -226,7 +227,7 @@ class TkTests(unittest.TestCase):
 
         def click(text):
             controls = [item for item in children(app._settings["win"])
-                        if isinstance(item, tk.Button) and item.cget("text") == text]
+                        if isinstance(item, (tk.Button, ttk.Button)) and item.cget("text") == text]
             self.assertEqual(len(controls), 1, text)
             controls[0].invoke()
             self.root.update()

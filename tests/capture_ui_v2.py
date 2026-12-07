@@ -36,9 +36,10 @@ def screenshot(root, win, path):
     return w, h
 
 
-def capture_v2(directory):
+def capture_v2(directory, scale):
     fixture = UIFixture()
     root = tk.Tk()
+    root.tk.call("tk", "scaling", scale * 96 / 72)
     root.withdraw()
     app = fixture.app
     timings = {}
@@ -87,7 +88,11 @@ def capture_v2(directory):
             states = (
                 ("idle", None, None, VoiceState.DISABLED, False, False),
                 ("hover", "settings", None, VoiceState.DISABLED, False, False),
+                ("voice-hover", "voice", None, VoiceState.DISABLED, False, False),
+                ("voice-pressed", "voice", "voice", VoiceState.DISABLED, False, False),
+                ("optimize-hover", "optimize", None, VoiceState.DISABLED, False, False),
                 ("pressed", "optimize", "optimize", VoiceState.DISABLED, False, False),
+                ("settings-pressed", "settings", "settings", VoiceState.DISABLED, False, False),
                 ("optimizing", None, None, VoiceState.DISABLED, True, False),
                 ("cooldown", None, None, VoiceState.DISABLED, False, True),
                 ("mock-recording", None, None, VoiceState.RECORDING, False, False),
@@ -108,6 +113,8 @@ def capture_v2(directory):
                     chip.hide_hint()
                 else:
                     screenshot(root, window, directory / f"{lang}-capsule-{name}.png")
+            timings[f"{lang}-capsule"] = {"width": chip.w, "height": chip.h,
+                                           "tk_dpi": round(root.winfo_fpixels("1i"), 2)}
             window.destroy()
             app._chip.update(win=None, canvas=None, visible=False)
         (directory / "fixture-timings.json").write_text(json.dumps(timings, indent=2), encoding="utf-8")
@@ -154,8 +161,10 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("--before", help="Git revision for the old Tk views")
+    parser.add_argument("--scale", type=int, choices=(100, 125, 150, 200), default=100,
+                        help="Tk scaling as a percentage of 96 DPI")
     options = parser.parse_args()
     options.directory.mkdir(parents=True, exist_ok=True)
-    capture_v2(options.directory)
+    capture_v2(options.directory, options.scale / 100)
     if options.before:
         capture_before(options.directory, options.before)

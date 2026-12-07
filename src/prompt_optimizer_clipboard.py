@@ -31,7 +31,10 @@ import urllib.request
 import urllib.error
 from datetime import datetime
 
-from ui_design import CAPSULE_SIZE, SPACE, Capsule, ScrollPane, button, card, heading, palette, section
+from ui_design import (
+    CAPSULE_SIZE, SPACE, Capsule, ScrollPane, button, card, flow_buttons, heading,
+    palette, px, section, status_style, toolbar_rule, ui_scale,
+)
 from ui_strings import ANGLE_KEYS, DETAIL_KEYS, resolve_language, translate
 
 # UI Automation is optional: without it the in-box chip cannot track the caret.
@@ -774,6 +777,12 @@ def _reset_popover_size(win):
     show_toast(tr("size_reset"), "ok")
 
 
+def _wrap_label(label, width):
+    width = max(24, int(width))
+    if int(label.cget("wraplength")) != width:
+        label.configure(wraplength=width)
+
+
 def _reflow_width(w):
     """Re-wrap the cards for a new width.
 
@@ -786,13 +795,13 @@ def _reflow_width(w):
         inner_win = _picker_state.get("inner_win")
         if canvas and inner_win:
             canvas.itemconfigure(inner_win, width=max(140, int(w) - 37))
-        wrap = max(110, int(w) - 70)
+        wrap = max(32, int(w) - 90)
         draft_label = _picker_state.get("draft_label")
         if draft_label is not None:
-            draft_label.configure(wraplength=wrap)
+            _wrap_label(draft_label, min(wrap, draft_label.winfo_width()) if draft_label.winfo_width() > 1 else wrap)
         for card in _picker_state.get("cards") or []:
             try:
-                card["body"].configure(wraplength=wrap)
+                _wrap_label(card["body"], min(wrap, card["body"].winfo_width()) if card["body"].winfo_width() > 1 else wrap)
             except Exception:
                 pass
         _picker_state["reflow_w"] = int(w)
@@ -819,6 +828,10 @@ def _make_draggable(win, handles, *, persist=True):
     def release(ev):
         if persist and st["dragging"] and st["moved"]:
             x, y = win.winfo_x(), win.winfo_y()
+            area = _work_area(win, (ev.x_root, ev.y_root))
+            _picker_state["area"] = area
+            x, y = _clamp_position(area, win.winfo_width(), win.winfo_height(), x, y)
+            win.geometry(f"+{x}+{y}")
             _picker_state["user_pos"] = (x, y)
             set_popover_pos((x, y))
             log(f"popover moved -> ({x},{y})")
@@ -847,7 +860,8 @@ def _make_resizable(win, container):
     def press(ev, corner):
         st.update(corner=corner, px=ev.x_root, py=ev.y_root,
                   x=win.winfo_x(), y=win.winfo_y(),
-                  w=win.winfo_width(), h=win.winfo_height())
+                  w=win.winfo_width(), h=win.winfo_height(),
+                  area=_picker_state["area"])
         return "break"
 
     def motion(ev):
@@ -869,11 +883,9 @@ def _make_resizable(win, container):
         else:
             nh = max(RESIZE_MIN_H, h + dy)
 
-        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-        nw, nh = _clamp_size(nw, nh, sw, sh)
-        # Never let a drag push the frame past the screen edge.
-        x = max(0, min(x, sw - nw))
-        y = max(0, min(y, sh - nh))
+        left, top, right, bottom = st["area"]
+        nw, nh = _clamp_size(nw, nh, right-left, bottom-top)
+        x, y = _clamp_position(st["area"], nw, nh, x, y)
         win.geometry(f"{nw}x{nh}+{x}+{y}")
         # Re-wrap only when the width moved enough to matter, so dragging stays smooth.
         if abs(nw - _picker_state.get("reflow_w", 0)) >= 8:
@@ -1066,6 +1078,36 @@ def _cursor_pos():
         return None
 
 
+class _MonitorInfo(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT),
+                ("work", wintypes.RECT), ("flags", wintypes.DWORD)]
+
+
+def _work_area(win, point):
+    """Use the cursor or saved position's monitor, including negative origins."""
+    if sys.platform == "win32":
+        try:
+            monitor_from_point = user32.MonitorFromPoint
+            monitor_from_point.argtypes = [wintypes.POINT, wintypes.DWORD]
+            monitor_from_point.restype = wintypes.HANDLE
+            get_monitor_info = user32.GetMonitorInfoW
+            get_monitor_info.argtypes = [wintypes.HANDLE, ctypes.POINTER(_MonitorInfo)]
+            get_monitor_info.restype = wintypes.BOOL
+            monitor = monitor_from_point(wintypes.POINT(*point), 2)
+            info = _MonitorInfo(size=ctypes.sizeof(_MonitorInfo))
+            if monitor and get_monitor_info(monitor, ctypes.byref(info)):
+                work = info.work
+                return work.left, work.top, work.right, work.bottom
+        except (AttributeError, OSError):
+            pass
+    return 0, 0, win.winfo_screenwidth(), win.winfo_screenheight()
+
+
+def _clamp_position(area, width, height, x, y):
+    left, top, right, bottom = area
+    return (max(left+8, min(x, right-width-8)), max(top+8, min(y, bottom-height-8)))
+
+
 def _skeleton(root, draft: str, anchor=None, *, request=None):
     """Build the non-activating picker. Only its scroll body contains long text."""
     _close_picker()
@@ -1081,9 +1123,10 @@ def _skeleton(root, draft: str, anchor=None, *, request=None):
     win.overrideredirect(True)
     win.configure(bg=UI["surface"])
     win.attributes("-topmost", True)
-    _picker_state.update(win=win, request=request, cards=[], draft=draft, anchor=anchor,
-                         pw=min(pw, win.winfo_screenwidth()-16),
-                         ph=min(ph, win.winfo_screenheight()-16),
+    area = _work_area(win, load_popover_pos() or anchor or (0, 0))
+    _picker_state.update(win=win, request=request, cards=[], draft=draft, anchor=anchor, area=area,
+                         pw=min(px(win, pw), area[2]-area[0]-16),
+                         ph=min(px(win, ph), area[3]-area[1]-16),
                          chrome=None, user_size=None, user_pos=None, reflow_w=None,
                          text=local, theme=UI.copy())
 
@@ -1092,12 +1135,14 @@ def _skeleton(root, draft: str, anchor=None, *, request=None):
     outer.pack(fill="both", expand=True)
     head, handles = heading(outer, UI, "Prompt Optimizer")
     head.pack(fill="x", padx=SPACE["md"], pady=(SPACE["md"], SPACE["sm"]))
-    button(head, UI, "×", _close_picker, compact=True).pack(side="right")
+    button(head, UI, "", _close_picker, compact=True, icon="close").pack(side="right")
+    toolbar_rule(outer, UI).pack(fill="x", padx=SPACE["md"], pady=(0, SPACE["sm"]))
     _make_draggable(win, handles)
 
     def reset_position(_event):
         set_popover_pos(None)
         _picker_state["user_pos"] = None
+        _picker_state["area"] = _work_area(win, anchor or (0, 0))
         _place_popover(win, anchor)
         show_toast(local("position_reset"), "ok")
 
@@ -1121,6 +1166,7 @@ def _skeleton(root, draft: str, anchor=None, *, request=None):
                            justify="left", anchor="w", font=(UI["font"], 9),
                            wraplength=_picker_state["pw"]-70)
     draft_label.pack(fill="x", padx=SPACE["md"], pady=(0, SPACE["sm"]))
+    draft_label.bind("<Configure>", lambda event: _wrap_label(draft_label, event.width))
     _picker_state["draft_label"] = draft_label
     if excerpt != draft:
         def toggle_draft():
@@ -1137,25 +1183,32 @@ def _skeleton(root, draft: str, anchor=None, *, request=None):
         block = card(pane.body, UI, padx=SPACE["xs"])
         bar = tk.Frame(block, bg=UI["surface2"])
         bar.pack(fill="x", padx=SPACE["md"], pady=(SPACE["sm"], 0))
-        tk.Label(bar, text=f"{i+1:02d}  {local(ANGLE_KEYS[i])}", bg=UI["surface2"],
-                 fg=UI["text"], font=(UI["font"], 10, "bold")).pack(side="left")
-        state = tk.Label(bar, text=local("loading"), bg=UI["surface2"],
-                         fg=UI["muted"], font=(UI["font"], 8))
-        state.pack(side="right")
+        bar.columnconfigure(0, weight=1)
+        title = tk.Label(bar, text=f"{i+1:02d}  {local(ANGLE_KEYS[i])}", bg=UI["surface2"],
+                         fg=UI["text"], font=(UI["font"], 10, "bold"), anchor="w", justify="left")
+        title.grid(row=0, column=0, sticky="ew", padx=(0, SPACE["xs"]))
+        state = tk.Label(bar, text=local("loading"), **status_style(UI, "loading"),
+                         padx=px(win, 6), pady=px(win, 2), font=(UI["font"], 8))
+        state.grid(row=0, column=1, sticky="ne")
+        title.bind("<Configure>", lambda event, label=title: _wrap_label(label, event.width))
         model = slot_model(i)
-        tk.Label(block, text=f"{model}  ·  {local(DETAIL_KEYS[slot_verbosity(i)])}", bg=UI["surface2"],
-                 fg=UI["accent"], font=(UI["font"], 8)).pack(anchor="w", padx=SPACE["md"])
+        model_label = tk.Label(block, text=f"{model}  ·  {local(DETAIL_KEYS[slot_verbosity(i)])}",
+                               bg=UI["surface2"], fg=UI["accent"], font=(UI["font"], 8),
+                               anchor="w", justify="left")
+        model_label.pack(fill="x", padx=SPACE["md"])
+        model_label.bind("<Configure>", lambda e, label=model_label: _wrap_label(label, e.width))
         body = tk.Label(block, text="", bg=UI["surface2"], fg=UI["text"],
                         font=(UI["font"], 10), anchor="nw", justify="left",
                         wraplength=_picker_state["pw"]-70)
         body.pack(fill="x", padx=SPACE["md"], pady=(SPACE["xs"], SPACE["sm"]))
+        body.bind("<Configure>", lambda event, label=body: _wrap_label(label, event.width))
         actions = tk.Frame(block, bg=UI["surface2"])
         actions.pack(fill="x", padx=SPACE["sm"], pady=(0, SPACE["sm"]))
         copy = button(actions, UI, local("copy"), lambda i=i: _copy_index(i), compact=True)
         replace = button(actions, UI, local("replace"), lambda i=i: _choose_index(i),
                          primary=True, compact=True)
         for action in (replace, copy):
-            action.configure(state="disabled", bg=UI["surface2"])
+            action.configure(state="disabled")
             action.pack(side="right", padx=(SPACE["xs"], 0))
         _picker_state["cards"].append(dict(body=body, state=state, copy=copy, replace=replace,
                                            filled=False, block=block))
@@ -1205,8 +1258,8 @@ def _fit_popover(win=None):
         # scrollable instead of being clipped.
         manual = _picker_state.get("user_size") or load_popover_size()
         if manual:
-            sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-            w, h = _clamp_size(manual[0], manual[1], sw, sh)
+            left, top, right, bottom = _picker_state["area"]
+            w, h = _clamp_size(manual[0], manual[1], right-left, bottom-top)
             canvas.configure(height=max(44, h - chrome))
             # Cards were wrapped for the count-derived width; match them to this one.
             if int(w) != _picker_state.get("reflow_w"):
@@ -1231,29 +1284,19 @@ def _place_popover(win, anchor=None):
         size = _fit_popover(win) or (POPOVER_W, POPOVER_MAX_H)
         w, h = size
         win.update_idletasks()
-        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-
-        # A position the user dragged to wins over any automatic placement. It is clamped
-        # because the popover height changes with the answer count, and a spot that fitted
-        # three answers can push six off the bottom of the screen.
+        area = _picker_state["area"]
+        left, top, right, bottom = area
         saved = _picker_state.get("user_pos") or load_popover_pos()
         if saved:
-            x = max(8, min(int(saved[0]), sw - w - 8))
-            y = max(8, min(int(saved[1]), sh - h - 8))
-            win.geometry(f"{w}x{h}+{x}+{y}")
-            return
-
-        if anchor:
-            ax, ay = anchor
+            x, y = saved
         else:
-            ax, ay = sw // 2, sh // 3
-        # prefer right-below the cursor; flip when it would overflow
-        x = ax + 18
-        y = ay + 12
-        if x + w > sw - 12:
-            x = max(12, ax - w - 18)
-        if y + h > sh - 12:
-            y = max(12, ay - h - 12)
+            ax, ay = anchor or ((left + right) // 2, top + (bottom - top) // 3)
+            x, y = ax + 18, ay + 12
+            if x + w > right - 12:
+                x = ax - w - 18
+            if y + h > bottom - 12:
+                y = ay - h - 12
+        x, y = _clamp_position(area, w, h, x, y)
         win.geometry(f"{w}x{h}+{x}+{y}")
     except Exception as e:
         log(f"place popover error: {e}")
@@ -1271,9 +1314,7 @@ def _resize_popover():
             if size is None:
                 return
             w, h = size
-            sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-            x = max(8, min(win.winfo_x(), sw-w-8))
-            y = max(8, min(win.winfo_y(), sh-h-8))
+            x, y = _clamp_position(_picker_state["area"], w, h, win.winfo_x(), win.winfo_y())
             win.geometry(f"{w}x{h}+{x}+{y}")
         finally:
             _picker_state["resize_job"] = None
@@ -1289,16 +1330,14 @@ def _update_picker(index: int, text: str, *, state="success") -> None:
     card = cards[index]
     enabled = bool(text) and state in ("streaming", "success", "cached")
     card["filled"] = enabled
-    colors = {"streaming": "accent", "success": "success", "error": "error", "timeout": "warning"}
     local = _picker_state["text"]
     theme = _picker_state["theme"]
-    card["state"].configure(text=local(state), fg=theme[colors.get(state, "muted")])
+    card["state"].configure(text=local(state), **status_style(theme, state))
     if state in ("error", "timeout"):
         text = local("candidate_" + state)
     card["body"].configure(text=text, fg=theme["text"] if enabled else theme["muted"])
-    card["copy"].configure(state="normal" if enabled else "disabled")
-    card["replace"].configure(state="normal" if enabled else "disabled",
-                              bg=theme["action"] if enabled else theme["surface2"])
+    for action in (card["copy"], card["replace"]):
+        action.configure(state="normal" if enabled else "disabled")
     _resize_popover()
 
 
@@ -1319,7 +1358,7 @@ def _copy_index(index: int) -> None:
     card = cards[index]
     try:
         set_clipboard_text(card["body"].cget("text"))
-        card["state"].configure(text=_picker_state["text"]("copied"), fg=_picker_state["theme"]["success"])
+        card["state"].configure(text=_picker_state["text"]("copied"), **status_style(_picker_state["theme"], "copied"))
     except Exception as e:
         log(f"copy error: {e}")
         show_toast(tr("clipboard_error"), "err")
@@ -1369,7 +1408,7 @@ def _render_settings(root) -> None:
     win.attributes("-topmost", True)
     win.bind("<Escape>", lambda _event: _close_settings())
     sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-    width, height = min(570, sw - 20), min(810, sh - 32)
+    width, height = min(px(win, 570), sw - 20), min(px(win, 810), sh - 32)
     win.geometry(f"{width}x{height}+{(sw-width)//2}+{(sh-height)//2}")
     outer = tk.Frame(win, bg=UI["surface"], highlightthickness=1,
                      highlightbackground=UI["border"])
@@ -1377,13 +1416,14 @@ def _render_settings(root) -> None:
 
     head, handles = heading(outer, UI, tr("settings"), subtitle=tr("settings_subtitle"))
     head.pack(fill="x", padx=SPACE["lg"], pady=SPACE["md"])
-    button(head, UI, "×", _close_settings, compact=True).pack(side="right")
+    button(head, UI, "", _close_settings, compact=True, icon="close").pack(side="right")
     _make_draggable(win, handles, persist=False)
+    toolbar_rule(outer, UI).pack(fill="x", padx=SPACE["lg"], pady=(0, SPACE["sm"]))
     nav = tk.Frame(outer, bg=UI["surface"])
     nav.pack(fill="x", padx=SPACE["lg"], pady=(0, SPACE["sm"]))
-    for name in ("generation", "workflow", "appearance"):
-        button(nav, UI, tr(name), lambda name=name: rebuild(name),
-               primary=name == _settings["page"], compact=True).pack(side="left", padx=(0, SPACE["xs"]))
+    flow_buttons(nav, [button(nav, UI, tr(name), lambda name=name: rebuild(name),
+                              primary=name == _settings["page"], compact=True)
+                       for name in ("generation", "workflow", "appearance")])
 
     pane = ScrollPane(outer, UI)
     pane.pack(fill="both", expand=True, padx=SPACE["sm"], pady=(0, SPACE["sm"]))
@@ -1409,9 +1449,8 @@ def _render_settings(root) -> None:
     def choose(parent, options, current, callback):
         row = tk.Frame(parent, bg=UI["surface2"])
         row.pack(fill="x", pady=(0, SPACE["sm"]))
-        for value, title in options:
-            button(row, UI, title, lambda key=value: callback(key), primary=value == current,
-                   compact=True).pack(side="left", padx=(0, SPACE["xs"]))
+        flow_buttons(row, [button(row, UI, title, lambda key=value: callback(key),
+                                  primary=value == current, compact=True) for value, title in options])
         return row
 
     def toggle(parent, title, selected, callback, *, enabled=True):
@@ -1423,6 +1462,7 @@ def _render_settings(root) -> None:
                                bg=UI["surface2"], fg=UI["text"], selectcolor=UI["surface"],
                                activebackground=UI["hover"], activeforeground=UI["text"],
                                disabledforeground=UI["muted"], font=(UI["font"], 10),
+                               highlightbackground=UI["surface2"], highlightcolor=UI["accent"],
                                anchor="w", state="normal" if enabled else "disabled")
         field.pack(fill="x", pady=(0, SPACE["xs"]))
 
@@ -1549,16 +1589,28 @@ def _render_settings(root) -> None:
         stats = load_model_stats()
         metric = {}
         for name in names:
-            row = tk.Frame(models, bg=UI["surface2"])
+            selected = current_model == name
+            surface = UI["active"] if selected else UI["surface2"]
+            row = tk.Frame(models, bg=surface, highlightthickness=1,
+                           highlightbackground=UI["active_edge"] if selected else UI["border"])
             row.pack(fill="x", pady=2)
-            label = button(row, UI, name or tr("inherit"), lambda name=name: assign(name),
-                           primary=current_model == name, compact=True)
-            label.pack(side="left")
+            row.columnconfigure(0, weight=1)
+            action = lambda name=name: assign(name)
+            label = tk.Button(row, text=name or tr("inherit"), command=action, cursor="hand2",
+                              relief="flat", borderwidth=0, highlightthickness=1,
+                              highlightbackground=surface, highlightcolor=UI["accent"], anchor="w",
+                              font=(UI["font"], 9), bg=surface,
+                              fg=UI["accent"] if selected else UI["text"], activeforeground=UI["text"],
+                              activebackground=UI["hover"], padx=px(win, 8), pady=px(win, 4))
+            label.grid(row=0, column=0, sticky="nsew")
             if name:
-                meta = tk.Label(row, text=_model_metric(stats.get(name)), bg=UI["surface2"],
-                                fg=UI["muted"], font=(UI["font"], 8), anchor="e")
-                meta.pack(side="right")
+                meta = tk.Label(row, text=_model_metric(stats.get(name)), bg=surface, fg=UI["muted"],
+                                font=(UI["font"], 8), anchor="e", padx=px(win, 8))
+                meta.grid(row=0, column=1, sticky="nsew")
+                meta.bind("<Button-1>", lambda _event, action=action: action())
                 metric[name] = meta
+            label.bind("<Configure>", lambda e, label=label:
+                       _wrap_label(label, e.width - px(win, 16)))
 
         summary = section(pane.body, UI, tr("candidates", count=n))
         resolved = [(slot_model(i), slot_verbosity(i)) for i in range(n)]
@@ -1735,7 +1787,7 @@ def _render_prediction(text: str) -> None:
 
     head, _handles = heading(outer, UI, tr("next_message"))
     head.pack(fill="x", padx=SPACE["md"], pady=SPACE["sm"])
-    button(head, UI, "×", _close_prediction, compact=True).pack(side="right")
+    button(head, UI, "", _close_prediction, compact=True, icon="close").pack(side="right")
 
     if not text:
         tk.Label(outer, text=tr("no_prediction"),
@@ -2307,13 +2359,16 @@ def _render_chip(root) -> None:
         hint.withdraw()
         hint.overrideredirect(True)
         hint.attributes("-topmost", True)
-        label = tk.Label(hint, text=message, bg=UI["surface2"], fg=UI["text"],
-                         font=(UI["font"], 9), padx=8, pady=5,
-                         wraplength=240, justify="left")
+        hint.configure(bg=UI["surface"])
+        body = card(hint, UI, padx=0, pady=0)
+        label = tk.Label(body, text=message, bg=UI["surface2"], fg=UI["text"],
+                         font=(UI["font"], 9), padx=px(win, 3), pady=px(win, 2),
+                         wraplength=px(win, 240), justify="left")
         label.pack()
         hint.update_idletasks()
-        x = max(8, min(win.winfo_x(), win.winfo_screenwidth()-label.winfo_reqwidth()-8))
-        y = max(8, win.winfo_y()-label.winfo_reqheight()-5)
+        area = _work_area(win, (win.winfo_x(), win.winfo_y()))
+        x, y = _clamp_position(area, hint.winfo_reqwidth(), hint.winfo_reqheight(),
+                               win.winfo_x(), win.winfo_y()-hint.winfo_reqheight()-px(win, 4))
         hint.geometry(f"+{x}+{y}")
         _make_noactivate(hint)
         _chip["hint"] = hint
@@ -2321,14 +2376,14 @@ def _render_chip(root) -> None:
 
     canvas = Capsule(win, tr, {"voice_unavailable": _chip_dictate, "optimize": _chip_rewrite,
                                "settings": _open_settings},
-                     width=CHIP_W, height=CHIP_H, show_hint=show_hint, hide_hint=hide_hint,
+                     width=px(win, CHIP_W), height=px(win, CHIP_H), show_hint=show_hint, hide_hint=hide_hint,
                      family=UI["font"])
     canvas.optimizing = bool(_chip["busy"])
     canvas.pack()
     _chip.update(win=win, canvas=canvas)
     _protect_focus(win)
-    _apply_round_region(win, CHIP_W, CHIP_H)
-    win.bind("<Map>", lambda event: _apply_round_region(win, CHIP_W, CHIP_H)
+    _apply_round_region(win, canvas.w, canvas.h)
+    win.bind("<Map>", lambda event: _apply_round_region(win, canvas.w, canvas.h)
              if event.widget is win else None, add="+")
 
 
@@ -2376,9 +2431,6 @@ def _chip_show(rect) -> None:
     if not win or not rect:
         return
     try:
-        win.update_idletasks()
-        cw, ch = win.winfo_reqwidth(), win.winfo_reqheight()
-
         if _chip["visible"] and _chip.get("pill_rect"):
             # Already shown: hold position, just remember the field for hover checks.
             _chip["rect"] = rect
@@ -2386,16 +2438,20 @@ def _chip_show(rect) -> None:
 
         pos = _cursor_pos() or ((rect[0] + rect[2]) // 2, (rect[1] + rect[3]) // 2)
         mx, my = pos
-        x = mx - cw // 2
-        y = my - ch - 12
-        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-        x = max(8, min(x, sw - cw - 8))
-        if y < 8:
-            y = my + 20
-        y = max(8, min(y, sh - ch - 8))
-
-        win.geometry(f"+{x}+{y}")
+        area = _work_area(win, pos)
+        left, top, right, bottom = area
         canvas = _chip["canvas"]
+        unit = min(ui_scale(win), (right-left-16)/CHIP_W, (bottom-top-16)/CHIP_H)
+        cw, ch = round(CHIP_W * unit), round(CHIP_H * unit)
+        changed_size = (canvas.w, canvas.h) != (cw, ch)
+        canvas.set_size(cw, ch)
+        y = my - ch - px(win, 12)
+        if y < top + 8:
+            y = my + px(win, 20)
+        x, y = _clamp_position(area, cw, ch, mx - cw // 2, y)
+        win.geometry(f"{cw}x{ch}+{x}+{y}")
+        if changed_size:
+            _apply_round_region(win, cw, ch)
         canvas.cooldown = False
         canvas.paint()
         _make_noactivate(win)
