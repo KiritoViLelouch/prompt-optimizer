@@ -1,7 +1,7 @@
 """Derive decoration-only nine-slice rims from measurements of unoccupied outer edge pixels."""
 import json
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from reference import ROOT, STATES, read_gold
 
 DEST=ROOT/"src/ui/qt/assets"
@@ -9,7 +9,7 @@ PADDING=20
 INSIDE=15
 
 
-def fit(name,s,source):
+def fit(name,s,source,field):
     x,y,w,h=s["shell"];radius=s["radius"]
     yy,xx=np.mgrid[-PADDING:h+PADDING,-PADDING:w+PADDING]
     qx=abs(xx+.5-w/2)-(w/2-radius);qy=abs(yy+.5-h/2)-(h/2-radius)
@@ -26,29 +26,36 @@ def fit(name,s,source):
     bx=np.rint(x+xx+far*dx).astype(int);by=np.rint(y+yy+far*dy).astype(int)
     bg=source[by,bx].astype(float)
     rgb=source[yy+y,xx+x].astype(float)
+    # Inside the rim remove the already-rendered glass instead of painting the
+    # original baked dark background over a bright desktop a second time.
+    bg=np.where((distance<=.5)[:,:,None],field[np.clip(yy,0,h-1),np.clip(xx,0,w-1)],bg)
     diff=rgb-bg
     need=np.max(np.where(diff>=0,diff/np.maximum(1,255-bg),-diff/np.maximum(1,bg)),axis=-1)
     # Assume the outside matte changes slowly across a 20 px normal. Invert locally;
     # only the exterior residual is extracted. It does not identify the original alpha.
-    outer=np.clip(need+.03,0,1)
+    outer=np.clip(need+.012,0,1)
     reconstructed=np.clip(bg+diff/np.maximum(outer[:,:,None],.001),0,255)
     interior=np.clip((distance+INSIDE)/6,0,1)
-    alpha=np.where(distance<=.5,interior,outer*np.clip((PADDING-distance)/5,0,1))
+    alpha=outer*np.where(distance<=.5,interior,np.clip((PADDING-distance)/5,0,1))
     pixels=np.zeros((*keep.shape,4),np.uint8)
-    pixels[:,:,:3]=np.where((distance<=.5)[:,:,None],rgb,reconstructed).round().astype(np.uint8)
+    pixels[:,:,:3]=reconstructed.round().astype(np.uint8)
     pixels[:,:,3]=np.where(keep,np.rint(255*alpha),0).astype(np.uint8)
     pixels[~keep]=0
     DEST.mkdir(exist_ok=True)
-    Image.fromarray(pixels).save(DEST/("overlay-rim-"+name+".png"),optimize=True)
+    ring=Image.fromarray(pixels)
+    # The low-energy exterior scatter must remain smooth when the matte is white.
+    blur=ring.convert("RGBa").filter(ImageFilter.GaussianBlur(1.35)).convert("RGBA")
+    exterior=Image.fromarray(np.uint8(np.clip((distance-2)/4,0,1)*255))
+    Image.composite(blur,ring,exterior).save(DEST/("overlay-rim-"+name+".png"),optimize=True)
 
 
 if __name__=="__main__":
     raw=np.asarray(read_gold())
     tiles=[]
     for name,state in STATES.items():
-        fit(name,state,raw)
         x,y,w,h=state["shell"]
         split=state["header_end"]
+        layers=[]
         for rect in ([x,y,w,split-y],[x,split,w,y+h-split]):
             # Low-frequency colour field only. Exclude every measured foreground
             # search window (including punctuation) and an additional 4 px guard.
@@ -67,8 +74,10 @@ if __name__=="__main__":
                     tile[j,i]=np.median(raw[sy[near],sx[near]],axis=0).round()
             # Fit the tint for real translucency on the declared comparison matte.
             opacity=.82 if b==y else .74
+            layers.append(np.asarray(Image.fromarray(tile).resize((tw,th),Image.Resampling.BILINEAR)))
             tint=(tile.astype(float)-(1-opacity)*np.array([25,25,48]))/opacity
             tiles.append(np.uint8(np.clip(tint,0,255).round()))
+        fit(name,state,raw,np.vstack(layers))
     Image.fromarray(np.vstack(tiles)).save(DEST/"overlay-fields.png")
     for name,state in STATES.items():
         x,y,w,h=state["shape"]["replace"]

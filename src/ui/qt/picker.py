@@ -374,7 +374,9 @@ class Picker(Overlay):
         self.draft, self.labels, self.scenario = draft, labels, scenario
         self.catalog = tuple(models)
         glass = PICKER_GLASS_QSS if colors["background"] == BRAND["midnight"] else ""
-        self.setStyleSheet(self.styleSheet() + PICKER_BUTTON_SIZING + glass + overlay_skin.CONTROL_LAYOUT)
+        self.standard_sheet = self.styleSheet() + PICKER_BUTTON_SIZING + glass
+        self.optical_sheet = self.standard_sheet + overlay_skin.CONTROL_LAYOUT
+        self.setStyleSheet(self.optical_sheet)
         self.mode, self.current = initial_mode, 0
         self.editor_values = {}
         self.setWindowTitle("Prompt Optimizer")
@@ -579,6 +581,9 @@ class Picker(Overlay):
         full = self.mode == "full"
         refining = adjust or full
         focused = self.cards[self.current]
+        sheet = self.standard_sheet if detail else self.optical_sheet
+        if self.styleSheet() != sheet:
+            self.setStyleSheet(sheet)
         single_header = adjust or (self.mode == "compact" and len(self.cards) == 1)
         header_card = focused if single_header else None
         if header_card is not self.header_card:
