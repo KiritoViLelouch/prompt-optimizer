@@ -122,7 +122,7 @@ def preview():
                 hint.setText("离线进程已退出。请关闭本窗口后重新打开。");timer.stop();return
             if (folder/"shortcut").is_file():
                 key=(folder/"shortcut").read_text(encoding="ascii")
-                hint.setText("首次请选择场景和模式。选中下方示例文字后按 "+key+"。\\n关闭示例编辑器即可结束试用。")
+                hint.setText("首次请选择场景和模式。选中下方示例文字后按 "+key+"。\n关闭示例编辑器即可结束试用。")
                 timer.stop()
         timer=QTimer(window);timer.timeout.connect(update);timer.start(250)
         try:return app.exec()

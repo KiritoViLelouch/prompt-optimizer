@@ -135,10 +135,12 @@ class IconButton(QPushButton):
         area = QRectF(self.rect())
         side = min(area.width(), area.height()) - 10
         if self.icon in ("overlay_close", "overlay_pin"):
-            side = 12 if self.icon == "overlay_close" else 13
+            side = 11 if self.icon == "overlay_close" else 14
             color = self.colors["accent"] if self.isChecked() else self.colors["text"]
         icon = QRectF(0, 0, side, side)
         icon.moveCenter(area.center())
+        if self.icon in ("overlay_close","overlay_pin"):
+            icon.translate(self.property("optical_x") or 0,0)
         paint_icon(painter, self.icon, icon, color)
 
 

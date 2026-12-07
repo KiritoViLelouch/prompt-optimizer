@@ -107,7 +107,7 @@ def arrange(view, mode):
     view.pin_button.setVisible(surface)
     view.head.close_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
     if surface:
-        view.layout().setContentsMargins(16, 10, 16, 21)
+        view.layout().setContentsMargins(16, 10, 16, 23 if adjust else 21)
         view.layout().setSpacing(0)
         head = view.head
         head.setFixedHeight(40 if adjust else 38)
@@ -120,6 +120,8 @@ def arrange(view, mode):
         head.layout().setContentsMargins(12 if adjust else 11, 0, 2 if adjust else 0, 0)
         head.mark.icon = "overlay_star"
         head.close_button.icon = "overlay_close"
+        head.close_button.setProperty("optical_x",-.5 if adjust else 2)
+        view.pin_button.setProperty("optical_x",2 if adjust else 3.5)
         view.divider.setFixedSize(1, 14 if adjust else 13)
         head.close_button.setFixedSize(28, 26)
     else:
@@ -152,7 +154,8 @@ def arrange(view, mode):
         view.adjust_footer.layout().setContentsMargins(0,8,0,0)
         view.adjust_footer.layout().setSpacing(-1)
     view._last_optical_mode = mode
-    view.feedback.setPlaceholderText(view.labels("overlay_feedback_hint" if adjust else "feedback_hint"))
+    view.feedback.set_hint(view.labels("overlay_feedback_hint" if adjust else "feedback_hint"),
+                           adjust and view.colors["background"]==BRAND["midnight"])
     for card in view.cards:
         card.content.set_presentation(mode if single else None)
     if not single:

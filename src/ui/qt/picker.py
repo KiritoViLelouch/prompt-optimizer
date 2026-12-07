@@ -2,8 +2,8 @@
 
 from functools import partial
 
-from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter
+from PySide6.QtCore import QPoint, QPointF, QRectF, QSignalBlocker, Qt, Signal
+from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter, QRadialGradient
 from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
 from ui_tokens import BRAND
@@ -188,6 +188,10 @@ class CandidateCard:
         self.menu.popup(self.more.mapToGlobal(self.more.rect().bottomLeft()))
 
     def refresh_preferences(self):
+        signature = (self.picker.mode, self.model, self.depth, self.requested_model, self.requested_depth, self.complete)
+        if getattr(self, "_badge_preferences", None) == signature:
+            return
+        self._badge_preferences = signature
         detail = self.labels("less_detail" if self.requested_depth == "quick" else "more_detail")
         caption = f"{model_name(self.requested_model)} · {detail}"
         surface = self.picker.mode in ("compact", "adjust")
@@ -263,6 +267,8 @@ class FeedbackEdit(QPlainTextEdit):
     def __init__(self, labels):
         super().__init__()
         self.labels = labels
+        self.optical_hint = ""
+        self.preediting = False
         self.setProperty("role", "feedback")
         self.setPlaceholderText(labels("feedback_hint"))
         self.setAccessibleName(labels("feedback"))
@@ -281,7 +287,35 @@ class FeedbackEdit(QPlainTextEdit):
 
     def position_counter(self):
         self.counter.adjustSize()
-        self.counter.move(self.width()-self.counter.width()-9, self.height()-self.counter.height()-3)
+        right, bottom = (7, 4) if self.optical_hint else (9, 3)
+        self.counter.move(self.width()-self.counter.width()-right, self.height()-self.counter.height()-bottom)
+
+    def set_hint(self, text, optical):
+        self.optical_hint = text if optical else ""
+        self.setPlaceholderText("" if optical else text)
+        self.setAccessibleDescription(text)
+        self.position_counter()
+
+    def inputMethodEvent(self, event):
+        self.preediting = bool(event.preeditString())
+        super().inputMethodEvent(event)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not self.optical_hint or self.preediting or not self.document().isEmpty():
+            return
+        painter = QPainter(self.viewport())
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+        origin = self.viewport().mapFrom(self,QPoint())
+        painter.translate(origin)
+        glint = QRadialGradient(QPointF(8,6),5)
+        glint.setColorAt(0,QColor(147,164,255,115))
+        glint.setColorAt(1,QColor(99,124,235,0))
+        painter.fillRect(QRectF(6,1,3,10),glint)
+        painter.setFont(overlay_skin.face("Microsoft YaHei UI",10,spacing=.13))
+        painter.setPen(QColor("#bcc3dd"))
+        painter.drawText(QRectF(9,8,self.width()-18,self.height()-12),
+                         Qt.TextFlag.TextWordWrap|Qt.AlignmentFlag.AlignLeft,self.optical_hint)
 
     def update_count(self):
         draft = self.toPlainText()
@@ -576,6 +610,14 @@ class Picker(Overlay):
         self.content_changed.emit()
 
     def update_layout(self):
+        # Streaming changes the document width/height, but it normally does not
+        # reparent any controls. Fit the text without repolishing the whole window.
+        signature = (self.mode, self.current, self.expanded,
+                     tuple((card.status.isHidden(), card.versions > 0) for card in self.cards))
+        if getattr(self, "_layout_signature", None) == signature:
+            self.refresh_generation()
+            return
+        self._layout_signature = signature
         detail = self.mode in ("compare", "full")
         adjust = self.mode == "adjust"
         full = self.mode == "full"
@@ -624,7 +666,7 @@ class Picker(Overlay):
             card.content_holder.layout().setContentsMargins(11 if adjust else 0, 0, 0, 0)
             card.model_label.setVisible(True)
             card.rewrite_title.setVisible(detail)
-            card.headline.setVisible(not single_header or card.status.isVisibleTo(card.frame))
+            card.headline.setVisible(not single_header or not card.status.isHidden())
             for control in card.version_controls:
                 control.setVisible(detail and card.versions > 0)
             card.tools.setVisible(detail)

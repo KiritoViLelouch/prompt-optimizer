@@ -122,6 +122,10 @@ def compare(folder,name,s,state,im,spec,expected_dpr):
             if len(runs)>idx:
                 group=runs[idx]
                 search=[ix,iy+int(group[0]),iw,int(group[-1]-group[0])+1]
+        if k=="placeholder":
+            fx,fy,fw,fh=state["controls"]["feedback"]
+            # Include the full placeholder width; exclude border, glint tip and counter.
+            search=[round((fx+8)*d),round((fy+9)*d),round((fw-15)*d),round(17*d)]
         found=detect_ink(b,search,k)
         inks[k]=dict(search_px=search,actual_ink_px=found,target_ink_px=np.round(bb,2).tolist(),
                      delta_dip=np.round((np.array(found)-bb)/d,2).tolist() if found else None)

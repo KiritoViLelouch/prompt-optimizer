@@ -21,7 +21,7 @@ from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("FIDELITY_SOURCE_ROOT",Path(__file__).resolve().parents[2])).resolve()
 sys.path.insert(0, str(ROOT / "tests"))
 from ui_fixture import UIFixture
 from ui.qt.runtime import QtRuntime
