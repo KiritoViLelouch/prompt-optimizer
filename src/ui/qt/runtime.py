@@ -9,12 +9,15 @@ import threading
 from types import SimpleNamespace
 
 from PySide6.QtCore import QObject, QPoint, QSize, Qt, Signal, Slot, QTimer
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QVBoxLayout
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QInputDialog, QMessageBox, QVBoxLayout
 
-from ui_strings import ANGLE_KEYS, DETAIL_KEYS, translate
+from model_client import MODELS, ModelError, Operation
+from ui_strings import DETAIL_KEYS, translate
 
 from .capsule import Capsule
 from .components import Heading, Overlay, ScrollPanel, TextBlock, button
+from .design import PROVIDERS, model_name
+from .onboarding import Onboarding
 from .picker import Picker
 from .settings import Settings
 from .theme import application_palette, scheme, stylesheet
@@ -30,8 +33,13 @@ class QtRuntime(QObject):
         self.core = core
         self.capsule = self.picker = self.settings = self.prediction = self.toast = None
         self.request = self.origin = self.anchor = None
+        self.session = self.target = self.onboarding = None
+        self.provider = "opencode"
+        self.model_groups = set(PROVIDERS)
+        self.provider_results = {}
+        self.provider_operations = set()
         self.user_size = None
-        self.settings_page, self.settings_target, self.bench_running = "generation", -1, False
+        self.settings_page, self.settings_target, self.bench_running = "general", -1, False
         self.colors = {}
         self.incoming.connect(self.dispatch, Qt.ConnectionType.QueuedConnection)
         self.fit_timer = QTimer(self)
@@ -40,7 +48,7 @@ class QtRuntime(QObject):
         self.refresh_theme()
 
     def refresh_theme(self):
-        self.colors = scheme(self.core._cfg.get("theme"), self.core.UI_LANGUAGE)
+        self.colors = scheme(self.core._cfg.get("theme", "dark"), self.core.UI_LANGUAGE)
         QApplication.instance().setPalette(application_palette(self.colors))
         QApplication.instance().setStyleSheet(stylesheet(self.colors))
         if self.capsule:
@@ -59,6 +67,15 @@ class QtRuntime(QObject):
                 self.show_toast(*args)
             elif kind == "picker":
                 self.open_picker(*args)
+            elif kind == "session_event":
+                ids, state = args
+                if self.session and ids.session_id == self.session.id:
+                    index = self.session.candidate_ids.index(ids.candidate_id)
+                    self.refresh_candidate(index, state)
+            elif kind == "provider_result":
+                self.finish_provider(*args)
+            elif kind == "onboarding":
+                self.show_onboarding()
             elif kind == "picker_update":
                 request, index, text, state = args
                 if self.picker and self.request is request:
@@ -149,17 +166,29 @@ class QtRuntime(QObject):
     def detail(self, value):
         return self.core.tr(DETAIL_KEYS.get(value, "inherit"))
 
-    def open_picker(self, draft, anchor, request):
+    def open_picker(self, draft, anchor, request, target=None, session=None):
         self.close_picker()
         self.hide_capsule()
         c = self.core
-        self.origin = c.user32.GetForegroundWindow()
+        self.origin = target[0] if target else None
+        self.target, self.session = target, session
         self.request, self.anchor = request, anchor
         language = c.UI_LANGUAGE
         labels = partial(translate, language)
-        entries = [(labels(ANGLE_KEYS[i]), c.slot_model(i), self.detail(c.slot_verbosity(i)))
-                   for i in range(c.active_slots())]
-        self.picker = picker = Picker(draft, entries, labels, self.colors)
+        if session:
+            frozen = [session.settings(key) for key in session.candidate_ids]
+            candidates = [item.model for item in frozen]
+            scenario = frozen[0].scenario
+        else:
+            candidates = [c.slot_model(i) for i in range(c.active_slots())]
+            scenario = c.get_scenario()
+        self.picker = picker = Picker(draft, candidates, labels, self.colors, scenario=scenario, models=MODELS)
+        picker.dismissed.connect(lambda: self.dismiss_picker(picker))
+        picker.mode_changed.connect(self.change_picker_mode)
+        picker.regenerate_requested.connect(lambda index: self.iterate(index))
+        picker.generation_requested.connect(self.iterate)
+        picker.version_requested.connect(self.version)
+        picker.edit_requested.connect(self.edit_candidate)
         saved_pos = c.load_popover_pos()
         position_screen = screen_for_native(saved_pos or anchor)
         saved_size = c.load_popover_size()
@@ -176,12 +205,139 @@ class QtRuntime(QObject):
         self.fit_picker(reposition=True, saved_pos=saved_pos)
         self.reveal(picker)
 
-    def close_picker(self):
+    def dismiss_picker(self, widget):
+        if self.picker is not widget:
+            return
         self.fit_timer.stop()
+        self.picker, self.request = None, None
+        if self.session:
+            self.session.close()
+        self.session = self.target = None
+        widget.deleteLater()
+
+    def close_picker(self):
         if self.picker:
             self.picker.close()
-            self.picker.deleteLater()
-        self.picker, self.request = None, None
+
+    def change_picker_mode(self, mode):
+        picker = self.picker
+        passive = mode == "compact"
+        if picker.passive != passive:
+            point = picker.pos()
+            picker.passive = passive
+            picker.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, passive)
+            picker.setWindowFlag(Qt.WindowType.WindowDoesNotAcceptFocus, passive)
+            picker.move(point)
+            if sys.platform == "win32" and not passive:
+                c = self.core
+                hwnd = int(picker.winId())
+                style = c.user32.GetWindowLongW(hwnd, -20)
+                c.user32.SetWindowLongW(hwnd, -20, style & ~0x08000000)
+            self.reveal(picker)
+            if passive and self.origin and self.core._is_own_hwnd(self.core.user32.GetForegroundWindow()):
+                threading.Thread(target=self.core._restore_focus, args=(self.origin,), kwargs={"own_only": True}, daemon=True).start()
+        self.fit_picker()
+        if mode in ("adjust", "full"):
+            picker.activateWindow()
+            picker.feedback.setFocus()
+
+    def refresh_candidate(self, index, event=None):
+        session = self.session
+        key = session.candidate_ids[index]
+        versions = session.versions(key)
+        selected = session.selected(key)
+        pending, preview, error = session.status(key)
+        state = ("streaming" if preview else "loading") if pending else (
+            ("timeout" if error == "timeout" else "error") if error else
+            ("cached" if event == "cached" else "success") if selected else "loading"
+        )
+        self.picker.update_candidate(
+            index, selected.text if selected else preview, state, complete=selected is not None,
+            model=selected.settings.model if selected else None, versions=len(versions),
+            position=versions.index(selected) if selected else 0,
+        )
+
+    def iterate(self, index, feedback=None, depth=None, model=None):
+        session, picker = self.session, self.picker
+        if not session or not picker or picker.cards[index].busy:
+            return
+        key = session.candidate_ids[index]
+        action = "regenerate" if feedback is None else "refine" if feedback.strip() else "more_complete"
+        try:
+            if action == "regenerate" and not session.versions(key):
+                pending = session.start_initial(key)
+            else:
+                plan = session.prepare(key, action, feedback=feedback or "", model=model, depth=depth)
+                confirmed = None
+                if plan.requires_confirmation:
+                    description = picker.labels("provider_confirm", provider=PROVIDERS[plan.target_provider])
+                    if not self.confirm(picker, description, "generate"):
+                        return
+                    confirmed = plan.target_provider
+                if session is not self.session:
+                    return
+                pending = session.begin(plan, confirm_provider=confirmed)
+        except ModelError:
+            self.show_toast(self.core.tr("rewrite_error"), "err")
+            return
+        self.refresh_candidate(index)
+        core = self.core
+
+        def worker():
+            try:
+                core.run_enhancement(session, pending, Operation(core.TIMEOUT_SEC, 2),
+                                     on_event=lambda ids, status, _: self.incoming.emit(("session_event", ids, status)))
+            except Exception:
+                if session.fail(pending.ids, "rewrite_error"):
+                    self.incoming.emit(("session_event", pending.ids, "error"))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def version(self, index, change):
+        if self.session:
+            key = self.session.candidate_ids[index]
+            versions = self.session.versions(key)
+            position = versions.index(self.session.selected(key)) + change
+            if 0 <= position < len(versions):
+                self.session.select(key, versions[position].id)
+                self.refresh_candidate(index)
+
+    def edit_candidate(self, index):
+        session, picker = self.session, self.picker
+        if not session or not picker:
+            return
+        key = session.candidate_ids[index]
+        card = picker.cards[index]
+        dialog = QInputDialog(picker)
+        dialog.setWindowTitle(picker.labels("edit"))
+        dialog.setLabelText(card.model_label.text())
+        dialog.setOption(QInputDialog.InputDialogOption.UsePlainTextEditForTextInput)
+        dialog.setTextValue(card.text)
+        dialog.setOkButtonText(picker.labels("save"))
+        dialog.setCancelButtonText(picker.labels("cancel"))
+        if dialog.exec() and session is self.session and dialog.textValue().strip():
+            session.edit(key, dialog.textValue())
+            self.refresh_candidate(index)
+
+    def show_onboarding(self):
+        if self.core.get_scenario() or self.onboarding:
+            return
+        self.onboarding = window = Onboarding(self.core.tr, self.colors)
+
+        def start(scene):
+            if self.core.set_scenario(scene):
+                window.close()
+            else:
+                self.show_toast(self.core.tr("save_error"), "warn")
+
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        window.destroyed.connect(lambda: setattr(self, "onboarding", None))
+        window.started.connect(start)
+        area = screen_for_native(self.core._cursor_pos()).availableGeometry()
+        window.resize(min(510, area.width()), min(590, area.height()))
+        window.move(area.center() - window.rect().center())
+        window.reveal()
+        window.activateWindow()
 
     def candidate(self, index):
         if self.picker and self.picker.isVisible() and 0 <= index < len(self.picker.cards):
@@ -190,10 +346,11 @@ class QtRuntime(QObject):
 
     def copy_candidate(self, index):
         card = self.candidate(index)
-        if card is not None and card.text:
+        if card is not None and card.complete:
             try:
                 self.core.set_clipboard_text(card.text)
                 card.show_status("copied")
+                self.request_fit()
             except Exception as exc:
                 self.core.log(f"copy error: {exc}")
                 self.show_toast(self.core.tr("clipboard_error"), "err")
@@ -218,10 +375,19 @@ class QtRuntime(QObject):
 
     def replace_candidate(self, index):
         card = self.candidate(index)
-        if card is not None and card.text:
-            draft, text = self.picker.draft, card.text
+        if card is not None and card.complete:
+            draft, chosen, target, origin = self.picker.draft, card.text, self.target, self.origin
+            foreground = self.core.user32.GetForegroundWindow()
             self.close_picker()
-            self.restore_then(self.origin, lambda: self.core._apply_choice(draft, text))
+
+            def apply():
+                if origin and self.core._is_own_hwnd(foreground):
+                    current = self.core.user32.GetForegroundWindow()
+                    if current != origin and self.core._is_own_hwnd(current):
+                        self.core._restore_focus(origin, own_only=True)
+                self.core._apply_choice(draft, chosen, target)
+
+            threading.Thread(target=apply, daemon=True).start()
 
     def request_fit(self):
         if not self.fit_timer.isActive():
@@ -233,10 +399,13 @@ class QtRuntime(QObject):
             return
         screen = screen_for_native(saved_pos or self.anchor) if reposition else picker.screen()
         area = screen.availableGeometry()
-        nominal_w, nominal_h = self.core.popover_metrics(len(picker.cards))
-        width = min(area.width(), self.user_size.width() if self.user_size else nominal_w)
-        height = min(area.height(), self.user_size.height() if self.user_size
-                     else min(nominal_h, picker.content_height(width)))
+        detail = picker.mode in ("compare", "full")
+        adjusted = picker.mode == "adjust"
+        nominal = 640 if detail else 472 if adjusted else 372
+        manual = self.user_size if picker.mode == "compact" else None
+        width = min(area.width(), manual.width() if manual else nominal)
+        height = min(area.height() - min(12, area.height() // 10),
+                     manual.height() if manual else picker.content_height(width))
         picker.resize(width, height)
         point = picker.pos()
         if reposition:
@@ -292,15 +461,9 @@ class QtRuntime(QObject):
         global_target = target < 0
         model = c.get_model() if global_target else c.slot_models()[0 if locked else target]
         detail = c.get_verbosity() if global_target else c.slot_verbosity_levels()[target]
-        names = list(dict.fromkeys(c.fetch_models()))
-        if not global_target:
-            names.insert(0, "")
-        if model not in names:
-            names.insert(0, model)
         stats = c.load_model_stats()
-        models = [(name, name or c.tr("inherit"), c._model_metric(stats.get(name)) if name else "")
-                  for name in names]
-        resolved = [(i, c.slot_model(i), self.detail(c.slot_verbosity(i))) for i in range(count)]
+        models = [(name, model_name(name), stats.get(name)) for name in MODELS]
+        resolved = [(i, model_name(c.slot_model(i)), self.detail(c.slot_verbosity(i))) for i in range(count)]
         duplicates = []
         for name, level in sorted({(name, level) for _, name, level in resolved}):
             indices = [i+1 for i, other, other_level in resolved if other == name and other_level == level]
@@ -308,13 +471,16 @@ class QtRuntime(QObject):
                 duplicates.append(c.tr("duplicates", slots="/".join(map(str, indices)), model=name, detail=level))
         options = ("简要", "详细") if global_target else ("", "简要", "详细")
         return SimpleNamespace(count=count, locked=locked, model=model, detail=detail, models=models,
+                               model_groups=self.model_groups, scenario=c.get_scenario(),
+                               provider=self.provider, provider_testing=self.provider in self.provider_operations,
+                               provider_status={key: self.provider_status(key) for key in PROVIDERS},
                                detail_options=[(value, self.detail(value)) for value in options],
                                resolved=resolved, duplicates=duplicates, bench_running=self.bench_running,
                                mouse_side_button=str(data.get("mouse_side_button", "xbutton2")).lower(),
                                swallow_side_button=c._boolean_setting("swallow_side_button"),
                                uia=c.UIA_OK, chip_requested=c._boolean_setting("chip_enabled"),
                                chip_hover_only=c.CHIP_HOVER_ONLY, prediction=c.predict_is_on(),
-                               language=data.get("language", "zh-CN"), theme=data.get("theme", "light"))
+                               language=data.get("language", "zh-CN"), theme=data.get("theme", "dark"))
 
     def show_settings(self, *, rebuild=False):
         scroll = 0
@@ -333,7 +499,8 @@ class QtRuntime(QObject):
                                           page=self.settings_page, target=self.settings_target)
         window.changed.connect(self.setting_changed)
         area = screen_for_native(self.core._cursor_pos()).availableGeometry()
-        window.resize(min(560, area.width()), min(790, area.height()))
+        height = 550 if self.settings_page == "providers" else 660
+        window.resize(min(844, area.width()), min(height, area.height()))
         window.move(clamp(previous if previous is not None else area.center()-window.rect().center(),
                           window.size(), area))
         window.reveal()
@@ -345,6 +512,18 @@ class QtRuntime(QObject):
         c = self.core
         if name == "page":
             self.settings_page = value
+            self.settings.scroller.verticalScrollBar().setValue(0)
+        elif name == "provider":
+            self.provider = value
+        elif name in ("test_key", "save_key", "delete_key"):
+            self.provider_action(name, value)
+            return
+        elif name == "scenario":
+            if not c.set_scenario(value):
+                c.show_toast(c.tr("save_error"), "warn")
+        elif name == "model_group":
+            provider, expanded = value
+            (self.model_groups.add if expanded else self.model_groups.discard)(provider)
         elif name == "target":
             self.settings_target = value
         elif name == "count":
@@ -365,8 +544,6 @@ class QtRuntime(QObject):
             ok = c.set_model(value) if self.settings_target < 0 else c.set_slot_model(slot, value)
             if not ok:
                 c.show_toast(c.tr("save_error"), "warn")
-            elif value:
-                threading.Thread(target=c._warmup, daemon=True).start()
         elif name == "diversify":
             c.diversify_slots()
         elif name == "benchmark":
@@ -383,6 +560,77 @@ class QtRuntime(QObject):
         elif name in ("mouse_side_button", "swallow_side_button"):
             c._preference({name: value})
         self.show_settings(rebuild=True)
+
+    def confirm(self, parent, message, action):
+        dialog = QMessageBox(parent)
+        dialog.setWindowTitle("Prompt Optimizer")
+        dialog.setTextFormat(Qt.TextFormat.PlainText)
+        dialog.setText(message)
+        accept = dialog.addButton(self.core.tr(action), QMessageBox.ButtonRole.AcceptRole)
+        cancel = dialog.addButton(self.core.tr("cancel"), QMessageBox.ButtonRole.RejectRole)
+        dialog.setDefaultButton(cancel)
+        dialog.setEscapeButton(cancel)
+        dialog.exec()
+        return dialog.clickedButton() is accept
+
+    def provider_status(self, provider):
+        if provider in self.provider_operations:
+            return "connection_pending"
+        try:
+            state = self.core.credentials.status(provider)
+        except (ModelError, OSError):
+            return "unavailable"
+        if state in ("managed", "legacy"):
+            return self.provider_results.get(provider, "stored" if state == "managed" else "legacy")
+        return "missing"
+
+    def provider_action(self, name, value):
+        provider, window, core = self.provider, self.settings, self.core
+        if provider in self.provider_operations:
+            return
+        if name == "test_key":
+            self.provider_operations.add(provider)
+            window.test_key.setEnabled(False)
+            window.provider_status.setText(window.labels("connection_pending"))
+
+            def worker():
+                try:
+                    result = core.test_provider_connection(provider, pending=value or None)
+                    status = "connected" if result == "ok" else "connection_unsupported"
+                except Exception:
+                    status = "connection_failed"
+                self.incoming.emit(("provider_result", provider, status, bool(value), window))
+
+            threading.Thread(target=worker, daemon=True).start()
+            return
+        if name == "delete_key":
+            question = core.tr("delete_confirm", provider=PROVIDERS[provider])
+            if not self.confirm(window, question, "delete_key"):
+                return
+        try:
+            ok = (core.credentials.save(provider, value) if name == "save_key"
+                  else core.credentials.delete(provider))
+            self.provider_results.pop(provider, None)
+        except (ModelError, OSError, UnicodeError):
+            ok = False
+        if ok:
+            window.key_entry.clear()
+            self.show_toast(core.tr("saved_key" if name == "save_key" else "deleted_key"), "ok")
+            self.show_settings(rebuild=True)
+        else:
+            self.show_toast(core.tr("credential_failed"), "err")
+
+    def finish_provider(self, provider, status, pending, window):
+        self.provider_operations.discard(provider)
+        if not pending:
+            self.provider_results[provider] = status
+        if self.provider == provider and self.settings_page == "providers" and self.settings:
+            self.settings.test_key.setEnabled(True)
+            if self.settings is window:
+                window.provider_status.setText(window.labels(status))
+            elif not pending:
+                self.settings.provider_status.setText(self.settings.labels(self.provider_status(provider)))
+        self.show_toast(self.core.tr(status), "ok" if status == "connected" else "warn")
 
     def run_benchmark(self):
         if self.bench_running:
@@ -478,6 +726,7 @@ def run(core):
             registered.set()
             mouse_on = core.start_mouse_hook()
             core._start_services(prev_fg, mouse_on)
+            controller.incoming.emit(("onboarding",))
             core._pump_input()
             code = 0
         except Exception as exc:

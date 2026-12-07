@@ -165,7 +165,8 @@ class Capsule(Overlay):
         action = QRectF(control.geometry()).adjusted(pad, box.height()*.14, -pad, -box.height()*.14)
         start = BRAND["capsule_pressed"] if control.isDown() else (
             BRAND["capsule_hover"] if self.hovered == "optimize" else BRAND["card"])
-        p.setPen(QPen(QColor(BRAND["capsule_rim"]), max(.7, scale)))
+        action_rim = gradient(action, BRAND["edge_mid"], BRAND["violet"], horizontal=True)
+        p.setPen(QPen(action_rim, max(.85, scale)))
         p.setBrush(gradient(action, start, BRAND["deep_violet"]))
         p.drawPath(rounded(action, action.height()/2))
         text = self.labels("optimize")

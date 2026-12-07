@@ -7,7 +7,8 @@ BRAND = {
     "midnight": "#0B1020", "secondary": "#151C2D", "card": "#222B3E",
     "hover": "#344055", "violet": "#8B5CF6", "action": "#7C3AED",
     "sky": "#38BDF8", "lavender": "#C4B5FD", "snow": "#F8FAFC", "muted": "#94A3B8",
-    "deep_violet": "#2A1E47", "edge_mid": "#6C9EF6", "icon": "#DFE8FA",
+    "selected": "#302748", "action_top": "#9759FC", "action_bottom": "#682DEA",
+    "window_shadow": "#060813", "deep_violet": "#2A1E47", "edge_mid": "#6C9EF6", "icon": "#DFE8FA",
     "capsule_top": "#1A253D", "capsule_rim": "#8470BD",
     "capsule_hover": "#30345C", "capsule_pressed": "#433268",
     "icon_disabled": "#B4C0D8",
@@ -17,7 +18,7 @@ THEMES = {
                  surface2=BRAND["card"], hover=BRAND["hover"], border="#3C4962",
                  text=BRAND["snow"], muted=BRAND["muted"], accent=BRAND["lavender"],
                  success="#86EFAC", error="#FDA4AF", warning="#FCD34D",
-                 active="#352952", active_edge="#7664AC", shade="#1C263A",
+                 active=BRAND["selected"], active_edge="#7664AC", shade="#1C263A",
                  status_ok="#1E3C37", status_error="#48293B", status_warn="#413726"),
     "light": dict(background="#EAE7F6", surface="#FAF9FF",
                   surface2="#F0EDF9", hover="#E7DFFD", border="#D7D0E6",
@@ -47,4 +48,5 @@ def font_family(language):
 
 def palette(theme, language="en"):
     return {**THEMES.get(theme, THEMES["light"]), "font": font_family(language),
-            "action": BRAND["action"], "on_action": BRAND["snow"]}
+            "action": BRAND["action"], "on_action": BRAND["snow"],
+            "action_top": BRAND["action_top"], "action_bottom": BRAND["action_bottom"]}

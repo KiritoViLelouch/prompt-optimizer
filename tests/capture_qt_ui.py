@@ -138,7 +138,7 @@ def capture(directory):
                 for count in (1, 3, 6):
                     picker(language, theme, count)
                 core.CANDIDATES = 3
-                for page in ("generation", "workflow", "appearance"):
+                for page in ("refinement", "general", "appearance"):
                     runtime.settings_page = page
                     runtime.show_settings(rebuild=True)
                     grab(runtime.settings, f"{language}-{theme}-settings-{page}")

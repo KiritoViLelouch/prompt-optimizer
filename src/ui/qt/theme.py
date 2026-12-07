@@ -2,7 +2,7 @@
 
 from PySide6.QtGui import QColor, QFont, QPalette
 
-from ui_tokens import palette
+from ui_tokens import BRAND, palette
 
 
 def application_palette(colors):
@@ -39,6 +39,7 @@ def stylesheet(c):
         QLabel[tone="accent"] {{ color: {c['accent']}; }}
         QLabel[tone="warning"] {{ color: {c['warning']}; }}
         QLabel[tone="error"] {{ color: {c['error']}; }}
+        QLabel[role="model_badge"] {{ background: {c['shade']}; border-radius: 6px; }}
         QScrollArea {{ background: transparent; border: none; }}
         QScrollArea > QWidget > QWidget {{ background: transparent; }}
         QScrollBar:vertical {{
@@ -62,7 +63,8 @@ def stylesheet(c):
         }}
         QPushButton[role="primary"] {{
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 {c['hover']}, stop:1 {c['active']}); font-weight: 600;
+                stop:0 {c['action_top']}, stop:.36 {c['action']}, stop:1 {c['action_bottom']});
+            color: {c['on_action']}; font-weight: 600;
         }}
         QPushButton[compact="true"] {{ padding: 5px 7px; }}
         QPushButton[role="primary"]:hover, QPushButton:checked:hover {{
@@ -77,6 +79,25 @@ def stylesheet(c):
         QPushButton[role="subtle"] {{ background: transparent; border: 1px solid transparent; }}
         QPushButton[role="subtle"]:hover {{ background: {c['hover']}; }}
         QPushButton[role="subtle"]:focus {{ border-color: {c['accent']}; }}
+        QFrame#section[highlight="true"] {{
+            border: 1px solid qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 {BRAND["sky"]},stop:1 {BRAND["violet"]});
+        }}
+        QFrame#sidebar {{ background: {c['background']}; border-radius: 12px; }}
+        QPushButton[role="scene"] {{ background: {c['surface2']}; border-radius: 10px; }}
+        QPushButton[role="scene"]:hover {{ border-color: {c['accent']}; }}
+        QPushButton[role="scene"]:checked {{ background: {c['active']}; border-color: {c['accent']}; }}
+        QPushButton[role="nav"] {{ text-align:left; background: transparent; border-color: transparent; }}
+        QPushButton[role="nav"]:hover {{ background: {c['hover']}; }}
+        QPushButton[role="nav"]:checked {{ background: {c['active']}; border-color: {c['active_edge']}; }}
+        QPushButton[role="danger"] {{ color: {c['error']}; }}
+        QPlainTextEdit, QLineEdit, QComboBox {{
+            background: {c['background']}; border: 1px solid {c['border']}; border-radius: 8px;
+            padding: 5px 8px; selection-background-color: {c['active_edge']};
+        }}
+        QPlainTextEdit:focus, QLineEdit:focus, QComboBox:focus {{ border-color: {c['accent']}; }}
+        QMenu {{ background: {c['surface']}; border: 1px solid {c['border']}; padding: 4px; }}
+        QMenu::item {{ padding: 6px 12px; }}
+        QMenu::item:selected {{ background: {c['active']}; }}
         QCheckBox {{ spacing: 8px; padding: 3px 0; }}
         QCheckBox:disabled {{ color: {c['muted']}; }}
         QCheckBox::indicator {{ width: 15px; height: 15px; }}
