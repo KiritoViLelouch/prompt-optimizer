@@ -3,6 +3,7 @@ from struct import unpack
 import tkinter as tk
 from tkinter import ttk
 import unittest
+from unittest.mock import patch
 import zlib
 
 from ui_fixture import UIFixture
@@ -137,6 +138,12 @@ class LayoutTests(unittest.TestCase):
     def test_negative_monitor_work_area_clamp(self):
         app = self.fixture.app
         self.assertEqual(app._clamp_position((-1920, -100, 0, 980), 200, 60, -70, -200), (-208, -92))
+
+    def test_empty_windows_monitor_work_area_uses_tk_screen(self):
+        app = self.fixture.app
+        with patch.object(app.sys, "platform", "win32"):
+            self.assertEqual(app._work_area(self.root, (400, 300)),
+                             (0, 0, self.root.winfo_screenwidth(), self.root.winfo_screenheight()))
 
 
 if __name__ == "__main__":

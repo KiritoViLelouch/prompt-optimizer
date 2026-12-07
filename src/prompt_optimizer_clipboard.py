@@ -1017,7 +1017,8 @@ def _work_area(win, point):
             info = _MonitorInfo(size=ctypes.sizeof(_MonitorInfo))
             if monitor and get_monitor_info(monitor, ctypes.byref(info)):
                 work = info.work
-                return work.left, work.top, work.right, work.bottom
+                if work.right > work.left and work.bottom > work.top:
+                    return work.left, work.top, work.right, work.bottom
         except (AttributeError, OSError):
             pass
     return 0, 0, win.winfo_screenwidth(), win.winfo_screenheight()
