@@ -1428,10 +1428,12 @@ def _render_settings(root) -> None:
                              font=(UI["font"], 8), cursor="hand2")
 
     def diversify_slots():
-        """Give duplicated answers different models and pin them.
+        """Spread duplicated answers across models and detail levels.
 
-        Slots left on "follow global" are pinned to the model they resolve to now,
-        otherwise changing the global model later would collapse them together again.
+        Models are made distinct first; the detail level then alternates 简要 / 详细 so
+        six answers differ in length as well as in model, instead of six takes of the
+        same size. Slots left on "follow global" are pinned, otherwise a later change to
+        the global setting would collapse them back together.
         """
         n = active_slots()
         pool = [c["name"] for c in CURATED_MODELS]
@@ -1441,8 +1443,10 @@ def _render_settings(root) -> None:
             counts[key] = counts.get(key, 0) + 1
         duplicated = {k for k, c in counts.items() if c > 1}
 
+        levels = ["简要", "详细"]
         used = []
-        changed = 0
+        changed_m = 0
+        changed_v = 0
         for i in range(n):
             cur_model = slot_model(i)
             if resolved[i] in duplicated and not slot_models()[i]:
@@ -1453,12 +1457,23 @@ def _render_settings(root) -> None:
                     if cand not in used:
                         set_slot_model(i, cand)
                         cur_model = cand
-                        changed += 1
+                        changed_m += 1
                         break
             used.append(cur_model)
+
+            # Alternate the length so the answers are not all the same size. Write it
+            # explicitly even when it matches the global setting: a slot left on "follow
+            # global" would lose the rhythm the moment the global level changed.
+            want = levels[i % len(levels)]
+            if slot_verbosity_levels()[i] != want:
+                set_slot_verbosity(i, want)
+                changed_v += 1
+
         refresh_summary()
-        show_toast(f"已错开 {changed} 个回答的模型" if changed else "无可错开的模型",
-                   "ok" if changed else "warn")
+        if changed_m or changed_v:
+            show_toast(f"已错开 {changed_m} 个模型、{changed_v} 个详略", "ok")
+        else:
+            show_toast("已经全部错开，无需调整", "ok")
 
     diversify_btn.bind("<Button-1>", lambda e: diversify_slots())
 
