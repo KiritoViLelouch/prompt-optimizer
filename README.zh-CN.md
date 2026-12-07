@@ -1,0 +1,155 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme/banner-light.svg">
+  <img src="assets/readme/banner-light.svg" width="864" alt="Prompt Optimizer 的终端提示符与闪光标志">
+</picture>
+
+# Prompt Optimizer
+
+**让想法在原处成形。**
+
+把随手写下的想法整理成更清楚的提示词，无需离开当前应用。
+
+<img src="assets/readme/badge-platform.svg" alt="Windows 与 Python 3.10 或更高版本" height="30"> <img src="assets/readme/badge-project.svg" alt="支持多个模型 · MIT 许可证" height="30">
+
+[快速上手](#快速上手) · [功能](#功能) · [配置](#模型与配置) · [English](README.md)
+
+</div>
+
+Prompt Optimizer 是为经常给 AI 助手写提示词的人设计的 Windows 桌面工具。在编辑器或聊天窗口选中草稿，按 **Ctrl+Shift+Alt+P**，就能比较多个改写版本，并把选中的版本复制或粘贴回当前输入框。
+
+<picture>
+  <source media="(max-width: 560px)" srcset="assets/readme/workflow-compact.svg">
+  <img src="assets/readme/workflow.svg" width="864" alt="工作流示意。发布说明审阅草稿经并行生成，得到模型 A 的简明版和模型 B 的详细版。每条均可复制或替换。">
+</picture>
+
+*工作流示意（Workflow Illustration）。虚构草稿「看看发布说明……」可改写为「审阅发布说明，标出表述含糊的变更」，或进一步要求按影响归类并建议修改。*
+
+## 功能
+
+想法没写完时，反复改写容易丢掉原意。可以把草稿留在原来的输入框里，直接比较几种补完方式。
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/readme/icon-optimize.svg" alt="" width="24" height="24"><br><strong>一键优化</strong><br>选中草稿，在当前应用里按热键或鼠标侧键。</td>
+    <td width="50%" valign="top"><img src="assets/readme/icon-parallel.svg" alt="" width="24" height="24"><br><strong>并行候选</strong><br>一次最多生成六种改写角度。候选随文字流式更新，默认三条。</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/readme/icon-controls.svg" alt="" width="24" height="24"><br><strong>逐候选选模型</strong><br>每张卡片可单独指定模型和详略，也可沿用全局设置。</td>
+    <td width="50%" valign="top"><img src="assets/readme/icon-editor.svg" alt="" width="24" height="24"><br><strong>留在当前应用</strong><br>在浮窗里比较，选一条复制到剪贴板或粘贴回当前编辑器。</td>
+  </tr>
+</table>
+
+短种子会收到扩写指令，未完成的草稿会收到补完指令。独立的下一句预测默认关闭。开启后，按 **Ctrl+Shift+Alt+I** 可根据本地最近的 Codex 或 dsh 会话请求一条建议。
+
+候选浮窗的设计目标是保留编辑器焦点。「替换」会向当前活动目标发送粘贴操作，选择候选前请保持原编辑器和选区。可选的悬浮芯片依赖 Windows UI Automation 和兼容的输入框。
+
+## 快速上手
+
+准备可交互的 Windows 桌面、Git，以及带 Tk 的 Python **3.10+**。文档目标系统为 Windows 10 和 11。你需要此 GitHub 私库的访问权限，以及一个能访问所选模型的 OpenCode Go 账号和 API 密钥。默认配置只需一个提供商。
+
+**1. 克隆源码并检查 Python。** 使用 Git Credential Manager 或现有 GitHub 凭据，让 Git 可以访问这个私库。
+
+```powershell
+git clone https://github.com/KiritoViLelouch/prompt-optimizer.git
+Set-Location prompt-optimizer
+python --version
+python -m tkinter
+```
+
+关闭 Tk 测试窗口后继续。
+
+**2. 初始化本地文件。** 已存在的文件会跳过。芯片图标仅在启用可选芯片时使用。
+
+```powershell
+$state = Join-Path $env:USERPROFILE '.prompt-optimizer'
+New-Item -ItemType Directory -Path $state -Force | Out-Null
+$configFile = Join-Path $state 'config.json'
+$chipFile = Join-Path $state 'chip_icon.png'
+if (-not (Test-Path -LiteralPath $configFile)) {
+    Copy-Item -LiteralPath '.\config\config.example.json' -Destination $configFile
+}
+if (-not (Test-Path -LiteralPath $chipFile)) {
+    Copy-Item -LiteralPath '.\assets\chip_icon.png' -Destination $chipFile
+}
+```
+
+**3. 在本地保存 OpenCode Go 密钥。** 密钥文件不存在时，按提示输入你自己的密钥，用它替代占位符 `<YOUR_OPENCODE_GO_KEY>`。保留默认 `gateway` 并选择账号可访问的 Go 模型。如果沿用旧配置，把活跃的槽位设为 Go 模型，或留空 `slot_models` 对应项来继承全局 Go 模型。
+
+```powershell
+$keyFile = Join-Path $state '.gokey'
+if (-not (Test-Path -LiteralPath $keyFile)) {
+    $key = Read-Host 'OpenCode Go API key' -AsSecureString
+    $credential = [pscredential]::new('opencode', $key)
+    [IO.File]::WriteAllText($keyFile, $credential.GetNetworkCredential().Password)
+    Remove-Variable key, credential
+}
+```
+
+密钥以明文保存在本机。请避开 Git 和共享备份。也可以[仅配置 Gemini](docs/RUNBOOK.md#后端切换)，此时全局模型和所有活跃槽位都需要路由到 Gemini。
+
+**4. 启动并完成第一次优化。** 在仓库根目录运行。启动时会向全局模型发送一条简短的预热请求。
+
+```powershell
+python .\src\prompt_optimizer_clipboard.py
+```
+
+在临时编辑器里输入「审阅这份发布说明，标出表述含糊的变更。」选中文字，按 **Ctrl+Shift+Alt+P** 并等待候选出现。点**复制**将结果存入剪贴板，或点**替换**粘贴至当前输入框。在启动终端按 **Ctrl+C** 可停止进程。[运行手册](docs/RUNBOOK.md#启动)提供静默启动、状态检查及停止后台进程的方法。
+
+## 工作原理
+
+```mermaid
+flowchart TD
+    A["热键、鼠标侧键或悬浮芯片"] --> B["通过剪贴板取字<br/>检查长度及草稿意图"]
+    B --> C["后台线程<br/>按已配置的槽位并行工作"]
+    C --> D["查询缓存<br/>逐槽位使用模型及详略"]
+    D -->|"未命中"| E["提供商端点<br/>流式返回改写"]
+    D -->|"命中"| F["Tk 候选浮窗"]
+    E --> F
+    F --> G["复制或粘贴到当前输入框"]
+```
+
+芯片的改写按钮会先尝试全选输入框。热键和鼠标侧键会模拟复制，前台应用复制失败时可能读到原有剪贴板内容。请先选中看得见的草稿，并用临时输入框试用。
+
+## 模型与配置
+
+按 **Ctrl+Shift+Alt+O** 打开设置。也可直接编辑 `%USERPROFILE%\.prompt-optimizer\config.json`，保存后重启。模板默认选择 OpenCode Go 的 `gpt-6-luna`，生成**三条**候选，详略为**简要**。`slot_models` 和 `slot_verbosity` 的空项继承全局值。
+
+| 设置 | 用途 |
+| --- | --- |
+| `model`、`slot_models` | 全局模型和逐候选覆盖 |
+| `candidates`、`verbosity`、`slot_verbosity` | 1–6 条候选，以及全局或逐候选详略 |
+| `mouse_side_button`、`chip_enabled` | 默认使用前进侧键并拦截原本的导航动作。可设 `mouse_side_button` 为 `off` 关闭侧键。芯片需安装可选的 `uiautomation`。 |
+| `predict_enabled` | 手动开启下一句预测。读取压缩的 dsh 会话时需安装可选的 `zstandard`。 |
+
+候选数为两条且使用同一模型时，程序会分配一条简要、一条详细。设置中的**同模型简略**可将两条候选固定为同一模型。
+
+模型路由支持 OpenCode Go 和 Gemini 的 OpenAI 兼容聊天端点。Gemini 默认使用 `.gemini_key`。可以覆盖网关 URL 以使用兼容端点，具体行为取决于服务和模型。带日期的测量记录、额度及更多设置见[模型与额度](docs/MODELS-AND-QUOTA.md)和[运行手册](docs/RUNBOOK.md#配置项速查)。
+
+## 隐私与安全
+
+- **改写。** 缓存未命中时，采集的草稿和已配置的风格档案会发送给各活跃候选所用的端点。启动时程序会尝试建立 OpenCode TLS 连接，并向全局模型发送一条预热请求。手动测速也会发送内置样例。
+- **预测。** 开启后，手动触发可能将一段受长度限制的近期本地 Codex 或 dsh 会话发送给全局模型。可在设置中关闭，或将 `predict_enabled` 改为 `false` 后重启。
+- **本地文件。** 密钥以明文保存于 `%USERPROFILE%\.prompt-optimizer`。分享 `runs.log` 前请检查，它会记录配置、模型、耗时和异常。`history.jsonl` 可能保留粘贴操作对应的草稿及结果片段，`result_cache.json` 保存生成文字和槽位信息。
+- **减少本地留存。** 在本地配置中将 `history_enabled` 和 `cache_enabled` 设为 `false` 并重启。已有文件需要自行清理。停止进程即可关闭所有全局触发。
+
+## 文档
+
+| 指南 | 内容 |
+| --- | --- |
+| [运行手册](docs/RUNBOOK.md) | 安装、窗口操作、[排障](docs/RUNBOOK.md#常见问题)和[已知限制](docs/RUNBOOK.md#已知限制) |
+| [架构说明](docs/ARCHITECTURE.md) | Windows 钩子、UI 线程和数据流 |
+| [模型与额度](docs/MODELS-AND-QUOTA.md) | 模型路由和带日期的测量记录 |
+| [输出风格](docs/OUTPUT-STYLE.md) | 风格档案、改写角度和详略 |
+| [预测差距](docs/PREDICTION-GAPS.md) | 下一句预测的局限 |
+| [README 设计规范](docs/README-DESIGN.md) · [技术审计](docs/README-AUDIT.md) | 视觉维护规范和产品描述依据 |
+
+## 贡献
+
+请在独立分支工作，以 `main` 为目标开 PR。仓库中的 [PowerShell PR 脚本](scripts/pr.ps1)支持现有提交流程。请附上验证命令与条件，涉及桌面行为时附真实 Windows 操作步骤和结果。
+
+## 许可
+
+[MIT](LICENSE) · © 2026 Prompt Optimizer contributors
