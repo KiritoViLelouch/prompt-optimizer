@@ -54,6 +54,7 @@ class RasterTests(unittest.TestCase):
 class LayoutTests(unittest.TestCase):
     def setUp(self):
         self.fixture = UIFixture()
+        self.fixture.app._load_tk()
         self.addCleanup(self.fixture.close)
         self.root = tk.Tk()
         self.root.withdraw()

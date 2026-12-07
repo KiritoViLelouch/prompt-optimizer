@@ -1,0 +1,284 @@
+"""Offline coverage for the Qt controller and widget entry points."""
+
+from ctypes import POINTER, cast, wintypes
+import json
+import os
+from pathlib import Path
+import threading
+from types import SimpleNamespace
+import unittest
+from unittest.mock import MagicMock, patch
+
+from ui_fixture import UIFixture
+
+try:
+    from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QPointF, QRect, QThread, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QPushButton, QScrollArea
+except ImportError:
+    QApplication = None
+
+if QApplication:
+    from ui.qt.capsule import Capsule
+    from ui.qt.runtime import QtRuntime, run
+    from ui.qt.windows import from_native, to_native
+
+
+@unittest.skipUnless(QApplication, "Requires requirements-qt.txt")
+class QtTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if os.name != "nt" and not os.environ.get("DISPLAY"):
+            os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        cls.qt = QApplication.instance() or QApplication([])
+        cls.qt.setQuitOnLastWindowClosed(False)
+
+    def setUp(self):
+        self.fixture = UIFixture()
+        self.core = self.fixture.app
+        self.runtime = QtRuntime(self.core)
+        self.core._ui_sink = self.runtime.incoming.emit
+        self.addCleanup(self.close_fixture)
+
+    def close_fixture(self):
+        for widget in self.qt.topLevelWidgets():
+            widget.close()
+            widget.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        self.core._ui_sink = None
+        self.fixture.close()
+
+    def settle(self):
+        for _ in range(3):
+            self.qt.processEvents()
+
+    def click(self, button):
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton, pos=button.rect().center())
+        self.settle()
+
+    def choose(self, text):
+        return next(button for button in self.runtime.settings.findChildren(QPushButton)
+                    if text in (button.text(), button.accessibleName()))
+
+    def test_capsule_independent_hits_busy_and_alpha(self):
+        runtime, core = self.runtime, self.core
+        runtime.ensure_capsule()
+        runtime.show_capsule((80, 120, 650, 450))
+        self.settle()
+        widget = runtime.capsule
+        picker_worker = threading.Event()
+        with patch.object(core, "_chip_dictate") as voice, patch.object(core, "tap_ctrl") as key, \
+                patch.object(core, "process_selection", picker_worker.set):
+            self.click(widget.segments["voice"])
+            voice.assert_called_once()
+            self.click(widget.segments["settings"])
+            self.assertTrue(runtime.settings.isVisible())
+            runtime.settings.close()
+            widget.cooling = True
+            self.click(widget.segments["optimize"])
+            key.assert_not_called()
+            widget.cooling = False
+            self.click(widget.segments["optimize"])
+            key.assert_called_once_with(0x41)
+            QTest.qWait(180)
+            self.assertTrue(picker_worker.is_set())
+        image = widget.grab().toImage()
+        self.assertEqual(image.pixelColor(0, 0).alpha(), 0)
+        middle = image.width()//2
+        self.assertTrue(any(0 < image.pixelColor(middle, y).alpha() < 255 for y in range(image.height()//4)))
+        voice_zone, optimize_zone, settings_zone = widget.segments.values()
+        self.assertEqual(voice_zone.width(), settings_zone.width())
+        self.assertEqual(optimize_zone.width()+2*voice_zone.width(), core.CHIP_W)
+        self.assertFalse(voice_zone.hitButton(QPoint(0, 0)))
+        self.assertTrue(voice_zone.hitButton(voice_zone.rect().center()))
+        for language in ("en", "zh-CN"):
+            core.UI_LANGUAGE = language
+            compact = Capsule(core.tr, runtime.colors, width=108)
+            self.assertFalse(compact.grab().isNull())
+            self.assertEqual(compact.segments["optimize"].accessibleName(), core.tr("optimize"))
+            compact.deleteLater()
+
+    def test_queued_worker_updates_gui_and_discards_stale_results(self):
+        c, r = self.core, self.runtime
+        request = object()
+        c._ui_post(("picker", "Mixed 草稿", (130, 100), request))
+        self.assertIsNone(r.picker)
+        self.settle()
+        picker = r.picker
+        update = picker.update_candidate
+        update_threads = []
+
+        def receive(*args):
+            update_threads.append(QThread.currentThread())
+            update(*args)
+
+        picker.update_candidate = receive
+        def feed():
+            c._ui_post(("picker_update", object(), 0, "Obsolete", "success"))
+            c._ui_post(("picker_update", request, 0, "Current 当前", "streaming"))
+            c._ui_post(("picker_update", request, 1, "", "error"))
+
+        worker = threading.Thread(target=feed)
+        worker.start()
+        worker.join()
+        self.assertFalse(update_threads)
+        self.settle()
+        self.assertEqual(update_threads, [self.qt.thread(), self.qt.thread()])
+        self.assertEqual(picker.cards[0].text, "Current 当前")
+        self.assertEqual(picker.cards[1].status.text(), c.tr("error"))
+        self.assertFalse(picker.cards[1].replace.isEnabled())
+        self.click(picker.cards[0].copy)
+        c.set_clipboard_text.assert_called_once_with("Current 当前")
+        with patch.object(c, "_is_own_hwnd", return_value=False):
+            self.click(picker.cards[0].replace)
+            for _ in range(10):
+                if c.record_history.called:
+                    break
+                QTest.qWait(10)
+        c._paste.assert_called_once_with("Current 当前")
+        c.record_history.assert_called_once_with("Mixed 草稿", "Current 当前")
+        self.assertIsNone(r.picker)
+
+    def test_queued_hover_gate_respects_dwell_and_cooldown(self):
+        c, r = self.core, self.runtime
+        c.CHIP_ENABLED = c.CHIP_HOVER_ONLY = True
+        field = ((100, 100, 680, 520), 10)
+        c._cursor_pos.return_value = (340, 350)
+
+        def track():
+            c._ui_post(("chip_track", field))
+            self.settle()
+
+        with patch.object(c.time, "time", return_value=100.0) as now:
+            track()
+            self.assertFalse(r.capsule.isVisible())
+            now.return_value += c.CHIP_DWELL_SEC + .1
+            track()
+            self.assertTrue(r.capsule.isVisible())
+            left, top, right, bottom = c._chip["pill_rect"]
+            c._cursor_pos.return_value = ((left+right)//2, (top+bottom)//2)
+            track()
+            self.assertTrue(r.capsule.isVisible())
+            c._cursor_pos.return_value = (900, 650)
+            track()
+            now.return_value += c.CHIP_LEAVE_GRACE + .1
+            track()
+            self.assertFalse(r.capsule.isVisible())
+            self.assertGreater(c._chip["cooldown_until"], now.return_value)
+            c._cursor_pos.return_value = (340, 350)
+            track()
+            self.assertTrue(r.capsule.cooling)
+            self.assertFalse(r.capsule.isVisible())
+
+    def test_picker_all_counts_and_languages_fit_and_scroll(self):
+        c, r = self.core, self.runtime
+        for lang in ("en", "zh-CN"):
+            c.UI_LANGUAGE = lang
+            r.refresh_theme()
+            for count in range(1, 7):
+                with self.subTest(lang=lang, count=count):
+                    c.CANDIDATES = count
+                    r.open_picker("虚构原稿" * 120, (30000, 30000), object())
+                    widget = r.picker
+                    widget.update_candidate(count-1, "unbrokenword"*900, "success")
+                    self.click(widget.expand)
+                    self.assertTrue(widget.expanded)
+                    self.assertEqual(len(widget.cards), count)
+                    self.assertTrue(widget.screen().availableGeometry().contains(widget.geometry()))
+                    scroller = widget.scroller.verticalScrollBar()
+                    self.assertGreater(scroller.maximum(), 0)
+                    scroller.setValue(scroller.maximum())
+                    self.assertEqual(scroller.value(), scroller.maximum())
+        r.resize_picker("se", QPointF(10, -30))
+        r.persist_size()
+        self.assertIsNotNone(c.load_popover_size())
+        r.reset_size()
+        self.assertIsNone(c.load_popover_size())
+        r.persist_position()
+        self.assertIsNotNone(c.load_popover_pos())
+        r.reset_position()
+        self.assertIsNone(c.load_popover_pos())
+
+    def test_settings_actions_and_config_survive_language_switch(self):
+        r, c = self.runtime, self.core
+        c._cfg["legacy_extra"] = ["keep"]
+        r.show_settings()
+        first = r.settings
+        r.show_settings()
+        self.assertIs(r.settings, first)
+        self.click(self.choose("6"))
+        self.assertEqual(c.active_slots(), 6)
+        # The last matching control is the slot selector, after the count selector.
+        slot = [b for b in r.settings.findChildren(QPushButton) if b.text() == "6"][-1]
+        self.click(slot)
+        self.click(self.choose("gemini-3.1-flash-lite"))
+        self.click(self.choose(c.tr("more_detail")))
+        self.assertEqual(c.slot_model(5), "gemini-3.1-flash-lite")
+        self.assertEqual(c.slot_verbosity(5), "详细")
+        self.click(self.choose(c.tr("appearance")))
+        self.click(self.choose(c.tr("english")))
+        self.click(self.choose(c.tr("dark")))
+        self.assertEqual(c.UI_LANGUAGE, "en")
+        self.assertEqual(r.settings.windowTitle(), "Settings")
+        saved = json.loads(Path(c.CONFIG_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(saved["theme"], "dark")
+        self.assertEqual(saved["legacy_extra"], ["keep"])
+        self.assertTrue(r.settings.screen().availableGeometry().contains(r.settings.geometry()))
+
+    def test_prediction_scroll_and_insert_with_focus_guard(self):
+        r, c = self.runtime, self.core
+        text = "Synthetic prediction. "*350
+        c.user32.GetForegroundWindow.side_effect = [19, 23, 19]
+        with patch.object(c, "_is_own_hwnd", return_value=True), patch.object(c, "_restore_focus") as restore:
+            r.show_prediction(text)
+            self.settle()
+            scroll = r.prediction.findChild(QScrollArea).verticalScrollBar()
+            self.assertGreater(scroll.maximum(), 0)
+            for control in r.prediction.findChildren(QPushButton):
+                if control.text() == c.tr("insert"):
+                    self.click(control)
+                    break
+            for _ in range(10):
+                if c._paste.called:
+                    break
+                QTest.qWait(10)
+            restore.assert_called_once_with(19)
+            c._paste.assert_called_once_with(text)
+
+    def test_negative_monitor_coordinate_round_trip(self):
+        monitor = SimpleNamespace(geometry=lambda: QRect(-2560, -300, 1280, 720), devicePixelRatio=lambda: 2)
+        self.assertEqual(from_native((-1920, 100), monitor), QPoint(-2240, -100))
+        self.assertEqual(to_native(QPoint(-2240, -100), monitor), (-1920, 100))
+
+    def test_windows_pump_registers_and_processes_on_one_worker(self):
+        c = self.core
+        calls = []
+        win_thread = threading.Event()
+        c._start_services = MagicMock()
+        c._restore_focus = MagicMock()
+
+        def register(*_args):
+            calls.append(("register", threading.get_ident()))
+            return True
+
+        def get_message(address, *_args):
+            calls.append(("pump", threading.get_ident()))
+            if win_thread.is_set():
+                return 0
+            msg = cast(address, POINTER(wintypes.MSG)).contents
+            msg.message, msg.wParam = c.WM_HOTKEY, c.HOTKEY_ID_SETTINGS
+            win_thread.set()
+            return 1
+
+        c.user32.RegisterHotKey.side_effect = register
+        c.user32.GetMessageW.side_effect = get_message
+        with patch.object(c, "start_mouse_hook", return_value=True), patch.object(c, "stop_mouse_hook"):
+            self.assertEqual(run(c), 0)
+        self.assertEqual(c.user32.RegisterHotKey.call_count, 3)
+        self.assertEqual(c.user32.UnregisterHotKey.call_count, 3)
+        self.assertEqual(len({thread for _, thread in calls}), 1)
+        self.assertNotEqual(calls[0][1], threading.get_ident())
+
+
+if __name__ == "__main__":
+    unittest.main()

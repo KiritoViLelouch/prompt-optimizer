@@ -15,6 +15,7 @@ def main():
         raise SystemExit("Run the native fixture in a Windows desktop session.")
     parser = ArgumentParser()
     parser.add_argument("--profile", type=Path, help="Reuse a disposable profile created by this fixture")
+    parser.add_argument("--ui", choices=("qt", "tk"), default="qt", help="Select a native frontend explicitly")
     args = parser.parse_args()
     if args.profile:
         location = args.profile.resolve()
@@ -29,6 +30,7 @@ def main():
         if key.startswith("PROMPT_OPT_"):
             del os.environ[key]
     os.environ.update({
+        "PROMPT_OPT_UI": args.ui,
         "PROMPT_OPT_CONFIG": str(location / "config.json"),
         "PROMPT_OPT_STATS": str(location / "stats.json"),
         "PROMPT_OPT_HISTORY": str(location / "history.jsonl"),

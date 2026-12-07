@@ -9,18 +9,9 @@ from time import perf_counter
 
 from PIL import ImageGrab
 
-from ui_fixture import ROOT, UIFixture
+from ui_fixture import ROOT, SAMPLE, UIFixture
 from ui_design import VoiceState, palette
 
-
-SAMPLE = {
-    "en": ("Review the release notes before publishing. Flag any unclear changes.",
-           "Review the release notes and identify unclear changes before publication.",
-           "Group changes by impact and explain why each change matters to readers. "),
-    "zh-CN": ("发布前审阅这份更新说明，标出表述含糊的变更。",
-              "审阅更新说明，标出可能引起误解的变更，并在发布前修订。",
-              "按影响范围归类变更，说明每项变更对读者的意义，并建议可以直接采用的改写。"),
-}
 
 
 def settle(root):
@@ -42,6 +33,8 @@ def capture_v2(directory, scale):
     root.tk.call("tk", "scaling", scale * 96 / 72)
     root.withdraw()
     app = fixture.app
+    if hasattr(app, "_load_tk"):
+        app._load_tk()
     timings = {}
     try:
         for lang in SAMPLE:
@@ -136,6 +129,8 @@ def capture_before(directory, before):
         root = tk.Tk()
         root.withdraw()
         app = fixture.app
+        if hasattr(app, "_load_tk"):
+            app._load_tk()
         try:
             draft, concise, detailed = SAMPLE["zh-CN"]
             app._skeleton(root, draft, (60, 60))

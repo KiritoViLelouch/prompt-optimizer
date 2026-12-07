@@ -2,9 +2,9 @@
 
 ## 环境要求与安装
 
-按[快速上手](../README.zh-CN.md#快速上手)从私库克隆源码，检查 Windows 上的 Python 3.10+ 和 Tk，再建立 `%USERPROFILE%\.prompt-optimizer`。代码可以放在任意目录。下文命令从仓库根目录执行。
+按[快速上手](../README.zh-CN.md#快速上手)从私库克隆源码，检查 Windows 上的 Python 3.10+ 并安装 `requirements-qt.txt`，再建立 `%USERPROFILE%\.prompt-optimizer`。代码可以放在任意目录。下文命令从仓库根目录执行。
 
-主程序使用 Python 标准库。悬浮芯片可选装 `uiautomation`，读取压缩 dsh 会话时可选装 `zstandard`。
+Qt 前端使用 PySide6 Essentials，业务处理与 Win32 接口沿用 Python 标准库。回退和 Windows 验收步骤见 [Qt 迁移记录](QT-MIGRATION.md)。悬浮芯片可选装 `uiautomation`，读取压缩 dsh 会话时可选装 `zstandard`。
 
 ```powershell
 python -m pip install uiautomation
@@ -35,7 +35,7 @@ wscript.exe .\src\launch.vbs
 | 点胶囊右格，或 `Ctrl+Shift+Alt+O` | 打开设置面板 |
 | `Ctrl+Shift+Alt+I` | 请求一次输入预测（需先在设置里开启开关） |
 | 候选卡片的「复制」或「替换」 | 写入剪贴板，或向当前活动应用粘贴 |
-| 浮窗可接收按键时按 `1`–`6` 或 `Esc` | 选择已生成的候选，或关闭浮窗。这些是 Tk 绑定，编辑器有焦点时优先用鼠标。 |
+| 浮窗可接收按键时按 `1`–`6` 或 `Esc` | 选择已生成的候选，或关闭浮窗。这些按键由浮窗接收，编辑器有焦点时用鼠标操作。 |
 
 ### 选区与草稿长度
 
@@ -517,6 +517,6 @@ Stop-Process -Id $optimizerPid
 - **语音待确认**。Voice 区域显示不可用，点击只显示说明。
 - **Qt 自绘应用定位不准** — 微信等按窗口比例估算，误差约 30px
 - **无单元测试** — 全部靠手工验证
-- **仅 Windows** — 依赖 Win32 API 和 Tk
+- **仅 Windows** — 依赖 Win32 API 与桌面会话
 
 新版界面的离线验证、兼容边界和真机复核步骤见 [UI 验收](UI-VALIDATION.md)。
