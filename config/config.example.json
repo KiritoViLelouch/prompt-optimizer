@@ -1,0 +1,40 @@
+{
+  "gateway": "https://opencode.ai/inference/go/openai/v1/chat/completions",
+  "model": "gpt-6-luna",
+  "session": "prompt-optimizer",
+
+  "candidates": 3,
+  "verbosity": "简要",
+  "slot_models": ["", "", "", "", "", ""],
+  "slot_verbosity": ["", "", "", "", "", ""],
+
+  "mouse_side_button": "xbutton2",
+  "swallow_side_button": true,
+
+  "chip_enabled": true,
+  "chip_hover_only": true,
+  "chip_dwell_sec": 0.12,
+  "chip_move_tolerance": 6,
+  "chip_leave_grace": 0.55,
+  "chip_rearm_sec": 1.6,
+  "chip_rearm_distance": 120,
+  "chip_alpha": 0.98,
+  "chip_exclude": ["msedge.exe", "msedgewebview2.exe"],
+  "chip_width": 118,
+  "chip_height": 36,
+
+  "picker_enabled": true,
+  "popover_pos": null,
+  "seed_min_chars": 2,
+
+  "style_profile": "style_profile.md",
+
+  "predict_enabled": false,
+  "predict_hotkey": "Ctrl+Shift+Alt+I",
+  "predict_max_turns": 16,
+  "predict_max_chars": 6000,
+  "predict_min_interval": 2.0,
+
+  "gemini_gateway": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  "gemini_key_file": ".gemini_key"
+}

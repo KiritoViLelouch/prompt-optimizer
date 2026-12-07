@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行时数据（不属于仓库）
+runs.log
+history.jsonl
+model_stats.json
+@AutomationLog.txt
+*.bmp
+*.pyc
+
+# 密钥：绝对不能进仓库
+.gokey
+.gemini_key
+config/config.json
+config/style_profile.md
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
