@@ -317,12 +317,23 @@ class QtTests(unittest.TestCase):
     def test_optimize_hotkey_waits_for_modifiers_before_copying(self):
         c = self.core
         c.user32.GetForegroundWindow.return_value = 20
-        c.user32.GetAsyncKeyState.side_effect = [-32768, 0, 0, 0]
+        c.user32.GetAsyncKeyState.side_effect = [-32768] + [0] * 6
         with patch.object(c, "_selection_target", return_value=(20, 21)), \
+                patch.object(c.time, "monotonic", side_effect=[0, .01, .03, .08]), \
                 patch.object(c.time, "sleep") as wait, patch.object(c, "process_selection") as optimize:
             c._optimize_hotkey()
-        wait.assert_called_once()
-        optimize.assert_called_once_with()
+        self.assertEqual(wait.call_count, 2)
+        optimize.assert_called_once_with(retry_copy=True)
+
+    def test_hotkey_selection_retries_when_the_clipboard_did_not_change(self):
+        c = self.core
+        c.user32.GetClipboardSequenceNumber.side_effect = [7, 7, 8, 8]
+        c.user32.GetAsyncKeyState.return_value = 0
+        with patch.object(c, "_selection_target", return_value=(20, 21)), \
+                patch.object(c, "tap_ctrl") as tap, patch.object(c.time, "sleep"), \
+                patch.object(c, "get_clipboard_text", return_value="Selected draft"):
+            self.assertEqual(c._copy_current_selection((20, 21), retry=True), "Selected draft")
+        self.assertEqual(tap.call_count, 2)
 
     def test_provider_art_updates_from_credentials_without_recreating_the_page(self):
         r, c = self.runtime, self.core

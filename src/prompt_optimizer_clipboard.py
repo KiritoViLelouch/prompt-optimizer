@@ -598,6 +598,11 @@ def tap_ctrl(cvk):
     user32.keybd_event(cvk, 0, KEYEVENTF_KEYUP, 0)
     user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
 
+
+def _shortcut_modifiers_held():
+    return any(user32.GetAsyncKeyState(key) & 0x8000 for key in (VK_CONTROL, VK_SHIFT, VK_MENU))
+
+
 def log(msg: str) -> None:
     try:
         os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
@@ -2976,13 +2981,18 @@ def _selection_anchor(target):
     return _cursor_pos()
 
 
-def _copy_current_selection(target):
+def _copy_current_selection(target, *, retry=False):
     if target is None or _selection_target() != target:
         return None
     sequence = user32.GetClipboardSequenceNumber()
     tap_ctrl(VK_C)
     time.sleep(.28)
     copied = user32.GetClipboardSequenceNumber()
+    if retry and copied == sequence and _selection_target() == target and not _shortcut_modifiers_held():
+        # The editor can still be processing the hotkey's queued messages.
+        tap_ctrl(VK_C)
+        time.sleep(.28)
+        copied = user32.GetClipboardSequenceNumber()
     if copied == sequence or _selection_target() != target:
         return None
     value = get_clipboard_text()
@@ -3010,7 +3020,7 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
         show_toast(tr("paste_error"), "err")
 
 
-def process_selection(*, select_field=False) -> None:
+def process_selection(*, select_field=False, retry_copy=False) -> None:
     """Capture the draft and deliver only this request's updates to its picker."""
     request = object()
     _ui_post(("chip_busy", request, True))
@@ -3019,7 +3029,7 @@ def process_selection(*, select_field=False) -> None:
         with _selection_lock:
             target = _selection_target()
             before = get_clipboard_text()
-            captured = _copy_current_selection(target)
+            captured = _copy_current_selection(target, retry=retry_copy)
             if select_field and not (captured and captured.strip()) and target and _selection_target() == target:
                 tap_ctrl(0x41)  # Preserve the capsule's whole-field action when nothing is selected.
                 time.sleep(.08)
@@ -3163,13 +3173,18 @@ def _optimize_hotkey():
     target = _selection_target()
     foreground = user32.GetForegroundWindow()
     deadline = time.monotonic() + 2.0
-    while any(user32.GetAsyncKeyState(key) & 0x8000 for key in (VK_CONTROL, VK_SHIFT, VK_MENU)):
-        if time.monotonic() >= deadline:
-            show_toast(tr("release_optimize_shortcut"), "warn")
+    released = None
+    while (now := time.monotonic()) < deadline:
+        if _shortcut_modifiers_held():
+            released = None
+        elif released is None:
+            released = now
+        elif now - released >= .045:
+            if user32.GetForegroundWindow() == foreground and _selection_target() == target:
+                process_selection(retry_copy=True)
             return
         time.sleep(.015)
-    if user32.GetForegroundWindow() == foreground and _selection_target() == target:
-        process_selection()
+    show_toast(tr("release_optimize_shortcut"), "warn")
 
 
 def _release_input():
