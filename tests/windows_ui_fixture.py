@@ -44,13 +44,19 @@ def main():
     })
     sys.path.insert(0, str(ROOT / "src"))
     import prompt_optimizer_clipboard as app
+    from model_client import ModelError, Result, Usage
+
+    def blocked_network(*_args, **_kwargs):
+        raise AssertionError("Network is disabled for the native fixture")
+
+    app._model_client.open_request = blocked_network
 
     def stream(system_prompt, _draft, *, on_delta=None, **_options):
         time.sleep(0.15)
         if "Action-first:" in system_prompt:
-            raise TimeoutError("Offline fixture timeout")
+            raise ModelError("timeout")
         if "Cautious:" in system_prompt:
-            raise RuntimeError("Offline fixture error")
+            raise ModelError("provider_error")
         first = "Review the sample release notes and describe their main changes. "
         if on_delta:
             on_delta(first)
@@ -58,7 +64,7 @@ def main():
         next_text = "Include a concise summary and identify any ambiguous wording."
         if on_delta:
             on_delta(next_text)
-        return first + next_text
+        return Result(first + next_text, Usage(), 0, None, 0.55, 0)
 
     app._warmup = lambda: None
     app._call_model_stream = stream

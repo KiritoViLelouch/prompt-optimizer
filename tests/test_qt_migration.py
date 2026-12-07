@@ -100,6 +100,7 @@ class QtTests(unittest.TestCase):
 
     def test_queued_worker_updates_gui_and_discards_stale_results(self):
         c, r = self.core, self.runtime
+        c.CANDIDATES = 2
         request = object()
         c._ui_post(("picker", "Mixed 草稿", (130, 100), request))
         self.assertIsNone(r.picker)
@@ -211,9 +212,9 @@ class QtTests(unittest.TestCase):
         # The last matching control is the slot selector, after the count selector.
         slot = [b for b in r.settings.findChildren(QPushButton) if b.text() == "6"][-1]
         self.click(slot)
-        self.click(self.choose("gemini-3.1-flash-lite"))
+        self.click(self.choose("gemini:gemini-3.1-flash-lite"))
         self.click(self.choose(c.tr("more_detail")))
-        self.assertEqual(c.slot_model(5), "gemini-3.1-flash-lite")
+        self.assertEqual(c.slot_model(5), "gemini:gemini-3.1-flash-lite")
         self.assertEqual(c.slot_verbosity(5), "详细")
         self.click(self.choose(c.tr("appearance")))
         self.click(self.choose(c.tr("english")))

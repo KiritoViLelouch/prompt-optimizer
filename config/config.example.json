@@ -1,11 +1,11 @@
 {
   "gateway": "https://opencode.ai/inference/go/openai/v1/chat/completions",
-  "model": "gpt-6-luna",
+  "model": "opencode:gpt-6-luna",
   "session": "prompt-optimizer",
   "language": "zh-CN",
   "theme": "light",
 
-  "candidates": 3,
+  "candidates": 1,
   "verbosity": "简要",
   "slot_models": ["", "", "", "", "", ""],
   "slot_verbosity": ["", "", "", "", "", ""],
