@@ -75,7 +75,7 @@
 
 ```powershell
 # 1. 取代码
-git clone <this-repo> prompt-optimizer
+git clone https://github.com/KiritoViLelouch/prompt-optimizer.git
 cd prompt-optimizer
 
 # 2. 可选的依赖增强
