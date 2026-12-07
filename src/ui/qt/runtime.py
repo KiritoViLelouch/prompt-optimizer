@@ -376,16 +376,21 @@ class QtRuntime(QObject):
     def replace_candidate(self, index):
         card = self.candidate(index)
         if card is not None and card.complete:
+            c = self.core
             draft, chosen, target, origin = self.picker.draft, card.text, self.target, self.origin
-            foreground = self.core.user32.GetForegroundWindow()
+            foreground = c.user32.GetForegroundWindow()
+            owned_foreground = origin and c._is_own_hwnd(foreground)
+            # Give the editor focus while Windows still grants our active window that right.
+            if owned_foreground and c.user32.GetForegroundWindow() == foreground:
+                c.user32.SetForegroundWindow(origin)
             self.close_picker()
 
             def apply():
-                if origin and self.core._is_own_hwnd(foreground):
-                    current = self.core.user32.GetForegroundWindow()
-                    if current != origin and self.core._is_own_hwnd(current):
-                        self.core._restore_focus(origin, own_only=True)
-                self.core._apply_choice(draft, chosen, target)
+                # Win32 can briefly report no foreground while activating the editor.
+                if owned_foreground and c._selection_target() != target:
+                    c._restore_focus(origin, own_only=True)
+                    c._restore_editor_input(target)
+                c._apply_choice(draft, chosen, target)
 
             threading.Thread(target=apply, daemon=True).start()
 

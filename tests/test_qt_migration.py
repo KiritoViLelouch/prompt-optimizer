@@ -290,6 +290,57 @@ class QtTests(unittest.TestCase):
             self.assertIsNone(r.picker)
         c.set_clipboard_text.assert_not_called()
 
+    def test_replace_gives_back_owned_foreground_before_closing_picker(self):
+        c, r = self.core, self.runtime
+        target = (10, 11)
+        for foreground, expected in ((30, ["focus", "close"]), (40, ["close"])):
+            with self.subTest(foreground=foreground):
+                request, applied, order = object(), threading.Event(), []
+                r.open_picker("Original draft", (40, 40), request, target=target)
+                r.dispatch(("picker_update", request, 0, "Finished candidate", "success"))
+                c.user32.GetForegroundWindow.return_value = foreground
+
+                def focus(window):
+                    order.append("focus")
+                    c.user32.GetForegroundWindow.return_value = window
+
+                def close():
+                    order.append("close")
+                    r.picker.close()
+
+                with patch.object(c, "_is_own_hwnd", side_effect=lambda hwnd: hwnd == 30), \
+                        patch.object(c.user32, "SetForegroundWindow", side_effect=focus) as restore, \
+                        patch.object(c, "_selection_target", return_value=None), \
+                        patch.object(c, "_restore_focus") as settle, \
+                        patch.object(c, "_restore_editor_input") as restore_editor, \
+                        patch.object(r, "close_picker", side_effect=close), \
+                        patch.object(c, "_apply_choice", side_effect=lambda *_: applied.set()) as apply:
+                    r.replace_candidate(0)
+                    self.assertTrue(applied.wait(1))
+                    self.assertEqual(order, expected)
+                    if foreground == 30:
+                        restore.assert_called_once_with(target[0])
+                        settle.assert_called_once_with(target[0], own_only=True)
+                        restore_editor.assert_called_once_with(target)
+                    else:
+                        restore.assert_not_called()
+                        settle.assert_not_called()
+                        restore_editor.assert_not_called()
+                    apply.assert_called_once_with("Original draft", "Finished candidate", target)
+
+    def test_restore_editor_input_leaves_a_new_control_focused(self):
+        c = self.core
+        target = (10, 11)
+        c.user32.IsChild.return_value = True
+        c.user32.GetWindowThreadProcessId.return_value = 17
+        c.user32.AttachThreadInput.return_value = True
+        c.user32.SetFocus.reset_mock()
+        with patch.object(c, "_selection_target", side_effect=[(10, 10), (10, 12)]):
+            c._restore_editor_input(target)
+        c.user32.SetFocus.assert_not_called()
+        self.assertEqual(c.user32.AttachThreadInput.call_count, 2)
+        self.assertFalse(c.user32.AttachThreadInput.call_args.args[-1])
+
     def test_new_profile_scenario_persists_without_generation(self):
         r, c = self.runtime, self.core
         with patch.object(c, "run_enhancement") as generate:

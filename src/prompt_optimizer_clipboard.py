@@ -529,6 +529,10 @@ user32.GetForegroundWindow.argtypes = []
 user32.GetForegroundWindow.restype = wintypes.HWND
 user32.SetForegroundWindow.argtypes = [wintypes.HWND]
 user32.SetForegroundWindow.restype = wintypes.BOOL
+user32.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+user32.IsChild.restype = wintypes.BOOL
+user32.SetFocus.argtypes = [wintypes.HWND]
+user32.SetFocus.restype = wintypes.HWND
 user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
 user32.AttachThreadInput.restype = wintypes.BOOL
 user32.SetWindowRgn.argtypes = [wintypes.HWND, wintypes.HRGN, wintypes.BOOL]
@@ -2935,6 +2939,27 @@ def _selection_target():
     if info.active == foreground and info.focus and user32.GetForegroundWindow() == foreground:
         return foreground, info.focus
     return None
+
+
+def _restore_editor_input(target):
+    """Restore the captured child only when its editor frame has reclaimed focus."""
+    if not target:
+        return
+    editor, control = target
+    frame_focus = (editor, editor)
+    if control == editor or _selection_target() != frame_focus or not user32.IsChild(editor, control):
+        return
+    thread = user32.GetWindowThreadProcessId(editor, None)
+    if not thread or user32.GetWindowThreadProcessId(control, None) != thread:
+        return
+    caller = threading.get_native_id()
+    if not user32.AttachThreadInput(caller, thread, True):
+        return
+    try:
+        if _selection_target() == frame_focus and user32.IsChild(editor, control):
+            user32.SetFocus(control)
+    finally:
+        user32.AttachThreadInput(caller, thread, False)
 
 
 def _selection_anchor(target):
