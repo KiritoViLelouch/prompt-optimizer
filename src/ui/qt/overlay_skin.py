@@ -1,0 +1,121 @@
+"""Optical measurements for the two everyday overlay surfaces, in device-independent pixels."""
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont, QTextBlockFormat, QTextCursor
+
+from .components import TextBlock
+
+
+CONTROL_LAYOUT = """
+    QPushButton[role="overlay_model"] {padding: 0 3px; min-height: 0; text-align: center;}
+    QPushButton#overlay_pin, QPushButton#overlay_close {min-height: 0; padding: 0;}
+    QPushButton[role="overlay_chip"] {min-height: 0; padding: 0 6px; border-radius: 10px;}
+    QComboBox[role="overlay_depth"] {min-height: 0; padding-top: 0; padding-bottom: 0;}
+    QPushButton#overlay_regenerate, QPushButton#overlay_replace_wide {min-height: 0; padding: 0;}
+"""
+
+
+def face(family, pixels, weight=400, spacing=0):
+    f=QFont(family)
+    f.setPixelSize(pixels)
+    f.setWeight(QFont.Weight(weight))
+    f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, spacing)
+    f.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
+    return f
+
+
+class OverlayResult(TextBlock):
+    def __init__(self, colors):
+        self.presentation = None
+        super().__init__("", colors, points=10)
+        self.standard_font = self.document.defaultFont()
+
+    def set_presentation(self, mode):
+        if self.presentation == mode:
+            return
+        self.presentation = mode
+        self.document.setDefaultFont(
+            face("Microsoft YaHei UI", 12, spacing=.5) if mode == "compact" else
+            face("DengXian", 13, spacing=.25) if mode == "adjust" else self.standard_font)
+        self.apply_leading()
+        self.updateGeometry()
+        self.update()
+
+    def apply_leading(self):
+        fmt = QTextBlockFormat()
+        if self.presentation:
+            fmt.setLineHeight(20, QTextBlockFormat.LineHeightTypes.FixedHeight.value)
+        cursor = QTextCursor(self.document)
+        cursor.select(QTextCursor.SelectionType.Document)
+        cursor.setBlockFormat(fmt)
+
+    def set_text(self, text, *, muted=False):
+        changed = text != self.accessibleName()
+        super().set_text(text, muted=muted)
+        if changed and self.presentation:
+            self.apply_leading()
+
+
+def arrange(view, mode):
+    """Fit chrome to the fixed reference. The content column and scroll area keep their normal layout."""
+    adjust = mode == "adjust"
+    surface = mode in ("compact", "adjust")
+    single = adjust or (mode == "compact" and len(view.cards) == 1)
+    view.divider.setVisible(single)
+    view.pin_button.setVisible(surface)
+    view.head.close_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+    if surface:
+        view.layout().setContentsMargins(16, 10, 16, 21)
+        view.layout().setSpacing(0)
+        head = view.head
+        head.setFixedHeight(40 if adjust else 38)
+        head.layout().setContentsMargins(11 if adjust else 10, 0, 0, 0)
+        head.layout().setSpacing(7 if adjust else 6)
+        head.layout().setAlignment(head.close_button, Qt.AlignmentFlag.AlignVCenter)
+        head.mark.setFixedSize(21 if adjust else 20, 21 if adjust else 20)
+        head.title_label.setWordWrap(False)
+        head.title_label.setFont(face("Microsoft YaHei UI", 15 if adjust else 14, 600))
+        head.caption_layout.setSpacing(10)
+        view.divider.setFixedSize(1, 14 if adjust else 13)
+        head.close_button.setFixedSize(28, 26)
+    else:
+        view.layout().setContentsMargins(20,14,20,14)
+        view.layout().setSpacing(5)
+        view.head.setMinimumHeight(0)
+        view.head.setMaximumHeight(16777215)
+        view.head.layout().setContentsMargins(0,0,0,0)
+        view.head.layout().setSpacing(6)
+        view.head.mark.setFixedSize(22,22)
+        view.head.title_label.setFont(view.standard_title_font)
+        view.head.caption_layout.setSpacing(8)
+        view.head.close_button.setFixedSize(30,30)
+    view.feedback.setPlaceholderText(view.labels("overlay_feedback_hint" if adjust else "feedback_hint"))
+    for card in view.cards:
+        card.content.set_presentation(mode if single else None)
+    if not single:
+        return
+    card = view.cards[view.current]
+    view.scroller.content.setContentsMargins(0,0,0,0)
+    layout = card.frame.layout()
+    if adjust:
+        layout.setContentsMargins(6,3,6,0)
+        layout.setSpacing(7)
+        card.content_holder.layout().setContentsMargins(8,0,8,0)
+        view.feedback_layout.setContentsMargins(0,0,0,0)
+        view.feedback_layout.setSpacing(7)
+        view.feedback.setFixedHeight(44)
+        for key, chip in view.chips.items():
+            chip.setProperty("role","overlay_chip")
+            chip.setFixedHeight(21)
+            chip.setMinimumWidth(66 if key=="steps" else 56)
+        view.chip_row.setSpacing(10)
+        view.adjust_footer.layout().setContentsMargins(0,9,0,0)
+        view.adjust_footer.layout().setSpacing(11)
+        view.adjust_depth.setFixedSize(max(112,view.adjust_depth.fontMetrics().horizontalAdvance(view.labels("deep"))+46),30)
+        view.adjust_generate.setFixedSize(max(86,view.adjust_generate.sizeHint().width()),30)
+        view.adjust_replace.setFixedSize(max(82,view.adjust_replace.sizeHint().width()),30)
+    else:
+        layout.setContentsMargins(5,5,5,0)
+        card.content_holder.layout().setContentsMargins(8,0,6,0)
+        layout.setSpacing(11)
+        card.footer.layout().setSpacing(10)
+

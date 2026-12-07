@@ -65,6 +65,8 @@ STRINGS = {
     "feedback_count": ("{count} / {limit}", "{count} / {limit}"),
     "feedback": ("What needs adjusting?", "哪里需要调整？"),
     "feedback_hint": ("Describe what you want to change…", "说说你希望怎么调整……"),
+    "overlay_feedback_hint": ("What needs adjusting? (More detail, fewer words, additional steps…)", "哪里需要调整？（例如：更详细、更简洁、补充步骤等）"),
+    "overlay_regenerate": ("Regenerate", "重生成"),
     "natural": ("More natural", "更自然"),
     "concise": ("More concise", "更简洁"),
     "detailed": ("More detailed", "更详细"),
