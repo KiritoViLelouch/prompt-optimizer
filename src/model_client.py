@@ -21,7 +21,7 @@ class Model:
     outputs: tuple[int, int, int]
     effort: str | None = None
     tasks: tuple[str, ...] = (
-        "quick", "deep", "predict", "regenerate", "refine", "more_complete", "switch_model",
+        "quick", "deep", "predict", "regenerate", "refine", "more_complete", "switch_model", "memory_distill",
     )
 
     @property
@@ -342,7 +342,7 @@ class Client:
         output = model.outputs[budget_index]
         if output_limit is not None and not 0 < output_limit <= output:
             raise ModelError("output_budget")
-        if output_limit is not None and model.provider != "gemini":
+        if output_limit is not None and (model.provider != "gemini" or task == "memory_distill"):
             output = output_limit
         adapter = ADAPTERS[model.provider]
         started = time.monotonic()
@@ -368,8 +368,13 @@ class Client:
                 timeout = op.attempt()
                 attempt_deadline = time.monotonic() + timeout
                 with self.open_request(req, timeout=timeout) as response:
-                    events = (sse_events(response, check) if stream
-                              else [("", response.read().decode("utf-8"))])
+                    if stream:
+                        events = sse_events(response, check)
+                    else:
+                        data = response.read(65537) if task == "memory_distill" else response.read()
+                        if task == "memory_distill" and len(data) > 65536:
+                            raise ModelError("distill_response_limit")
+                        events = [("", data.decode("utf-8"))]
                     for event, data in events:
                         check()
                         packet = adapter.packet(event, data, stream)
