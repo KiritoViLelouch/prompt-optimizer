@@ -142,23 +142,24 @@ WRITING = re.compile(r"(?i)\b(?:write|rewrite|draft|polish|translate|reply|email
                      r"|写|改写|润色|优化|总结|翻译|回复|邮件|文案|措辞")
 
 
-def open_relevance(rule_text, polarity, category, draft):
+def open_relevance(rule_text, polarity, scope_type, draft):
     """Is an open rule relevant to this request, and does it still point the same way?
 
-    Open topics have no curated keyword, so this is decided locally. Two things matter:
-    whether the request is about the rule's subject at all, and whether the request asks
-    for the opposite. A general expression rule still applies to an ordinary writing
-    request that never mentions its subject; a subject-bound rule stays silent unless the
-    request is actually about it.
+    Applicability comes from the scope the user granted, never from the rule's category or
+    from guessing whether its wording looks technical. A globally scoped preference is
+    global — 用自然段而不是列表 is as general as 不要用 emoji — and a project or target
+    scoped one is already filtered by the scope keys before this runs. The rule is
+    suppressed only when the request talks about the same subject and asks for the other
+    direction.
     """
     text = draft or ""
     subject = word_tokens(NEGATION_PREFIX.sub("", normalize(rule_text)))
     tokens = word_tokens(text)
     if subject and tokens and (subject & tokens):
         return "opposite" if open_polarity(text) != polarity else "match"
-    if category in ("tone", "formatting", "language") and WRITING.search(text):
+    if scope_type in ("project", "target_ai"):
         return "match"
-    return "silent"
+    return "match" if WRITING.search(text) else "silent"
 
 
 def rule_identity(topic, polarity, text=None, category=None):

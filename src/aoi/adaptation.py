@@ -139,7 +139,7 @@ def query_terms(draft):
     return tuple(dict.fromkeys(terms+han))[:36]
 
 
-def matching_examples(db, keys, draft, at, policy, fts=True):
+def matching_examples(db, keys, draft, at, policy, fts=True, project=None):
     terms = query_terms(draft)
     if not terms or not policy["external_examples"]:
         return []
@@ -157,10 +157,27 @@ def matching_examples(db, keys, draft, at, policy, fts=True):
         except sqlite3.OperationalError:
             pass
     contains = " OR ".join("instr(lower(f.search_text),?)>0" for _ in terms)
-    rows = db.execute(f"SELECT f.* FROM few_shot_examples f WHERE {condition} AND ({contains})",
+    source = ", e.project_id AS source_project FROM few_shot_examples f LEFT JOIN optimization_events e ON e.id=f.event_id"
+    rows = db.execute(f"SELECT f.*{source} WHERE {condition} AND ({contains})",
                       (*values,*terms)).fetchall()
-    return sorted((row for row in rows if eligible_example(db,row,policy,at)),
-                  key=lambda row:(keys.index(row["scope_key"]),row["id"] not in ids,row["id"]))
+    # A scenario example was authorized for the whole scenario, but the words in it may
+    # still belong to one project. Never carry that project's material into another.
+    kept = []
+    for row in rows:
+        if not eligible_example(db,row,policy,at):
+            continue
+        if project and row["source_project"] and row["source_project"] != project:
+            continue
+        kept.append(row)
+    ranked = sorted(kept, key=lambda row:(keys.index(row["scope_key"]),row["id"] not in ids,row["id"]))
+    # One example per distinct content; several scopes can hold the same remembered pair.
+    seen, unique = set(), []
+    for row in ranked:
+        if row["content_hash"] in seen:
+            continue
+        seen.add(row["content_hash"])
+        unique.append(row)
+    return unique
 
 
 def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=None, examples=True):
@@ -188,7 +205,7 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                 if row["topic"] in KEYWORDS:
                     return bool(re.search(KEYWORDS[row["topic"]], draft, re.I))
                 # A topic outside the curated table is decided locally from its own words.
-                return open_relevance(row["rule_text"], row["polarity"], row["category"], draft) == "match"
+                return open_relevance(row["rule_text"], row["polarity"], row["scope_type"], draft) == "match"
 
             candidates = sorted((row for row in rows if
                                  relevant(row)
@@ -211,7 +228,7 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                 if len(rules)==5:
                     break
             if examples:
-                for row in matching_examples(db,keys,draft,at,policy,store.fts):
+                for row in matching_examples(db,keys,draft,at,policy,store.fts,project):
                     topic = EXAMPLE_TOPICS.get(row["edited_delta_summary"])
                     if topic is None or topic in holds or current.get(topic,1) != 1:
                         continue
@@ -255,6 +272,7 @@ def add_example(store, template, target, *, permit=False, event_id=None, days=90
     with store.write() as db:
         version = 1
         source = "curated:"+uuid4().hex if event_id is None else None
+        search_tags = tags
         if event_id is not None:
             event = db.execute("""SELECT * FROM optimization_events WHERE id=? AND signal_type='user_edited'
                                   AND author_kind='human_verified' AND provenance='confirmed_editor'""",(event_id,)).fetchone()
@@ -265,12 +283,26 @@ def add_example(store, template, target, *, permit=False, event_id=None, days=90
             if not authorized:
                 raise ValueError("example_scope")
             version = event["content_version"]
+            # A style example is only useful if it is the user's own text. The curated
+            # template stays as a fallback for retained-nothing events, but a verified
+            # edit carries the real draft and the real correction.
+            raw = event["user_raw_input"] or event["ai_selected_output"] or raw
+            ideal = event["user_final_text"] or ideal
+            if PRIVATE.search(raw) or PRIVATE.search(ideal) or UNTRUSTED.search(raw) or UNTRUSTED.search(ideal):
+                raise ValueError("example_private")
+            if raw.strip() == ideal.strip() or len(raw.strip()) < 8:
+                raise ValueError("example_uninformative")
+            # Search over both the real text and the curated tags: the tags carry the
+            # Chinese vocabulary a future draft is likely to use, the text carries this
+            # user's own words.
+            search_tags = (str(raw) + " " + str(tags))[:2000]
         uid = uuid4().hex
         expiry = (datetime.fromisoformat(now())+timedelta(days=days)).isoformat()
         db.execute("""INSERT INTO few_shot_examples(example_uid,event_id,curated_source,scope_type,scope_key,
                       scenario_id,project_id,target_ai,author_kind,user_raw_input,ideal_output,edited_delta_summary,
                       search_text,content_hash,allow_external_send,auth_revision,expires_at)
                       VALUES(?,?,?,?,?,?,?,?,'human_verified',?,?,?,?,?,?,?,?)""",
-                   (uid,event_id,source,*target,raw,ideal,template,tags,checksum(raw,ideal,tags),permit,version,expiry))
+                   (uid,event_id,source,*target,raw,ideal,template,search_tags,
+                    checksum(raw,ideal,template),permit,version,expiry))
         db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
         return uid

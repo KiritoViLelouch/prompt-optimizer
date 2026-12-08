@@ -136,6 +136,83 @@ class ChoiceLearningTests(unittest.TestCase):
         self.assertEqual(outcome, "verified_paste")
 
 
+class BoundaryTests(unittest.TestCase):
+    """F6 review: scope decides applicability, and choices never double-count."""
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.store = Store(self.root / "aoi.db")
+        self.store.configure(enabled=True, apply=True)
+        with self.store.write() as db:
+            db.execute("INSERT OR IGNORE INTO source_grants(namespace,allow_generalize) VALUES('optimizer:live',1)")
+
+    def rule(self, target, text, category="formatting", topic="open:fixed", status="active"):
+        with self.store.write() as db:
+            db.execute("""INSERT INTO preference_rules(rule_uid,scope_type,scope_key,scenario_id,project_id,
+                          target_ai,category,rule_text,normalized_text,source,status,topic,polarity,allow_send,
+                          created_at,updated_at)
+                          VALUES(?,?,?,?,?,?,?,?,?,'manual',?,?,1,1,?,?)""",
+                       ("u-" + topic + str(target[1]), *target, category, text, text.lower(), status,
+                        topic, START, START))
+
+    def compile(self, draft, **kwargs):
+        return compile_snapshot(self.store, draft, kwargs.pop("scenario", "development"), at=START, **kwargs)
+
+    def test_a_structural_preference_is_globally_applicable(self):
+        self.rule(("global", "global", None, None, None), "尽量使用自然段而不是列表")
+        snapshot = self.compile("帮我改写这段说明文字")
+        self.assertIsNotNone(snapshot)
+        self.assertIn("尽量使用自然段而不是列表", snapshot.content)
+
+    def test_a_destination_bound_preference_only_applies_to_its_target(self):
+        self.rule(("target_ai", "target_ai:claude", None, None, "claude"), "给 Claude 的指令使用英文")
+        for_claude = compile_snapshot(self.store, "帮我改写这段说明", "development", target="claude", at=START)
+        for_other = compile_snapshot(self.store, "帮我改写这段说明", "development", target="gpt", at=START)
+        self.assertIsNotNone(for_claude)
+        self.assertIn("给 Claude 的指令使用英文", for_claude.content)
+        self.assertTrue(for_other is None or "给 Claude" not in for_other.content)
+
+    def choice(self, source, action="copy", outcome="copied"):
+        cards = [card("a", PLAIN, 0), card("b", FILLER, 1)]
+        with self.store.write() as db:
+            return record(db, Event("grp", "optimizer:live", source, signal="candidate_choice",
+                                    author="unknown", provenance="picker_action",
+                                    scenario="development", candidates=tuple(cards), selected="a",
+                                    action=action, outcome=outcome,
+                                    occurred="2026-11-10T09:00:00.000000+00:00"))
+
+    def test_duplicate_callbacks_do_not_add_events_or_groups(self):
+        self.assertTrue(self.choice("g1:copy"))
+        self.choice("g1:copy")
+        self.choice("g1:copy")
+        with self.store.read() as db:
+            events = db.execute("SELECT * FROM optimization_events").fetchall()
+            groups = db.execute("SELECT DISTINCT optimization_group_id FROM optimization_events").fetchall()
+        self.assertEqual((len(events), len(groups)), (1, 1))
+
+    def test_repeated_finalize_keeps_one_outcome(self):
+        self.choice("g1:replace", "replace", "pending")
+        for _ in range(3):
+            with self.store.write() as db:
+                db.execute("""UPDATE optimization_events SET action_outcome='verified_paste'
+                              WHERE source_event_id='g1:replace'""")
+        with self.store.read() as db:
+            rows = db.execute("SELECT action_outcome FROM optimization_events").fetchall()
+        self.assertEqual([row[0] for row in rows], ["verified_paste"])
+
+    def test_failed_copy_then_verified_replace_is_one_group(self):
+        self.choice("g1:copy", "copy", "error")
+        self.choice("g1:replace", "replace", "verified_paste")
+        with self.store.read() as db:
+            events = db.execute("SELECT * FROM optimization_events").fetchall()
+            groups = db.execute("SELECT DISTINCT optimization_group_id FROM optimization_events").fetchall()
+        self.assertEqual(len(events), 2, "the failure and the success are different facts")
+        self.assertEqual(len(groups), 1, "but only one optimization group")
+        self.assertEqual({row["action_outcome"] for row in events}, {"error", "verified_paste"})
+
+
 class OpenInjectionTests(unittest.TestCase):
     """P0: an open rule must actually reach the request, and only when relevant."""
 
