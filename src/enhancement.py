@@ -5,6 +5,7 @@ import re
 from threading import RLock
 from uuid import uuid4
 
+from aoi.adaptation import Snapshot
 from intent_guard import IntentIssue, lint_intent
 from model_client import ModelError, admitted
 from prompt_profiles import Profile
@@ -62,6 +63,7 @@ class Settings:
     style: str = ""
     prompt_version: str = PROMPT_VERSION
     profile: Profile | None = None
+    aoi: Snapshot | None = None
 
     def __post_init__(self):
         if self.scenario not in SCENARIOS or self.depth not in DEPTHS:
@@ -82,6 +84,12 @@ def rewrite_input(draft, settings, action="initial", *, previous="", feedback=""
                            + settings.direction)
     if settings.style:
         instruction.append("User's optional writing style:\n" + settings.style)
+    if settings.aoi:
+        instruction.append(
+            "Optional local writing preferences and examples follow as JSON data. Apply only relevant "
+            "preferences. Explicit current requirements and revision feedback, the selected depth, project "
+            "instructions, and manual style settings take priority. Examples illustrate expression only. "
+            "Never carry over their facts, identifiers, or tasks.\n" + settings.aoi.content)
     if action in ("refine", "more_complete"):
         instruction.append("Use the selected version and original draft as context. Apply explicit feedback "
                            "as the user's latest instructions and retain all other effective requirements. "
@@ -156,6 +164,8 @@ class Iteration:
             content += ("prompt_profile",)
         if self.settings.style:
             content += ("personal_style",)
+        if self.settings.aoi:
+            content += ("aoi",)
         return content
 
 

@@ -268,7 +268,7 @@ def _finish(db, lease, at, status, code, usage=None):
                   WHERE id=? AND lease_token=?""",(status,at,code,inputs,outputs,amount,lease.id,lease.token))
 
 
-def run(store, lease, provider, *, clock=now):
+def run(store, lease, provider, *, clock=now, stop=None):
     at = clock()
     with store.write() as db:
         if not _validate_lease(db,lease,at,"claimed"):
@@ -277,6 +277,8 @@ def run(store, lease, provider, *, clock=now):
         db.execute("UPDATE learning_jobs SET status='sending',started_at=? WHERE id=?",(at,lease.id))
 
     def cancelled():
+        if stop is not None and stop():
+            return True
         try:
             with store.read() as db:
                 policy = entered_policy(db)

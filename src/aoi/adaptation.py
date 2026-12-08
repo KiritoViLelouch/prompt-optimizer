@@ -1,0 +1,252 @@
+"""Deterministic, scoped, revocable augmentation for ordinary optimization."""
+
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
+import re
+import sqlite3
+from uuid import uuid4
+
+from .evidence import PRIVATE, UNTRUSTED
+from .learning import TEMPORARY, directions, suppressed
+from .store import checksum, json_text, now, scope
+
+
+COMPILER = "aoi-1"
+BYTE_LIMIT = 1900
+KEYWORDS = {
+    "english_terms": r"\b(?:api|code|technical|English|function|SDK|terms|terminology|debug|JSON|SQLite)\b"
+                     r"|代码|技术|术语|中英|英文|接口|函数|调试",
+    "conclusion_first": r"\b(?:explain|compare|summari[sz]e|report|describe|steps?|review)\b"
+                        r"|解释|比较|总结|报告|描述|结论|步骤|审查",
+    "natural_tone": r"\b(?:write|rewrite|tone|message|email|letter|draft)\b|写|改写|语气|措辞|邮件|回复",
+    "conciseness": r"\b(?:explain|write|summary|summari[sz]e|draft|rewrite|brief)\b|解释|写|总结|改写|简洁",
+    "scope_discipline": r"\b(?:implement|change|edit|modify|plan|code|requirements)\b|实现|修改|改动|边界|需求|代码",
+    "paragraphs": r"\b(?:write|draft|article|report|paragraphs)\b|写|报告|段落|文章",
+}
+SAFE_EXAMPLE = {
+    "conclusion": ("Explain the approach.", "Give the conclusion first, then explain the steps.", "explain 解释 结论"),
+    "terms": ("Clarify these technical terms.", "Explain the terms and keep their English names.", "technical terms 技术 术语"),
+    "concise": ("Rewrite this message.", "State the request in one concise sentence.", "rewrite message 改写 简洁"),
+}
+
+EXAMPLE_TOPICS = {"conclusion":"conclusion_first","terms":"english_terms","concise":"conciseness"}
+
+
+@dataclass(frozen=True)
+class Item:
+    identity: int
+    version: int
+    text: str
+    output: str = ""
+    topic: str = ""
+    polarity: int = 1
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    revision: int
+    scenario: str
+    project: str | None
+    target: str | None
+    rules: tuple[Item, ...]
+    examples: tuple[Item, ...]
+
+    @property
+    def content(self):
+        result = {"preferences":[item.text for item in self.rules]}
+        if self.examples:
+            result["writing_examples"] = [{"draft":item.text,"rewrite":item.output} for item in self.examples]
+        return json_text(result)
+
+    @property
+    def identity(self):
+        return checksum(COMPILER, self.content, [(i.identity,i.version) for i in self.rules],
+                        [(i.identity,i.version) for i in self.examples])
+
+
+def respect_feedback(snapshot, feedback):
+    if not snapshot or not feedback:
+        return snapshot
+    current = dict(directions(TEMPORARY.sub("",feedback)))
+    allowed = lambda item: current.get(item.topic,item.polarity) == item.polarity
+    rules = tuple(item for item in snapshot.rules if allowed(item))
+    examples = tuple(item for item in snapshot.examples if allowed(item))
+    return replace(snapshot,rules=rules,examples=examples) if rules or examples else None
+
+
+def keys_for(scenario, project, target):
+    keys = []
+    if project:
+        keys.append(scope("project",project)[1])
+    if target:
+        keys.append(scope("target_ai",target)[1])
+    keys.extend((scope("scenario",scenario)[1],"global"))
+    return keys
+
+
+def eligible_rule(db, row, policy, at):
+    if (row["status"] != "active" or not row["allow_send"] or row["user_paused"] or row["conflict_hold"]
+            or PRIVATE.search(row["rule_text"]) or UNTRUSTED.search(row["rule_text"])):
+        return False
+    if suppressed(db,row["scope_key"],row["category"],row["topic"],row["polarity"],row["rule_text"]):
+        return False
+    if row["source"] == "manual":
+        return True
+    cutoff = (datetime.fromisoformat(at)-timedelta(days=policy["retain_days"])).isoformat()
+    evidence = db.execute("""SELECT e.optimization_group_id, min(e.event_date) day, group_concat(DISTINCT r.polarity) sign
+                            FROM rule_evidence r JOIN optimization_events e ON e.id=r.event_id
+                            JOIN source_grants g ON g.namespace=e.source_namespace AND g.revision=e.grant_revision
+                            WHERE r.rule_id=? AND r.evidence_grade='qualified' AND g.allow_local=1
+                            AND e.imported_at>=? AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
+                            GROUP BY e.optimization_group_id""",(row["id"],cutoff,at)).fetchall()
+    supports = [g for g in evidence if g["sign"]=="support" and g["day"]]
+    return len(supports)>=3 and len({item["day"] for item in supports})>=2
+
+
+def eligible_example(db, row, policy, at):
+    if not policy["external_examples"] or row["disabled"] or not row["allow_external_send"] or row["expires_at"]<=at:
+        return False
+    if row["event_id"] is None:
+        return bool(row["curated_source"])
+    cutoff = (datetime.fromisoformat(at)-timedelta(days=policy["retain_days"])).isoformat()
+    return db.execute("""SELECT 1 FROM optimization_events e JOIN source_grants g
+                         ON e.source_namespace=g.namespace AND e.grant_revision=g.revision
+                         WHERE e.id=? AND g.allow_local=1 AND e.signal_type='user_edited'
+                         AND e.author_kind='human_verified' AND e.provenance='confirmed_editor'
+                         AND e.imported_at>=? AND e.content_version=?""",
+                      (row["event_id"],cutoff,row["auth_revision"])).fetchone() is not None
+
+
+def query_terms(draft):
+    terms = re.findall(r"[a-zA-Z][a-zA-Z0-9_-]{2,36}|[\u3400-\u9fff]{1,10}",draft.casefold())
+    # Short Chinese tags remain discoverable when the input contains no spaces.
+    han = [term[i:i+2] for term in terms if re.match(r"[\u3400-\u9fff]",term) for i in range(len(term)-1)]
+    return tuple(dict.fromkeys(terms+han))[:36]
+
+
+def matching_examples(db, keys, draft, at, policy, fts=True):
+    terms = query_terms(draft)
+    if not terms or not policy["external_examples"]:
+        return []
+    placeholders = ",".join("?" for _ in keys)
+    condition = f"f.scope_key IN ({placeholders}) AND f.disabled=0 AND f.allow_external_send=1 AND f.expires_at>?"
+    values = [*keys,at]
+    ids = set()
+    long_terms = [term for term in terms if len(term)>=3]
+    if long_terms and fts:
+        match = " OR ".join('"' + term.replace('"','""') + '"' for term in long_terms)
+        try:
+            ids.update(row[0] for row in db.execute(
+                f"""SELECT f.id FROM few_shot_fts JOIN few_shot_examples f ON f.id=few_shot_fts.rowid
+                    WHERE {condition} AND few_shot_fts MATCH ?""", (*values,match)))
+        except sqlite3.OperationalError:
+            pass
+    contains = " OR ".join("instr(lower(f.search_text),?)>0" for _ in terms)
+    rows = db.execute(f"SELECT f.* FROM few_shot_examples f WHERE {condition} AND ({contains})",
+                      (*values,*terms)).fetchall()
+    return sorted((row for row in rows if eligible_example(db,row,policy,at)),
+                  key=lambda row:(keys.index(row["scope_key"]),row["id"] not in ids,row["id"]))
+
+
+def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=None, examples=True):
+    if not store.path.is_file():
+        return None
+    at = at or now()
+    try:
+        with store.read() as db:
+            db.execute("BEGIN")
+            policy = db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone()
+            if not policy or not (policy["enabled"] and policy["apply"]):
+                return None
+            target = target if target is not None else policy["target_ai"]
+            keys = keys_for(scenario,project,target)
+            bindings = ",".join("?" for _ in keys)
+            rows = db.execute(f"""SELECT * FROM preference_rules WHERE scope_key IN ({bindings})
+                                  AND status='active' AND allow_send=1 AND conflict_hold=0 AND user_paused=0""",keys)
+            holds = {row["topic"] for row in db.execute(
+                f"SELECT topic FROM preference_rules WHERE scope_key IN ({bindings}) AND conflict_hold=1",keys)}
+            current = dict(directions(TEMPORARY.sub("",draft)))
+            candidates = sorted((row for row in rows if
+                                 (row["source"]=="manual" or re.search(KEYWORDS.get(row["topic"],r"(?!)"),draft,re.I))
+                                 and (row["source"]=="manual" or row["topic"] not in holds)
+                                 and current.get(row["topic"],row["polarity"])==row["polarity"]
+                                 and eligible_rule(db,row,policy,at)),
+                                key=lambda row:(not row["is_pinned"],row["source"]!="manual",
+                                                keys.index(row["scope_key"]),row["id"]))
+            rules, shots, used = [], [], set()
+            def fits(memory, examples):
+                return len(Snapshot(policy["revision"],scenario,project,target,tuple(memory),tuple(examples))
+                           .content.encode("utf-8"))<=BYTE_LIMIT
+            for row in candidates:
+                topic = row["topic"] if row["topic"]!="manual" else row["normalized_text"]
+                if topic in used:
+                    continue
+                item = Item(row["id"],row["version"],row["rule_text"],topic=row["topic"],polarity=row["polarity"])
+                if fits([*rules,item],shots):
+                    rules.append(item); used.add(topic)
+                if len(rules)==5:
+                    break
+            if examples:
+                for row in matching_examples(db,keys,draft,at,policy,store.fts):
+                    topic = EXAMPLE_TOPICS.get(row["edited_delta_summary"])
+                    if topic is None or topic in holds or current.get(topic,1) != 1:
+                        continue
+                    item = Item(row["id"],row["version"],row["user_raw_input"],row["ideal_output"],topic)
+                    if fits(rules,[*shots,item]):
+                        shots.append(item)
+                    if len(shots)==2:
+                        break
+            if rules or shots:
+                return Snapshot(policy["revision"],scenario,project,target,tuple(rules),tuple(shots))
+    except (OSError,ValueError,IndexError,sqlite3.Error):
+        pass
+    return None
+
+
+def valid_snapshot(store, snapshot, *, at=None):
+    at = at or now()
+    try:
+        with store.read() as db:
+            db.execute("BEGIN")
+            policy = db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone()
+            if not policy or not (policy["enabled"] and policy["apply"]) or policy["revision"]!=snapshot.revision:
+                return False
+            keys = keys_for(snapshot.scenario,snapshot.project,snapshot.target)
+            for items, table, evaluator in ((snapshot.rules,"preference_rules",eligible_rule),
+                                            (snapshot.examples,"few_shot_examples",eligible_example)):
+                for item in items:
+                    row = db.execute(f"SELECT * FROM {table} WHERE id=? AND version=?",
+                                     (item.identity,item.version)).fetchone()
+                    if not row or row["scope_key"] not in keys or not evaluator(db,row,policy,at):
+                        return False
+            return True
+    except (OSError,ValueError,IndexError,sqlite3.Error):
+        return False
+
+
+def add_example(store, template, target, *, permit=False, event_id=None, days=90):
+    raw, ideal, tags = SAFE_EXAMPLE[template]
+    if type(permit) is not bool or type(days) is not int or not 7<=days<=365:
+        raise ValueError("example_permissions")
+    with store.write() as db:
+        version = 1
+        source = "curated:"+uuid4().hex if event_id is None else None
+        if event_id is not None:
+            event = db.execute("""SELECT * FROM optimization_events WHERE id=? AND signal_type='user_edited'
+                                  AND author_kind='human_verified' AND provenance='confirmed_editor'""",(event_id,)).fetchone()
+            authorized = event and (target[0]=="project" and event["project_id"]==target[3]
+                                    or target[0]=="target_ai" and event["target_ai"]==target[4] and not event["project_id"]
+                                    or target[0]=="scenario" and event["scenario_id"]==target[2]
+                                    and not (event["target_ai"] or event["project_id"]))
+            if not authorized:
+                raise ValueError("example_scope")
+            version = event["content_version"]
+        uid = uuid4().hex
+        expiry = (datetime.fromisoformat(now())+timedelta(days=days)).isoformat()
+        db.execute("""INSERT INTO few_shot_examples(example_uid,event_id,curated_source,scope_type,scope_key,
+                      scenario_id,project_id,target_ai,author_kind,user_raw_input,ideal_output,edited_delta_summary,
+                      search_text,content_hash,allow_external_send,auth_revision,expires_at)
+                      VALUES(?,?,?,?,?,?,?,?,'human_verified',?,?,?,?,?,?,?,?)""",
+                   (uid,event_id,source,*target,raw,ideal,template,tags,checksum(raw,ideal,tags),permit,version,expiry))
+        db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
+        return uid

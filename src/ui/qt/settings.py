@@ -259,6 +259,8 @@ class Settings(Overlay):
         row.addWidget(button(self.labels("personal_style"), lambda: self.change("manage_style")))
         row.addStretch()
         preferences.addLayout(row)
+        preferences.addWidget(button(self.labels("aoi_title"),lambda:self.change("manage_aoi")),
+                              0,Qt.AlignmentFlag.AlignLeft)
 
     def banner(self, title, description, icon):
         panel = SurfacePanel(self.colors, "banner")

@@ -1,0 +1,218 @@
+[
+  {
+    "name": "en-01-onboarding.png",
+    "size": [
+      746,
+      588
+    ],
+    "old_rgba": "7483753858e55a27b34e9c6cd7a72a5e1a74d8bb9c223a78400683bca4b458dd",
+    "new_rgba": "7483753858e55a27b34e9c6cd7a72a5e1a74d8bb9c223a78400683bca4b458dd"
+  },
+  {
+    "name": "en-01-overlay-choice.png",
+    "size": [
+      746,
+      588
+    ],
+    "old_rgba": "ba8841e8345386247167c8c83a36dd1c8ebcf8c5f5ee7e24c91811173cd73084",
+    "new_rgba": "ba8841e8345386247167c8c83a36dd1c8ebcf8c5f5ee7e24c91811173cd73084"
+  },
+  {
+    "name": "en-02-compact-multiple.png",
+    "size": [
+      372,
+      322
+    ],
+    "old_rgba": "c1f2e06e0c118921db0caf40d06567414f9dc27d2fa147068280da818d0b43ea",
+    "new_rgba": "c1f2e06e0c118921db0caf40d06567414f9dc27d2fa147068280da818d0b43ea"
+  },
+  {
+    "name": "en-02-compact-one.png",
+    "size": [
+      372,
+      154
+    ],
+    "old_rgba": "40df67a5d2d5873c0eb0e4caf1e4db46b9bfa7d627c31d00a18d85adaa07f089",
+    "new_rgba": "40df67a5d2d5873c0eb0e4caf1e4db46b9bfa7d627c31d00a18d85adaa07f089"
+  },
+  {
+    "name": "en-02-loading.png",
+    "size": [
+      372,
+      180
+    ],
+    "old_rgba": "b76cc6ab6863f24b3aa0a2228b6639b9115a63bd9d7736ae1e32c36cbfbe155e",
+    "new_rgba": "b76cc6ab6863f24b3aa0a2228b6639b9115a63bd9d7736ae1e32c36cbfbe155e"
+  },
+  {
+    "name": "en-02B-adjust.png",
+    "size": [
+      394,
+      241
+    ],
+    "old_rgba": "fb4853786221cc2cbe7cbea5f3939625e3c02deb317cadfe54adf9c0a56a217b",
+    "new_rgba": "fb4853786221cc2cbe7cbea5f3939625e3c02deb317cadfe54adf9c0a56a217b"
+  },
+  {
+    "name": "en-03-failed-retry.png",
+    "size": [
+      760,
+      512
+    ],
+    "old_rgba": "f8ed01f7ec6ba9db7b102a393661122ff1e65db3b68d7fc98b70d35fd25c6f3e",
+    "new_rgba": "f8ed01f7ec6ba9db7b102a393661122ff1e65db3b68d7fc98b70d35fd25c6f3e"
+  },
+  {
+    "name": "en-03-refinement.png",
+    "size": [
+      760,
+      512
+    ],
+    "old_rgba": "bf7477ec1eb8f21bb13c2f9588635f72582cb7dddc47e460a659db9820a7290b",
+    "new_rgba": "bf7477ec1eb8f21bb13c2f9588635f72582cb7dddc47e460a659db9820a7290b"
+  },
+  {
+    "name": "en-03B-compare.png",
+    "size": [
+      760,
+      357
+    ],
+    "old_rgba": "79f5d83553f8a02aad39678b39d867bc6df5e23405c473301eca22994100daeb",
+    "new_rgba": "79f5d83553f8a02aad39678b39d867bc6df5e23405c473301eca22994100daeb"
+  },
+  {
+    "name": "en-04-providers.png",
+    "size": [
+      844,
+      620
+    ],
+    "old_rgba": "134cd44cecd73ccf4aaa907b9ece0083c4322775b394a1f90e7b3b3d01d6ef4d",
+    "new_rgba": "134cd44cecd73ccf4aaa907b9ece0083c4322775b394a1f90e7b3b3d01d6ef4d"
+  },
+  {
+    "name": "en-05-models.png",
+    "size": [
+      844,
+      620
+    ],
+    "old_rgba": "6bcb695d10edcd6c0202a7fa895fd127c339678273d8b71236b2cf19cf82999c",
+    "new_rgba": "6bcb695d10edcd6c0202a7fa895fd127c339678273d8b71236b2cf19cf82999c"
+  },
+  {
+    "name": "en-06-capsule.png",
+    "size": [
+      178,
+      50
+    ],
+    "old_rgba": "d6f12e7fdb3d394d4ef7e0d6d15457c20ab03df05399b297f7e6c15a714d42a6",
+    "new_rgba": "d6f12e7fdb3d394d4ef7e0d6d15457c20ab03df05399b297f7e6c15a714d42a6"
+  },
+  {
+    "name": "zh-CN-01-onboarding.png",
+    "size": [
+      746,
+      588
+    ],
+    "old_rgba": "6c7e7e21478a26d0704228b8bae7d5aeab968c001d37a369ba29f8cf852ce80d",
+    "new_rgba": "6c7e7e21478a26d0704228b8bae7d5aeab968c001d37a369ba29f8cf852ce80d"
+  },
+  {
+    "name": "zh-CN-01-overlay-choice.png",
+    "size": [
+      746,
+      588
+    ],
+    "old_rgba": "83ae654785fa6eeb474462f14091676a74fc3c8b44a00fec80e20c6e8bb07895",
+    "new_rgba": "83ae654785fa6eeb474462f14091676a74fc3c8b44a00fec80e20c6e8bb07895"
+  },
+  {
+    "name": "zh-CN-02-compact-multiple.png",
+    "size": [
+      372,
+      334
+    ],
+    "old_rgba": "e224499d217e52a3e0f3c8150626169efb05e198b53be907b421ce0bb4855c5b",
+    "new_rgba": "e224499d217e52a3e0f3c8150626169efb05e198b53be907b421ce0bb4855c5b"
+  },
+  {
+    "name": "zh-CN-02-compact-one.png",
+    "size": [
+      372,
+      154
+    ],
+    "old_rgba": "4161a204bd7de2f2f08179bf51e41106b4e67852eaa6aec43c35c76624cafd2e",
+    "new_rgba": "4161a204bd7de2f2f08179bf51e41106b4e67852eaa6aec43c35c76624cafd2e"
+  },
+  {
+    "name": "zh-CN-02-loading.png",
+    "size": [
+      372,
+      183
+    ],
+    "old_rgba": "540bfac47e78d89020e12d42acf32358dd2d6864d0b4a0055501875f0ded6967",
+    "new_rgba": "540bfac47e78d89020e12d42acf32358dd2d6864d0b4a0055501875f0ded6967"
+  },
+  {
+    "name": "zh-CN-02B-adjust.png",
+    "size": [
+      394,
+      241
+    ],
+    "old_rgba": "b5858fbd48ce028d9a6b46cfcd2988c19754de280781abcbf349b4c57d2769cb",
+    "new_rgba": "b5858fbd48ce028d9a6b46cfcd2988c19754de280781abcbf349b4c57d2769cb"
+  },
+  {
+    "name": "zh-CN-03-failed-retry.png",
+    "size": [
+      760,
+      534
+    ],
+    "old_rgba": "7ab86e47e95292fe99c4204ce6cbf2223dfcc62ca0b5ad7d2692f27144ee57da",
+    "new_rgba": "7ab86e47e95292fe99c4204ce6cbf2223dfcc62ca0b5ad7d2692f27144ee57da"
+  },
+  {
+    "name": "zh-CN-03-refinement.png",
+    "size": [
+      760,
+      534
+    ],
+    "old_rgba": "da3ca0fec54e22516c0245ff22f2f43c6c28654d1051767ad31e5a926ed7680c",
+    "new_rgba": "da3ca0fec54e22516c0245ff22f2f43c6c28654d1051767ad31e5a926ed7680c"
+  },
+  {
+    "name": "zh-CN-03B-compare.png",
+    "size": [
+      760,
+      366
+    ],
+    "old_rgba": "e0e6f335d73080817312e55d157f0dab39fe0ed141e65e73ba31546c66bd16b8",
+    "new_rgba": "e0e6f335d73080817312e55d157f0dab39fe0ed141e65e73ba31546c66bd16b8"
+  },
+  {
+    "name": "zh-CN-04-providers.png",
+    "size": [
+      844,
+      620
+    ],
+    "old_rgba": "f34f84b23b9a3f93550662cb61a282856fb110d02affb4502b78e3133fde0c3f",
+    "new_rgba": "f34f84b23b9a3f93550662cb61a282856fb110d02affb4502b78e3133fde0c3f"
+  },
+  {
+    "name": "zh-CN-05-models.png",
+    "size": [
+      844,
+      620
+    ],
+    "old_rgba": "988760528f63bf4b76f2233d4d0013303be27bfc2d6c12fefb7690c81aca5218",
+    "new_rgba": "988760528f63bf4b76f2233d4d0013303be27bfc2d6c12fefb7690c81aca5218"
+  },
+  {
+    "name": "zh-CN-06-capsule.png",
+    "size": [
+      178,
+      50
+    ],
+    "old_rgba": "3135caef8102d32793882ab815b3822773fefc1f50fd0ada28a714394015e48d",
+    "new_rgba": "3135caef8102d32793882ab815b3822773fefc1f50fd0ada28a714394015e48d"
+  }
+]

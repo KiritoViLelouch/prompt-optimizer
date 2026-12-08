@@ -18,6 +18,7 @@ from .capsule import Capsule
 from .components import Heading, Overlay, ScrollPanel, TextBlock, button
 from .design import PROVIDERS, model_name
 from .onboarding import Onboarding
+from .memory import MemoryCenter
 from .picker import Picker
 from .preferences22 import CandidateEditor, ProfilesDialog, RememberStyleDialog, StyleDialog, update_intent_notice
 from .settings import Settings
@@ -627,6 +628,9 @@ class QtRuntime(QObject):
             if self.provider == value:
                 return
             self.provider = value
+        elif name == "manage_aoi":
+            MemoryCenter(self.settings,c,self.colors,self.confirm).exec()
+            return
         elif name == "manage_profiles":
             ProfilesDialog(self.settings, c.tr, self.colors, c.prompt_profiles, self.confirm).exec()
             return
@@ -690,6 +694,8 @@ class QtRuntime(QObject):
             parts.append(picker.labels("provider_profile_data"))
         if settings.style:
             parts.append(picker.labels("provider_style_data"))
+        if settings.aoi:
+            parts.append(picker.labels("aoi_provider_data"))
         return "\n\n".join(parts)
 
     def confirm(self, parent, message, action):

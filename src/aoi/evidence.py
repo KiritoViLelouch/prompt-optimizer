@@ -28,11 +28,14 @@ META = re.compile(
     r"|every time|as a general rule|my (?:writing|prompt) preference)\b"
     r"|以后|今后|一律|每次优化|每次改写|长期偏好|一贯|后续优化|未来的改写)")
 UNTRUSTED = re.compile(r"(?im)^\s*(?:system|tool|assistant|automation|agent|system prompt|工具|系统消息|自动化)\s*[:：]")
+QUOTED_CONTEXT = re.compile(r"(?i)\b(?:here is a quote|quoted passage|copied from|pasted from)\b|以下(?:引自|摘自|是引用)|原文如下")
 QUOTE_PREFIX = re.compile(r"(?i)^(?:>|引用|转述|以下是|摘自|quoted|excerpt|copied|pasted|example:|user:)")
 
 
 def visible_human_lines(text):
     if not text or PRIVATE.search(text) or UNTRUSTED.search(text):
+        return ()
+    if QUOTED_CONTEXT.search(text):
         return ()
     result = []
     fenced = False
@@ -42,7 +45,7 @@ def visible_human_lines(text):
             fenced = not fenced
         elif not fenced and not QUOTE_PREFIX.match(stripped) and stripped and not line.startswith(("    ", "\t")):
             # Quoted material is excluded even when embedded in a verified turn.
-            for value in re.split(r'“[^”]*”|「[^」]*」|"[^"]*"|\x60[^\x60]*\x60', stripped):
+            for value in re.split(r"""“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|"[^"]*"|(?<!\w)'[^']+'(?!\w)|\x60[^\x60]*\x60""", stripped):
                 for clause in re.split(r"[。！？；;\n]|\.(?:\s|$)", value):
                     if clause.strip():
                         result.append(clause.strip())
@@ -138,6 +141,9 @@ class Event:
 
 
 def record(db, event, *, imported_at=None):
+    if any(PRIVATE.search(text) or UNTRUSTED.search(text)
+           for text in (event.raw,event.ai,event.final,event.feedback) if text):
+        return False
     policy = db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone()
     grant = db.execute("SELECT * FROM source_grants WHERE namespace=?", (event.namespace,)).fetchone()
     if not policy["enabled"] or not grant or not grant["allow_local"]:
@@ -209,17 +215,31 @@ class EvidenceService:
         return self.active
 
     def startup(self):
+        def load():
+            try:
+                self.store.initialize()
+            except (OSError, sqlite3.Error):
+                self.status = "database_unavailable"
+                return
+            self.refresh()
         if self.store.path.is_file():
-            Thread(target=self.refresh, name="aoi-policy", daemon=True).start()
+            Thread(target=load, name="aoi-policy", daemon=True).start()
+
+    def injection(self, snapshot):
+        if self.active:
+            self._submit(("injection", snapshot.revision, len(snapshot.rules), len(snapshot.examples)))
 
     def submit(self, event):
         if not self.active:
             return False
+        return self._submit(event.bounded())
+
+    def _submit(self, item):
         with self._state_lock:
             try:
                 if not self.active:
                     return False
-                self.queue.put_nowait((self.revision, event.bounded()))
+                self.queue.put_nowait((self.revision, item))
             except Full:
                 self.dropped += 1
                 self.status = "queue_full"
@@ -244,9 +264,14 @@ class EvidenceService:
                     policy = db.execute("SELECT enabled,revision FROM aoi_meta WHERE id=1").fetchone()
                     created = False
                     if policy["enabled"] and revision == policy["revision"]:
-                        if event.namespace == LIVE:
-                            db.execute("INSERT OR IGNORE INTO source_grants(namespace) VALUES(?)", (LIVE,))
-                        created = record(db, event)
+                        if isinstance(event, tuple):
+                            if event[1] == revision:
+                                audit = {"at":now(),"rules":event[2],"examples":event[3]}
+                                db.execute("UPDATE aoi_meta SET last_injection=? WHERE id=1",(json_text(audit),))
+                        else:
+                            if event.namespace == LIVE:
+                                db.execute("INSERT OR IGNORE INTO source_grants(namespace) VALUES(?)", (LIVE,))
+                            created = record(db, event)
                 if created and self._after is not None:
                     self._after()
             except (OSError, ValueError, sqlite3.Error):

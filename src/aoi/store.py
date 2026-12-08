@@ -9,9 +9,9 @@ import sqlite3
 import threading
 
 
-VERSION = 2
+VERSION = 3
 SCENARIOS = frozenset(("development", "everyday", "learning", "writing", "work"))
-FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples"))
+FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples", "target_ai"))
 
 
 def now():
@@ -39,7 +39,8 @@ def scope(kind, identity=None):
 
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, *, fts=True):
+        self.fts = fts
         self.path = Path(path).absolute()
         self._migration_lock = threading.Lock()
         self._ready = False
@@ -50,11 +51,15 @@ class Store:
             connection = sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True, timeout=timeout, isolation_level=None)
         else:
             connection = sqlite3.connect(self.path, timeout=timeout, isolation_level=None)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys=ON")
-        if not read_only:
-            connection.execute("PRAGMA synchronous=NORMAL")
-        return connection
+        try:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys=ON")
+            if not read_only:
+                connection.execute("PRAGMA synchronous=NORMAL")
+            return connection
+        except BaseException:
+            connection.close()
+            raise
 
     def initialize(self):
         with self._migration_lock:
@@ -90,14 +95,31 @@ class Store:
                     journal = db.execute("PRAGMA journal_mode=WAL").fetchone()[0]
                 except sqlite3.OperationalError:
                     journal = db.execute("PRAGMA journal_mode").fetchone()[0]
-                try:
-                    db.execute("CREATE VIRTUAL TABLE temp.aoi_fts_test USING fts5(text, tokenize='trigram')")
-                    trigram = True
-                except sqlite3.OperationalError:
-                    trigram = False
+                trigram = self._ensure_fts(db)
                 self.capabilities = {"sqlite": sqlite3.sqlite_version, "journal_mode": journal,
                                      "trigram": trigram, "synchronous": db.execute("PRAGMA synchronous").fetchone()[0]}
             self._ready = True
+
+    def _ensure_fts(self, db):
+        names = ("aoi_example_insert", "aoi_example_delete", "aoi_example_update")
+        present = {row["name"] for row in db.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}
+        try:
+            if not self.fts:
+                raise sqlite3.OperationalError("fts_disabled")
+            db.execute("CREATE VIRTUAL TABLE temp.aoi_fts_test USING fts5(text, tokenize='trigram')")
+        except sqlite3.OperationalError:
+            if present.intersection(names):
+                db.executescript("BEGIN IMMEDIATE;" + "".join(f"DROP TRIGGER IF EXISTS {name};" for name in names)
+                                 + "COMMIT;")
+            return False
+        if not set(names).issubset(present):
+            schema = Path(__file__).with_name("fts.sql").read_text(encoding="utf-8")
+            try:
+                db.executescript("BEGIN IMMEDIATE;" + schema + "COMMIT;")
+            except sqlite3.Error:
+                db.rollback()
+                raise
+        return True
 
     @contextmanager
     def read(self, *, timeout=.015):
@@ -132,11 +154,18 @@ class Store:
             if key == "retain_days":
                 if type(value) is not int or not 7 <= value <= 365:
                     raise ValueError("invalid_retention")
+            elif key == "target_ai":
+                if value is not None:
+                    scope("target_ai", value)
             elif type(value) is not bool:
                 raise ValueError("invalid_policy")
         with self.write() as db:
             for key, value in changes.items():
                 db.execute(f"UPDATE aoi_meta SET {key}=? WHERE id=1", (value,))
+            if changes.get("retain_full") is False:
+                db.execute("""UPDATE optimization_events SET user_raw_input=NULL,ai_selected_output=NULL,
+                              user_final_text=NULL,regen_feedback=NULL,retention='minimal',
+                              content_version=content_version+1 WHERE retention='full'""")
             if changes:
                 db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
             return dict(db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone())
