@@ -8,7 +8,7 @@ from queue import Empty, Full, Queue
 import sqlite3
 from threading import Lock, Thread
 
-from .store import SCENARIOS, checksum, json_text, now
+from .store import DRAFT_AUTHORS, SCENARIOS, checksum, json_text, now
 
 
 LIVE = "optimizer:live"
@@ -54,6 +54,18 @@ def visible_human_lines(text):
 
 def evidence_lines(text):
     return tuple(line for line in visible_human_lines(text) if len(line) <= 280 and META.search(line))[:8]
+
+
+def preference_lines(text):
+    """Candidate preference sentences without the keyword gate.
+
+    `evidence_lines` keeps only sentences carrying an explicit marker (以后 / 每次 / …),
+    which is right for the deterministic local vocabulary but hides every other way a
+    person states a preference. This wider extractor keeps the same privacy, quotation,
+    code-fence and indentation filters and drops only the keyword requirement; the cloud
+    validator still decides what may become a rule.
+    """
+    return tuple(line for line in visible_human_lines(text) if 2 <= len(line) <= 280)[:8]
 
 
 def text_features(text):
@@ -117,13 +129,19 @@ class Event:
     selected: str | None = None
     action: str = "draft"
     outcome: str = "observed"
+    draft_author: str | None = None
 
     def __post_init__(self):
         if (not self.group or not self.namespace or not self.source_id or self.origin not in SCOPED_EVENTS
                 or self.author not in AUTHORS or self.signal not in SIGNALS
                 or (self.scenario is not None and self.scenario not in SCENARIOS)
-                or self.depth not in (None, "quick", "deep")):
+                or self.depth not in (None, "quick", "deep")
+                or (self.draft_author is not None and self.draft_author not in DRAFT_AUTHORS)):
             raise ValueError("invalid_event")
+        # A draft attribution only ever describes the raw text the user handed over; it can
+        # never travel with an accepted edit, a feedback turn or a verified author.
+        if self.draft_author and (self.signal != "raw_only" or self.author == "human_verified"):
+            raise ValueError("invalid_attribution")
         if self.final and (self.signal != "user_edited" or self.author != "human_verified"
                            or self.provenance != "confirmed_editor" or self.final == self.ai):
             raise ValueError("unverified_edit")
@@ -165,26 +183,42 @@ def record(db, event, *, imported_at=None):
         if excerpts:
             index = 0 if event.signal == "raw_only" else 2 if event.final else 3
             fields[index] = "\n".join(excerpts)
+    elif event.draft_author:
+        # The user handed this draft to the optimizer themselves, so it may inform local
+        # analysis — but it is never treated as a confirmed statement of preference, so it
+        # uses the wider extractor and stays auxiliary evidence.
+        excerpts = preference_lines(event.raw)
+        features["excerpts"] = excerpts
+        features["extractor"] = "preference_lines"
+        if excerpts:
+            # The excerpts are the learnable surface and are bounded to <=8 short lines;
+            # they are stored even without full retention, exactly as a verified raw_only
+            # event does. The full draft still needs retain_full.
+            fields[0] = "\n".join(excerpts)
     full = bool(policy["retain_full"])
     if full:
         for index, text in enumerate((event.raw, event.ai, event.final, event.feedback)):
             if text and not PRIVATE.search(text) and not UNTRUSTED.search(text):
-                if index == 1 or event.author == "human_verified":
+                if index == 1 or event.author == "human_verified" or (index == 0 and event.draft_author):
                     fields[index] = text
+    # Cloud learning needs three independent yeses: the source grant, the global policy,
+    # and the separate consent for unattended drafts. Draft attribution never bypasses it.
+    cloud = bool(grant["allow_cloud"] and features.get("excerpts"))
+    if event.draft_author:
+        cloud = bool(cloud and "cloud_selected" in policy.keys() and policy["cloud_selected"])
     values = (checksum(event.namespace,event.source_id), event.group, event.origin, event.namespace,
               event.source_id, occurred, day, imported_at or now(), quality, event.scenario, event.depth,
               project, event.target, event.author, event.provenance, *fields, json_text(event.candidates),
               event.selected, event.action, event.outcome, event.signal, json_text(features),
               json_text(diff) if diff else None, "difflib-spans-v1" if diff else None,
-              "full" if full else "minimal", grant["revision"],
-              int(bool(grant["allow_cloud"] and features.get("excerpts"))))
+              "full" if full else "minimal", grant["revision"], int(cloud), event.draft_author)
     cursor = db.execute("""INSERT INTO optimization_events(event_uid,optimization_group_id,source_origin,
                        source_namespace,source_event_id,occurred_at,event_date,imported_at,timestamp_quality,
                        scenario_id,depth,project_id,target_ai,author_kind,provenance,user_raw_input,
                        ai_selected_output,user_final_text,regen_feedback,candidates_json,selected_candidate_id,
                        action_kind,action_outcome,signal_type,features_json,diff_summary,distance_version,
-                       retention,grant_revision,allow_cloud_learning)
-                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                       retention,grant_revision,allow_cloud_learning,draft_author)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                        ON CONFLICT(source_namespace,source_event_id) DO NOTHING""", values)
     return cursor.rowcount == 1
 

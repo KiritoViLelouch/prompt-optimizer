@@ -8,7 +8,7 @@ import unicodedata
 from uuid import uuid4
 
 from .evidence import PRIVATE, visible_human_lines
-from .store import now, scope
+from .store import DRAFT_AUTHORS, now, scope
 
 
 @dataclass(frozen=True)
@@ -91,14 +91,39 @@ def event_scope(row, grant):
 
 
 def event_details(row):
-    if row["author_kind"] != "human_verified":
+    if row["author_kind"] == "human_verified":
+        if row["signal_type"] == "raw_only":
+            return ("imported_chat" if row["source_origin"] == "imported_chat" else "raw_input", "user_raw_input")
+        if row["signal_type"] == "user_edited" and row["provenance"] == "confirmed_editor":
+            return "user_edit", "validated_diff"
+        if row["signal_type"] == "regen_feedback":
+            return "regen_feedback", "regen_feedback"
         return None
-    if row["signal_type"] == "raw_only":
-        return ("imported_chat" if row["source_origin"] == "imported_chat" else "raw_input", "user_raw_input")
-    if row["signal_type"] == "user_edited" and row["provenance"] == "confirmed_editor":
-        return "user_edit", "validated_diff"
-    if row["signal_type"] == "regen_feedback":
-        return "regen_feedback", "regen_feedback"
+    # Drafts the user handed to the optimizer, or history they attested to. These are real
+    # evidence of how the user writes, but nobody verified them, so they stay auxiliary.
+    draft = row["draft_author"] if "draft_author" in row.keys() else None
+    if draft in DRAFT_AUTHORS and row["signal_type"] == "raw_only":
+        return draft, "user_raw_input"
+    return None
+
+
+def evidence_grade(row):
+    """Only a confirmed author can produce qualified evidence."""
+    return "qualified" if row["author_kind"] == "human_verified" else "auxiliary"
+
+
+def skip_reason(row, grant):
+    """Why an event will not become evidence. Kept explicit so the UI can explain it."""
+    if not event_details(row):
+        return "unverified_author"
+    if not grant:
+        return "source_grant_revoked"
+    if not event_scope(row, grant):
+        return "missing_scope"
+    if not supported_quotes(row):
+        return "insufficient_evidence"
+    if not direction_evidence(row):
+        return "unsupported_signal"
     return None
 
 
@@ -142,22 +167,23 @@ def put_rule(db, target, topic, polarity, at):
                       (target[1], spec.category, normalize(text))).fetchone()
 
 
-def attach(db, rule_id, event_id, polarity, details, quote):
+def attach(db, rule_id, event_id, polarity, details, quote, grade="qualified"):
     db.execute("""INSERT INTO rule_evidence(rule_id,event_id,polarity,evidence_type,source_field,source_excerpt,
-                evidence_grade) VALUES(?,?,?,?,?,?,'qualified') ON CONFLICT(rule_id,event_id) DO NOTHING""",
-               (rule_id, event_id, polarity, *details, quote))
+                evidence_grade) VALUES(?,?,?,?,?,?,?) ON CONFLICT(rule_id,event_id) DO NOTHING""",
+               (rule_id, event_id, polarity, *details, quote, grade))
 
 
 def add_event_evidence(db, row, target, topic, polarity, quote, details, at):
+    grade = evidence_grade(row)
     rule = put_rule(db, target, topic, polarity, at)
     # Counterevidence is attached to the opposing rule even when the new rule is suppressed.
     opposite = db.execute("""SELECT id FROM preference_rules WHERE scope_key=? AND topic=? AND polarity=?
                              AND source='auto'""", (target[1], topic, -polarity)).fetchall()
     for other in opposite:
-        attach(db, other["id"], row["id"], "contradict", details, quote)
+        attach(db, other["id"], row["id"], "contradict", details, quote, grade)
     if rule is None or rule["source"] != "auto":
         return
-    attach(db, rule["id"], row["id"], "support", details, quote)
+    attach(db, rule["id"], row["id"], "support", details, quote, grade)
     # Include the opposite's earlier support when this is the first event in the new direction.
     for other in opposite:
         db.execute("""INSERT OR IGNORE INTO rule_evidence SELECT ?,event_id,'contradict',evidence_type,
@@ -165,7 +191,7 @@ def add_event_evidence(db, row, target, topic, polarity, quote, details, at):
                    (rule["id"], other["id"]))
 
 
-def qualifying_groups(db, rule_id, at):
+def qualifying_groups(db, rule_id, at, grade="qualified"):
     return db.execute("""SELECT e.optimization_group_id, min(e.event_date) day,
                          min(CASE WHEN e.event_date IS NOT NULL THEN e.occurred_at END) occurred,
                          max(CASE WHEN e.event_date IS NOT NULL THEN e.occurred_at END) latest,
@@ -173,9 +199,9 @@ def qualifying_groups(db, rule_id, at):
                          FROM rule_evidence r
                          JOIN optimization_events e ON r.event_id=e.id
                          JOIN source_grants g ON e.source_namespace=g.namespace AND e.grant_revision=g.revision
-                         WHERE r.rule_id=? AND r.evidence_grade='qualified' AND g.allow_local=1
+                         WHERE r.rule_id=? AND r.evidence_grade=? AND g.allow_local=1
                          AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
-                         GROUP BY e.optimization_group_id""", (rule_id, at)).fetchall()
+                         GROUP BY e.optimization_group_id""", (rule_id, grade, at)).fetchall()
 
 
 def govern(db, at=None):
@@ -194,7 +220,14 @@ def govern(db, at=None):
                             (rule["topic"], rule["polarity"], rule["scope_key"])).fetchone()
         hold = bool(oppose or mixed or blocked or manual)
         status, activation = rule["status"], rule["activated_at"]
+        # Qualified evidence (a confirmed author) can promote on its own. Auxiliary
+        # evidence — drafts the user handed over, attested history — has to clear a
+        # higher bar so unattended text cannot quietly define a long-term preference.
         eligible = len(support) >= 3 and len({g["day"] for g in support}) >= 2
+        if not eligible:
+            weak = [g for g in qualifying_groups(db, rule["id"], at, "auxiliary")
+                    if g["polarity"] == "support" and g["occurred"] and g["occurred"] > since]
+            eligible = len(weak) >= 5 and len({g["day"] for g in weak}) >= 3
         if status == "active":
             post_activation = [g for g in oppose if activation and g["occurred"] and g["occurred"] > activation]
             if len(post_activation) >= 2 and len({g["day"] for g in post_activation}) >= 2:
@@ -225,8 +258,13 @@ def learn(store, *, at=None, limit=80):
             if details and target:
                 for topic, sign, quote in direction_evidence(row):
                     add_event_evidence(db, row, target, topic, sign, quote, details, at)
-            db.execute("UPDATE optimization_events SET local_status=? WHERE id=?",
-                       ("done" if details and target else "skipped", row["id"]))
+            reason = None if (details and target and direction_evidence(row)) else skip_reason(row, grant)
+            if details and target and not reason:
+                db.execute("UPDATE optimization_events SET local_status='done',skip_reason=NULL WHERE id=?",
+                           (row["id"],))
+            else:
+                db.execute("UPDATE optimization_events SET local_status='skipped',skip_reason=? WHERE id=?",
+                           (reason or "unsupported_signal", row["id"]))
         govern(db, at)
         if rows:
             db.execute("UPDATE aoi_meta SET last_learned=? WHERE id=1", (at,))

@@ -15,7 +15,9 @@ from .semantic import authorize, authorize_source, claim, entered_policy, pause,
 from .store import json_text, now
 
 
-DEFAULTS = {"enabled":0,"learn":1,"apply":0,"retain_full":0,"retain_days":90,"external_examples":0,"target_ai":None}
+DEFAULTS = {"enabled":0,"learn":1,"apply":0,"retain_full":0,"retain_days":90,"external_examples":0,
+            "target_ai":None,"learn_selected":0,"learn_attested":0,"cloud_selected":0,
+            "local_time_assumed":0}
 
 
 class Memory:

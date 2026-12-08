@@ -9,9 +9,15 @@ import sqlite3
 import threading
 
 
-VERSION = 3
+VERSION = 4
 SCENARIOS = frozenset(("development", "everyday", "learning", "writing", "work"))
-FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples", "target_ai"))
+FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples", "target_ai",
+                   "learn_selected", "learn_attested", "cloud_selected", "local_time_assumed"))
+# Attribution for drafts the user handed to the optimizer themselves. Kept separate from
+# author_kind so `human_verified` keeps meaning "the user confirmed this text".
+DRAFT_AUTHORS = frozenset(("user_selected_draft", "user_attested"))
+SKIP_REASONS = frozenset(("unverified_author", "missing_scope", "privacy_blocked",
+                          "insufficient_evidence", "source_grant_revoked", "unsupported_signal"))
 
 
 def now():

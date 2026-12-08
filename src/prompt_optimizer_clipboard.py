@@ -2884,6 +2884,14 @@ def aoi_post(session, candidate_id, source_id, **values):
         aoi_evidence.submit(event)
 
 
+def aoi_learns_selected():
+    """True once the user allowed their own selected drafts to be learned from."""
+    try:
+        return bool(aoi_store.policy().get("learn_selected"))
+    except Exception:
+        return False
+
+
 def active_prompt_profile():
     try:
         return prompt_profiles.read().active
@@ -3293,7 +3301,12 @@ def process_selection(*, select_field=False, retry_copy=False) -> None:
         anchor = _selection_anchor(target)
         session = new_enhancement_session(draft)
         if target and aoi_evidence.active:
-            aoi_post(session, session.candidate_ids[0], "draft", signal="raw_only", raw=draft)
+            # The user handed this selection to the optimizer themselves. That is real
+            # evidence of how they write, but nobody confirmed it, so it is attributed as
+            # user_selected_draft — never as human_verified. It only travels once the user
+            # has switched personal learning on.
+            aoi_post(session, session.candidate_ids[0], "draft", signal="raw_only", raw=draft,
+                     draft_author="user_selected_draft" if aoi_learns_selected() else None)
         _ui_post(("picker", draft, anchor, request, target, session) if qt
                  else ("picker", draft, anchor, request, target))
         log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
