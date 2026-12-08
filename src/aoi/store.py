@@ -1,0 +1,173 @@
+"""Versioned local SQLite. Existing optimizer files remain independent."""
+
+from contextlib import closing, contextmanager
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import threading
+
+
+VERSION = 1
+SCENARIOS = frozenset(("development", "everyday", "learning", "writing", "work"))
+FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples"))
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+
+
+def json_text(data):
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def checksum(*parts):
+    return hashlib.sha256(json_text(parts).encode("utf-8")).hexdigest()
+
+
+def scope(kind, identity=None):
+    """Return the checked database tuple; unknown identities never match as wildcards."""
+    if kind == "global" and identity is None:
+        return kind, "global", None, None, None
+    if kind not in ("scenario", "project", "target_ai") or not isinstance(identity, str) or not identity.strip():
+        raise ValueError("invalid_scope")
+    if len(identity) > 160 or identity != identity.strip() or (kind == "scenario" and identity not in SCENARIOS):
+        raise ValueError("invalid_scope")
+    return (kind, f"{kind}:{identity}", identity if kind == "scenario" else None,
+            identity if kind == "project" else None, identity if kind == "target_ai" else None)
+
+
+class Store:
+    def __init__(self, path):
+        self.path = Path(path).absolute()
+        self._migration_lock = threading.Lock()
+        self._ready = False
+        self.capabilities = {}
+
+    def _connection(self, *, read_only=False, timeout=5):
+        if read_only:
+            connection = sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True, timeout=timeout, isolation_level=None)
+        else:
+            connection = sqlite3.connect(self.path, timeout=timeout, isolation_level=None)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys=ON")
+        if not read_only:
+            connection.execute("PRAGMA synchronous=NORMAL")
+        return connection
+
+    def initialize(self):
+        with self._migration_lock:
+            if self._ready:
+                return
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with closing(self._connection()) as db:
+                if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                    raise sqlite3.DatabaseError("integrity_check")
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                if version not in (0, VERSION):
+                    raise sqlite3.DatabaseError("schema_version")
+                if version == 0:
+                    schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
+                    db.execute("BEGIN IMMEDIATE")
+                    try:
+                        latest = db.execute("PRAGMA user_version").fetchone()[0]
+                        if latest == 0:
+                            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' LIMIT 1").fetchone():
+                                raise sqlite3.DatabaseError("unknown_schema")
+                            for statement in schema.split(";"):
+                                if statement.strip():
+                                    db.execute(statement)
+                            db.execute(f"PRAGMA user_version={VERSION}")
+                        elif latest != VERSION:
+                            raise sqlite3.DatabaseError("schema_version")
+                        db.commit()
+                    except BaseException:
+                        db.rollback()
+                        raise
+                try:
+                    journal = db.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+                except sqlite3.OperationalError:
+                    journal = db.execute("PRAGMA journal_mode").fetchone()[0]
+                try:
+                    db.execute("CREATE VIRTUAL TABLE temp.aoi_fts_test USING fts5(text, tokenize='trigram')")
+                    trigram = True
+                except sqlite3.OperationalError:
+                    trigram = False
+                self.capabilities = {"sqlite": sqlite3.sqlite_version, "journal_mode": journal,
+                                     "trigram": trigram, "synchronous": db.execute("PRAGMA synchronous").fetchone()[0]}
+            self._ready = True
+
+    @contextmanager
+    def read(self, *, timeout=.015):
+        with closing(self._connection(read_only=True, timeout=timeout)) as db:
+            yield db
+
+    @contextmanager
+    def write(self):
+        self.initialize()
+        with closing(self._connection()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                yield db
+                db.commit()
+            except BaseException:
+                db.rollback()
+                raise
+
+    def policy(self):
+        if not self.path.is_file():
+            return {}
+        with self.read() as db:
+            row = db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone()
+            if row is None:
+                raise sqlite3.DatabaseError("policy_missing")
+            return dict(row)
+
+    def configure(self, **changes):
+        if changes.keys() - FLAGS:
+            raise ValueError("invalid_policy")
+        for key, value in changes.items():
+            if key == "retain_days":
+                if type(value) is not int or not 7 <= value <= 365:
+                    raise ValueError("invalid_retention")
+            elif type(value) is not bool:
+                raise ValueError("invalid_policy")
+        with self.write() as db:
+            for key, value in changes.items():
+                db.execute(f"UPDATE aoi_meta SET {key}=? WHERE id=1", (value,))
+            if changes:
+                db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
+            return dict(db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone())
+
+    def authorize(self, namespace, *, allow_generalize=False, project_id=None, allow_cloud=False):
+        if not isinstance(namespace, str) or not 0 < len(namespace) <= 240:
+            raise ValueError("invalid_source")
+        if project_id is not None:
+            scope("project", project_id)
+            if allow_generalize:
+                raise ValueError("restricted_source")
+        with self.write() as db:
+            db.execute("""INSERT INTO source_grants(namespace,allow_generalize,project_id,allow_cloud)
+                          VALUES(?,?,?,?)
+                          ON CONFLICT(namespace) DO NOTHING""",
+                       (namespace, allow_generalize, project_id, allow_cloud))
+            row = db.execute("SELECT * FROM source_grants WHERE namespace=?", (namespace,)).fetchone()
+            if (not row["allow_local"] or row["project_id"] != project_id
+                    or bool(row["allow_generalize"]) != allow_generalize or bool(row["allow_cloud"]) != allow_cloud):
+                raise ValueError("source_grant_mismatch")
+            return row["revision"]
+
+    def backup(self, destination):
+        destination = Path(destination).absolute()
+        if destination.resolve() == self.path.resolve():
+            raise ValueError("backup_source")
+        with destination.open("xb"):
+            pass
+        try:
+            with self.read(timeout=5) as source, closing(sqlite3.connect(destination)) as target:
+                source.backup(target)
+        except BaseException:
+            destination.unlink(missing_ok=True)
+            raise
+        return destination
