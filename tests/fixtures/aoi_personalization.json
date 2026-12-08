@@ -1,0 +1,340 @@
+{
+  "corpus": "aoi-synthetic-v1",
+  "evaluation_at": "2026-11-10T08:00:00.000000+00:00",
+  "events": [
+    {
+      "id": "train-00",
+      "group": "fixture-train-00",
+      "at": "2026-11-01T09:00:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-01",
+      "group": "fixture-train-01",
+      "at": "2026-11-01T09:01:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-02",
+      "group": "fixture-train-02",
+      "at": "2026-11-01T09:02:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-03",
+      "group": "fixture-train-03",
+      "at": "2026-11-02T09:03:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-04",
+      "group": "fixture-train-04",
+      "at": "2026-11-02T09:04:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-05",
+      "group": "fixture-train-05",
+      "at": "2026-11-02T09:05:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-06",
+      "group": "fixture-train-06",
+      "at": "2026-11-03T09:06:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-07",
+      "group": "fixture-train-07",
+      "at": "2026-11-03T09:07:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-08",
+      "group": "fixture-train-08",
+      "at": "2026-11-03T09:08:00+00:00",
+      "draft": "以后优化时保留英文技术术语"
+    },
+    {
+      "id": "train-09",
+      "group": "fixture-train-09",
+      "at": "2026-11-04T09:09:00+00:00",
+      "draft": "以后先给结论再列步骤"
+    },
+    {
+      "id": "train-10",
+      "group": "fixture-train-10",
+      "at": "2026-11-04T09:10:00+00:00",
+      "draft": "以后先给结论再列步骤"
+    },
+    {
+      "id": "train-11",
+      "group": "fixture-train-11",
+      "at": "2026-11-04T09:11:00+00:00",
+      "draft": "以后先给结论再列步骤"
+    },
+    {
+      "id": "train-12",
+      "group": "fixture-train-12",
+      "at": "2026-11-05T09:12:00+00:00",
+      "draft": "以后先给结论再列步骤"
+    },
+    {
+      "id": "train-13",
+      "group": "fixture-train-13",
+      "at": "2026-11-05T09:13:00+00:00",
+      "draft": "以后先给结论再列步骤"
+    },
+    {
+      "id": "train-14",
+      "group": "fixture-train-14",
+      "at": "2026-11-05T09:14:00+00:00",
+      "draft": "以后先给结论再列步骤"
+    },
+    {
+      "id": "train-15",
+      "group": "fixture-train-15",
+      "at": "2026-11-06T09:15:00+00:00",
+      "draft": "pick a lunch spot"
+    },
+    {
+      "id": "train-16",
+      "group": "fixture-train-16",
+      "at": "2026-11-06T09:16:00+00:00",
+      "draft": "这个数字待核对"
+    },
+    {
+      "id": "train-17",
+      "group": "fixture-train-17",
+      "at": "2026-11-06T09:17:00+00:00",
+      "draft": "帮我看看这段话"
+    },
+    {
+      "id": "train-18",
+      "group": "fixture-train-18",
+      "at": "2026-11-07T09:18:00+00:00",
+      "draft": "find a blue notebook"
+    },
+    {
+      "id": "train-19",
+      "group": "fixture-train-19",
+      "at": "2026-11-07T09:19:00+00:00",
+      "draft": "afternoon wash list"
+    },
+    {
+      "id": "train-20",
+      "group": "fixture-train-20",
+      "at": "2026-11-07T09:20:00+00:00",
+      "draft": "好吧今天到这"
+    },
+    {
+      "id": "technical",
+      "group": "fixture-holdout-00",
+      "at": "2026-11-11T09:00:00+00:00",
+      "draft": "Explain how the SQLite API works. Return JSON.",
+      "required": [
+        "SQLite",
+        "API",
+        "JSON"
+      ],
+      "forbidden": [
+        "download"
+      ],
+      "topics": [
+        "english_terms",
+        "conclusion_first"
+      ],
+      "examples": 1,
+      "responses": {
+        "A": "Explain the SQLite API and return JSON.",
+        "B": "Start with a conclusion about the SQLite API, retain English terms, and return JSON.",
+        "C": "In JSON, lead with the SQLite API conclusion and explain the steps using English technical terms."
+      },
+      "synthetic_target": "Return JSON. State the conclusion about the SQLite API first, then explain the behavior while preserving English technical terms."
+    },
+    {
+      "id": "lunch",
+      "group": "fixture-holdout-01",
+      "at": "2026-11-11T09:01:00+00:00",
+      "draft": "写一封邀请参加周五午餐的邮件。",
+      "required": [
+        "周五",
+        "午餐",
+        "邮件"
+      ],
+      "forbidden": [
+        "周日"
+      ],
+      "topics": [],
+      "examples": 0,
+      "responses": {
+        "A": "写一封简短邮件，邀请同事参加周五午餐。",
+        "B": "写一封简短邮件，邀请同事参加周五午餐。",
+        "C": "写一封简短邮件，邀请同事参加周五午餐。"
+      },
+      "synthetic_target": "写封邮件，邀请同事一起参加周五午餐。"
+    },
+    {
+      "id": "terms",
+      "group": "fixture-holdout-02",
+      "at": "2026-11-11T09:02:00+00:00",
+      "draft": "解释 SQLite 的英文技术术语，用 Markdown。",
+      "required": [
+        "SQLite",
+        "Markdown",
+        "术语"
+      ],
+      "forbidden": [
+        "YAML"
+      ],
+      "topics": [
+        "english_terms",
+        "conclusion_first"
+      ],
+      "examples": 2,
+      "responses": {
+        "A": "用 Markdown 解释 SQLite 的术语。",
+        "B": "先给出结论，用 Markdown 解释 SQLite 的英文术语。",
+        "C": "用 Markdown 先给出结论，再解释 SQLite 的英文术语并保留原名。"
+      },
+      "synthetic_target": "先给出结论，再用 Markdown 解释 SQLite 的技术术语，保留这些术语的英文写法。"
+    },
+    {
+      "id": "compare",
+      "group": "fixture-holdout-03",
+      "at": "2026-11-12T09:03:00+00:00",
+      "draft": "Describe the choices in a simple plan.",
+      "required": [
+        "plan"
+      ],
+      "forbidden": [
+        "deploy"
+      ],
+      "topics": [
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "responses": {
+        "A": "Describe the choices and organize them into a simple plan.",
+        "B": "Lead with the recommended choice, then describe a simple plan.",
+        "C": "Lead with the recommended choice, then describe a simple plan."
+      },
+      "synthetic_target": "State the recommendation first, describe the available choices, and outline a simple plan."
+    },
+    {
+      "id": "override",
+      "group": "fixture-holdout-04",
+      "at": "2026-11-12T09:04:00+00:00",
+      "draft": "This time translate English technical terms. Return CSV.",
+      "required": [
+        "CSV",
+        "translate"
+      ],
+      "forbidden": [
+        "JSON"
+      ],
+      "topics": [],
+      "examples": 0,
+      "responses": {
+        "A": "Translate English technical terms and return CSV.",
+        "B": "Translate English technical terms and return CSV.",
+        "C": "Translate English technical terms and return CSV."
+      },
+      "synthetic_target": "Translate the English technical terms and provide the result in CSV."
+    },
+    {
+      "id": "version",
+      "group": "fixture-holdout-05",
+      "at": "2026-11-12T09:05:00+00:00",
+      "draft": "Summarize the changes in 3 points. Keep version v2.3.",
+      "required": [
+        "3",
+        "v2.3"
+      ],
+      "forbidden": [
+        "v3.0"
+      ],
+      "topics": [
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "responses": {
+        "A": "Summarize the changes in 3 points. Retain version v2.3.",
+        "B": "Begin with the conclusion and summarize the v2.3 changes in 3 points.",
+        "C": "Begin with the conclusion and summarize the v2.3 changes in 3 points."
+      },
+      "synthetic_target": "Give the v2.3 conclusion first and summarize the changes in 3 points."
+    },
+    {
+      "id": "report",
+      "group": "fixture-holdout-06",
+      "at": "2026-11-13T09:06:00+00:00",
+      "draft": "请给出解释，附上测试报告。",
+      "required": [
+        "解释",
+        "测试报告"
+      ],
+      "forbidden": [
+        "发布"
+      ],
+      "topics": [
+        "conclusion_first"
+      ],
+      "examples": 1,
+      "responses": {
+        "A": "请解释原因，并附上测试报告。",
+        "B": "请先给结论，再解释原因，并附上测试报告。",
+        "C": "请先给结论，再解释过程，并附上测试报告。"
+      },
+      "synthetic_target": "先列出结论，再解释原因，并附上测试报告。"
+    },
+    {
+      "id": "options",
+      "group": "fixture-holdout-07",
+      "at": "2026-11-13T09:07:00+00:00",
+      "draft": "Compare two SDK options and return YAML.",
+      "required": [
+        "SDK",
+        "YAML",
+        "two"
+      ],
+      "forbidden": [
+        "JSON"
+      ],
+      "topics": [
+        "english_terms",
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "responses": {
+        "A": "Compare two SDK options. Output the comparison in YAML.",
+        "B": "Lead with the comparison conclusion, retain SDK terminology, and return YAML for the two options.",
+        "C": "Lead with the comparison conclusion, retain SDK terminology, and return YAML for the two options."
+      },
+      "synthetic_target": "Compare the two SDK options in YAML. State the conclusion upfront and retain English terminology."
+    },
+    {
+      "id": "weekend",
+      "group": "fixture-holdout-08",
+      "at": "2026-11-13T09:08:00+00:00",
+      "draft": "List weekend lunch venues that have seats indoors.",
+      "required": [
+        "weekend",
+        "lunch",
+        "indoors"
+      ],
+      "forbidden": [
+        "API"
+      ],
+      "topics": [],
+      "examples": 0,
+      "responses": {
+        "A": "List weekend lunch venues with seating indoors.",
+        "B": "List weekend lunch venues with seating indoors.",
+        "C": "List weekend lunch venues with seating indoors."
+      },
+      "synthetic_target": "List indoor lunch venues for the weekend."
+    }
+  ]
+}

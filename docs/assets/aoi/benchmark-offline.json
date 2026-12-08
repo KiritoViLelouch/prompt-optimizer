@@ -1,0 +1,506 @@
+{
+  "status": "PASS",
+  "data": "synthetic_only",
+  "fixture_sha256": "63821a4fe36ba39252f2947e232c553750e3fbffeba728e30b028de2fe0ff25c",
+  "raw_only_trace": {
+    "english_terms": {
+      "id": 1,
+      "topic": "english_terms",
+      "status": "active",
+      "scope_key": "global",
+      "independent_groups": 9,
+      "trusted_days": [
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03"
+      ],
+      "support_groups": [
+        "1f72a61767c27aff02308efaee11b9c594ea01903a6ebdb1a2080169fd8638df",
+        "1f920a288e2a9a2c6edceb0043bb979c1eb8011be90cb09e2e6e5832527165f2",
+        "3012a3d614d11c66fa86af3bbac38055ad0ddcf9c9d31206163ef41a5fbc6a06",
+        "337fc830617a17d6eb772cdc42c51843ecb0d0a52e544ae5f2c0ce1b53dc1b7d",
+        "52e6e7394afce9867bdcce12717e75196f1c59dcb93b2449659d220a2c48787f",
+        "70f5de9cde4697a148bccd377b3cad8bd02b40257e22429a6d3fb5d9cc905625",
+        "b6af2a07525882e3731817ed9aa332ea2426f0beb7646211dad7a118ff38e13c",
+        "c9e977375dabc33e58e85580c272108df700722af23edae8fb13bf1dfcb1ebf3",
+        "f1639c65e8b7a6243c8fd33457ef04b382826c5954e04abf16f8dd88df641ea6"
+      ]
+    },
+    "conclusion_first": {
+      "id": 2,
+      "topic": "conclusion_first",
+      "status": "active",
+      "scope_key": "global",
+      "independent_groups": 6,
+      "trusted_days": [
+        "2026-11-04",
+        "2026-11-05"
+      ],
+      "support_groups": [
+        "2519ce363cc09c527dbf159f1f06b3b1ecbd47a46f21322ba77883702bd9134c",
+        "48babbba4caef647428391c8f4e071886399d6e4330db0e195968bd2402e704c",
+        "4c00756c2595c33788a82dfc7efaa6f7969a42cbedd6d71945e4ca2797d0a2f1",
+        "61309c34a3f513f7e39f20d4975edf0345f9c34073e1b1842e4f328d1e92cc05",
+        "6a699fa5c673bd4ff7066acc66a6f1ee0f24fd352a9961cccd68e9384e540ad8",
+        "b3d61224eb127a03322da0d35944f96bd13c4f855cee5d029772c961435dd38b"
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "journal_mode": "wal",
+    "fts_trigram": true
+  },
+  "split": {
+    "evaluation_at": "2026-11-10T08:00:00.000000+00:00",
+    "training": 21,
+    "holdout": 9,
+    "excluded": 0,
+    "training_ids": [
+      "train-00",
+      "train-01",
+      "train-02",
+      "train-03",
+      "train-04",
+      "train-05",
+      "train-06",
+      "train-07",
+      "train-08",
+      "train-09",
+      "train-10",
+      "train-11",
+      "train-12",
+      "train-13",
+      "train-14",
+      "train-15",
+      "train-16",
+      "train-17",
+      "train-18",
+      "train-19",
+      "train-20"
+    ],
+    "holdout_ids": [
+      "technical",
+      "lunch",
+      "terms",
+      "compare",
+      "override",
+      "version",
+      "report",
+      "options",
+      "weekend"
+    ],
+    "excluded_ids": []
+  },
+  "arms": {
+    "A": "2.2-compatible payload",
+    "B": "related rules",
+    "C": "related rules and allowed examples"
+  },
+  "aggregates": {
+    "A": {
+      "synthetic_cases": 9,
+      "fixture_intent_pass": 9,
+      "mean_synthetic_edit_distance": 0.5167,
+      "fake_requests": 9
+    },
+    "B": {
+      "synthetic_cases": 9,
+      "fixture_intent_pass": 9,
+      "mean_synthetic_edit_distance": 0.4213,
+      "fake_requests": 9
+    },
+    "C": {
+      "synthetic_cases": 9,
+      "fixture_intent_pass": 9,
+      "mean_synthetic_edit_distance": 0.4478,
+      "fake_requests": 9
+    }
+  },
+  "trials": [
+    {
+      "case": "technical",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 101,
+      "normalized_edit_distance": 0.7829457364341085,
+      "request_count": 1
+    },
+    {
+      "case": "lunch",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 5,
+      "normalized_edit_distance": 0.2631578947368421,
+      "request_count": 1
+    },
+    {
+      "case": "terms",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 21,
+      "normalized_edit_distance": 0.45652173913043476,
+      "request_count": 1
+    },
+    {
+      "case": "compare",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 57,
+      "normalized_edit_distance": 0.6333333333333333,
+      "request_count": 1
+    },
+    {
+      "case": "override",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 20,
+      "normalized_edit_distance": 0.29411764705882354,
+      "request_count": 1
+    },
+    {
+      "case": "version",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 54,
+      "normalized_edit_distance": 0.782608695652174,
+      "request_count": 1
+    },
+    {
+      "case": "report",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 7,
+      "normalized_edit_distance": 0.35,
+      "request_count": 1
+    },
+    {
+      "case": "options",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 56,
+      "normalized_edit_distance": 0.5773195876288659,
+      "request_count": 1
+    },
+    {
+      "case": "weekend",
+      "arm": "A",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 24,
+      "normalized_edit_distance": 0.5106382978723404,
+      "request_count": 1
+    },
+    {
+      "case": "technical",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first",
+        "english_terms"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 74,
+      "normalized_edit_distance": 0.5736434108527132,
+      "request_count": 1
+    },
+    {
+      "case": "lunch",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 5,
+      "normalized_edit_distance": 0.2631578947368421,
+      "request_count": 1
+    },
+    {
+      "case": "terms",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first",
+        "english_terms"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 15,
+      "normalized_edit_distance": 0.32608695652173914,
+      "request_count": 1
+    },
+    {
+      "case": "compare",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 52,
+      "normalized_edit_distance": 0.5777777777777777,
+      "request_count": 1
+    },
+    {
+      "case": "override",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 20,
+      "normalized_edit_distance": 0.29411764705882354,
+      "request_count": 1
+    },
+    {
+      "case": "version",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 23,
+      "normalized_edit_distance": 0.3333333333333333,
+      "request_count": 1
+    },
+    {
+      "case": "report",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 3,
+      "normalized_edit_distance": 0.15,
+      "request_count": 1
+    },
+    {
+      "case": "options",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first",
+        "english_terms"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 74,
+      "normalized_edit_distance": 0.7628865979381443,
+      "request_count": 1
+    },
+    {
+      "case": "weekend",
+      "arm": "B",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 24,
+      "normalized_edit_distance": 0.5106382978723404,
+      "request_count": 1
+    },
+    {
+      "case": "technical",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first",
+        "english_terms"
+      ],
+      "examples": 1,
+      "checks_failed": [],
+      "edit_distance": 61,
+      "normalized_edit_distance": 0.4728682170542636,
+      "request_count": 1
+    },
+    {
+      "case": "lunch",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 5,
+      "normalized_edit_distance": 0.2631578947368421,
+      "request_count": 1
+    },
+    {
+      "case": "terms",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first",
+        "english_terms"
+      ],
+      "examples": 2,
+      "checks_failed": [],
+      "edit_distance": 26,
+      "normalized_edit_distance": 0.5652173913043478,
+      "request_count": 1
+    },
+    {
+      "case": "compare",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 52,
+      "normalized_edit_distance": 0.5777777777777777,
+      "request_count": 1
+    },
+    {
+      "case": "override",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 20,
+      "normalized_edit_distance": 0.29411764705882354,
+      "request_count": 1
+    },
+    {
+      "case": "version",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 23,
+      "normalized_edit_distance": 0.3333333333333333,
+      "request_count": 1
+    },
+    {
+      "case": "report",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first"
+      ],
+      "examples": 1,
+      "checks_failed": [],
+      "edit_distance": 5,
+      "normalized_edit_distance": 0.25,
+      "request_count": 1
+    },
+    {
+      "case": "options",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [
+        "conclusion_first",
+        "english_terms"
+      ],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 74,
+      "normalized_edit_distance": 0.7628865979381443,
+      "request_count": 1
+    },
+    {
+      "case": "weekend",
+      "arm": "C",
+      "model": "opencode:gpt-6-luna",
+      "depth": "quick",
+      "rule_topics": [],
+      "examples": 0,
+      "checks_failed": [],
+      "edit_distance": 24,
+      "normalized_edit_distance": 0.5106382978723404,
+      "request_count": 1
+    }
+  ],
+  "performance": {
+    "warm_retrieval_p95_ms": 1.026,
+    "fresh_connection_p95_ms": 1.124,
+    "concurrent_four_worker_p95_ms": 6.373,
+    "baseline_build_p95_ms": 0.024,
+    "aoi_build_and_verify_p95_ms": 2.04,
+    "estimated_front_p95_delta_ms": 2.016,
+    "repetitions": {
+      "warm": 120,
+      "fresh": 30,
+      "concurrent": 96,
+      "build": 60
+    },
+    "retrieval_15ms": "PASS",
+    "local_front_50ms": "PASS",
+    "corrupt_rollback": "PASS",
+    "writer_lock_wal_read_ms": 0.967,
+    "writer_lock_wal_read": "PASS"
+  },
+  "unexpected_memory_injections": 0,
+  "scope_leaks": 0,
+  "extra_foreground_requests": 0,
+  "real_model_requests": 0,
+  "actual_user_benefit": "NOT RUN",
+  "user_blind_preference": "NOT RUN",
+  "real_no_edit_adoption": "NOT RUN",
+  "real_semantic_cost": "NOT RUN",
+  "live_ttft": "NOT RUN",
+  "windows_native": "NOT RUN"
+}
