@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+import hashlib
 import json
 import re
 import unicodedata
@@ -76,6 +77,50 @@ def directions(text):
 def canonical(topic, polarity):
     item = VOCABULARY[topic]
     return item.positive if polarity == 1 else item.opposite
+
+
+CATEGORIES = frozenset(("tone", "structure", "language", "constraint", "formatting"))
+# A preference outside the curated vocabulary still needs a stable identity so repeats
+# merge, opposites collide and suppression keeps working. The slug is derived from the
+# text with the negation stripped, so "不要用 emoji" and "用 emoji" land on one topic and
+# can be held against each other as conflicting rules.
+OPEN_PREFIX = "open:"
+NEGATION_PREFIX = re.compile(r"^\s*(?:不要|别|勿|禁止|不再|never|do\s*not|don'?t|dont|no)\s*", re.I)
+
+
+def open_topic(text):
+    # Spaces between CJK and Latin are not meaningful here: people type 「不要用emoji」and
+    # 「不要用 emoji」for the same preference and both must land on one rule.
+    stripped = re.sub(r"\s+", "", NEGATION_PREFIX.sub("", normalize(text)))
+    return OPEN_PREFIX + hashlib.sha1(stripped.encode("utf-8")).hexdigest()[:16]
+
+
+def open_polarity(text):
+    return -1 if NEGATION_PREFIX.match(normalize(text)) else 1
+
+
+def word_tokens(text):
+    value = normalize(text)
+    latin = set(re.findall(r"[a-z0-9_]{2,}", value))
+    han = re.findall(r"[\u3400-\u9fff]", value)
+    # Single Han characters are shared by almost any two Chinese sentences, so only
+    # bigrams count as real wording overlap.
+    return latin | {"".join(han[i:i + 2]) for i in range(len(han) - 1)}
+
+
+def overlaps(rule_text, quote):
+    """A proposal must share real wording with the quote it claims to come from."""
+    return bool(word_tokens(rule_text) & word_tokens(quote))
+
+
+def rule_identity(topic, polarity, text=None, category=None):
+    """Resolve the stored (text, category) for a topic, curated or open."""
+    if topic in VOCABULARY:
+        return canonical(topic, polarity), VOCABULARY[topic].category
+    if (not isinstance(text, str) or not 0 < len(text) <= 160
+            or category not in CATEGORIES or not topic.startswith(OPEN_PREFIX)):
+        return None, None
+    return text, category
 
 
 def event_scope(row, grant):
@@ -153,18 +198,17 @@ def suppressed(db, found_scope, category, topic, polarity, text):
                       (found_scope, category, normalize(text), topic, polarity)).fetchone() is not None
 
 
-def put_rule(db, target, topic, polarity, at):
-    spec = VOCABULARY[topic]
-    text = canonical(topic, polarity)
-    if not text or suppressed(db, target[1], spec.category, topic, polarity, text):
+def put_rule(db, target, topic, polarity, at, text=None, category=None):
+    text, category = rule_identity(topic, polarity, text, category)
+    if not text or suppressed(db, target[1], category, topic, polarity, text):
         return None
     db.execute("""INSERT INTO preference_rules(rule_uid,scope_type,scope_key,scenario_id,project_id,target_ai,
                 category,rule_text,normalized_text,source,status,topic,polarity,allow_send,created_at,updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,'auto','candidate',?,?,1,?,?)
                 ON CONFLICT(scope_key,category,normalized_text) DO NOTHING""",
-               (uuid4().hex, *target, spec.category, text, normalize(text), topic, polarity, at, at))
+               (uuid4().hex, *target, category, text, normalize(text), topic, polarity, at, at))
     return db.execute("""SELECT * FROM preference_rules WHERE scope_key=? AND category=? AND normalized_text=?""",
-                      (target[1], spec.category, normalize(text))).fetchone()
+                      (target[1], category, normalize(text))).fetchone()
 
 
 def attach(db, rule_id, event_id, polarity, details, quote, grade="qualified"):
@@ -173,9 +217,9 @@ def attach(db, rule_id, event_id, polarity, details, quote, grade="qualified"):
                (rule_id, event_id, polarity, *details, quote, grade))
 
 
-def add_event_evidence(db, row, target, topic, polarity, quote, details, at):
+def add_event_evidence(db, row, target, topic, polarity, quote, details, at, text=None, category=None):
     grade = evidence_grade(row)
-    rule = put_rule(db, target, topic, polarity, at)
+    rule = put_rule(db, target, topic, polarity, at, text, category)
     # Counterevidence is attached to the opposing rule even when the new rule is suppressed.
     opposite = db.execute("""SELECT id FROM preference_rules WHERE scope_key=? AND topic=? AND polarity=?
                              AND source='auto'""", (target[1], topic, -polarity)).fetchall()

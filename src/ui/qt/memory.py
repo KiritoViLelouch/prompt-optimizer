@@ -106,6 +106,11 @@ class MemoryCenter(FeatureDialog):
         page.addWidget(label(self.labels("aoi_import_hint"),"muted"))
         self.generalize = CheckBox(self.labels("aoi_generalize"),self.colors)
         page.addWidget(self.generalize)
+        # Both default off: a history file is not the user's word until they say it is.
+        self.attested = CheckBox(self.labels("aoi_attested"),self.colors)
+        page.addWidget(self.attested)
+        self.attested_local = CheckBox(self.labels("aoi_attested_local"),self.colors)
+        page.addWidget(self.attested_local)
         for key, kind in (("aoi_import_history","legacy"),("aoi_import_file","file"),("aoi_import_dir","directory")):
             page.addWidget(button(self.labels(key),lambda _=False,k=kind:self.select_import(k)))
         self.source = QComboBox()
@@ -338,6 +343,9 @@ class MemoryCenter(FeatureDialog):
         if not path:
             return
         generalize = self.generalize.isChecked()
+        # Unchecked by default: nothing is attributed to the user until they say so.
+        attested = kind == "legacy" and self.attested.isChecked()
+        local_time = attested and self.attested_local.isChecked()
         profile = self.core.active_prompt_profile()
         project = profile.id if profile else None
         def commit(batch):
@@ -348,7 +356,7 @@ class MemoryCenter(FeatureDialog):
                                filtered=counts.get("filtered",0),dates=dates)
             if self.confirm(self,text,"aoi_import_file"):
                 self.change(lambda:self.memory.import_batch(batch,project,generalize and project is None))
-        self.perform(lambda:preview(path,legacy=(kind=="legacy")),commit)
+        self.perform(lambda:preview(path,legacy=(kind=="legacy"),attested=attested,local_time=local_time),commit)
 
     def remove_source(self):
         selected = self.source.currentData()

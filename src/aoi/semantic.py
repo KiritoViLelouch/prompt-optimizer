@@ -10,8 +10,9 @@ from uuid import uuid4
 from model_client import Operation, admitted
 
 from .imports import decode
-from .learning import (VOCABULARY, add_event_evidence, canonical, direction_evidence, directions, event_details, event_scope,
-                       govern, normalize, suppressed, valid_grant)
+from .learning import (CATEGORIES, OPEN_PREFIX, VOCABULARY, add_event_evidence, canonical, direction_evidence,
+                       directions, event_details, event_scope, govern, normalize, open_polarity, open_topic,
+                       overlaps, rule_identity, suppressed, valid_grant)
 from .store import checksum, json_text, now, scope
 
 
@@ -108,19 +109,30 @@ def _entry(db,row):
         return None
     details = event_details(row)
     target = event_scope(row,grant)
-    quotes = sorted({q for _, _, q in direction_evidence(row) if CLOUD_PHRASES.fullmatch(q)})
+    # The keyword gate is gone: any excerpt the local filters accepted may be sent, so a
+    # preference expressed without "以后/每次" can reach the model. Privacy, quotation and
+    # length limits are still enforced by the extractor that produced these lines.
+    quotes = sorted({q for q in (json.loads(row["features_json"]).get("excerpts") or ())
+                     if isinstance(q, str) and 2 <= len(q) <= 280})
     if not details or not target or not quotes:
         return None
     return {"id":row["id"],"scope":target,"evidence_type":details[0],"source_field":details[1],
             "quotes":quotes,"version":row["content_version"],"grant":grant["revision"]}
 
 
+def _known_rule(row):
+    """Curated rules must match their canonical text; open rules only their own shape."""
+    if row["topic"] in VOCABULARY:
+        return row["rule_text"] == canonical(row["topic"], row["polarity"])
+    return bool(row["topic"].startswith(OPEN_PREFIX) and row["category"] in CATEGORIES
+                and isinstance(row["rule_text"], str) and 0 < len(row["rule_text"]) <= 160)
+
+
 def _rules(db, scopes):
     return [{key: row[key] for key in ("id","version","scope_key","rule_text","category","topic","polarity")}
             for row in db.execute("""SELECT id,version,scope_key,rule_text,category,topic,polarity
                                      FROM preference_rules WHERE source='auto' AND is_pinned=0 ORDER BY id""")
-            if row["scope_key"] in scopes and row["topic"] in VOCABULARY
-            and row["rule_text"] == canonical(row["topic"],row["polarity"])]
+            if row["scope_key"] in scopes and _known_rule(row)]
 
 
 def claim(store, *, at=None, kind="manual_now"):
@@ -219,20 +231,32 @@ def proposals(text, events, rules):
         rule_id, text, category = proposal["rule_id"],proposal["rule_text"],proposal["category"]
         if not isinstance(proposal["reason"],str) or len(proposal["reason"])>280:
             raise ValueError("reason_schema")
+        supplied = None
         if operation == "propose_add" and rule_id is None and isinstance(text,str) and 0<len(text)<=160:
+            if category not in CATEGORIES:
+                raise ValueError("category_schema")
             options = [(key, sign) for key,item in VOCABULARY.items() for sign in (-1,1)
                        if item.category == category and canonical(key,sign) and
                        normalize(canonical(key,sign)) == normalize(text)]
-            if len(options) != 1:
+            if len(options) == 1:
+                topic, sign = options[0]
+            elif not options:
+                # Not one of the curated formulations: the local side derives the identity
+                # and polarity, so the same preference keeps merging and its opposite can
+                # be held against it. It still starts as a plain candidate rule.
+                topic, sign, supplied = open_topic(text), open_polarity(text), text
+            else:
                 raise ValueError("rule_vocabulary")
-            topic, sign = options[0]
         elif operation in ("propose_strengthen","propose_deprecation") and type(rule_id) is int and text is None:
             rule = available.get(rule_id)
             if not rule or rule["category"] != category or rule["scope_key"] != target[1]:
                 raise ValueError("rule_scope")
-            topic, sign = rule["topic"],rule["polarity"]
+            topic, sign, supplied = rule["topic"],rule["polarity"],rule["rule_text"]
         else:
             raise ValueError("operation_schema")
+        final_text, final_category = rule_identity(topic, sign, supplied, category)
+        if not final_text or final_category != category:
+            raise ValueError("rule_identity")
         evidence = proposal["evidence"]
         if not isinstance(evidence,list) or not 1 <= len(evidence) <= 20:
             raise ValueError("evidence_count")
@@ -247,11 +271,18 @@ def proposals(text, events, rules):
             quote = entry["source_excerpt"]
             if (not isinstance(quote,str) or quote not in snapshot["quotes"] or
                     entry["source_field"]!=snapshot["source_field"] or entry["evidence_type"]!=snapshot["evidence_type"]
-                    or tuple(snapshot["scope"])!=target or (topic, -sign if polarity=="contradict" else sign)
-                    not in directions(quote) or (target[1],topic,row["id"]) in seen):
+                    or tuple(snapshot["scope"])!=target or (target[1],topic,row["id"]) in seen):
+                raise ValueError("evidence_attribution")
+            if topic in VOCABULARY:
+                if (topic, -sign if polarity=="contradict" else sign) not in directions(quote):
+                    raise ValueError("evidence_attribution")
+            elif not overlaps(final_text, quote):
+                # An open rule must share real wording with the quote it cites, so a model
+                # cannot attach invented rules to unrelated evidence.
                 raise ValueError("evidence_attribution")
             seen.add((target[1],topic,row["id"]))
-            result.append((row,target,topic,-sign if polarity=="contradict" else sign,quote,event_details(row)))
+            result.append((row,target,topic,-sign if polarity=="contradict" else sign,quote,
+                           event_details(row),final_text,final_category))
     return result
 
 
@@ -312,9 +343,7 @@ def run(store, lease, provider, *, clock=now, stop=None):
             usage = (x,y,cost(x,y,policy))
             try:
                 decisions = proposals(reply.text,events,rules)
-                for _,target,topic,sign,_,_ in decisions:
-                    text = canonical(topic,sign)
-                    category = VOCABULARY[topic].category
+                for _,target,topic,sign,_,_,text,category in decisions:
                     if suppressed(db,target[1],category,topic,sign,text) or db.execute(
                         """SELECT 1 FROM preference_rules WHERE scope_key=? AND category=?
                            AND normalized_text=? AND (source='manual' OR is_pinned=1)""",
@@ -324,8 +353,8 @@ def run(store, lease, provider, *, clock=now, stop=None):
             except (ValueError,TypeError,KeyError,AttributeError):
                 _finish(db,lease,at,"validation_rejected","proposal_invalid",usage)
                 return False
-            for row,target,topic,sign,quote,details in decisions:
-                add_event_evidence(db,row,target,topic,sign,quote,details,at)
+            for row,target,topic,sign,quote,details,text,category in decisions:
+                add_event_evidence(db,row,target,topic,sign,quote,details,at,text,category)
             govern(db,at)
             _finish(db,lease,at,"done",None,usage)
             return True
