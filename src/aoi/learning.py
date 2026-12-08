@@ -135,6 +135,32 @@ def overlaps(rule_text, quote):
     return len(rule & quoted) / len(rule) >= .5
 
 
+# A general expression preference (tone, formatting, language) is about how any answer is
+# written; a subject-bound one (constraint, structure) is about a particular thing. The
+# gate below decides locally which of the two a request is, without a model call.
+WRITING = re.compile(r"(?i)\b(?:write|rewrite|draft|polish|translate|reply|email|summar\w+)\b"
+                     r"|写|改写|润色|优化|总结|翻译|回复|邮件|文案|措辞")
+
+
+def open_relevance(rule_text, polarity, category, draft):
+    """Is an open rule relevant to this request, and does it still point the same way?
+
+    Open topics have no curated keyword, so this is decided locally. Two things matter:
+    whether the request is about the rule's subject at all, and whether the request asks
+    for the opposite. A general expression rule still applies to an ordinary writing
+    request that never mentions its subject; a subject-bound rule stays silent unless the
+    request is actually about it.
+    """
+    text = draft or ""
+    subject = word_tokens(NEGATION_PREFIX.sub("", normalize(rule_text)))
+    tokens = word_tokens(text)
+    if subject and tokens and (subject & tokens):
+        return "opposite" if open_polarity(text) != polarity else "match"
+    if category in ("tone", "formatting", "language") and WRITING.search(text):
+        return "match"
+    return "silent"
+
+
 def rule_identity(topic, polarity, text=None, category=None):
     """Resolve the stored (text, category) for a topic, curated or open."""
     if topic in VOCABULARY:
@@ -186,6 +212,37 @@ def behavior_evidence(row):
         topic, sign = item.get("topic"), item.get("sign")
         if topic in VOCABULARY and sign in (1, -1) and canonical(topic, sign):
             found.append((topic, sign, (item.get("sample") or "deleted span")[:120]))
+    return tuple(found)
+
+
+# A choice is only ever corroboration: it says what shape the reader preferred when two
+# finished cards were side by side, never what they want written in future.
+CHOICE_SHAPE = {
+    "no_opening_filler": lambda item: not item.get("opening_filler"),
+    "no_closing_offer": lambda item: not item.get("closing_offer"),
+    "no_lists": lambda item: item.get("lists") == 0,
+}
+
+
+def choice_supports(row):
+    """Which existing preference a real pairwise choice is consistent with."""
+    if row["signal_type"] not in ("candidate_choice", "unmodified_accept"):
+        return ()
+    features = json.loads(row["features_json"] or "{}")
+    comparison = features.get("comparison") or {}
+    if not comparison.get("reliable"):
+        return ()
+    seen = {item.get("id"): item for item in features.get("candidates", ())}
+    chosen = seen.get(comparison.get("selected"))
+    others = [seen[key] for key in comparison.get("comparable", ()) if seen.get(key)]
+    if not chosen or not others or chosen.get("truncated") or chosen.get("failures"):
+        return ()
+    found = []
+    for topic, test in CHOICE_SHAPE.items():
+        if test(chosen) and not any(test(item) for item in others):
+            found.append(topic)
+    if chosen.get("latin_ratio", 0) > max(item.get("latin_ratio", 0) for item in others):
+        found.append("english_terms")
     return tuple(found)
 
 
@@ -282,6 +339,7 @@ def qualifying_groups(db, rule_id, at, grade="qualified"):
                          JOIN optimization_events e ON r.event_id=e.id
                          JOIN source_grants g ON e.source_namespace=g.namespace AND e.grant_revision=g.revision
                          WHERE r.rule_id=? AND r.evidence_grade=? AND g.allow_local=1
+               AND r.evidence_type<>'candidate_choice'
                          AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
                          GROUP BY e.optimization_group_id""", (rule_id, grade, at)).fetchall()
 
@@ -343,6 +401,13 @@ def learn(store, *, at=None, limit=80):
         for row in rows:
             details, grant = event_details(row), valid_grant(db, row)
             target = event_scope(row, grant) if grant else None
+            if target and row["signal_type"] in ("candidate_choice", "unmodified_accept"):
+                for topic in choice_supports(row):
+                    for rule in db.execute("""SELECT id FROM preference_rules
+                                              WHERE topic=? AND scope_key=? AND source='auto'""",
+                                           (topic, target[1])).fetchall():
+                        attach(db, rule["id"], row["id"], "support",
+                               ("candidate_choice", "candidates_json"), "pairwise choice", "auxiliary")
             behaviours = behavior_evidence(row) if details else ()
             if details and target:
                 for topic, sign, quote in direction_evidence(row):

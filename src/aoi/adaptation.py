@@ -7,7 +7,7 @@ import sqlite3
 from uuid import uuid4
 
 from .evidence import PRIVATE, UNTRUSTED
-from .learning import TEMPORARY, directions, suppressed
+from .learning import TEMPORARY, directions, open_relevance, suppressed
 from .store import checksum, json_text, now, scope
 
 
@@ -103,6 +103,7 @@ def eligible_rule(db, row, policy, at):
                FROM rule_evidence r JOIN optimization_events e ON e.id=r.event_id
                JOIN source_grants g ON g.namespace=e.source_namespace AND g.revision=e.grant_revision
                WHERE r.rule_id=? AND r.evidence_grade=? AND g.allow_local=1
+               AND r.evidence_type<>'candidate_choice'
                AND e.imported_at>=? AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
                GROUP BY e.optimization_group_id"""
     qualified = [g for g in db.execute(query, (row["id"], "qualified", cutoff, at))
@@ -180,8 +181,17 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
             holds = {row["topic"] for row in db.execute(
                 f"SELECT topic FROM preference_rules WHERE scope_key IN ({bindings}) AND conflict_hold=1",keys)}
             current = dict(directions(TEMPORARY.sub("",draft)))
+
+            def relevant(row):
+                if row["source"] == "manual":
+                    return True
+                if row["topic"] in KEYWORDS:
+                    return bool(re.search(KEYWORDS[row["topic"]], draft, re.I))
+                # A topic outside the curated table is decided locally from its own words.
+                return open_relevance(row["rule_text"], row["polarity"], row["category"], draft) == "match"
+
             candidates = sorted((row for row in rows if
-                                 (row["source"]=="manual" or re.search(KEYWORDS.get(row["topic"],r"(?!)"),draft,re.I))
+                                 relevant(row)
                                  and (row["source"]=="manual" or row["topic"] not in holds)
                                  and current.get(row["topic"],row["polarity"])==row["polarity"]
                                  and eligible_rule(db,row,policy,at)),

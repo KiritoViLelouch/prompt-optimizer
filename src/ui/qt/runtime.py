@@ -12,6 +12,7 @@ from PySide6.QtCore import QObject, QPoint, Qt, Signal, Slot, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QMessageBox, QVBoxLayout
 
 from model_client import MODELS, ModelError, Operation
+from aoi.evidence import candidate_features as core_candidate_features
 from ui_strings import translate
 
 from .capsule import Capsule
@@ -457,13 +458,16 @@ class QtRuntime(QObject):
         version = session.selected(selected)
         if version is None:
             return None
-        for key, card in zip(session.candidate_ids, self.picker.cards):
+        for position, (key, card) in enumerate(zip(session.candidate_ids, self.picker.cards)):
             shown = card.frame.isVisible()
             picked = session.selected(key)
             if picked and shown and card.complete:
-                candidates.append({"id": key, "version_id": picked.id, "model": picked.settings.model,
-                                   "depth": picked.settings.depth, "complete": True, "shown": True,
-                                   "length": len(picked.text)})
+                # Bounded shape only: enough to compare cards, never the candidate text.
+                entry = {"id": key, "version_id": picked.id, "model": picked.settings.model,
+                         "depth": picked.settings.depth, "complete": True, "shown": True,
+                         "display_position": position, "length": len(picked.text)}
+                entry.update(core_candidate_features(picked.text))
+                candidates.append(entry)
         if not any(entry["id"] == selected for entry in candidates):
             return None
         signal = "candidate_choice" if len(candidates) > 1 else "unmodified_accept"

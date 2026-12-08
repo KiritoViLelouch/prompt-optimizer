@@ -284,10 +284,14 @@ def proposals(text, events, rules):
             if topic in VOCABULARY:
                 if (topic, -sign if polarity=="contradict" else sign) not in directions(quote):
                     raise ValueError("evidence_attribution")
-            elif not overlaps(final_text, quote) or open_polarity(quote) != sign:
-                # Shared wording alone is not enough: a proposal must also agree in
-                # direction, so 「不要用 emoji」can never be cited as evidence for 「用 emoji」.
-                raise ValueError("evidence_attribution")
+            else:
+                # Shared wording alone is not enough: the quote must point where this
+                # proposal says it points. Support agrees with the rule, contradiction
+                # must be the opposite — 「不要用 emoji」cannot support 「用 emoji」and cannot
+                # deprecate 「不要用 emoji」either.
+                expected = -sign if polarity == "contradict" else sign
+                if not overlaps(final_text, quote) or open_polarity(quote) != expected:
+                    raise ValueError("evidence_attribution")
             seen.add((target[1],topic,row["id"]))
             result.append((row,target,topic,-sign if polarity=="contradict" else sign,quote,
                            event_details(row),final_text,final_category))

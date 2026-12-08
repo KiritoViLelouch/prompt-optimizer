@@ -74,13 +74,13 @@ class BehaviorTests(unittest.TestCase):
         with self.store.write() as db:
             db.execute("INSERT OR IGNORE INTO source_grants(namespace,allow_generalize) VALUES('optimizer:live',1)")
 
-    def edit(self, group, day, before, after, *, scenario="development"):
+    def edit(self, group, day, before, after, *, scenario="development", raw=None):
         """Exactly what the candidate editor posts at src/ui/qt/runtime.py:384."""
         with self.store.write() as db:
             return record(db, Event(group, "optimizer:live", "%s:edit" % group,
                                     signal="user_edited", author="human_verified",
                                     provenance="confirmed_editor", ai=before, final=after,
-                                    action="edit", outcome="confirmed", scenario=scenario,
+                                    raw=raw, action="edit", outcome="confirmed", scenario=scenario,
                                     occurred=day + "T09:00:00.000000+00:00"))
 
     def repeat(self, before, after, count=5, name="g"):
@@ -120,11 +120,25 @@ class BehaviorTests(unittest.TestCase):
         self.assertEqual(rule["category"], "formatting")
 
     def test_restored_english_terms_yield_a_language_rule(self):
-        self.repeat("请使用缓存来保存数据。", "请使用 Redis 缓存来保存数据。")
+        # The draft already said Redis; the AI translated it away and the user put it back.
+        for index in range(5):
+            self.edit("t%d" % index, DAYS[index], "请使用缓存来保存数据。",
+                      "请使用 Redis 缓存来保存数据。", raw="请使用 Redis 缓存来保存数据。")
         learn(self.store, at=START)
         rule, = self.by_topic("english_terms")
         self.assertEqual(rule["status"], "active")
         self.assertEqual(rule["category"], "language")
+
+    def test_a_new_english_word_is_not_a_restored_term(self):
+        # Nothing in the draft mentions Redis, so this is new content, not a correction.
+        self.repeat("请使用缓存来保存数据。", "请使用 Redis 缓存来保存数据。", name="n")
+        learn(self.store, at=START)
+        self.assertFalse(self.by_topic("english_terms"))
+
+    def test_deleting_list_items_is_not_a_paragraph_preference(self):
+        self.repeat("- 甲项内容\n- 乙项内容\n- 丙项内容", "甲项内容。", name="d")
+        learn(self.store, at=START)
+        self.assertFalse(self.by_topic("no_lists"))
 
     def test_promoted_rule_reaches_the_next_rewrite_request(self):
         self.store.configure(apply=True)

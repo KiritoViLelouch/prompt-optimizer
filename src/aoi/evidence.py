@@ -159,7 +159,60 @@ def diff_text(previous, final):
     return summary, {"inserted": " ".join(inserted), "deleted": " ".join(deleted)}
 
 
-def behavior_signals(previous, final, diff, deleted):
+TRUNCATED_TAIL = re.compile(r"(?:\.\.\.|…|（略）|\[truncated\]|\btruncated\b)\s*$")
+
+
+def candidate_features(text):
+    """Bounded shape of one candidate. Enough to compare, never the words themselves."""
+    text = text or ""
+    features = text_features(text)
+    head = text[:160]
+    tail = text[-160:]
+    opening = bool(OPENING.search(head))
+    closing = bool(CLOSING.search(tail))
+    total = max(1, features["chars"])
+    return {"chars": features["chars"], "paragraphs": features["paragraphs"],
+            "lists": features["lists"], "headings": len(HEADING.findall(text)),
+            "han_ratio": round(features["han"] / total, 3),
+            "latin_ratio": round(features["latin"] / total, 3),
+            "technical_terms": features["technical_terms"],
+            "opening_filler": opening, "closing_offer": closing,
+            "code_blocks": features["code_blocks"],
+            "truncated": bool(TRUNCATED_TAIL.search(text.strip())) or features["chars"] < 8}
+
+
+def comparison_signal(seen, selected):
+    """Pairwise view of one choice, with the confounders that make it ambiguous."""
+    if len(seen) < 2:
+        return None
+    chosen = next((item for item in seen if item["id"] == selected), None)
+    others = [item for item in seen if item["id"] != selected]
+    if chosen is None or not others:
+        return None
+    if not chosen["shown"] or not chosen["complete"]:
+        return None
+    if any(not item["shown"] or not item["complete"] for item in others):
+        return None
+    if chosen["truncated"] or any(item["truncated"] for item in others):
+        return None
+    if chosen["failures"] or any(item["failures"] for item in others):
+        return None
+    deltas = {key: [chosen[key], max(item[key] for item in others)] for key in
+              ("chars", "paragraphs", "lists", "headings", "technical_terms")}
+    confounders = []
+    if len({item["model"] for item in seen}) > 1:
+        confounders.append("different_models")
+    if len({item["depth"] for item in seen}) > 1:
+        confounders.append("different_depth")
+    # Display position always differs between cards, so it is recorded per candidate but
+    # is not itself a reason to distrust the comparison.
+    return {"selected": selected, "comparable": [item["id"] for item in others],
+            "deltas": deltas,
+            "confounders": confounders,
+            "reliable": not confounders}
+
+
+def behavior_signals(previous, final, diff, deleted, draft=None):
     """Style behaviour a repeated edit reveals, without reading the user's intent.
 
     Only structural acts are named. A fact, version, path or code change is never a style
@@ -185,10 +238,21 @@ def behavior_signals(previous, final, diff, deleted):
             add("no_headings", 1, match.group(0).strip())
     before, after = diff["before"], diff["after"]
     if before["lists"] > after["lists"] and before["lists"]:
-        add("no_lists", 1, "lists %d -> %d" % (before["lists"], after["lists"]))
+        # Flattening keeps the points and only changes their shape. If the list items are
+        # not still present, the user deleted task content, which is not a style signal.
+        items = [re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", line).strip()
+                 for line in (previous or "").splitlines()
+                 if re.match(r"^\s*(?:[-*]|\d+\.)\s+", line)]
+        items = [item for item in items if item]
+        kept = [item for item in items if item[:12] in (final or "")]
+        if items and len(kept) * 2 >= len(items):
+            add("no_lists", 1, "lists %d -> %d" % (before["lists"], after["lists"]))
     latin_before = set(re.findall(r"[A-Za-z][A-Za-z0-9_+#.-]{2,}", previous or ""))
     latin_after = set(re.findall(r"[A-Za-z][A-Za-z0-9_+#.-]{2,}", final or ""))
-    restored = latin_after - latin_before
+    draft_terms = set(re.findall(r"[A-Za-z][A-Za-z0-9_+#.-]{2,}", draft or ""))
+    # A restored term has to be one the user had in the first place: without that, a new
+    # English word is just new content, not a correction of the AI's translation.
+    restored = (latin_after - latin_before) & draft_terms
     if restored and after["latin"] > before["latin"] and not after["code_blocks"]:
         add("english_terms", 1, sorted(restored)[0])
     return tuple(found)
@@ -270,6 +334,11 @@ def record(db, event, *, imported_at=None):
     project = grant["project_id"] or event.project
     occurred, day, quality = timestamp(event.occurred)
     features = {"raw": text_features(event.raw)}
+    if event.signal in ("candidate_choice", "unmodified_accept") and event.candidates:
+        comparison = comparison_signal(list(event.candidates), event.selected)
+        features["candidates"] = [dict(item) for item in event.candidates]
+        if comparison:
+            features["comparison"] = comparison
     fields = [None, None, None, None]
     diff = None
     if event.author == "human_verified":
@@ -278,7 +347,7 @@ def record(db, event, *, imported_at=None):
             diff, parts = diff_text(event.ai, event.final)
             # Text the user removed from the AI draft was never written by the user, so it
             # can only inform a structural behaviour, never become a quoted preference.
-            behaviours = behavior_signals(event.ai, event.final, diff, parts["deleted"])
+            behaviours = behavior_signals(event.ai, event.final, diff, parts["deleted"], event.raw)
             if behaviours:
                 features["behaviors"] = list(behaviours)
             human = (parts["inserted"] if diff["kind"] == "unknown" and not diff["technical"]
@@ -373,6 +442,17 @@ class EvidenceService:
             return False
         return self._submit(event.bounded())
 
+    def finalize(self, namespace, source_id, outcome):
+        """Record how an action ended. The event itself was written before the outcome.
+
+        Events are immutable and deduplicated on (namespace, source_id), so re-submitting
+        with a new outcome would be silently dropped. A copy that fails and a paste that
+        was verified are different facts; this keeps the second one.
+        """
+        if not self.active:
+            return False
+        return self._submit(("finalize", namespace, source_id, outcome))
+
     def _submit(self, item):
         with self._state_lock:
             try:
@@ -404,7 +484,11 @@ class EvidenceService:
                     created = False
                     if policy["enabled"] and revision == policy["revision"]:
                         if isinstance(event, tuple):
-                            if event[1] == revision:
+                            if event[0] == "finalize":
+                                db.execute("""UPDATE optimization_events SET action_outcome=?
+                                              WHERE source_namespace=? AND source_event_id=?""",
+                                           (event[3], event[1], event[2]))
+                            elif event[1] == revision:
                                 audit = {"at":now(),"rules":event[2],"examples":event[3]}
                                 db.execute("UPDATE aoi_meta SET last_injection=? WHERE id=1",(json_text(audit),))
                         else:

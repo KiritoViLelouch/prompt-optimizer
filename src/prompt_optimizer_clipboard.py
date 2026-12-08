@@ -3258,7 +3258,9 @@ def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None) -> None:
         show_toast(tr("paste_error"), "err")
     finally:
         if aoi is not None:
-            aoi_evidence.submit(replace(aoi, outcome=outcome))
+            # The event was written before the paste happened, so its outcome has to be
+            # completed here: a verified paste and a failed one are different facts.
+            aoi_evidence.finalize(aoi.namespace, aoi.source_id, outcome)
 
 
 def process_selection(*, select_field=False, retry_copy=False) -> None:
