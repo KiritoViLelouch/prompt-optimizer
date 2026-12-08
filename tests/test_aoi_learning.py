@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -119,7 +120,7 @@ class LearningTests(unittest.TestCase):
 
     def test_existing_v1_rows_survive_migration(self):
         path = self.root / "v1.db"
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.executescript((ROOT/"src/aoi/schema.sql").read_text())
             db.execute("PRAGMA user_version=1")
             db.execute("UPDATE aoi_meta SET enabled=1,revision=5 WHERE id=1")

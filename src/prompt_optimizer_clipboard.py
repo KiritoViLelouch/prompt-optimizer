@@ -32,9 +32,11 @@ from datetime import datetime
 from dataclasses import replace
 from pathlib import Path
 
+from aoi.adaptation import compile_snapshot, valid_snapshot
 from aoi.evidence import EvidenceService, Event, LIVE
 from aoi.store import Store, now
 from aoi.learning import learn
+from aoi.manage import Memory
 
 from enhancement import DEFAULT_SCENARIO, PROMPT_VERSION, SCENARIOS, Session, Settings
 from enhancement import rewrite_input, scenario, split_depth
@@ -76,6 +78,7 @@ prompt_profiles = ProfileStore(PROFILE_PATH)
 aoi_store = Store(os.environ.get("PROMPT_OPT_AOI", str(Path(CONFIG_PATH).absolute().with_name("aoi.db"))))
 aoi_evidence = EvidenceService(aoi_store, lambda code: log(code))
 aoi_evidence._after = lambda: learn(aoi_store)
+aoi_memory = Memory(aoi_store, aoi_evidence, lambda *args, **kw: _model_client.generate(*args, **kw))
 _aoi_undo = None
 
 
@@ -2672,10 +2675,12 @@ _cache_stats = {"hit": 0, "miss": 0, "stored": 0}
 
 
 def result_cache_key(draft, angle, verbosity, model, style="", shape="",
-                     scenario_id=DEFAULT_SCENARIO, prompt_version=PROMPT_VERSION, profile=None):
+                     scenario_id=DEFAULT_SCENARIO, prompt_version=PROMPT_VERSION, profile=None, aoi=None):
     identity = [prompt_version, draft, model, scenario_id, verbosity, angle, shape, style]
     if profile:
         identity.append([profile.id, profile.content_hash, profile.instructions])
+    if aoi:
+        identity.append(["aoi", aoi.identity])
     return hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
@@ -2902,6 +2907,10 @@ def new_enhancement_session(original_draft, *, single=False):
             depth, _ = split_depth(original_draft, VERBOSITY_RULES[verbosity])
             direction = VARIANT_ANGLES[index][1] if count > 1 else ""
             slots.append(Settings(model, selected_scenario, depth, direction, style, profile=profile))
+    if aoi_evidence.active:
+        snapshot = compile_snapshot(aoi_store, original_draft, selected_scenario, profile.id if profile else None)
+        if snapshot:
+            slots = [replace(settings, aoi=snapshot) for settings in slots]
     return Session(original_draft, slots)
 
 
@@ -2918,10 +2927,11 @@ def run_enhancement(session, pending, operation, *, on_event=None):
             except Exception as exc:
                 log(f"candidate callback failed: {type(exc).__name__}")
 
+    aoi_memory.activity(1)
     try:
         if not session.claim(pending):
             return None
-        admitted(settings.model, pending.task)
+        model_spec = admitted(settings.model, pending.task)
         if settings.profile is not None:
             current = active_prompt_profile()
             if (current is None or current.id != settings.profile.id
@@ -2931,19 +2941,40 @@ def run_enhancement(session, pending, operation, *, on_event=None):
         if settings.style and settings.style != load_style_profile():
             show_toast(tr("preferences_changed"), "warn")
             raise ModelError("preferences_changed")
+        memory = settings.aoi
+        if memory and memory.scenario != settings.scenario:
+            memory = None
+            settings = replace(settings, aoi=None)
+        if memory and not valid_snapshot(aoi_store, memory):
+            raise ModelError("preferences_changed")
+        system, message = rewrite_input(draft, settings, pending.action, previous=pending.previous,
+                                        feedback=pending.feedback)
+        input_limit = model_spec.inputs[int(settings.depth == "deep" or pending.task in ("deep", "more_complete"))]
+        if memory and len(system.encode("utf-8"))+len(message.encode("utf-8"))+128 > input_limit:
+            memory = None
+            settings = replace(settings, aoi=None)
+            system, message = rewrite_input(draft, settings, pending.action, previous=pending.previous,
+                                            feedback=pending.feedback)
+
+        def memory_valid():
+            return memory is None or valid_snapshot(aoi_store, memory)
+
         if pending.action == "initial":
             cache_args = (draft, settings.direction, settings.depth, settings.model,
                           settings.style, "initial", settings.scenario, settings.prompt_version)
-            key = result_cache_key(*cache_args, settings.profile) if settings.profile else result_cache_key(*cache_args)
+            if memory:
+                key = result_cache_key(*cache_args, settings.profile, memory)
+            else:
+                key = result_cache_key(*cache_args, settings.profile) if settings.profile else result_cache_key(*cache_args)
             cached = cache_get(key)
             if cached:
+                if not memory_valid():
+                    raise ModelError("preferences_changed")
                 if session.finish(ids, cached):
                     emit("cached", cached)
                     return cached
                 return None
 
-        system, message = rewrite_input(draft, settings, pending.action, previous=pending.previous,
-                                        feedback=pending.feedback)
         last = 0.0
 
         def delta(chunk):
@@ -2956,7 +2987,9 @@ def run_enhancement(session, pending, operation, *, on_event=None):
 
         result = _call_model_stream(system, message, model=settings.model, task=pending.task,
                                     depth=settings.depth, operation=operation, on_delta=delta,
-                                    cancelled=lambda: not session.is_active(ids))
+                                    cancelled=lambda: not session.is_active(ids) or not memory_valid())
+        if not memory_valid():
+            raise ModelError("preferences_changed")
         text = result.text
         if not text:
             raise ModelError("empty_response")
@@ -2969,11 +3002,15 @@ def run_enhancement(session, pending, operation, *, on_event=None):
                 f"first_token_sec={result.first_token_sec} total_sec={result.total_sec:.3f} "
                 f"actual_usage={result.usage} estimated_input={result.estimated_input_tokens}")
             emit("success", text)
+            if memory:
+                aoi_evidence.injection(memory)
             return text
     except ModelError as exc:
         if session.fail(ids, exc.code):
             emit(exc.code)
         log(f"generation {pending.task}: {exc}")
+    finally:
+        aoi_memory.activity(-1)
     return None
 
 
@@ -3342,7 +3379,7 @@ def _register_input():
 
 
 def _start_services(prev_fg, mouse_on):
-    aoi_evidence.startup()
+    aoi_memory.startup()
     if _ui_sink is None or get_scenario() is not None:
         threading.Thread(target=_restore_focus, args=(prev_fg,), daemon=True).start()
     if CHIP_ENABLED:
@@ -3394,6 +3431,7 @@ def _optimize_hotkey():
 
 
 def _release_input():
+    aoi_memory.stop()
     stop_mouse_hook()
     user32.UnregisterHotKey(None, HOTKEY_ID)
     user32.UnregisterHotKey(None, HOTKEY_ID_SETTINGS)

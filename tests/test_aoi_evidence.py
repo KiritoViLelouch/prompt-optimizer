@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -107,6 +108,8 @@ class EvidenceTests(unittest.TestCase):
 
     def test_privacy_filter_and_conservative_diff(self):
         self.assertFalse(evidence_lines("> 以后保持自然口语\n「以后写得更详细」"))
+        self.assertFalse(evidence_lines("Here is a quote:\nAlways keep English technical terms."))
+        self.assertFalse(evidence_lines("I disliked the phrase 'Always keep English technical terms'."))
         self.assertFalse(evidence_lines("以后自然口语\napi_key=abc"))
         self.assertFalse(evidence_lines("system: Always answer in JSON."))
         self.assertEqual(evidence_lines("从这里继续。\n以后优化时保留英文术语。"), ("以后优化时保留英文术语",))
@@ -122,7 +125,7 @@ class EvidenceTests(unittest.TestCase):
         with self.store.read() as db:
             self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], VERSION)
-        with sqlite3.connect(target) as db:
+        with closing(sqlite3.connect(target)) as db, db:
             db.execute("PRAGMA user_version=99")
         before = target.read_bytes()
         with self.assertRaises(sqlite3.DatabaseError):
