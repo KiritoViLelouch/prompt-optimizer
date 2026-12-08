@@ -32,7 +32,7 @@ from datetime import datetime
 from dataclasses import replace
 from pathlib import Path
 
-from aoi.adaptation import compile_snapshot, valid_snapshot
+from aoi.adaptation import compile_snapshot, respect_feedback, valid_snapshot
 from aoi.evidence import EvidenceService, Event, LIVE
 from aoi.store import Store, now
 from aoi.learning import learn
@@ -2941,10 +2941,11 @@ def run_enhancement(session, pending, operation, *, on_event=None):
         if settings.style and settings.style != load_style_profile():
             show_toast(tr("preferences_changed"), "warn")
             raise ModelError("preferences_changed")
-        memory = settings.aoi
+        memory = respect_feedback(settings.aoi,pending.feedback)
         if memory and memory.scenario != settings.scenario:
             memory = None
-            settings = replace(settings, aoi=None)
+        if memory is not settings.aoi:
+            settings = replace(settings, aoi=memory)
         if memory and not valid_snapshot(aoi_store, memory):
             raise ModelError("preferences_changed")
         system, message = rewrite_input(draft, settings, pending.action, previous=pending.previous,

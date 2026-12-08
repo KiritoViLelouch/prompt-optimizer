@@ -1,6 +1,6 @@
 """Deterministic, scoped, revocable augmentation for ordinary optimization."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 import re
 import sqlite3
@@ -29,6 +29,8 @@ SAFE_EXAMPLE = {
     "concise": ("Rewrite this message.", "State the request in one concise sentence.", "rewrite message 改写 简洁"),
 }
 
+EXAMPLE_TOPICS = {"conclusion":"conclusion_first","terms":"english_terms","concise":"conciseness"}
+
 
 @dataclass(frozen=True)
 class Item:
@@ -36,6 +38,8 @@ class Item:
     version: int
     text: str
     output: str = ""
+    topic: str = ""
+    polarity: int = 1
 
 
 @dataclass(frozen=True)
@@ -58,6 +62,16 @@ class Snapshot:
     def identity(self):
         return checksum(COMPILER, self.content, [(i.identity,i.version) for i in self.rules],
                         [(i.identity,i.version) for i in self.examples])
+
+
+def respect_feedback(snapshot, feedback):
+    if not snapshot or not feedback:
+        return snapshot
+    current = dict(directions(TEMPORARY.sub("",feedback)))
+    allowed = lambda item: current.get(item.topic,item.polarity) == item.polarity
+    rules = tuple(item for item in snapshot.rules if allowed(item))
+    examples = tuple(item for item in snapshot.examples if allowed(item))
+    return replace(snapshot,rules=rules,examples=examples) if rules or examples else None
 
 
 def keys_for(scenario, project, target):
@@ -167,14 +181,17 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                 topic = row["topic"] if row["topic"]!="manual" else row["normalized_text"]
                 if topic in used:
                     continue
-                item = Item(row["id"],row["version"],row["rule_text"])
+                item = Item(row["id"],row["version"],row["rule_text"],topic=row["topic"],polarity=row["polarity"])
                 if fits([*rules,item],shots):
                     rules.append(item); used.add(topic)
                 if len(rules)==5:
                     break
             if examples:
                 for row in matching_examples(db,keys,draft,at,policy,store.fts):
-                    item = Item(row["id"],row["version"],row["user_raw_input"],row["ideal_output"])
+                    topic = EXAMPLE_TOPICS.get(row["edited_delta_summary"])
+                    if topic is None or topic in holds or current.get(topic,1) != 1:
+                        continue
+                    item = Item(row["id"],row["version"],row["user_raw_input"],row["ideal_output"],topic)
                     if fits(rules,[*shots,item]):
                         shots.append(item)
                     if len(shots)==2:

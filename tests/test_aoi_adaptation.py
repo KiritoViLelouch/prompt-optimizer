@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from ui_fixture import UIFixture
-from aoi.adaptation import add_example, compile_snapshot, valid_snapshot
+from aoi.adaptation import add_example, compile_snapshot, respect_feedback, valid_snapshot
 from aoi.evidence import Event, EvidenceService, record
 from aoi.imports import preview
 from aoi.learning import learn, remove_source
@@ -127,6 +127,8 @@ class AdaptationTests(unittest.TestCase):
         self.assertIsNone(compile_snapshot(self.store,"术语", "development","different"))
         selected=compile_snapshot(self.store,"术语","development","p")
         self.assertEqual(len(selected.examples),1)
+        self.assertIsNone(compile_snapshot(self.store,"Translate English technical terms.","development","p"))
+        self.assertIsNone(respect_feedback(selected,"This time translate English technical terms."))
         with self.store.read() as db:
             if self.store.capabilities["trigram"]:
                 self.assertEqual(db.execute("SELECT count(*) FROM few_shot_fts WHERE few_shot_fts MATCH ?",
