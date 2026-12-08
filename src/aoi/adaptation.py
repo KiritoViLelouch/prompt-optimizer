@@ -22,6 +22,12 @@ KEYWORDS = {
     "conciseness": r"\b(?:explain|write|summary|summari[sz]e|draft|rewrite|brief)\b|解释|写|总结|改写|简洁",
     "scope_discipline": r"\b(?:implement|change|edit|modify|plan|code|requirements)\b|实现|修改|改动|边界|需求|代码",
     "paragraphs": r"\b(?:write|draft|article|report|paragraphs)\b|写|报告|段落|文章",
+    # Behaviour rules describe how every answer should be shaped, so any non-empty
+    # draft is relevant. Without an entry here the keyword gate drops them.
+    "no_opening_filler": r".",
+    "no_closing_offer": r".",
+    "no_headings": r".",
+    "no_lists": r".",
 }
 SAFE_EXAMPLE = {
     "conclusion": ("Explain the approach.", "Give the conclusion first, then explain the steps.", "explain 解释 结论"),
@@ -93,14 +99,22 @@ def eligible_rule(db, row, policy, at):
     if row["source"] == "manual":
         return True
     cutoff = (datetime.fromisoformat(at)-timedelta(days=policy["retain_days"])).isoformat()
-    evidence = db.execute("""SELECT e.optimization_group_id, min(e.event_date) day, group_concat(DISTINCT r.polarity) sign
-                            FROM rule_evidence r JOIN optimization_events e ON e.id=r.event_id
-                            JOIN source_grants g ON g.namespace=e.source_namespace AND g.revision=e.grant_revision
-                            WHERE r.rule_id=? AND r.evidence_grade='qualified' AND g.allow_local=1
-                            AND e.imported_at>=? AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
-                            GROUP BY e.optimization_group_id""",(row["id"],cutoff,at)).fetchall()
-    supports = [g for g in evidence if g["sign"]=="support" and g["day"]]
-    return len(supports)>=3 and len({item["day"] for item in supports})>=2
+    query = """SELECT e.optimization_group_id, min(e.event_date) day, group_concat(DISTINCT r.polarity) sign
+               FROM rule_evidence r JOIN optimization_events e ON e.id=r.event_id
+               JOIN source_grants g ON g.namespace=e.source_namespace AND g.revision=e.grant_revision
+               WHERE r.rule_id=? AND r.evidence_grade=? AND g.allow_local=1
+               AND e.imported_at>=? AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
+               GROUP BY e.optimization_group_id"""
+    qualified = [g for g in db.execute(query, (row["id"], "qualified", cutoff, at))
+                 if g["sign"] == "support" and g["day"]]
+    if len(qualified) >= 3 and len({item["day"] for item in qualified}) >= 2:
+        return True
+    # A rule learned purely from repeated edits has auxiliary evidence only. Once it has
+    # earned activation on the auxiliary bar it must actually reach the next request,
+    # otherwise the whole edit-learning path would be inert.
+    auxiliary = [g for g in db.execute(query, (row["id"], "auxiliary", cutoff, at))
+                 if g["sign"] == "support" and g["day"]]
+    return len(auxiliary) >= 5 and len({item["day"] for item in auxiliary}) >= 3
 
 
 def eligible_example(db, row, policy, at):

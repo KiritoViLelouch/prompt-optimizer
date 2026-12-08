@@ -47,6 +47,16 @@ VOCABULARY = {
     "paragraphs": Vocabulary("formatting", "Prefer short paragraphs when several points are needed.",
                              "Use continuous prose when several points are needed.",
                              r"短段落|short paragraphs", r"连续段落|continuous prose"),
+    # Behaviour topics. They are never matched by directions(); they only come from a
+    # repeated structural edit, so their triggers are deliberately unmatchable.
+    "no_opening_filler": Vocabulary("tone", "Skip the opening pleasantry and answer directly.",
+                                    "", r"(?!)", r"(?!)"),
+    "no_closing_offer": Vocabulary("tone", "End after the answer without offering further help.",
+                                   "", r"(?!)", r"(?!)"),
+    "no_headings": Vocabulary("formatting", "Answer without section headings.",
+                              "", r"(?!)", r"(?!)"),
+    "no_lists": Vocabulary("formatting", "Prefer running prose over bullet lists.",
+                           "", r"(?!)", r"(?!)"),
 }
 TEMPORARY = re.compile(r"\b(?:this time|this task|this answer|one.off|for this request)\b|这次|本次|这个任务|这篇", re.I)
 NEGATION = re.compile(r"(?:不要|不再|禁止|不得|do not|don.t|never|avoid)\s*.{0,12}$", re.I)
@@ -85,18 +95,22 @@ CATEGORIES = frozenset(("tone", "structure", "language", "constraint", "formatti
 # text with the negation stripped, so "不要用 emoji" and "用 emoji" land on one topic and
 # can be held against each other as conflicting rules.
 OPEN_PREFIX = "open:"
+META_PREFIX = re.compile(r"^\s*(?:以后|今后|未来|后续|每次|一律|长期|统一|"
+                         r"from now on|going forward|always|in future)\s*", re.I)
 NEGATION_PREFIX = re.compile(r"^\s*(?:不要|别|勿|禁止|不再|never|do\s*not|don'?t|dont|no)\s*", re.I)
 
 
 def open_topic(text):
     # Spaces between CJK and Latin are not meaningful here: people type 「不要用emoji」and
-    # 「不要用 emoji」for the same preference and both must land on one rule.
-    stripped = re.sub(r"\s+", "", NEGATION_PREFIX.sub("", normalize(text)))
+    # 「不要用 emoji」for the same preference and both must land on one rule. A leading
+    # 「以后 / from now on」 marks the sentence as a preference, not a new one.
+    value = META_PREFIX.sub("", normalize(text))
+    stripped = re.sub(r"\s+", "", NEGATION_PREFIX.sub("", value))
     return OPEN_PREFIX + hashlib.sha1(stripped.encode("utf-8")).hexdigest()[:16]
 
 
 def open_polarity(text):
-    return -1 if NEGATION_PREFIX.match(normalize(text)) else 1
+    return -1 if NEGATION_PREFIX.match(META_PREFIX.sub("", normalize(text))) else 1
 
 
 def word_tokens(text):
@@ -109,8 +123,16 @@ def word_tokens(text):
 
 
 def overlaps(rule_text, quote):
-    """A proposal must share real wording with the quote it claims to come from."""
-    return bool(word_tokens(rule_text) & word_tokens(quote))
+    """A proposal must be substantially carried by the quote it claims to come from.
+
+    Sharing one word is not enough — "表格宽度压到两列" and "用表格比较" share 表格 but ask
+    for different things. At least half of the rule's own wording has to appear in the
+    quote before the local validator will treat it as evidence.
+    """
+    rule, quoted = word_tokens(rule_text), word_tokens(quote)
+    if not rule or not quoted:
+        return False
+    return len(rule & quoted) / len(rule) >= .5
 
 
 def rule_identity(topic, polarity, text=None, category=None):
@@ -150,6 +172,21 @@ def event_details(row):
     if draft in DRAFT_AUTHORS and row["signal_type"] == "raw_only":
         return draft, "user_raw_input"
     return None
+
+
+def behavior_evidence(row):
+    """Structural edits that reveal a habit. Always auxiliary: intent was never confirmed."""
+    if row["author_kind"] != "human_verified" or row["signal_type"] != "user_edited":
+        return ()
+    features = json.loads(row["features_json"] or "{}")
+    found = []
+    for item in features.get("behaviors", ()):
+        if not isinstance(item, dict):
+            continue
+        topic, sign = item.get("topic"), item.get("sign")
+        if topic in VOCABULARY and sign in (1, -1) and canonical(topic, sign):
+            found.append((topic, sign, (item.get("sample") or "deleted span")[:120]))
+    return tuple(found)
 
 
 def evidence_grade(row):
@@ -217,8 +254,9 @@ def attach(db, rule_id, event_id, polarity, details, quote, grade="qualified"):
                (rule_id, event_id, polarity, *details, quote, grade))
 
 
-def add_event_evidence(db, row, target, topic, polarity, quote, details, at, text=None, category=None):
-    grade = evidence_grade(row)
+def add_event_evidence(db, row, target, topic, polarity, quote, details, at, text=None, category=None,
+                       grade=None):
+    grade = grade or evidence_grade(row)
     rule = put_rule(db, target, topic, polarity, at, text, category)
     # Counterevidence is attached to the opposing rule even when the new rule is suppressed.
     opposite = db.execute("""SELECT id FROM preference_rules WHERE scope_key=? AND topic=? AND polarity=?
@@ -253,25 +291,31 @@ def govern(db, at=None):
     recent = (datetime.fromisoformat(at)-timedelta(days=30)).isoformat()
     for rule in db.execute("SELECT * FROM preference_rules WHERE source='auto' AND is_pinned=0").fetchall():
         groups = qualifying_groups(db, rule["id"], at)
+        weak_groups = qualifying_groups(db, rule["id"], at, "auxiliary")
         since = rule["updated_at"] if rule["status"] == "deprecated" else ""
         support = [g for g in groups if g["polarity"] == "support" and g["occurred"] and g["occurred"] > since]
         oppose = [g for g in groups if g["polarity"] == "contradict" and (not g["latest"] or g["latest"] >= recent)]
+        weak_support = [g for g in weak_groups if g["polarity"] == "support" and g["occurred"] and g["occurred"] > since]
+        weak_oppose = [g for g in weak_groups if g["polarity"] == "contradict"
+                       and (not g["latest"] or g["latest"] >= recent)]
         mixed = any("," in g["polarity"] and (not g["latest"] or g["latest"] >= recent) for g in groups)
         blocked = suppressed(db, rule["scope_key"], rule["category"], rule["topic"], rule["polarity"], rule["rule_text"])
         manual = db.execute("""SELECT 1 FROM preference_rules WHERE topic=? AND polarity<>?
                               AND status='active' AND user_paused=0 AND (source='manual' OR is_pinned=1)
                               AND scope_key IN ('global',?)""",
                             (rule["topic"], rule["polarity"], rule["scope_key"])).fetchone()
-        hold = bool(oppose or mixed or blocked or manual)
+        # Auxiliary counter-evidence is too weak to deprecate a rule and must never
+        # outvote a manual or pinned one, but it still has to block promotion: otherwise a
+        # habit learned from edits would quietly ignore the user's later correction.
+        auxiliary_conflict = len(weak_oppose) >= 2 and len({g["day"] for g in weak_oppose}) >= 2
+        hold = bool(oppose or mixed or blocked or manual or auxiliary_conflict)
         status, activation = rule["status"], rule["activated_at"]
         # Qualified evidence (a confirmed author) can promote on its own. Auxiliary
         # evidence — drafts the user handed over, attested history — has to clear a
         # higher bar so unattended text cannot quietly define a long-term preference.
         eligible = len(support) >= 3 and len({g["day"] for g in support}) >= 2
         if not eligible:
-            weak = [g for g in qualifying_groups(db, rule["id"], at, "auxiliary")
-                    if g["polarity"] == "support" and g["occurred"] and g["occurred"] > since]
-            eligible = len(weak) >= 5 and len({g["day"] for g in weak}) >= 3
+            eligible = len(weak_support) >= 5 and len({g["day"] for g in weak_support}) >= 3
         if status == "active":
             post_activation = [g for g in oppose if activation and g["occurred"] and g["occurred"] > activation]
             if len(post_activation) >= 2 and len({g["day"] for g in post_activation}) >= 2:
@@ -299,10 +343,14 @@ def learn(store, *, at=None, limit=80):
         for row in rows:
             details, grant = event_details(row), valid_grant(db, row)
             target = event_scope(row, grant) if grant else None
+            behaviours = behavior_evidence(row) if details else ()
             if details and target:
                 for topic, sign, quote in direction_evidence(row):
                     add_event_evidence(db, row, target, topic, sign, quote, details, at)
-            reason = None if (details and target and direction_evidence(row)) else skip_reason(row, grant)
+                for topic, sign, quote in behaviours:
+                    add_event_evidence(db, row, target, topic, sign, quote,
+                                       ("deleted_ai_span", "ai_selected_output"), at, grade="auxiliary")
+            reason = None if (details and target and (direction_evidence(row) or behaviours)) else skip_reason(row, grant)
             if details and target and not reason:
                 db.execute("UPDATE optimization_events SET local_status='done',skip_reason=NULL WHERE id=?",
                            (row["id"],))

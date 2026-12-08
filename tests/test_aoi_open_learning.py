@@ -107,6 +107,59 @@ class OpenProposalTests(unittest.TestCase):
             proposals(json.dumps(self.proposal("用表格比较", "formatting", "用表格比较")), events, [])
 
 
+class OpenSafetyTests(unittest.TestCase):
+    """Word overlap alone must never be enough to accept a proposal."""
+
+    def row(self):
+        return {"id": 1, "author_kind": "unknown", "signal_type": "raw_only",
+                "source_origin": "live_optimize", "provenance": "external_selection",
+                "draft_author": "user_selected_draft"}
+
+    def feed(self, rule_text, category, quote):
+        snapshot = {"quotes": [quote], "source_field": "user_raw_input",
+                    "evidence_type": "user_selected_draft",
+                    "scope": ("global", "global", None, None, None)}
+        payload = {"proposals": [{"operation": "propose_add", "rule_id": None, "scope_type": "global",
+                                  "scenario_id": None, "project_id": None, "target_ai": None,
+                                  "category": category, "rule_text": rule_text, "reason": "fixture",
+                                  "evidence": [{"event_id": 1, "evidence_type": "user_selected_draft",
+                                                "source_field": "user_raw_input", "polarity": "support",
+                                                "source_excerpt": quote}]}]}
+        return proposals(json.dumps(payload), {1: (self.row(), snapshot)}, [])
+
+    def test_direction_must_match_the_quote(self):
+        # Shared words, opposite meaning: the quote says "use emoji", the rule says "don't".
+        with self.assertRaises(ValueError):
+            self.feed("不要用 emoji", "tone", "以后都用 emoji")
+
+    def test_negated_quote_cannot_support_a_positive_rule(self):
+        with self.assertRaises(ValueError):
+            self.feed("用 emoji", "tone", "以后不要用 emoji")
+
+    def test_matching_direction_is_accepted(self):
+        decision, = self.feed("不要用 emoji", "tone", "以后不要用 emoji 吧")
+        self.assertEqual(decision[3], -1)
+
+    def test_shared_words_but_different_requirement_is_rejected(self):
+        # 表格 appears in both, but the rule is about layout length, not table usage.
+        with self.assertRaises(ValueError):
+            self.feed("表格宽度压到两列", "formatting", "用表格比较")
+
+    def test_project_facts_are_not_rules(self):
+        for text in ("升级到 1.3.0", "改 src/aoi/store.py", "把 build_id 换掉", "版本 20251209"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    self.feed(text, "constraint", text)
+
+    def test_temporary_requirements_are_not_rules(self):
+        with self.assertRaises(ValueError):
+            self.feed("这次先用表格", "formatting", "这次先用表格")
+
+    def test_sensitive_content_is_never_a_rule(self):
+        with self.assertRaises(ValueError):
+            self.feed("用 test@example.com 回复", "constraint", "用 test@example.com 回复")
+
+
 class OpenCommitTests(unittest.TestCase):
     """Full cloud path: proposal -> evidence -> rule, with the shared governance."""
 

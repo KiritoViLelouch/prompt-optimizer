@@ -79,20 +79,119 @@ def text_features(text):
             "technical_terms": len(re.findall(r"\b(?:[A-Za-z]+_[\w]+|[A-Z]{2,})\b", text))}
 
 
+FACTS = re.compile(r"\d+(?:\.\d+)*|\x60[^\x60]+\x60|\b[A-Za-z]+_[A-Za-z_0-9]+\b"
+                   r"|[\w-]+(?:[./\\][\w.-]+)+|\bv?\d+\.\d+(?:\.\d+)*\b")
+# Deleting one of these is a repeatable stylistic act, not a task change.
+OPENING = re.compile(r"(?i)^\s*(?:当然|好的|好呀|没问题|可以|很高兴|很乐意|明白|了解|收到|"
+                     r"当然可以|没问题[，,]?|okay|ok|sure|certainly|of course|absolutely|"
+                     r"great question|happy to help|i'd be happy|here(?:'s| is))\b[^。！？.!?]{0,40}[。！？.!?]?")
+CLOSING = re.compile(r"(?i)(?:希望(?:这|对你)?(?:能|有)?(?:帮助|帮到你)|如需(?:要)?[^。]{0,20}(?:告诉我|随时)|"
+                     r"还有(?:什么|其他)[^。]{0,10}(?:吗|么)|let me know|hope (?:this|that) helps|"
+                     r"feel free to|anything else)")
+HEADING = re.compile(r"(?m)^\s*#{1,6}\s+\S")
+CODEISH = re.compile(r"(?:[{};]\s*$|=>|\bfunction\b|\bdef \b|\bclass \b|Traceback|"
+                     r"\b(?:Error|Exception)\b|^\s{4,}\S|\x60\x60\x60|\b(?:SELECT|INSERT|UPDATE)\b)")
+# Stricter than FACTS: a style rule may say "keep it under 200 words", so a bare integer
+# is a parameter, not a project fact. Versions, identifiers, paths, code and long numbers
+# are facts and must never become a long-term preference.
+RULE_FACTS = re.compile(r"\d+\.\d+(?:\.\d+)*|[A-Za-z_]\w*_\w+|[\w-]+(?:[./\\][\w.-]+)+"
+                        r"|\x60[^\x60]+\x60|\b\d{4,}\b|\b[0-9a-f]{8,}\b")
+TEMPORARY = re.compile(r"(?i)\b(?:this time|this task|this answer|one.off|for this request|today)\b|"
+                       r"这次|本次|这个任务|这篇|今天")
+
+
+def looks_technical(text):
+    return bool(text) and bool(CODEISH.search(text))
+
+
+def edit_kinds(previous, final, changes):
+    """Name what the user actually did, without guessing why."""
+    kinds = set()
+    before, after = text_features(previous), text_features(final)
+    if sorted(FACTS.findall(previous)) != sorted(FACTS.findall(final)):
+        return ["facts_or_scope"]
+    previous_lines = [line.strip() for line in previous.splitlines() if line.strip()]
+    final_lines = [line.strip() for line in final.splitlines() if line.strip()]
+    if previous_lines and final_lines and previous_lines != final_lines:
+        if sorted(previous_lines) == sorted(final_lines):
+            kinds.add("reorder")
+    markers = re.compile(r"(?m)^\s*(?:[-*]|\d+\.)\s|^\s*#{1,6}\s+")
+    if (before["lists"] != after["lists"] or before["paragraphs"] != after["paragraphs"]
+            or bool(markers.search(previous)) != bool(markers.search(final))):
+        if not changes or all(final[b:c].strip() == "" or previous[a:b].strip() == ""
+                              or not FACTS.findall(final[c:d] + " " + previous[a:b])
+                              for op, a, b, c, d in changes):
+            kinds.add("formatting")
+    added = sum(len(final[c:d].strip()) for op, a, b, c, d in changes if op in ("insert", "replace"))
+    removed = sum(len(previous[a:b].strip()) for op, a, b, c, d in changes if op in ("delete", "replace"))
+    if removed and not added:
+        kinds.add("deletion")
+    elif added and not removed:
+        kinds.add("insertion")
+    elif added and removed:
+        kinds.add("replacement")
+    if added or removed:
+        ratio = len(final.strip()) / max(1, len(previous.strip()))
+        if ratio <= .8 and kinds & {"deletion", "replacement"}:
+            kinds.add("compression")
+        elif ratio >= 1.25 and kinds & {"insertion", "replacement"}:
+            kinds.add("expansion")
+    return sorted(kinds) or ["uncertain"]
+
+
 def diff_text(previous, final):
     previous, final = (previous or "")[:2400], (final or "")[:2400]
     matcher = SequenceMatcher(None, previous, final, autojunk=True)
     changes = []
     inserted = []
+    deleted = []
     for op, a, b, c, d in matcher.get_opcodes():
         if op != "equal":
             changes.append((op, a, b, c, d))
             inserted.append(final[c:d])
-    tokens = re.compile(r"\d+(?:\.\d+)*|\x60[^\x60]+\x60|\b[A-Za-z]+_[A-Za-z_0-9]+\b|[\w-]+(?:[./\\][\w.-]+)+")
-    distinction = "facts_or_scope" if sorted(tokens.findall(previous)) != sorted(tokens.findall(final)) else "unknown"
+            deleted.append(previous[a:b])
+    kinds = edit_kinds(previous, final, changes)
+    technical = looks_technical(previous) or looks_technical(final)
+    distinction = "facts_or_scope" if "facts_or_scope" in kinds else "unknown"
     summary = {"spans": changes[:80], "before": text_features(previous), "after": text_features(final),
-               "kind": distinction, "truncated": len(previous) == 2400 or len(final) == 2400}
-    return summary, " ".join(inserted)
+               "kind": distinction, "edits": kinds, "technical": technical,
+               "truncated": len(previous) == 2400 or len(final) == 2400}
+    return summary, {"inserted": " ".join(inserted), "deleted": " ".join(deleted)}
+
+
+def behavior_signals(previous, final, diff, deleted):
+    """Style behaviour a repeated edit reveals, without reading the user's intent.
+
+    Only structural acts are named. A fact, version, path or code change is never a style
+    signal, and a single deletion is only ever auxiliary evidence.
+    """
+    if diff["technical"] or "facts_or_scope" in diff["edits"] or diff["truncated"]:
+        return ()
+    found = []
+
+    def add(topic, sign, sample):
+        if sample and all(item["topic"] != topic for item in found):
+            found.append({"topic": topic, "sign": sign, "sample": sample[:120]})
+
+    if deleted:
+        match = OPENING.search(deleted)
+        if match:
+            add("no_opening_filler", 1, match.group(0).strip())
+        match = CLOSING.search(deleted)
+        if match:
+            add("no_closing_offer", 1, deleted[max(0, match.start() - 8):match.start() + 60].strip())
+        match = HEADING.search(deleted)
+        if match:
+            add("no_headings", 1, match.group(0).strip())
+    before, after = diff["before"], diff["after"]
+    if before["lists"] > after["lists"] and before["lists"]:
+        add("no_lists", 1, "lists %d -> %d" % (before["lists"], after["lists"]))
+    latin_before = set(re.findall(r"[A-Za-z][A-Za-z0-9_+#.-]{2,}", previous or ""))
+    latin_after = set(re.findall(r"[A-Za-z][A-Za-z0-9_+#.-]{2,}", final or ""))
+    restored = latin_after - latin_before
+    if restored and after["latin"] > before["latin"] and not after["code_blocks"]:
+        add("english_terms", 1, sorted(restored)[0])
+    return tuple(found)
 
 
 def timestamp(value):
@@ -176,8 +275,14 @@ def record(db, event, *, imported_at=None):
     if event.author == "human_verified":
         human = event.raw if event.signal == "raw_only" else event.feedback
         if event.final:
-            diff, additions = diff_text(event.ai, event.final)
-            human = additions if diff["kind"] == "unknown" and not PRIVATE.search(event.final) else None
+            diff, parts = diff_text(event.ai, event.final)
+            # Text the user removed from the AI draft was never written by the user, so it
+            # can only inform a structural behaviour, never become a quoted preference.
+            behaviours = behavior_signals(event.ai, event.final, diff, parts["deleted"])
+            if behaviours:
+                features["behaviors"] = list(behaviours)
+            human = (parts["inserted"] if diff["kind"] == "unknown" and not diff["technical"]
+                     and not diff["truncated"] and not PRIVATE.search(event.final) else None)
         excerpts = evidence_lines(human)
         features["excerpts"] = excerpts
         if excerpts:

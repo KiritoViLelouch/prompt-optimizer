@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from model_client import Operation, admitted
 
+from .evidence import PRIVATE, RULE_FACTS, TEMPORARY, UNTRUSTED
 from .imports import decode
 from .learning import (CATEGORIES, OPEN_PREFIX, VOCABULARY, add_event_evidence, canonical, direction_evidence,
                        directions, event_details, event_scope, govern, normalize, open_polarity, open_topic,
@@ -115,7 +116,8 @@ def _entry(db,row):
     # preference expressed without "以后/每次" can reach the model. Privacy, quotation and
     # length limits are still enforced by the extractor that produced these lines.
     quotes = sorted({q for q in (json.loads(row["features_json"]).get("excerpts") or ())
-                     if isinstance(q, str) and 2 <= len(q) <= 280})
+                     if isinstance(q, str) and 2 <= len(q) <= 280
+                     and not PRIVATE.search(q) and not UNTRUSTED.search(q)})
     if not details or not target or not quotes:
         return None
     return {"id":row["id"],"scope":target,"evidence_type":details[0],"source_field":details[1],
@@ -259,6 +261,10 @@ def proposals(text, events, rules):
         final_text, final_category = rule_identity(topic, sign, supplied, category)
         if not final_text or final_category != category:
             raise ValueError("rule_identity")
+        if topic.startswith(OPEN_PREFIX):
+            # A style rule must not smuggle in a fact, a version, a path or a one-off task.
+            if RULE_FACTS.search(final_text) or TEMPORARY.search(final_text) or PRIVATE.search(final_text):
+                raise ValueError("rule_is_fact")
         evidence = proposal["evidence"]
         if not isinstance(evidence,list) or not 1 <= len(evidence) <= 20:
             raise ValueError("evidence_count")
@@ -278,9 +284,9 @@ def proposals(text, events, rules):
             if topic in VOCABULARY:
                 if (topic, -sign if polarity=="contradict" else sign) not in directions(quote):
                     raise ValueError("evidence_attribution")
-            elif not overlaps(final_text, quote):
-                # An open rule must share real wording with the quote it cites, so a model
-                # cannot attach invented rules to unrelated evidence.
+            elif not overlaps(final_text, quote) or open_polarity(quote) != sign:
+                # Shared wording alone is not enough: a proposal must also agree in
+                # direction, so 「不要用 emoji」can never be cited as evidence for 「用 emoji」.
                 raise ValueError("evidence_attribution")
             seen.add((target[1],topic,row["id"]))
             result.append((row,target,topic,-sign if polarity=="contradict" else sign,quote,
