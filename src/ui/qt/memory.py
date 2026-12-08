@@ -350,10 +350,15 @@ class MemoryCenter(FeatureDialog):
         project = profile.id if profile else None
         def commit(batch):
             counts = batch.counts
-            dates = " / ".join(batch.dates[::max(1,len(batch.dates)-1)]) if batch.dates else "—"
-            text = self.labels("aoi_preview",total=counts.get("seen",0),eligible=counts.get("eligible",0),
-                               unknown=counts.get("unknown_author",0),missing_dates=counts.get("unknown_date",0),
-                               filtered=counts.get("filtered",0),dates=dates)
+            text = self.labels("aoi_preview",total=counts.get("seen",0),
+                               verified=counts.get("human_verified",0),
+                               attested=counts.get("user_attested",0),
+                               selected=counts.get("user_selected_draft",0),
+                               unknown=counts.get("unknown",0),
+                               non_human=counts.get("non_human",0),
+                               trusted_dates=counts.get("trusted_date",0),
+                               missing_dates=counts.get("unknown_date",0),
+                               filtered=counts.get("filtered",0))
             if self.confirm(self,text,"aoi_import_file"):
                 self.change(lambda:self.memory.import_batch(batch,project,generalize and project is None))
         self.perform(lambda:preview(path,legacy=(kind=="legacy"),attested=attested,local_time=local_time),commit)

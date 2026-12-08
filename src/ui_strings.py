@@ -98,7 +98,7 @@ STRINGS = {
     'aoi_polarity_support': ('Supports', '支持'),
     'aoi_polarity_contradict': ('Contradicts', '反证'),
     'aoi_turn_on': ('Save the master switch as enabled before importing.', '请先启用并保存总开关，再导入。'),
-    'aoi_preview': ('Found {total} records and {eligible} verified human messages. Unknown authors {unknown}, missing dates {missing_dates}, filtered {filtered}. Trusted dates {dates}. Import the chosen source?', '共 {total} 条，其中 {eligible} 条可核实为人类发言。作者未知 {unknown} 条，日期未知 {missing_dates} 条，已过滤 {filtered} 条。可信日期 {dates}。导入选中的来源吗？'),
+        "aoi_preview": ("Found {total} records. Verified {verified}, attested by you {attested}, optimizer drafts {selected}, unattributed {unknown}, non-human {non_human}. Trusted dates {trusted_dates}, missing dates {missing_dates}, filtered {filtered}. Import the chosen source?", "共 {total} 条。已核实 {verified} 条，您确认本人编写 {attested} 条，优化器草稿 {selected} 条，未归因 {unknown} 条，非人类 {non_human} 条。可信日期 {trusted_dates} 条，日期缺失 {missing_dates} 条，已过滤 {filtered} 条。导入选中的来源吗？"),
     'aoi_confirm_source': ('Remove this source and its derived evidence and examples?', '删除此来源及其派生证据与示例？'),
     'aoi_confirm_example': ('Allow the following safe example in requests that match its scope?\n{text}', '允许在同作用域的请求中发送以下安全示例？\n{text}'),
     'aoi_confirm_semantic': ('Authorize the selected sources and spending limits for {provider}?', '授权 {provider} 使用已选来源和设定费用上限？'),

@@ -122,7 +122,12 @@ def legacy_row(row, *, attested=False, local_time=False):
             assumed = local_iso(timestamp_value)
             if assumed:
                 occurred, provenance = assumed, "user_attested_local"
-    return Event("legacy:unknown-group", "legacy:optimizer", checksum(timestamp_value,draft,selected),
+    # Each history row is one optimization session, so it gets its own group. A shared
+    # "legacy:unknown-group" made every row count as a single independent evidence group,
+    # which silently capped a 66-row import at one group. The identity is a checksum of
+    # the row, so a re-import reproduces the same groups instead of adding new ones.
+    identity = checksum(timestamp_value, draft, selected)
+    return Event("legacy:row:" + identity[:24], "legacy:optimizer", identity,
                  "raw_only", "legacy_history", "unknown", provenance, occurred,
                  raw=draft, ai=selected if isinstance(selected, str) and selected else None,
                  action="adoption" if isinstance(selected, str) and selected else "draft",
@@ -141,7 +146,12 @@ def preview(path, *, legacy=False, attested=False, local_time=False):
         files = (path,)
     else:
         raise ValueError("import_source_unavailable")
-    rows, counts, dates = [], Counter(), set()
+    rows, dates = [], set()
+    # Every counter is present even when its value is zero, so a preview always reports the
+    # same fields and no caller has to guess which keys happened to be incremented.
+    counts = Counter({key: 0 for key in (
+        "seen", "filtered", "eligible", "unknown_author", "non_human", "human_verified",
+        "user_attested", "user_selected_draft", "unknown", "trusted_date", "unknown_date")})
     for item in files:
         content = read_text(item)
         if item.suffix.lower() == ".json" and not legacy:
@@ -170,9 +180,15 @@ def preview(path, *, legacy=False, attested=False, local_time=False):
             counts["eligible"] += int(event.author == "human_verified")
             counts["unknown_author"] += int(event.author == "unknown")
             counts["non_human"] += int(event.author in ("ai", "automated"))
+            # Reported separately so an attested draft is never displayed as a verified one.
+            counts["human_verified"] += int(event.author == "human_verified")
+            counts["user_attested"] += int(event.draft_author == "user_attested")
+            counts["user_selected_draft"] += int(event.draft_author == "user_selected_draft")
+            counts["unknown"] += int(event.author == "unknown" and not event.draft_author)
             date = timestamp(event.occurred)[1]
             if date:
                 dates.add(date)
+                counts["trusted_date"] += 1
             else:
                 counts["unknown_date"] += 1
             rows.append(event)
