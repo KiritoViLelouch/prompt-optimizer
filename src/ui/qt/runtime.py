@@ -230,6 +230,8 @@ class QtRuntime(QObject):
         self.fit_timer.stop()
         self.picker, self.request = None, None
         if self.session:
+            self.core.aoi_post(self.session, self.session.candidate_ids[0], "dismiss",
+                               action="dismiss", outcome="closed")
             self.session.close()
         self.session = self.target = None
         widget.deleteLater()
@@ -336,6 +338,13 @@ class QtRuntime(QObject):
             return
         self.refresh_candidate(index)
         core = self.core
+        if pending.feedback:
+            core.aoi_post(session, key, pending.ids.request_id, settings=pending.settings,
+                          signal="regen_feedback", author="human_verified", provenance="submitted_feedback",
+                          feedback=pending.feedback, action="feedback", outcome="submitted")
+        else:
+            core.aoi_post(session, key, pending.ids.request_id, settings=pending.settings,
+                          signal="rejected", action=action, outcome="submitted")
 
         def worker():
             try:
@@ -367,7 +376,12 @@ class QtRuntime(QObject):
             text = dialog.editor.toPlainText()
             if not text.strip():
                 return
-            session.edit(key, text)
+            before = card.text
+            edited = session.edit(key, text)
+            if text != before:
+                self.core.aoi_post(session, key, edited.id, settings=edited.settings,
+                                   signal="user_edited", author="human_verified", provenance="confirmed_editor",
+                                   ai=before, final=text, action="edit", outcome="confirmed")
             self.refresh_candidate(index)
             if dialog.remember_requested:
                 preference = RememberStyleDialog(picker, picker.labels, self.colors, self.core.style_preferences)
@@ -406,6 +420,9 @@ class QtRuntime(QObject):
         if card is not None and card.complete:
             try:
                 self.core.set_clipboard_text(card.text)
+                event = self.aoi_choice(index, "copy", "copied")
+                if event is not None:
+                    self.core.aoi_evidence.submit(event)
                 card.show_status("copied")
                 self.request_fit()
             except Exception as exc:
@@ -430,11 +447,36 @@ class QtRuntime(QObject):
 
         threading.Thread(target=send, daemon=True).start()
 
+    def aoi_choice(self, index, action, outcome):
+        core, session = self.core, self.session
+        if not core.aoi_evidence.active or session is None:
+            return None
+        candidates = []
+        selected = session.candidate_ids[index]
+        version = session.selected(selected)
+        if version is None:
+            return None
+        for key, card in zip(session.candidate_ids, self.picker.cards):
+            shown = card.frame.isVisible()
+            picked = session.selected(key)
+            if picked and shown and card.complete:
+                candidates.append({"id": key, "version_id": picked.id, "model": picked.settings.model,
+                                   "depth": picked.settings.depth, "complete": True, "shown": True,
+                                   "length": len(picked.text)})
+        if not any(entry["id"] == selected for entry in candidates):
+            return None
+        signal = "candidate_choice" if len(candidates) > 1 else "unmodified_accept"
+        return core.aoi_event(session, selected, f"{version.id}:{action}", settings=version.settings,
+                              signal=signal, provenance="picker_action",
+                              ai=version.text if version.action != "manual_edit" else None,
+                              candidates=tuple(candidates), selected=selected, action=action, outcome=outcome)
+
     def replace_candidate(self, index):
         card = self.candidate(index)
         if card is not None and card.complete:
             c = self.core
             draft, chosen, target, origin = self.picker.draft, card.text, self.target, self.origin
+            evidence = self.aoi_choice(index, "replace", "pending")
             foreground = c.user32.GetForegroundWindow()
             owned_foreground = origin and c._is_own_hwnd(foreground)
             # Give the editor focus while Windows still grants our active window that right.
@@ -447,7 +489,10 @@ class QtRuntime(QObject):
                 if owned_foreground and c._selection_target() != target:
                     c._restore_focus(origin, own_only=True)
                     c._restore_editor_input(target)
-                c._apply_choice(draft, chosen, target)
+                if evidence is None:
+                    c._apply_choice(draft, chosen, target)
+                else:
+                    c._apply_choice(draft, chosen, target, aoi=evidence)
 
             threading.Thread(target=apply, daemon=True).start()
 

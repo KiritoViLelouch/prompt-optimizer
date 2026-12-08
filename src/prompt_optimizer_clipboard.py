@@ -29,6 +29,11 @@ import threading
 import tempfile
 import time
 from datetime import datetime
+from dataclasses import replace
+from pathlib import Path
+
+from aoi.evidence import EvidenceService, Event, LIVE
+from aoi.store import Store, now
 
 from enhancement import DEFAULT_SCENARIO, PROMPT_VERSION, SCENARIOS, Session, Settings
 from enhancement import rewrite_input, scenario, split_depth
@@ -67,6 +72,10 @@ CONFIG_PATH = os.environ.get("PROMPT_OPT_CONFIG", os.path.join(os.path.expanduse
 PROFILE_PATH = os.environ.get("PROMPT_OPT_PROFILES", os.path.join(
     os.path.dirname(os.path.abspath(CONFIG_PATH)), "prompt_profiles.json"))
 prompt_profiles = ProfileStore(PROFILE_PATH)
+aoi_store = Store(os.environ.get("PROMPT_OPT_AOI", str(Path(CONFIG_PATH).absolute().with_name("aoi.db"))))
+aoi_evidence = EvidenceService(aoi_store, lambda code: log(code))
+_aoi_undo = None
+
 
 _cfg = {}
 try:
@@ -2853,6 +2862,21 @@ def set_slot_verbosity(i: int, level: str) -> bool:
     return ok
 
 
+def aoi_event(session, candidate_id, source_id, *, settings=None, **values):
+    if not aoi_evidence.active or session is None:
+        return None
+    item = settings or session.settings(candidate_id)
+    return Event(session.id, LIVE, f"{session.id}:{source_id}", occurred=datetime.now().astimezone().isoformat(),
+                 scenario=item.scenario, depth=item.depth, project=item.profile.id if item.profile else None,
+                 **values)
+
+
+def aoi_post(session, candidate_id, source_id, **values):
+    event = aoi_event(session, candidate_id, source_id, **values)
+    if event is not None:
+        aoi_evidence.submit(event)
+
+
 def active_prompt_profile():
     try:
         return prompt_profiles.read().active
@@ -3121,6 +3145,7 @@ def _confirm_undo(target, plan):
 
 
 def undo_optimization(token):
+    global _aoi_undo
     with _selection_lock:
         try:
             editor = _replacement_editor()
@@ -3128,6 +3153,12 @@ def undo_optimization(token):
         except Exception as exc:
             log(f"undo validation: {type(exc).__name__}")
             result = "undo_refused"
+        evidence = _aoi_undo if _aoi_undo and _aoi_undo[0] == token else None
+        if evidence:
+            _aoi_undo = None
+    if evidence:
+        aoi_evidence.submit(replace(evidence[1], source_id=evidence[1].source_id+":undo", occurred=now(),
+                                    selected=None, candidates=(), signal="rejected", action="undo", outcome=result))
     _ui_post(("undo_result", token, result))
 
 
@@ -3140,13 +3171,16 @@ def copy_undo_original(token):
         show_toast(tr("clipboard_error"), "warn")
 
 
-def _apply_choice(draft: str, chosen: str, target=None) -> None:
+def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None) -> None:
     """Recheck the original window, focused control, and selected text before pasting."""
+    global _aoi_undo
+    outcome = "error"
     try:
         with _selection_lock:
             confirmed = target and _copy_current_selection(target) == draft
             set_clipboard_text(chosen)
             if not confirmed or _selection_target() != target:
+                outcome = "clipboard_fallback"
                 show_toast(tr("replace_copied"), "warn")
                 return
             if get_clipboard_text() != chosen or _selection_target() != target:
@@ -3159,6 +3193,8 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
             tap_ctrl(VK_V)
             undo_state.clear()
             token = _confirm_undo(target, plan)
+            outcome = "verified_paste" if token else "paste_unconfirmed"
+            _aoi_undo = (token, aoi) if aoi and token else None
             if token:
                 expiry = threading.Timer(undo_state.lifetime, undo_state.clear, args=(token,))
                 expiry.daemon = True
@@ -3172,6 +3208,9 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
     except Exception as e:
         log(f"apply error: {type(e).__name__}")
         show_toast(tr("paste_error"), "err")
+    finally:
+        if aoi is not None:
+            aoi_evidence.submit(replace(aoi, outcome=outcome))
 
 
 def process_selection(*, select_field=False, retry_copy=False) -> None:
@@ -3213,6 +3252,8 @@ def process_selection(*, select_field=False, retry_copy=False) -> None:
 
         anchor = _selection_anchor(target)
         session = new_enhancement_session(draft)
+        if target and aoi_evidence.active:
+            aoi_post(session, session.candidate_ids[0], "draft", signal="raw_only", raw=draft)
         _ui_post(("picker", draft, anchor, request, target, session) if qt
                  else ("picker", draft, anchor, request, target))
         log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
@@ -3299,6 +3340,7 @@ def _register_input():
 
 
 def _start_services(prev_fg, mouse_on):
+    aoi_evidence.startup()
     if _ui_sink is None or get_scenario() is not None:
         threading.Thread(target=_restore_focus, args=(prev_fg,), daemon=True).start()
     if CHIP_ENABLED:

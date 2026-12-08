@@ -1,0 +1,256 @@
+"""Bounded, attributable optimizer events and privacy-conservative features."""
+
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
+from difflib import SequenceMatcher
+import re
+from queue import Empty, Full, Queue
+import sqlite3
+from threading import Lock, Thread
+
+from .store import SCENARIOS, checksum, json_text, now
+
+
+LIVE = "optimizer:live"
+MAX_TEXT = 12000
+SCOPED_EVENTS = frozenset(("live_optimize", "legacy_history", "imported_chat", "manual_curated"))
+AUTHORS = frozenset(("human_verified", "ai", "automated", "unknown"))
+SIGNALS = frozenset(("raw_only", "unmodified_accept", "user_edited", "regen_feedback", "rejected",
+                     "candidate_choice", "observed"))
+PRIVATE = re.compile(
+    r"(?i)(?:\b(?:sk|ghp|gho|github_pat|xox[baprs]|AIza)[_-]?[A-Za-z0-9_-]{12,}\b"
+    r"|\b(?:password|passwd|api[ _-]?key|access[ _-]?token|authorization|secret)\s*[:=]\s*\S+"
+    r"|(?:密码|密钥|口令|身份证)\s*[:：=]"
+    r"|\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b|(?:[A-Z]:[\\/]|/(?:home|Users|workspace|mnt)/)\S+"
+    r"|-----BEGIN [^-]*PRIVATE KEY-----|\b\d{11,}\b)")
+META = re.compile(
+    r"(?i)(?:\b(?:always|from now on|going forward|in future|for future|when (?:rewriting|optimizing)"
+    r"|every time|as a general rule|my (?:writing|prompt) preference)\b"
+    r"|以后|今后|一律|每次优化|每次改写|长期偏好|一贯|后续优化|未来的改写)")
+UNTRUSTED = re.compile(r"(?im)^\s*(?:system|tool|assistant|automation|agent|system prompt|工具|系统消息|自动化)\s*[:：]")
+QUOTE_PREFIX = re.compile(r"(?i)^(?:>|引用|转述|以下是|摘自|quoted|excerpt|copied|pasted|example:|user:)")
+
+
+def visible_human_lines(text):
+    if not text or PRIVATE.search(text) or UNTRUSTED.search(text):
+        return ()
+    result = []
+    fenced = False
+    for line in text[:MAX_TEXT].splitlines():
+        stripped = line.strip()
+        if stripped.startswith(("\x60\x60\x60", "~~~")):
+            fenced = not fenced
+        elif not fenced and not QUOTE_PREFIX.match(stripped) and stripped and not line.startswith(("    ", "\t")):
+            # Quoted material is excluded even when embedded in a verified turn.
+            for value in re.split(r'“[^”]*”|「[^」]*」|"[^"]*"|\x60[^\x60]*\x60', stripped):
+                for clause in re.split(r"[。！？；;\n]|\.(?:\s|$)", value):
+                    if clause.strip():
+                        result.append(clause.strip())
+    return tuple(result)
+
+
+def evidence_lines(text):
+    return tuple(line for line in visible_human_lines(text) if len(line) <= 280 and META.search(line))[:8]
+
+
+def text_features(text):
+    text = text or ""
+    han = len(re.findall(r"[\u3400-\u9fff]", text))
+    latin = len(re.findall(r"[A-Za-z]", text))
+    return {"chars": len(text), "han": han, "latin": latin, "paragraphs": len(text.split("\n\n")),
+            "punctuation": len(re.findall(r"[，。,.!?！？:：;；]", text)),
+            "lists": len(re.findall(r"(?m)^\s*(?:[-*]|\d+\.)\s", text)),
+            "code_blocks": text.count("\x60\x60\x60")//2,
+            "technical_terms": len(re.findall(r"\b(?:[A-Za-z]+_[\w]+|[A-Z]{2,})\b", text))}
+
+
+def diff_text(previous, final):
+    previous, final = (previous or "")[:2400], (final or "")[:2400]
+    matcher = SequenceMatcher(None, previous, final, autojunk=True)
+    changes = []
+    inserted = []
+    for op, a, b, c, d in matcher.get_opcodes():
+        if op != "equal":
+            changes.append((op, a, b, c, d))
+            inserted.append(final[c:d])
+    tokens = re.compile(r"\d+(?:\.\d+)*|\x60[^\x60]+\x60|\b[A-Za-z]+_[A-Za-z_0-9]+\b|[\w-]+(?:[./\\][\w.-]+)+")
+    distinction = "facts_or_scope" if sorted(tokens.findall(previous)) != sorted(tokens.findall(final)) else "unknown"
+    summary = {"spans": changes[:80], "before": text_features(previous), "after": text_features(final),
+               "kind": distinction, "truncated": len(previous) == 2400 or len(final) == 2400}
+    return summary, " ".join(inserted)
+
+
+def timestamp(value):
+    if not isinstance(value, str) or len(value) > 64:
+        return None, None, "unknown"
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None, None, "unknown"
+    if parsed.utcoffset() is None:
+        return value, None, "unknown"
+    return parsed.astimezone(timezone.utc).isoformat(), parsed.date().isoformat(), "trusted"
+
+
+@dataclass(frozen=True)
+class Event:
+    group: str
+    namespace: str
+    source_id: str
+    signal: str = "observed"
+    origin: str = "live_optimize"
+    author: str = "unknown"
+    provenance: str = "external_selection"
+    occurred: str | None = None
+    scenario: str | None = None
+    depth: str | None = None
+    project: str | None = None
+    target: str | None = None
+    raw: str | None = None
+    ai: str | None = None
+    final: str | None = None
+    feedback: str | None = None
+    candidates: tuple = ()
+    selected: str | None = None
+    action: str = "draft"
+    outcome: str = "observed"
+
+    def __post_init__(self):
+        if (not self.group or not self.namespace or not self.source_id or self.origin not in SCOPED_EVENTS
+                or self.author not in AUTHORS or self.signal not in SIGNALS
+                or (self.scenario is not None and self.scenario not in SCENARIOS)
+                or self.depth not in (None, "quick", "deep")):
+            raise ValueError("invalid_event")
+        if self.final and (self.signal != "user_edited" or self.author != "human_verified"
+                           or self.provenance != "confirmed_editor" or self.final == self.ai):
+            raise ValueError("unverified_edit")
+        if self.feedback and (self.signal != "regen_feedback" or self.author != "human_verified"):
+            raise ValueError("unverified_feedback")
+        if self.selected and not any(row["id"] == self.selected and row["complete"] and row["shown"]
+                                     for row in self.candidates):
+            raise ValueError("candidate_not_shown")
+
+    def bounded(self):
+        def bound(text):
+            return text[:MAX_TEXT] if text else None
+        return replace(self, raw=bound(self.raw), ai=bound(self.ai), final=bound(self.final),
+                       feedback=bound(self.feedback), candidates=self.candidates[:6])
+
+
+def record(db, event, *, imported_at=None):
+    policy = db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone()
+    grant = db.execute("SELECT * FROM source_grants WHERE namespace=?", (event.namespace,)).fetchone()
+    if not policy["enabled"] or not grant or not grant["allow_local"]:
+        return False
+    if grant["project_id"] and event.project not in (None, grant["project_id"]):
+        return False
+    project = grant["project_id"] or event.project
+    occurred, day, quality = timestamp(event.occurred)
+    features = {"raw": text_features(event.raw)}
+    fields = [None, None, None, None]
+    diff = None
+    if event.author == "human_verified":
+        human = event.raw if event.signal == "raw_only" else event.feedback
+        if event.final:
+            diff, additions = diff_text(event.ai, event.final)
+            human = additions if diff["kind"] == "unknown" and not PRIVATE.search(event.final) else None
+        excerpts = evidence_lines(human)
+        features["excerpts"] = excerpts
+        if excerpts:
+            index = 0 if event.signal == "raw_only" else 2 if event.final else 3
+            fields[index] = "\n".join(excerpts)
+    full = bool(policy["retain_full"])
+    if full:
+        for index, text in enumerate((event.raw, event.ai, event.final, event.feedback)):
+            if text and not PRIVATE.search(text) and not UNTRUSTED.search(text):
+                if index == 1 or event.author == "human_verified":
+                    fields[index] = text
+    values = (checksum(event.namespace,event.source_id), event.group, event.origin, event.namespace,
+              event.source_id, occurred, day, imported_at or now(), quality, event.scenario, event.depth,
+              project, event.target, event.author, event.provenance, *fields, json_text(event.candidates),
+              event.selected, event.action, event.outcome, event.signal, json_text(features),
+              json_text(diff) if diff else None, "difflib-spans-v1" if diff else None,
+              "full" if full else "minimal", grant["revision"],
+              int(bool(grant["allow_cloud"] and features.get("excerpts"))))
+    cursor = db.execute("""INSERT INTO optimization_events(event_uid,optimization_group_id,source_origin,
+                       source_namespace,source_event_id,occurred_at,event_date,imported_at,timestamp_quality,
+                       scenario_id,depth,project_id,target_ai,author_kind,provenance,user_raw_input,
+                       ai_selected_output,user_final_text,regen_feedback,candidates_json,selected_candidate_id,
+                       action_kind,action_outcome,signal_type,features_json,diff_summary,distance_version,
+                       retention,grant_revision,allow_cloud_learning)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                       ON CONFLICT(source_namespace,source_event_id) DO NOTHING""", values)
+    return cursor.rowcount == 1
+
+
+class EvidenceService:
+    """Non-blocking event submission. Disk access stays on the evidence worker."""
+
+    def __init__(self, store, log=lambda _: None, *, queue_size=192):
+        self.store, self.log = store, log
+        self.queue = Queue(maxsize=queue_size)
+        self.active = False
+        self.revision = None
+        self._state_lock = Lock()
+        self._worker = None
+        self.dropped = 0
+        self.status = ""
+        self._after = None
+
+    def refresh(self):
+        try:
+            policy = self.store.policy()
+            with self._state_lock:
+                self.revision = policy.get("revision")
+                self.active = bool(policy.get("enabled"))
+        except (OSError, sqlite3.Error):
+            self.active = False
+            self.status = "database_unavailable"
+        return self.active
+
+    def startup(self):
+        if self.store.path.is_file():
+            Thread(target=self.refresh, name="aoi-policy", daemon=True).start()
+
+    def submit(self, event):
+        if not self.active:
+            return False
+        with self._state_lock:
+            try:
+                if not self.active:
+                    return False
+                self.queue.put_nowait((self.revision, event.bounded()))
+            except Full:
+                self.dropped += 1
+                self.status = "queue_full"
+                return False
+            if self._worker is None or not self._worker.is_alive():
+                self._worker = Thread(target=self._archive, name="aoi-evidence", daemon=True)
+                self._worker.start()
+            return True
+
+    def _archive(self):
+        while True:
+            try:
+                revision, event = self.queue.get(timeout=.25)
+            except Empty:
+                with self._state_lock:
+                    if self.queue.empty():
+                        self._worker = None
+                        return
+                continue
+            try:
+                with self.store.write() as db:
+                    policy = db.execute("SELECT enabled,revision FROM aoi_meta WHERE id=1").fetchone()
+                    created = False
+                    if policy["enabled"] and revision == policy["revision"]:
+                        if event.namespace == LIVE:
+                            db.execute("INSERT OR IGNORE INTO source_grants(namespace) VALUES(?)", (LIVE,))
+                        created = record(db, event)
+                if created and self._after is not None:
+                    self._after()
+            except (OSError, ValueError, sqlite3.Error):
+                self.status = "evidence_write_failed"
+                self.log("AOI evidence_write_failed")
+            finally:
+                self.queue.task_done()
