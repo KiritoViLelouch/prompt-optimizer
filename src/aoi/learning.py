@@ -1,0 +1,266 @@
+"""Conservative language rules and local evidence governance."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+import json
+import re
+import unicodedata
+from uuid import uuid4
+
+from .evidence import PRIVATE, visible_human_lines
+from .store import now, scope
+
+
+@dataclass(frozen=True)
+class Vocabulary:
+    category: str
+    positive: str
+    opposite: str
+    trigger: str
+    negative: str
+
+
+VOCABULARY = {
+    "english_terms": Vocabulary("language", "Keep English technical terms in English.",
+                                "Translate English technical terms when appropriate.",
+                                r"(?:保留|保持|retain|keep|preserve).{0,35}(?:英文.{0,6}术语|英语.{0,6}术语|English technical terms)",
+                                r"(?:翻译|译成|translate).{0,35}(?:英文.{0,6}术语|英语.{0,6}术语|English technical terms)"),
+    "conclusion_first": Vocabulary("structure", "Lead with the conclusion before describing steps.",
+                                  "Present the reasoning or steps before the conclusion.",
+                                  r"先(?:给|说|写|列|讲)(?:出)?结论|(?:lead|start|begin) with (?:the )?conclusion|conclusion first",
+                                  r"先(?:给|说|写|列|讲)(?:出)?(?:分析|过程|步骤).{0,18}(?:再|后).{0,8}结论|"
+                                  r"(?:steps|reasoning) (?:first|before the conclusion)"),
+    "natural_tone": Vocabulary("tone", "Use a natural, conversational tone.",
+                               "Use a formal tone rather than a conversational tone.",
+                               r"自然.{0,6}口语|语气.{0,8}自然|(?:natural|conversational) tone",
+                               r"正式.{0,6}语气|(?:formal|professional) tone"),
+    "conciseness": Vocabulary("tone", "Keep wording concise.",
+                              "Provide a detailed explanation when the task permits.",
+                              r"简洁|(?:be|keep (?:it|wording)) concise|concise wording",
+                              r"详细解释|充分展开|(?:detailed|thorough) explanation|explain in detail"),
+    "scope_discipline": Vocabulary("constraint", "Avoid adding tasks or requirements the user did not request.",
+                                   "",
+                                   r"(?:不要|不得|不)(?:擅自)?(?:添加|增加|扩大|扩展).{0,18}(?:任务|范围|要求)|"
+                                   r"(?:avoid adding|do not add|don't add|never add).{0,24}(?:tasks|scope|requirements)",
+                                   r"(?!)"),
+    "paragraphs": Vocabulary("formatting", "Prefer short paragraphs when several points are needed.",
+                             "Use continuous prose when several points are needed.",
+                             r"短段落|short paragraphs", r"连续段落|continuous prose"),
+}
+TEMPORARY = re.compile(r"\b(?:this time|this task|this answer|one.off|for this request)\b|这次|本次|这个任务|这篇", re.I)
+NEGATION = re.compile(r"(?:不要|不再|禁止|不得|do not|don.t|never|avoid)\s*.{0,12}$", re.I)
+
+
+def normalize(text):
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split()).strip("。.!！")
+
+
+def directions(text):
+    """Map limited, readable human formulations to known policy topics."""
+    if PRIVATE.search(text) or TEMPORARY.search(text):
+        return ()
+    found = []
+    for topic, spec in VOCABULARY.items():
+        positive = re.search(spec.trigger, text, re.I)
+        negative = re.search(spec.negative, text, re.I)
+        if topic != "scope_discipline" and positive and NEGATION.search(text[:positive.start()]):
+            positive = None
+            negative = True
+        if negative and spec.opposite:
+            found.append((topic, -1))
+        if positive and not negative:
+            found.append((topic, 1))
+    return tuple(found)
+
+
+def canonical(topic, polarity):
+    item = VOCABULARY[topic]
+    return item.positive if polarity == 1 else item.opposite
+
+
+def event_scope(row, grant):
+    if row["project_id"] or grant["project_id"]:
+        return scope("project", row["project_id"] or grant["project_id"])
+    if row["target_ai"]:
+        return scope("target_ai", row["target_ai"])
+    if grant["allow_generalize"]:
+        return scope("global")
+    if row["scenario_id"]:
+        return scope("scenario", row["scenario_id"])
+    return None
+
+
+def event_details(row):
+    if row["author_kind"] != "human_verified":
+        return None
+    if row["signal_type"] == "raw_only":
+        return ("imported_chat" if row["source_origin"] == "imported_chat" else "raw_input", "user_raw_input")
+    if row["signal_type"] == "user_edited" and row["provenance"] == "confirmed_editor":
+        return "user_edit", "validated_diff"
+    if row["signal_type"] == "regen_feedback":
+        return "regen_feedback", "regen_feedback"
+    return None
+
+
+def valid_grant(db, row):
+    return db.execute("""SELECT * FROM source_grants WHERE namespace=? AND allow_local=1
+                         AND revision=? AND (project_id IS NULL OR project_id=?)""",
+                      (row["source_namespace"], row["grant_revision"], row["project_id"])).fetchone()
+
+
+def supported_quotes(row):
+    if not event_details(row):
+        return ()
+    return tuple(json.loads(row["features_json"]).get("excerpts", ()))
+
+
+def direction_evidence(row):
+    signals = [(topic, sign, quote) for quote in supported_quotes(row) for topic, sign in directions(quote)]
+    polarities = {}
+    for topic, sign, _ in signals:
+        polarities.setdefault(topic, set()).add(sign)
+    return tuple(item for item in signals if len(polarities[item[0]]) == 1)
+
+
+def suppressed(db, found_scope, category, topic, polarity, text):
+    return db.execute("""SELECT 1 FROM suppressed_rules WHERE scope_key=? AND category=? AND withdrawn=0
+                         AND (normalized_text=? OR (topic=? AND polarity=?))""",
+                      (found_scope, category, normalize(text), topic, polarity)).fetchone() is not None
+
+
+def put_rule(db, target, topic, polarity, at):
+    spec = VOCABULARY[topic]
+    text = canonical(topic, polarity)
+    if not text or suppressed(db, target[1], spec.category, topic, polarity, text):
+        return None
+    db.execute("""INSERT INTO preference_rules(rule_uid,scope_type,scope_key,scenario_id,project_id,target_ai,
+                category,rule_text,normalized_text,source,status,topic,polarity,allow_send,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,'auto','candidate',?,?,1,?,?)
+                ON CONFLICT(scope_key,category,normalized_text) DO NOTHING""",
+               (uuid4().hex, *target, spec.category, text, normalize(text), topic, polarity, at, at))
+    return db.execute("""SELECT * FROM preference_rules WHERE scope_key=? AND category=? AND normalized_text=?""",
+                      (target[1], spec.category, normalize(text))).fetchone()
+
+
+def attach(db, rule_id, event_id, polarity, details, quote):
+    db.execute("""INSERT INTO rule_evidence(rule_id,event_id,polarity,evidence_type,source_field,source_excerpt,
+                evidence_grade) VALUES(?,?,?,?,?,?,'qualified') ON CONFLICT(rule_id,event_id) DO NOTHING""",
+               (rule_id, event_id, polarity, *details, quote))
+
+
+def add_event_evidence(db, row, target, topic, polarity, quote, details, at):
+    rule = put_rule(db, target, topic, polarity, at)
+    # Counterevidence is attached to the opposing rule even when the new rule is suppressed.
+    opposite = db.execute("""SELECT id FROM preference_rules WHERE scope_key=? AND topic=? AND polarity=?
+                             AND source='auto'""", (target[1], topic, -polarity)).fetchall()
+    for other in opposite:
+        attach(db, other["id"], row["id"], "contradict", details, quote)
+    if rule is None or rule["source"] != "auto":
+        return
+    attach(db, rule["id"], row["id"], "support", details, quote)
+    # Include the opposite's earlier support when this is the first event in the new direction.
+    for other in opposite:
+        db.execute("""INSERT OR IGNORE INTO rule_evidence SELECT ?,event_id,'contradict',evidence_type,
+                      source_field,source_excerpt,evidence_grade FROM rule_evidence WHERE rule_id=? AND polarity='support'""",
+                   (rule["id"], other["id"]))
+
+
+def qualifying_groups(db, rule_id, at):
+    return db.execute("""SELECT e.optimization_group_id, min(e.event_date) day,
+                         min(CASE WHEN e.event_date IS NOT NULL THEN e.occurred_at END) occurred,
+                         max(CASE WHEN e.event_date IS NOT NULL THEN e.occurred_at END) latest,
+                         group_concat(DISTINCT r.polarity) polarity
+                         FROM rule_evidence r
+                         JOIN optimization_events e ON r.event_id=e.id
+                         JOIN source_grants g ON e.source_namespace=g.namespace AND e.grant_revision=g.revision
+                         WHERE r.rule_id=? AND r.evidence_grade='qualified' AND g.allow_local=1
+                         AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
+                         GROUP BY e.optimization_group_id""", (rule_id, at)).fetchall()
+
+
+def govern(db, at=None):
+    at = at or now()
+    recent = (datetime.fromisoformat(at)-timedelta(days=30)).isoformat()
+    for rule in db.execute("SELECT * FROM preference_rules WHERE source='auto' AND is_pinned=0").fetchall():
+        groups = qualifying_groups(db, rule["id"], at)
+        since = rule["updated_at"] if rule["status"] == "deprecated" else ""
+        support = [g for g in groups if g["polarity"] == "support" and g["occurred"] and g["occurred"] > since]
+        oppose = [g for g in groups if g["polarity"] == "contradict" and (not g["latest"] or g["latest"] >= recent)]
+        mixed = any("," in g["polarity"] and (not g["latest"] or g["latest"] >= recent) for g in groups)
+        blocked = suppressed(db, rule["scope_key"], rule["category"], rule["topic"], rule["polarity"], rule["rule_text"])
+        manual = db.execute("""SELECT 1 FROM preference_rules WHERE topic=? AND polarity<>?
+                              AND status='active' AND user_paused=0 AND (source='manual' OR is_pinned=1)
+                              AND scope_key IN ('global',?)""",
+                            (rule["topic"], rule["polarity"], rule["scope_key"])).fetchone()
+        hold = bool(oppose or mixed or blocked or manual)
+        status, activation = rule["status"], rule["activated_at"]
+        eligible = len(support) >= 3 and len({g["day"] for g in support}) >= 2
+        if status == "active":
+            post_activation = [g for g in oppose if activation and g["occurred"] and g["occurred"] > activation]
+            if len(post_activation) >= 2 and len({g["day"] for g in post_activation}) >= 2:
+                status = "deprecated"
+            elif not eligible and not hold:
+                status = "candidate"
+        elif eligible and not hold and not rule["user_paused"]:
+            status, activation = "active", at
+        if (status, int(hold)) != (rule["status"], rule["conflict_hold"]):
+            changed_at = rule["updated_at"] if status == "deprecated" and rule["status"] == "deprecated" else at
+            db.execute("""UPDATE preference_rules SET status=?,activated_at=?,conflict_hold=?,
+                          updated_at=?,version=version+1 WHERE id=?""",
+                       (status, activation, hold, changed_at, rule["id"]))
+
+
+def learn(store, *, at=None, limit=80):
+    at = at or now()
+    with store.write() as db:
+        policy = db.execute("SELECT enabled,learn FROM aoi_meta WHERE id=1").fetchone()
+        if not (policy["enabled"] and policy["learn"]):
+            return 0
+        rows = db.execute("""SELECT * FROM optimization_events WHERE local_status='pending'
+                             AND (occurred_at IS NULL OR timestamp_quality='unknown' OR occurred_at<=?)
+                             ORDER BY id LIMIT ?""", (at, min(200,max(1,limit)))).fetchall()
+        for row in rows:
+            details, grant = event_details(row), valid_grant(db, row)
+            target = event_scope(row, grant) if grant else None
+            if details and target:
+                for topic, sign, quote in direction_evidence(row):
+                    add_event_evidence(db, row, target, topic, sign, quote, details, at)
+            db.execute("UPDATE optimization_events SET local_status=? WHERE id=?",
+                       ("done" if details and target else "skipped", row["id"]))
+        govern(db, at)
+        if rows:
+            db.execute("UPDATE aoi_meta SET last_learned=? WHERE id=1", (at,))
+        return len(rows)
+
+
+def forget(store, identity, *, suppress=True):
+    with store.write() as db:
+        row = db.execute("SELECT * FROM preference_rules WHERE id=?", (identity,)).fetchone()
+        if row is None:
+            return False
+        if suppress:
+            columns = ("scope_type","scope_key","scenario_id","project_id","target_ai","category",
+                       "normalized_text","topic","polarity")
+            db.execute("""INSERT INTO suppressed_rules(id,scope_type,scope_key,scenario_id,project_id,target_ai,
+                           category,normalized_text,topic,polarity,reason_code,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,'user',?)
+                           ON CONFLICT(scope_key,category,normalized_text) DO UPDATE SET withdrawn=0""",
+                       (uuid4().hex, *(row[key] for key in columns), now()))
+        db.execute("DELETE FROM preference_rules WHERE id=?", (identity,))
+        db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
+        return True
+
+
+def remove_source(store, namespace):
+    with store.write() as db:
+        jobs = db.execute("""SELECT DISTINCT j.id,j.status FROM learning_jobs j
+                             JOIN learning_job_events m ON m.job_id=j.id JOIN optimization_events e ON e.id=m.event_id
+                             WHERE j.status IN ('claimed','sending') AND e.source_namespace=?""",(namespace,)).fetchall()
+        for job in jobs:
+            in_flight = job["status"] == "sending"
+            db.execute("""UPDATE learning_jobs SET status=?,error_code='source_revoked',finished_at=? WHERE id=?""",
+                       ("uncertain" if in_flight else "cancelled",now(),job["id"]))
+            db.execute("""UPDATE optimization_events SET distill_status=?,claimed_job_id=NULL WHERE claimed_job_id=?""",
+                       ("quarantined" if in_flight else "pending",job["id"]))
+        db.execute("DELETE FROM source_grants WHERE namespace=?", (namespace,))
+        db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
+        govern(db)

@@ -7,7 +7,7 @@ import unittest
 from ui_fixture import UIFixture
 from aoi.evidence import EvidenceService, Event, LIVE, diff_text, evidence_lines
 from aoi.imports import preview
-from aoi.store import Store
+from aoi.store import Store, VERSION
 
 
 class EvidenceTests(unittest.TestCase):
@@ -121,7 +121,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(self.store.capabilities["synchronous"], 1)
         with self.store.read() as db:
             self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 1)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], VERSION)
         with sqlite3.connect(target) as db:
             db.execute("PRAGMA user_version=99")
         before = target.read_bytes()

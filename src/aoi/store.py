@@ -9,7 +9,7 @@ import sqlite3
 import threading
 
 
-VERSION = 1
+VERSION = 2
 SCENARIOS = frozenset(("development", "everyday", "learning", "writing", "work"))
 FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples"))
 
@@ -65,22 +65,23 @@ class Store:
                 if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise sqlite3.DatabaseError("integrity_check")
                 version = db.execute("PRAGMA user_version").fetchone()[0]
-                if version not in (0, VERSION):
+                if version not in range(VERSION+1):
                     raise sqlite3.DatabaseError("schema_version")
-                if version == 0:
-                    schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
+                if version != VERSION:
                     db.execute("BEGIN IMMEDIATE")
                     try:
                         latest = db.execute("PRAGMA user_version").fetchone()[0]
-                        if latest == 0:
-                            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' LIMIT 1").fetchone():
-                                raise sqlite3.DatabaseError("unknown_schema")
+                        if latest == 0 and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' LIMIT 1").fetchone():
+                            raise sqlite3.DatabaseError("unknown_schema")
+                        if latest not in range(VERSION+1):
+                            raise sqlite3.DatabaseError("schema_version")
+                        for next_version in range(latest+1, VERSION+1):
+                            filename = "schema.sql" if next_version == 1 else f"migration_{next_version}.sql"
+                            schema = Path(__file__).with_name(filename).read_text(encoding="utf-8")
                             for statement in schema.split(";"):
                                 if statement.strip():
                                     db.execute(statement)
-                            db.execute(f"PRAGMA user_version={VERSION}")
-                        elif latest != VERSION:
-                            raise sqlite3.DatabaseError("schema_version")
+                            db.execute(f"PRAGMA user_version={next_version}")
                         db.commit()
                     except BaseException:
                         db.rollback()

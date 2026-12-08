@@ -34,6 +34,7 @@ from pathlib import Path
 
 from aoi.evidence import EvidenceService, Event, LIVE
 from aoi.store import Store, now
+from aoi.learning import learn
 
 from enhancement import DEFAULT_SCENARIO, PROMPT_VERSION, SCENARIOS, Session, Settings
 from enhancement import rewrite_input, scenario, split_depth
@@ -74,6 +75,7 @@ PROFILE_PATH = os.environ.get("PROMPT_OPT_PROFILES", os.path.join(
 prompt_profiles = ProfileStore(PROFILE_PATH)
 aoi_store = Store(os.environ.get("PROMPT_OPT_AOI", str(Path(CONFIG_PATH).absolute().with_name("aoi.db"))))
 aoi_evidence = EvidenceService(aoi_store, lambda code: log(code))
+aoi_evidence._after = lambda: learn(aoi_store)
 _aoi_undo = None
 
 
