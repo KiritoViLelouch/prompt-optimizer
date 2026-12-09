@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase, mock
 from urllib.error import HTTPError
 
@@ -39,6 +40,13 @@ def document(events, text=NEGATIVE, *, operation="propose_add", rule_id=None, ex
                            "scope_type": "global", "scenario_id": None, "project_id": None,
                            "target_ai": None, "category": "formatting", "reason": "fixture",
                            "evidence": evidence}]}
+
+
+def reference_document(events, text=NEGATIVE):
+    return {"proposals": [{"operation": "propose_add", "rule_id": None, "category": "formatting",
+                           "rule_text": text, "evidence": [{"event_id": event["event_id"],
+                                                           "quote_id": event["quotes"][0]["quote_id"]}
+                                                          for event in events]}]}
 
 
 def completion(text="rewritten example", *, stream=False, inputs=160, outputs=40):
@@ -179,7 +187,8 @@ class OfflineRoundTests(TestCase):
                 store = self.store_for(model)
                 self.seed(store, "不要使用 emoji，请使用自然段。")
                 def both(events):
-                    return {"proposals": document(events)["proposals"] + document(events, PROSE)["proposals"]}
+                    build = reference_document if model == GEMINI else document
+                    return {"proposals": build(events)["proposals"] + build(events, PROSE)["proposals"]}
                 request, learning = self.distill(store, both)
                 self.assertEqual(learning["model"], model.split(":")[1])
                 self.assertEqual((learning["stream"], learning["max_tokens"]), (False, 768))
@@ -198,6 +207,11 @@ class OfflineRoundTests(TestCase):
                 self.assertNotIn("不要使用自然段", body["messages"][0]["content"])
                 if model == GEMINI:
                     self.assertEqual(learning["reasoning_effort"], "minimal")
+                    self.assertEqual(learning["response_format"]["type"], "json_schema")
+                    self.assertTrue(learning["response_format"]["json_schema"]["strict"])
+                    self.assertNotIn("response_format", body)
+                    events = json.loads(learning["messages"][1]["content"])["events"]
+                    self.assertEqual(set(events[0]), {"event_id", "scope_id", "quotes"})
                 else:
                     wire = mock.Mock(side_effect=lambda *_a, **_k: completion())
                     Client(lambda _: "test-only-key", open_request=wire, session="fixture-session").generate(
@@ -259,8 +273,10 @@ class OfflineRoundTests(TestCase):
         self.seed(store, "不要使用 emoji，请使用自然段。")
         lease = semantic.claim(store, at=DATE)
         self.assertIsNotNone(lease)
-        events = json.loads(lease.body)["events"]
-        wire = mock.Mock(side_effect=lambda *_a, **_k: completion(json.dumps(document(events, "不要使用自然段"))))
+        _, user, _ = semantic.provider_input(GEMINI, lease.body)
+        events = json.loads(user)["events"]
+        wire = mock.Mock(side_effect=lambda *_a, **_k: completion(
+            json.dumps(reference_document(events, "不要使用自然段"))))
         client = Client(lambda _: "test-only-key", open_request=wire)
         self.assertFalse(semantic.run(store, lease, client.generate, clock=lambda: DATE))
         self.assertEqual(self.job(store), ("validation_rejected", "proposal_invalid:evidence_attribution", 160, 40))
@@ -352,6 +368,83 @@ class OfflineRoundTests(TestCase):
                 opener.assert_called_once()
                 self.assertEqual(self.job(store), ("uncertain", code, None, None))
                 store.log.assert_called_once_with(f"AOI learning failed: {code}")
+
+    def test_structured_references_reject_scope_fields_missing_and_invented_references(self):
+        for expected, mutate in (
+            ("proposal_schema", lambda p: p.update(scope_type="global")),
+            ("evidence_count", lambda p: p.update(evidence=[])),
+            ("evidence_membership", lambda p: p["evidence"][0].update(quote_id=999)),
+        ):
+            with self.subTest(expected=expected):
+                store = self.store_for(GEMINI)
+                self.seed(store, NEGATIVE)
+                lease = semantic.claim(store, at=DATE)
+
+                def responder(model, task, system, body, **opts):
+                    response = reference_document(json.loads(body)["events"])
+                    mutate(response["proposals"][0])
+                    return SimpleNamespace(text=json.dumps(response), usage=Usage(160, 40, 200))
+
+                self.assertFalse(semantic.run(store, lease, responder, clock=lambda: DATE))
+                self.assertEqual(self.job(store), ("validation_rejected", "proposal_invalid:" + expected, 160, 40))
+                with store.read() as db:
+                    self.assertFalse(db.execute("SELECT 1 FROM rule_evidence").fetchone())
+
+    def test_structured_references_reject_mixed_scope_before_writing(self):
+        store = self.store_for(GEMINI)
+        self.seed(store, NEGATIVE, ("10",))
+        store.authorize("another", project_id="synthetic-project", allow_cloud=True)
+        with store.write() as db:
+            self.assertTrue(record(db, Event("other", "another", "other", "raw_only", "imported_chat",
+                                             "human_verified", "import_review", "2026-11-11T09:00:00+00:00",
+                                             scenario="development", raw="以后" + NEGATIVE)))
+        lease = semantic.claim(store, at=DATE)
+        def responder(model, task, system, body, **opts):
+            events = json.loads(body)["events"]
+            self.assertEqual(len({event["scope_id"] for event in events}), 2)
+            self.assertNotIn("synthetic-project", body)
+            return SimpleNamespace(text=json.dumps(reference_document(events)), usage=Usage(160, 40, 200))
+        self.assertFalse(semantic.run(store, lease, responder, clock=lambda: DATE))
+        self.assertEqual(self.job(store), ("validation_rejected", "proposal_invalid:mixed_scope", 160, 40))
+
+    def test_one_reference_commits_candidate_and_uncited_events_are_bounded(self):
+        store = self.store_for(GEMINI, requests=4)
+        self.seed(store, NEGATIVE)
+        first = semantic.claim(store, at=DATE)
+        def responder(model, task, system, body, **opts):
+            event = json.loads(body)["events"][0]
+            return SimpleNamespace(text=json.dumps(reference_document([event])), usage=Usage(160, 40, 200))
+        self.assertTrue(semantic.run(store, first, responder, clock=lambda: DATE))
+        self.assertEqual(self.job(store), ("done", None, 160, 40))
+        with store.read() as db:
+            self.assertEqual(db.execute("SELECT status FROM preference_rules").fetchone()[0], "candidate")
+            self.assertEqual([row[0] for row in db.execute(
+                "SELECT distill_status FROM optimization_events ORDER BY id")], ["done", "pending", "pending"])
+        self.assertIsNone(compile_snapshot(store, DRAFT, "development"))
+        second = semantic.claim(store, at=DATE)
+        self.assertEqual(len(json.loads(second.body)["events"]), 2)
+        self.assertTrue(semantic.run(store, second, responder, clock=lambda: DATE))
+        self.assertIsNone(semantic.claim(store, at=DATE))
+        with store.read() as db:
+            self.assertEqual([row[0] for row in db.execute(
+                "SELECT distill_status FROM optimization_events ORDER BY id")], ["done", "done", "quarantined"])
+
+    def test_qa_diagnostic_retains_scope_labels_but_excludes_provider_strings(self):
+        import runpy
+        tool = Path(__file__).resolve().parents[1] / "tools" / "aoi_qa_diagnostics.py"
+        inspect = runpy.run_path(str(tool))["synthetic_reply_summary"]
+        proposal = reference_document([{"event_id": 1, "quotes": [{"quote_id": 1}]}])["proposals"][0]
+        proposal.update(scope_type=HOSTILE, rule_text=HOSTILE)
+        proposal[HOSTILE] = HOSTILE
+        response = json.dumps({"proposals": [proposal]})
+        with self.assertRaisesRegex(ValueError, "^synthetic_required$"):
+            inspect(response, {}, [], synthetic_only=False)
+        result = inspect(response, {}, [], synthetic_only=True)
+        self.assertEqual(result["reason_code"], "proposal_schema")
+        self.assertEqual(result["proposals"][0]["unexpected_scope_fields"], ["scope_type"])
+        self.assertEqual(result["proposals"][0]["other_extra_field_count"], 1)
+        for marker in MARKERS:
+            self.assertNotIn(marker, json.dumps(result))
 
     def test_output_overrun_records_usage_and_quarantines_without_learning(self):
         store = self.store_for(GEMINI)

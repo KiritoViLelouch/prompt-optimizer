@@ -115,7 +115,7 @@ def usage_values(raw, names):
 class ChatCompletions:
     """The common wire envelope. Providers own their URL, headers and extensions."""
 
-    def generation(self, model, system, user, output, temperature, stream, key, session):
+    def generation(self, model, system, user, output, temperature, stream, key, session, *, response_format=None):
         body = {
             "model": model.api_model_id,
             "messages": [{"role": "system", "content": system},
@@ -123,6 +123,8 @@ class ChatCompletions:
             "stream": stream,
         }
         body.update(self.parameters(model, output, temperature, stream))
+        if response_format is not None:
+            body["response_format"] = response_format
         return request.Request(self.endpoint, json.dumps(body).encode("utf-8"),
                                {"Content-Type": "application/json",
                                 "Accept": "text/event-stream" if stream else "application/json",
@@ -351,15 +353,23 @@ class Client:
                           else "transport_error")
 
     def generate(self, identity, task, system, user, *, depth="quick", stream=True,
-                 on_delta=None, operation=None, cancelled=None, output_limit=None, temperature=0.45):
+                 on_delta=None, operation=None, cancelled=None, output_limit=None, temperature=0.45,
+                 response_format=None):
         model = admitted(identity, task)
         if depth not in ("quick", "deep"):
             raise ModelError("unknown_depth")
+        options = {}
+        if response_format is not None:
+            if model.provider != "gemini" or task != "memory_distill" or stream:
+                raise ModelError("invalid_response")
+            options["response_format"] = response_format
         op = operation if operation is not None else Operation(max_attempts=2)
         op.logical()
         # UTF-8 bytes plus envelope headroom provide a conservative local input bound.
         # The separate estimate is for display only and is never recorded as API usage.
         size = len(system.encode("utf-8")) + len(user.encode("utf-8")) + 128
+        if options:
+            size += len(json.dumps(options, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
         budget_index = 2 if task == "predict" else int(depth == "deep" or task in ("deep", "more_complete"))
         if size > model.inputs[budget_index]:
             raise ModelError("input_budget")
@@ -383,7 +393,7 @@ class Client:
 
         check()
         key = validate_key(self.credential(model.provider))
-        req = adapter.generation(model, system, user, output, temperature, stream, key, self.session)
+        req = adapter.generation(model, system, user, output, temperature, stream, key, self.session, **options)
         for attempt in (1, 2):
             parts, usage, finish = [], {}, None
             terminal = False
