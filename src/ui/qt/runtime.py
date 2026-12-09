@@ -919,7 +919,7 @@ class QtRuntime(QObject):
         if kind == "verified" and token:
             self.show_undo_notice(token, app=app or c.tr("app_unknown"))
             return
-        level = c.OUTCOME_TOASTS[kind][1]
+        level = c.outcome_level(kind)
         self.show_toast(c.outcome_message(kind, app, copied), level, duration_ms=8000, action=self.reopen_control())
 
     def reopen_control(self):

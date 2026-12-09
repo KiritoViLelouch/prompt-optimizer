@@ -58,7 +58,10 @@ def capture_replace_recovery(qt, grab, lang, theme):
         plan = Replacement.prepare(EditorState((1, 2), "original", (0, 8)), "original", "result")
         token = core.undo_state.confirm((1, 2), plan, EditorState((1, 2), "result", (6, 6)))
         for name, event in (("verified", ("verified", token, False)), ("unconfirmed", ("unconfirmed", None, False)),
-                            ("copy-only", ("copy_only", None, False)), ("paste-error", ("paste_error", None, False)),
+                            ("not-replaced", ("not_replaced", None, False)),
+                            ("not-replaced-copied", ("not_replaced", None, True)),
+                            ("copy-only", ("copy_only", None, True)), ("copy-only-not-copied", ("copy_only", None, False)),
+                            ("paste-error", ("paste_error", None, False)),
                             ("paste-error-copied", ("paste_error", None, True))):
             kind, value, copied = event
             ctl.dispatch(("replace_outcome", kind, sample["app"], value, copied))

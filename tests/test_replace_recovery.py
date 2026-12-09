@@ -1,13 +1,14 @@
 """Replace outcomes and last-result recovery (2.2 P1/P2) with offline platform doubles."""
 
 import builtins
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import ctypes
 import inspect
 import io
 import json
 import os
 from pathlib import Path
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -30,6 +31,20 @@ if QApplication:
 
 SENTINEL = "SENTINEL-DRAFT-7f3a1c do not publish"
 RESULT = "SENTINEL-RESULT-9b2e candidate text"
+
+
+class FakeClock:
+    """Monotonic time that only moves when the readback loop pauses."""
+
+    def __init__(self):
+        self.now, self.pauses = 0.0, []
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.pauses.append(seconds)
+        self.now += seconds
 
 
 def synthetic_stream(_system, _message, *, on_delta=None, **_options):
@@ -284,9 +299,15 @@ class ClipboardGateTests(QtCase):
 class OutcomeTests(QtCase):
     DRAFT, CHOSEN, OTHER, APP = "原文 draft", "改写 result", (501, 777), "Fixture Editor"
 
-    def apply(self, *, copies=None, targets=None, clipboard=None, editor=None, keys=None):
-        """Run the real _apply_choice with platform doubles and return its posted events."""
+    def apply(self, *, copies=None, targets=None, clipboard=None, editor=None, keys=None, clock=None):
+        """Run the real _apply_choice with platform doubles and return its posted events.
+
+        Log lines are collected in self.logs. The readback window runs on a fake clock unless
+        clock=False asks for real time.
+        """
         c, posted, board = self.core, [], {"text": "before"}
+        self.logs = []
+        self.clock = FakeClock() if clock is None else clock
         c._ui_sink = posted.append
         c.set_clipboard_text = MagicMock(side_effect=lambda text: board.__setitem__("text", text))
         c._undo_editor = editor if editor is not None else MagicMock(**{"read.return_value": None})
@@ -296,7 +317,10 @@ class OutcomeTests(QtCase):
         with patch.object(c, "_selection_target", **options), \
                 patch.object(c, "get_clipboard_text", side_effect=clipboard or (lambda: board["text"])), \
                 patch.object(c, "tap_ctrl", **({"side_effect": keys} if keys else {})) as tap, \
-                patch.object(c, "_target_app", return_value=self.APP), patch.object(c.time, "sleep"):
+                patch.object(c, "_target_app", return_value=self.APP), patch.object(c.time, "sleep"), \
+                patch.object(c, "log", side_effect=self.logs.append),                 patch.object(c.threading, "Timer") as self.expiry_timer, \
+                (patch.multiple(c, _readback_now=self.clock.monotonic, _readback_pause=self.clock.sleep)
+                 if self.clock else nullcontext()):
             if copies is None:
                 c._apply_choice(self.DRAFT, self.CHOSEN, self.TARGET)
             else:
@@ -347,16 +371,23 @@ class OutcomeTests(QtCase):
 
     def test_copy_only_when_the_text_was_edited(self):
         event, tap, board = self.apply(copies=["user edited the selection"])
-        self.assertEqual(event, ("replace_outcome", "copy_only", self.APP, None, False))
+        self.assertEqual(event, ("replace_outcome", "copy_only", self.APP, None, True))
         tap.assert_not_called()
         self.assertEqual(board["text"], self.CHOSEN)
         self.assert_toast(self.toast_for(event), "outcome_copy_only", "warn", 8000, app=self.APP)
+        self.assertEqual(self.logs, ["copy_only"])
+        # The clipboard check fails: the toast must not claim the result was copied.
+        event, tap, board = self.apply(copies=["user edited the selection"], clipboard=lambda: "other")
+        self.assertEqual(event, ("replace_outcome", "copy_only", self.APP, None, False))
+        toast = self.toast_for(event)
+        self.assert_toast(toast, "outcome_copy_only_not_copied", "warn", 8000, app=self.APP)
+        self.assertNotIn("Result copied", toast.message)
 
     def test_focus_moved_to_another_control_is_copy_only_and_writes_nothing(self):
         editor = MagicMock()
         # The real _copy_current_selection sees a different focused control and sends no Ctrl+C.
         event, tap, board = self.apply(targets=[self.OTHER], editor=editor)
-        self.assertEqual(event, ("replace_outcome", "copy_only", self.APP, None, False))
+        self.assertEqual(event, ("replace_outcome", "copy_only", self.APP, None, True))
         tap.assert_not_called()  # Neither Ctrl+C nor Ctrl+V reached either control.
         editor.read.assert_not_called()
         editor.restore.assert_not_called()
@@ -366,6 +397,7 @@ class OutcomeTests(QtCase):
     def test_paste_error_reports_whether_the_result_was_copied(self):
         event, tap, _ = self.apply(copies=[self.DRAFT], clipboard=lambda: "clipboard write failed")
         self.assertEqual(event, ("replace_outcome", "paste_error", self.APP, None, False))
+        self.assertEqual(self.logs, ["paste_error"])
         tap.assert_not_called()
         self.assert_toast(self.toast_for(event), "outcome_paste_error", "err", 8000)
         event, tap, board = self.apply(copies=[self.DRAFT], targets=[self.TARGET, self.OTHER])
@@ -377,6 +409,173 @@ class OutcomeTests(QtCase):
             raise OSError("keyboard")
         event, tap, board = self.apply(copies=[self.DRAFT], keys=fail)
         self.assertEqual(event, ("replace_outcome", "paste_error", self.APP, None, True))
+
+    # ---- Readback window: applied / not replaced / unconfirmed ----
+
+    def states(self):
+        identity = (501, 502, 9, (0, 1), 3, 1001, "Edit")
+        before = EditorState(identity, "A " + self.DRAFT + " B", (2, 2 + len(self.DRAFT)))
+        after = EditorState(identity, "A " + self.CHOSEN + " B", (2 + len(self.CHOSEN),) * 2)
+        return before, after
+
+    def scripted_editor(self, script):
+        """First read prepares the plan (before the paste); later reads follow script(now)."""
+        before, _ = self.states()
+        reads = []
+
+        def read(_target):
+            reads.append(self.clock.now if self.clock else time.monotonic())
+            if len(reads) == 1:
+                return before
+            value = script(self.clock.now if self.clock else None)
+            if isinstance(value, Exception):
+                raise value
+            return value
+        editor = MagicMock()
+        editor.read.side_effect = read
+        editor.reads = reads
+        return editor
+
+    def pastes(self, tap):
+        return [call for call in tap.call_args_list if call.args == (self.core.VK_V,)]
+
+    def keep_result(self):
+        """Keep a dismissed result so non-verified toasts can offer Reopen."""
+        c, r = self.core, self.runtime
+        session = c.new_enhancement_session(self.DRAFT)
+        job = session.start_initial(session.candidate_ids[0])
+        r.open_picker(self.DRAFT, (300, 200), object(), target=self.TARGET, session=session)
+        session.finish(job.ids, self.CHOSEN)
+        r.dispatch(("session_event", job.ids, "success"))
+        r.close_picker()
+        self.assertIsNotNone(r.last_result)
+
+    def test_readback_verified_logs_applied_once_and_offers_undo(self):
+        _, after = self.states()
+        event, tap, _ = self.apply(copies=[self.DRAFT], editor=self.scripted_editor(lambda now: after))
+        self.assertEqual(event[1], "verified")
+        self.assertTrue(event[3])
+        self.assertEqual(len(self.pastes(tap)), 1)
+        self.assertEqual([line for line in self.logs if line.startswith("applied")],
+                         [f"applied: {len(self.DRAFT)} -> {len(self.CHOSEN)} chars"])
+        self.assertNotIn("not_replaced", self.logs)
+        self.assertNotIn("paste_unconfirmed", self.logs)
+        self.assertEqual(self.toast_for(event).action.text(), self.core.tr("undo"))
+        self.assertLessEqual(self.clock.now, self.core.PASTE_READBACK_POLL)  # Returned on the first match.
+        # The Undo expiry is scheduled (as a double here, so no 30 s thread outlives the test).
+        self.expiry_timer.assert_called_once_with(self.core.undo_state.lifetime, self.core.undo_state.clear,
+                                                  args=(event[3],))
+
+    def test_readback_unchanged_for_the_whole_window_is_not_replaced(self):
+        c = self.core
+        before, _ = self.states()
+        self.keep_result()
+        editor = self.scripted_editor(lambda now: before)
+        event, tap, board = self.apply(copies=[self.DRAFT], editor=editor)
+        self.assertEqual(event, ("replace_outcome", "not_replaced", self.APP, None, True))
+        self.assertEqual(len(self.pastes(tap)), 1)  # No automatic retry.
+        self.assertIn("not_replaced", self.logs)
+        self.assertFalse([line for line in self.logs if line.startswith("applied")])
+        self.assertGreaterEqual(self.clock.now, c.PASTE_READBACK_SECONDS)  # It waited for the window.
+        self.expiry_timer.assert_not_called()
+        toast = self.toast_for(event)
+        self.assert_toast(toast, "outcome_not_replaced_copied", "warn", 8000, app=self.APP)
+        self.assertIn("Result copied", toast.message)
+        self.assertEqual(toast.action.text(), c.tr("reopen"))
+        self.assertIsNone(self.runtime.undo_notice_token)
+        self.assertNotIn(c.tr("undo"), [b.text() for b in toast.findChildren(QPushButton)])
+
+        pasted = {"done": False}
+        event, tap, board = self.apply(
+            copies=[self.DRAFT], editor=self.scripted_editor(lambda now: before),
+            keys=lambda key: pasted.__setitem__("done", key == c.VK_V or pasted["done"]),
+            clipboard=lambda: "clipboard changed" if pasted["done"] else self.CHOSEN)
+        self.assertEqual(event, ("replace_outcome", "not_replaced", self.APP, None, False))
+        toast = self.toast_for(event)
+        self.assert_toast(toast, "outcome_not_replaced", "warn", 8000, app=self.APP)
+        self.assertNotIn("Result copied", toast.message)
+        self.assertEqual(toast.action.text(), c.tr("reopen"))
+
+    def test_readback_late_change_within_the_window_is_verified(self):
+        before, after = self.states()
+        editor = self.scripted_editor(lambda now: before if now < 0.6 else after)
+        event, tap, _ = self.apply(copies=[self.DRAFT], editor=editor)
+        self.assertEqual(event[1], "verified")
+        self.assertTrue(event[3])
+        self.assertGreaterEqual(self.clock.now, 0.6)
+        self.assertLess(self.clock.now, self.core.PASTE_READBACK_SECONDS)
+        self.assertEqual(len(self.pastes(tap)), 1)
+        self.assertEqual(len([line for line in self.logs if line.startswith("applied")]), 1)
+
+    def assert_unconfirmed(self, event, tap):
+        self.assertEqual(event, ("replace_outcome", "unconfirmed", self.APP, None, False))
+        self.assertEqual(len(self.pastes(tap)), 1)
+        self.assertIn("paste_unconfirmed", self.logs)
+        self.assertFalse([line for line in self.logs if line.startswith("applied")])
+        self.assertNotIn("not_replaced", self.logs)
+        toast = self.toast_for(event)
+        self.assert_toast(toast, "outcome_unconfirmed", "info", 8000, app=self.APP)
+        self.assertNotIn(self.core.tr("undo"), [b.text() for b in toast.findChildren(QPushButton)])
+
+    def test_readback_inconclusive_cases_are_unconfirmed(self):
+        before, after = self.states()
+        other = EditorState(before.identity, "A partly typed B", (3, 3))
+        self.keep_result()
+        with self.subTest(case="no readback (plan is None)"):
+            event, tap, _ = self.apply(copies=[self.DRAFT])
+            self.assert_unconfirmed(event, tap)
+            self.assertEqual(self.runtime.toast.action.text(), self.core.tr("reopen"))
+        with self.subTest(case="read raised"):
+            event, tap, _ = self.apply(copies=[self.DRAFT],
+                                       editor=self.scripted_editor(lambda now: OSError("read failed")))
+            self.assert_unconfirmed(event, tap)
+        with self.subTest(case="read returned nothing"):
+            event, tap, _ = self.apply(copies=[self.DRAFT], editor=self.scripted_editor(lambda now: None))
+            self.assert_unconfirmed(event, tap)
+        with self.subTest(case="neither before nor expected"):
+            editor = self.scripted_editor(lambda now: before if now < 0.3 else other)
+            event, tap, _ = self.apply(copies=[self.DRAFT], editor=editor)
+            self.assert_unconfirmed(event, tap)
+            self.assertGreaterEqual(self.clock.now, self.core.PASTE_READBACK_SECONDS)
+        with self.subTest(case="target changed during the window"):
+            # Three pre-paste target checks see the same control; the window then sees another one.
+            editor = self.scripted_editor(lambda now: before)
+            event, tap, _ = self.apply(copies=[self.DRAFT], editor=editor,
+                                       targets=[self.TARGET, self.TARGET, self.TARGET, self.OTHER])
+            self.assert_unconfirmed(event, tap)
+
+    def test_readback_window_is_bounded(self):
+        c = self.core
+        before, _ = self.states()
+        editor = self.scripted_editor(lambda now: before)
+        self.apply(copies=[self.DRAFT], editor=editor)
+        self.assertLessEqual(self.clock.now, c.PASTE_READBACK_SECONDS + 1e-9)
+        self.assertTrue(all(0 <= pause <= c.PASTE_READBACK_POLL for pause in self.clock.pauses))
+        self.assertLessEqual(len(editor.reads) - 1, round(c.PASTE_READBACK_SECONDS / c.PASTE_READBACK_POLL) + 1)
+        # Real time: the same unchanged editor finishes within the window plus a small tolerance.
+        editor = self.scripted_editor(lambda now: before)
+        started = time.monotonic()
+        event, tap, _ = self.apply(copies=[self.DRAFT], editor=editor, clock=False)
+        elapsed = time.monotonic() - started
+        self.assertEqual(event[1], "not_replaced")
+        self.assertGreaterEqual(elapsed, c.PASTE_READBACK_SECONDS - 0.05)
+        self.assertLess(elapsed, c.PASTE_READBACK_SECONDS + 0.5)
+        self.assertEqual(len(self.pastes(tap)), 1)
+
+    def test_ctrl_v_is_sent_at_most_once_in_every_path(self):
+        before, after = self.states()
+        cases = {
+            "verified": dict(copies=[self.DRAFT], editor=self.scripted_editor(lambda now: after)),
+            "not_replaced": dict(copies=[self.DRAFT], editor=self.scripted_editor(lambda now: before)),
+            "unconfirmed": dict(copies=[self.DRAFT]),
+            "copy_only": dict(copies=["edited"]),
+            "paste_error": dict(copies=[self.DRAFT], clipboard=lambda: "clipboard write failed"),
+        }
+        for kind, options in cases.items():
+            with self.subTest(kind=kind):
+                event, tap, _ = self.apply(**options)
+                self.assertEqual(event[1], kind)
+                self.assertEqual(len(self.pastes(tap)), 1 if kind in ("verified", "not_replaced", "unconfirmed") else 0)
 
     def test_richedit_browser_and_password_targets_are_never_verified(self):
         for name, style in (("RichEdit20W", 0), ("Chrome_RenderWidgetHostHWND", 0), ("Edit", ES_PASSWORD)):

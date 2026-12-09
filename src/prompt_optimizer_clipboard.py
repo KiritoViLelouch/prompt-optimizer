@@ -3201,22 +3201,40 @@ def _prepare_undo(target, draft, chosen):
         return None
 
 
+# After the single Ctrl+V, read the same editor back for a bounded window. Retries stay manual.
+PASTE_READBACK_SECONDS = 1.0
+PASTE_READBACK_POLL = 0.05
+_readback_now = time.monotonic
+_readback_pause = time.sleep
+
+
 def _confirm_undo(target, plan):
+    """Classify the paste by readback: ("verified", token), ("unchanged", None) or ("inconclusive", None).
+
+    verified: the readback matches the replacement (returns as soon as it does).
+    unchanged: every read succeeded, the same control kept focus, and at the end of the window
+    the text and selection are exactly as they were before the paste.
+    inconclusive: no readback (plan is None), a read failed, the target changed, or the final
+    state is neither the replacement nor the original.
+    """
     if plan is None:
-        return None
+        return "inconclusive", None
     try:
         editor = _replacement_editor()
-        for delay in (.025, .05, .075, .1):
-            time.sleep(delay)
+        deadline = _readback_now() + PASTE_READBACK_SECONDS
+        while True:
+            _readback_pause(max(0.0, min(PASTE_READBACK_POLL, deadline - _readback_now())))
             state = editor.read(target)
             token = undo_state.confirm(target, plan, state)
             if token:
-                return token
-            if not plan.matches_before(state):
-                break
+                return "verified", token
+            if state is None or _selection_target() != target:
+                return "inconclusive", None
+            if _readback_now() >= deadline:
+                return ("unchanged" if plan.matches_before(state) else "inconclusive"), None
     except Exception as exc:
         log(f"undo readback: {type(exc).__name__}")
-    return None
+    return "inconclusive", None
 
 
 def undo_optimization(token):
@@ -3239,17 +3257,24 @@ def copy_undo_original(token):
         show_toast(tr("clipboard_error"), "warn")
 
 
+# kind: (string when the clipboard check confirmed the result, string otherwise, tone)
 OUTCOME_TOASTS = {
-    "verified": ("outcome_verified", "ok"),
-    "unconfirmed": ("outcome_unconfirmed", "info"),
-    "copy_only": ("outcome_copy_only", "warn"),
-    "paste_error": ("outcome_paste_error", "err"),
+    "verified": ("outcome_verified", "outcome_verified", "ok"),
+    "not_replaced": ("outcome_not_replaced_copied", "outcome_not_replaced", "warn"),
+    "unconfirmed": ("outcome_unconfirmed", "outcome_unconfirmed", "info"),
+    "copy_only": ("outcome_copy_only", "outcome_copy_only_not_copied", "warn"),
+    "paste_error": ("outcome_paste_error_copied", "outcome_paste_error", "err"),
 }
 
 
+def outcome_level(kind):
+    return OUTCOME_TOASTS[kind][2]
+
+
 def outcome_message(kind, app, copied=False):
-    key = "outcome_paste_error_copied" if kind == "paste_error" and copied else OUTCOME_TOASTS[kind][0]
-    return tr(key, app=app or tr("app_unknown"))
+    """Say "Result copied" only when the clipboard check returned True at report time."""
+    copied_key, other_key, _ = OUTCOME_TOASTS[kind]
+    return tr(copied_key if copied else other_key, app=app or tr("app_unknown"))
 
 
 def _clipboard_holds(text) -> bool:
@@ -3264,7 +3289,7 @@ def _report_outcome(kind, app, token=None, copied=False) -> None:
     if _ui_sink is not None:
         _ui_post(("replace_outcome", kind, app, token, copied))
     else:
-        show_toast(outcome_message(kind, app, copied), OUTCOME_TOASTS[kind][1])
+        show_toast(outcome_message(kind, app, copied), outcome_level(kind))
 
 
 def _apply_choice(draft: str, chosen: str, target=None) -> None:
@@ -3275,27 +3300,38 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
             confirmed = target and _copy_current_selection(target) == draft
             set_clipboard_text(chosen)
             if not confirmed or _selection_target() != target:
-                _report_outcome("copy_only", app)
+                log("copy_only")
+                _report_outcome("copy_only", app, copied=_clipboard_holds(chosen))
                 return
             if get_clipboard_text() != chosen or _selection_target() != target:
+                log("paste_error")
                 _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
                 return
             plan = _prepare_undo(target, draft, chosen)
             if _ui_sink is not None and (_selection_target() != target or get_clipboard_text() != chosen):
+                log("paste_error")
                 _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
                 return
-            tap_ctrl(VK_V)
+            tap_ctrl(VK_V)  # Sent once per Replace; the readback below never pastes again.
             undo_state.clear()
-            token = _confirm_undo(target, plan)
+            readback, token = _confirm_undo(target, plan)
             if token:
                 expiry = threading.Timer(undo_state.lifetime, undo_state.clear, args=(token,))
                 expiry.daemon = True
                 expiry.start()
         record_history(draft, chosen)
-        log(f"applied: {len(draft)} -> {len(chosen)} chars")
-        _report_outcome("verified" if token else "unconfirmed", app, token)
+        if readback == "verified":
+            log(f"applied: {len(draft)} -> {len(chosen)} chars")
+            _report_outcome("verified", app, token)
+        elif readback == "unchanged":
+            log("not_replaced")
+            _report_outcome("not_replaced", app, copied=_clipboard_holds(chosen))
+        else:
+            log("paste_unconfirmed")
+            _report_outcome("unconfirmed", app)
     except Exception as e:
         log(f"apply error: {type(e).__name__}")
+        log("paste_error")
         _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
 
 
