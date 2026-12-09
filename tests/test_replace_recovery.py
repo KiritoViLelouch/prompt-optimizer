@@ -1,5 +1,6 @@
 """Replace outcomes and last-result recovery (2.2 P1/P2) with offline platform doubles."""
 
+import builtins
 import ctypes
 import inspect
 import io
@@ -13,7 +14,7 @@ from ui_fixture import UIFixture  # Adds src to the import path.
 from model_client import Result, Usage
 from undo_replacement import EditorState
 from windows_edit import ES_PASSWORD, WindowsEdit
-from windows_ui_fixture import COUNTER_FILE, install_call_counter
+from windows_ui_fixture import COUNTER_FILE, build_parser, install_call_counter
 
 try:
     from PySide6.QtCore import QCoreApplication, QEvent, Qt
@@ -23,7 +24,8 @@ except ImportError:
     QApplication = None
 
 if QApplication:
-    from ui.qt.runtime import QtRuntime
+    from shiboken6 import isValid
+    from ui.qt.runtime import QtRuntime, selection_snippet
 
 SENTINEL = "SENTINEL-DRAFT-7f3a1c do not publish"
 RESULT = "SENTINEL-RESULT-9b2e candidate text"
@@ -86,7 +88,7 @@ class FixtureCounterTests(unittest.TestCase):
 
 
 class QtCase(unittest.TestCase):
-    TARGET = (501, 502)
+    TARGET, OTHER_TARGET = (501, 502), (601, 602)
     CLIPBOARD = "Clipboard text that was copied earlier"
 
     @classmethod
@@ -440,6 +442,307 @@ class OutcomeTests(QtCase):
         r.open_picker(self.DRAFT, (300, 200), object(), session=c.new_enhancement_session(self.DRAFT))
         self.settle()
         self.assertFalse(r.picker.target_row.isVisible())
+
+
+@unittest.skipUnless(QApplication, "Requires requirements-qt.txt")
+class RecoveryTests(QtCase):
+    DRAFT, APP = "Draft sentence for the recovery tests.", "Fixture Editor"
+    FRESH = "A freshly selected sentence in the editor"
+
+    def open_result(self, results=("Version one.",), target=None):
+        c, r = self.core, self.runtime
+        c.CANDIDATES = len(results)
+        session = c.new_enhancement_session(self.DRAFT)
+        r.open_picker(self.DRAFT, (300, 200), object(), target=target, session=session)
+        pending = []
+        for key, text in zip(session.candidate_ids, results):
+            job = session.start_initial(key)
+            pending.append(job)
+            if text is not None:
+                session.finish(job.ids, text)
+                r.dispatch(("session_event", job.ids, "success"))
+        self.settle()
+        return session, r.picker, pending
+
+    def kept(self, **options):
+        session, picker, pending = self.open_result(**options)
+        self.runtime.close_picker()
+        self.settle()
+        self.assertIsNotNone(self.runtime.last_result)
+        return session, picker, pending
+
+    def no_generation_spies(self):
+        c = self.core
+        spies = {name: patch.object(c, name, wraps=getattr(c, name)).start() for name in (
+            "new_enhancement_session", "cache_get", "run_enhancement", "generate_candidates_streaming")}
+        spies["client"] = patch.object(c._model_client, "generate", side_effect=AssertionError("model")).start()
+        self.addCleanup(patch.stopall)
+        return spies
+
+    def test_reopen_restores_candidates_versions_feedback_without_any_call(self):
+        c, r = self.core, self.runtime
+        session, picker, _ = self.open_result(target=self.TARGET)
+        key = session.candidate_ids[0]
+        session.edit(key, "Version two, edited.")
+        session.select(key, session.versions(key)[0].id)
+        r.refresh_candidate(0)
+        picker.set_mode("adjust")
+        picker.feedback.setPlainText("Keep it short")
+        self.settle()
+        before = self.counts()
+        spies = self.no_generation_spies()
+        QTest.keyClick(picker, Qt.Key.Key_Escape)
+        self.settle()
+        self.assertIsNone(r.picker)
+        self.assertIs(r.last_result.picker, picker)
+        self.assertFalse(picker.isVisible())
+        self.assertEqual(len(session.candidate_ids), 1)  # Session kept open.
+        self.assertTrue(r.reopen_last())
+        self.settle()
+        self.assertIs(r.picker, picker)
+        self.assertTrue(picker.isVisible())
+        self.assertEqual(picker.mode, "compact")
+        self.assertTrue(picker.passive)
+        self.assertEqual(picker.cards[0].text, "Version one.")
+        self.assertEqual((picker.cards[0].position, picker.cards[0].versions), (0, 2))
+        self.assertEqual(picker.feedback.toPlainText(), "Keep it short")
+        self.assertIsNone(r.target)
+        self.assertIsNone(r.origin)
+        self.assertTrue(picker.reopened_label.isVisible())
+        self.assertEqual(picker.reopened_label.text(), c.tr("reopened_line", minutes=1))
+        self.assertEqual(picker.target_text.text(), c.tr("reopen_no_target"))
+        self.assertEqual(picker.target_button.text(), c.tr("use_selection"))
+        self.assertTrue(picker.target_button.isVisible())
+        self.assertFalse(picker.cards[0].replace.isEnabled())
+        for name, spy in spies.items():
+            self.assertEqual(spy.call_count, 0, name)
+        self.assertEqual(self.counts(), before)  # T1 counter: zero new sessions, model calls or cache lookups.
+
+    def test_close_while_generating_cancels_pending_and_keeps_completed(self):
+        r = self.runtime
+        session, picker, pending = self.kept(results=("Finished candidate.", None))
+        first, second = session.candidate_ids
+        self.assertEqual(session.status(second), (False, "", "cancelled"))
+        self.assertEqual(session.pending_requests(), ())
+        self.assertIsNone(session.finish(pending[1].ids, "Late result"))
+        r.reopen_last()
+        self.settle()
+        self.assertEqual(picker.cards[0].text, "Finished candidate.")
+        self.assertTrue(picker.cards[0].complete)
+        self.assertFalse(picker.cards[1].complete)
+        self.assertEqual(picker.cards[1].status.text(), self.core.tr("error"))
+
+    def click_capsule_settings(self):
+        r = self.runtime
+        r.ensure_capsule()
+        r.show_capsule((80, 120, 650, 450))
+        self.settle()
+        segment = r.capsule.segments["settings"]
+        QTest.mouseClick(segment, Qt.MouseButton.LeftButton, pos=segment.rect().center())
+        self.settle()
+
+    def test_expiry_newer_run_and_quit_clear_the_kept_result(self):
+        c, r = self.core, self.runtime
+        c.REOPEN_SECONDS = 0.05
+        session, picker, _ = self.kept()
+        self.settle(lambda: r.last_result is None)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        self.assertEqual(session.candidate_ids, ())  # session.close() ran.
+        self.assertFalse(isValid(picker))
+        self.click_capsule_settings()
+        self.assertIsNone(r.capsule_menu)
+        self.assertTrue(r.settings.isVisible())
+        r.settings.close()
+
+        c.REOPEN_SECONDS = 600
+        older, _, _ = self.kept()
+        newer, _, _ = self.open_result(("A newer result.",))
+        self.assertIsNone(r.last_result)
+        self.assertEqual(older.candidate_ids, ())
+        self.assertEqual(len(newer.candidate_ids), 1)
+
+        r.close_picker()
+        self.assertIsNotNone(r.last_result)
+        self.qt.aboutToQuit.emit()
+        self.assertIsNone(r.last_result)
+        self.assertEqual(newer.candidate_ids, ())
+
+    def test_dismiss_keep_reopen_use_selection_and_expiry_write_nothing(self):
+        c, r = self.core, self.runtime
+        writes, real_open = [], builtins.open
+
+        def spy_open(file, mode="r", *args, **kwargs):
+            if any(flag in mode for flag in "wax+"):
+                writes.append(("open", str(file)))
+            return real_open(file, mode, *args, **kwargs)
+
+        def recorder(name, real):
+            def record(*args, **kwargs):
+                writes.append((name, str(args[0]) if args else ""))
+                return real(*args, **kwargs)
+            return record
+
+        session, picker, _ = self.open_result(target=self.TARGET)
+        with patch("builtins.open", spy_open), \
+                patch("os.replace", recorder("replace", os.replace)), \
+                patch("os.makedirs", recorder("makedirs", os.makedirs)), \
+                patch("os.remove", recorder("remove", os.remove)), \
+                patch.object(Path, "write_text", recorder("write_text", Path.write_text)), \
+                patch.object(Path, "write_bytes", recorder("write_bytes", Path.write_bytes)), \
+                patch.object(c, "_selection_target", return_value=self.TARGET), \
+                patch.object(c, "_copy_current_selection", return_value=self.FRESH), \
+                patch.object(c, "_capture_app", return_value=self.APP):
+            r.close_picker()
+            r.reopen_last()
+            self.settle()
+            picker.target_button.click()
+            self.settle(lambda: picker.target_state == "fresh")
+            r.close_picker()
+            c.REOPEN_SECONDS = 0.05
+            r.reopen_last()
+            r.close_picker()
+            self.settle(lambda: r.last_result is None)
+        self.assertEqual(writes, [])
+
+    def test_history_disabled_keeps_nothing(self):
+        c, r = self.core, self.runtime
+        c.HISTORY_ENABLED = False
+        session, picker, _ = self.open_result()
+        r.close_picker()
+        self.settle()
+        self.assertIsNone(r.last_result)
+        self.assertEqual(session.candidate_ids, ())
+        self.assertFalse(r.reopen_last())
+        r.dispatch(("replace_outcome", "copy_only", self.APP, None, False))
+        self.assertIsNone(r.toast.action)
+        self.click_capsule_settings()
+        self.assertIsNone(r.capsule_menu)
+        self.assertTrue(r.settings.isVisible())
+
+    def test_use_selection_never_reads_clipboard_only_text(self):
+        c, r = self.core, self.runtime
+        _, picker, _ = self.kept()
+        r.reopen_last()
+        self.settle()
+        c.user32.GetClipboardSequenceNumber.return_value = 7  # Ctrl+C copied nothing new.
+        c.user32.GetAsyncKeyState.return_value = 0
+        with patch.object(c, "_selection_target", return_value=self.TARGET), \
+                patch.object(c, "get_clipboard_text", return_value=SENTINEL) as clipboard, \
+                patch.object(c, "tap_ctrl") as keys, patch.object(c, "_capture_app", return_value=self.APP), \
+                patch.object(c.time, "sleep"), patch.object(c, "_apply_choice") as apply:
+            picker.target_button.click()
+            self.settle(lambda: picker.target_state == "failed")
+            clipboard.assert_not_called()
+            self.assertEqual([call.args for call in keys.call_args_list], [(c.VK_C,), (c.VK_C,)])
+            self.assertIsNone(r.target)
+            self.assertIsNone(r.replace_draft)
+            self.assertEqual(picker.target_text.text(), c.tr("use_selection_failed", app=self.APP))
+            self.assertEqual(picker.target_button.text(), c.tr("try_again"))
+            self.assertTrue(picker.target_button.isEnabled())
+            self.assertFalse(picker.cards[0].replace.isEnabled())
+            r.replace_candidate(0)
+            QTest.qWait(20)
+            apply.assert_not_called()
+        self.assertNotIn(SENTINEL, picker.target_text.text())
+
+    def test_replace_without_fresh_selection_is_impossible_in_compact_and_expanded(self):
+        c, r = self.core, self.runtime
+        _, picker, _ = self.kept(target=self.TARGET)
+        r.reopen_last()
+        self.settle()
+        with patch.object(c, "_apply_choice") as apply, patch.object(c, "_is_own_hwnd", return_value=False):
+            for mode in ("compact", "adjust", "compare", "full"):
+                picker.set_mode(mode)
+                self.settle()
+                with self.subTest(mode=mode):
+                    replace = picker.adjust_replace if mode == "adjust" else picker.cards[0].replace
+                    self.assertFalse(replace.isEnabled())
+                    self.assertEqual(replace.toolTip(), c.tr("replace_needs_selection"))
+                    if mode == "compact":
+                        self.assertTrue(picker.passive)
+                        self.assertEqual(picker.target_text.text(), c.tr("reopen_no_target"))
+                        self.assertEqual(picker.target_button.text(), c.tr("use_selection"))
+                    else:
+                        self.assertFalse(picker.passive)
+                        self.assertEqual(picker.target_text.text(), c.tr("expanded_needs_selection"))
+                        self.assertEqual(picker.target_button.text(), c.tr("back_compact"))
+                    for key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                        QTest.keyClick(picker, key)
+                        QTest.keyClick(replace, key)
+                    replace.click()
+                    picker.replace_requested.emit(0)
+                    r.replace_candidate(0)
+                    self.settle()
+                    self.assertIs(r.picker, picker)
+            QTest.qWait(20)
+            apply.assert_not_called()
+            QTest.keyClick(picker, Qt.Key.Key_Escape)  # Esc keeps its meaning in the expanded picker.
+            self.settle()
+            self.assertIsNone(r.picker)
+            self.assertIs(r.last_result.picker, picker)
+
+    def test_back_to_compact_then_use_selection_replaces_the_fresh_target(self):
+        c, r = self.core, self.runtime
+        session, picker, _ = self.kept(target=self.TARGET)
+        r.reopen_last()
+        picker.set_mode("full")
+        self.settle()
+        self.assertFalse(picker.passive)
+        picker.target_button.click()
+        self.settle()
+        self.assertEqual(picker.mode, "compact")
+        self.assertTrue(picker.passive)
+        before = self.counts()
+        with patch.object(c, "_selection_target", return_value=self.OTHER_TARGET), \
+                patch.object(c, "_copy_current_selection", return_value=self.FRESH) as copy, \
+                patch.object(c, "_capture_app", return_value=self.APP):
+            picker.target_button.click()
+            self.settle(lambda: picker.target_state == "fresh")
+        copy.assert_called_once_with(self.OTHER_TARGET, retry=True)
+        snippet = selection_snippet(self.FRESH)
+        self.assertEqual(snippet, self.FRESH[:24] + "…")
+        self.assertEqual(picker.target_text.text(), c.tr("replace_target_fresh", snippet=snippet, app=self.APP))
+        self.assertFalse(picker.target_button.isVisible())
+        self.assertTrue(picker.cards[0].replace.isEnabled())
+        applied = []
+        with patch.object(c, "_apply_choice", side_effect=lambda *a: applied.append(a)), \
+                patch.object(c, "_is_own_hwnd", return_value=False):
+            picker.cards[0].replace.click()
+            self.settle(lambda: applied)
+        self.assertEqual(applied, [(self.FRESH, "Version one.", self.OTHER_TARGET)])
+        self.assertEqual(self.counts(), before)
+
+    def test_toast_and_capsule_entry_points(self):
+        c, r = self.core, self.runtime
+        _, picker, _ = self.kept(target=self.TARGET)
+        for kind in ("unconfirmed", "copy_only", "paste_error"):
+            r.dispatch(("replace_outcome", kind, self.APP, None, False))
+            self.assertEqual(r.toast.duration_ms, 8000)
+            self.assertEqual(r.toast.action.text(), c.tr("reopen"))
+        r.toast.action.click()
+        self.settle()
+        self.assertIs(r.picker, picker)
+        self.assertTrue(picker.isVisible())
+        r.close_picker()
+        self.click_capsule_settings()
+        menu = r.capsule_menu
+        self.assertTrue(menu.isVisible())
+        self.assertEqual([action.text() for action in menu.actions()],
+                         [c.tr("reopen_last", minutes=1), c.tr("settings")])
+        self.assertIsNone(r.settings)
+        menu.actions()[0].trigger()
+        self.settle()
+        self.assertIs(r.picker, picker)
+        r.close_picker()
+        self.click_capsule_settings()
+        r.capsule_menu.actions()[1].trigger()
+        self.settle()
+        self.assertTrue(r.settings.isVisible())
+
+    def test_fixture_reopen_seconds_flag_and_production_default(self):
+        self.assertEqual(self.core.REOPEN_SECONDS, 600)
+        self.assertIsNone(build_parser().parse_args([]).reopen_seconds)
+        self.assertEqual(build_parser().parse_args(["--reopen-seconds", "5"]).reopen_seconds, 5.0)
 
 
 class TkGateTests(unittest.TestCase):

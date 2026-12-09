@@ -298,6 +298,17 @@ STRINGS = {
     "outcome_paste_error": ("Couldn’t paste the result. Reopen to copy it.", "无法粘贴结果。可重新打开后复制。"),
     "outcome_paste_error_copied": ("Couldn’t paste the result. Result copied; paste with Ctrl+V.",
                                    "无法粘贴结果。结果已复制，可按 Ctrl+V 粘贴。"),
+    "reopen": ("Reopen", "重新打开"),
+    "reopen_last": ("Reopen last result · {minutes} min ago", "重新打开上次结果 · {minutes} 分钟前"),
+    "reopened_line": ("Reopened from {minutes} min ago · candidates, versions and feedback restored · no model call",
+                      "已重新打开（{minutes} 分钟前）· 候选、版本与反馈已恢复 · 未调用模型"),
+    "reopen_no_target": ("No target yet — select text, then", "尚无目标 — 先选中文本，再"),
+    "use_selection": ("Use selection", "使用选中文本"),
+    "use_selection_failed": ("Couldn’t read the selection in {app}.", "无法读取 {app} 中的选区。"),
+    "try_again": ("Try again", "重试"),
+    "replace_target_fresh": ("Replaces “{snippet}” in {app}", "将替换 “{snippet}” 于 {app}"),
+    "expanded_needs_selection": ("Replace needs a fresh selection. Go back to compact, select the text, then click Use selection.",
+                                 "替换需要重新选中文本。请返回精简视图，选中文本后点击“使用选中文本”。"),
 }
 
 ANGLE_KEYS = ("angle_concise", "angle_predictive", "angle_complete",

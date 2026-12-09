@@ -404,6 +404,7 @@ class Picker(Overlay):
     size_changed = Signal()
     size_delta = Signal(str, QPointF)
     content_changed = Signal()
+    selection_requested = Signal()
 
     def __init__(self, draft, candidates, labels, colors, *, scenario=None, models=(), initial_mode="compact"):
         super().__init__(colors, passive=initial_mode == "compact")
@@ -418,6 +419,7 @@ class Picker(Overlay):
         # A clipboard-sourced result has no verified target: Copy works, Replace is disabled.
         self.source, self.replace_allowed, self.replace_reason = None, True, ""
         self.target_state, self.target_app, self.target_snippet = "hidden", "", ""
+        self.reopened_minutes = None
         self.setWindowTitle("Prompt Optimizer")
         self.setMinimumSize(310, 92)
         layout = QVBoxLayout(self)
@@ -453,6 +455,10 @@ class Picker(Overlay):
         self.scroller.content.setSpacing(6)
         layout.addWidget(self.scroller, 1)
         stack = self.scroller.content
+        self.reopened_label = label("", "muted")
+        self.reopened_label.setContentsMargins(4, 0, 4, 2)
+        self.reopened_label.hide()
+        stack.addWidget(self.reopened_label)
         self.original_frame, draft_layout = section(labels("original"))
         draft_layout.setContentsMargins(12, 6, 12, 6)
         draft_layout.setSpacing(3)
@@ -731,13 +737,31 @@ class Picker(Overlay):
         self.adjust_replace.setEnabled(card.complete and self.replace_allowed)
 
     def set_target(self, state, *, app="", snippet=""):
-        """hidden: no row · target: the captured selection in {app}."""
+        """hidden: no row · target: the captured selection in {app} · none: no verified target yet ·
+        fresh: a selection confirmed with Use selection · failed: Use selection could not read it."""
         self.target_state, self.target_app, self.target_snippet = state, app, snippet
         self.update_layout()
         self.content_changed.emit()
 
+    def set_reopened(self, minutes):
+        self.reopened_minutes = minutes
+        self.reopened_label.setText(self.labels("reopened_line", minutes=minutes) if minutes is not None else "")
+        self.reopened_label.setVisible(minutes is not None)
+        self.content_changed.emit()
+
     def target_action(self):
-        pass
+        # The expanded picker takes focus, so it cannot read the editor's selection itself.
+        if self.mode == "compact":
+            self.selection_requested.emit()
+        else:
+            self.set_mode("compact")
+
+    @staticmethod
+    def _tone(widget, tone):
+        if widget.property("tone") != tone:
+            widget.setProperty("tone", tone)
+            widget.style().unpolish(widget)
+            widget.style().polish(widget)
 
     def place_target_row(self, focused, adjust):
         """Keep the target row directly above the footer that holds Replace."""
@@ -757,10 +781,23 @@ class Picker(Overlay):
         self.target_layout = layout
         state, labels = self.target_state, self.labels
         row.setVisible(state != "hidden")
+        compact = self.mode == "compact"
+        valid = state in ("target", "fresh")
         if state == "target":
-            self.target_text.setText(labels("replace_target", app=self.target_app))
-        self.target_glyph.setVisible(state == "target")
-        self.target_button.setVisible(False)
+            text, caption = labels("replace_target", app=self.target_app), ""
+        elif state == "fresh":
+            text, caption = labels("replace_target_fresh", snippet=self.target_snippet, app=self.target_app), ""
+        elif not compact:
+            text, caption = labels("expanded_needs_selection"), labels("back_compact")
+        elif state == "failed":
+            text, caption = labels("use_selection_failed", app=self.target_app), labels("try_again")
+        else:
+            text, caption = labels("reopen_no_target"), labels("use_selection")
+        self.target_text.setText(text if state != "hidden" else "")
+        self._tone(self.target_text, "muted" if valid or (compact and state == "none") else "warning")
+        self.target_glyph.setVisible(valid)
+        self.target_button.setText(caption)
+        self.target_button.setVisible(bool(caption))
 
     def set_replace_allowed(self, allowed, reason=""):
         """Gate every Replace control; the reason is shown as the disabled control's tooltip."""

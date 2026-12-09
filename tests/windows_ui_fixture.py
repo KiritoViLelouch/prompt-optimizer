@@ -61,9 +61,7 @@ def install_call_counter(app, path, echo=print):
     return counter
 
 
-def main():
-    if sys.platform != "win32":
-        raise SystemExit("Run the native fixture in a Windows desktop session.")
+def build_parser():
     parser = ArgumentParser()
     parser.add_argument("--profile", type=Path, help="Reuse a disposable profile created by this fixture")
     parser.add_argument("--ui", choices=("qt", "tk"), default="qt", help="Select a native frontend explicitly")
@@ -73,7 +71,18 @@ def main():
     )
     parser.add_argument("--undo-check", action="store_true",
                         help="Register Ctrl+Shift+Alt+F9 for the disposable Win32 undo editor")
+    parser.add_argument("--reopen-seconds", type=float, metavar="N",
+                        help="Keep the last result for N seconds instead of 600, to test expiry")
+    return parser
+
+
+def main():
+    if sys.platform != "win32":
+        raise SystemExit("Run the native fixture in a Windows desktop session.")
+    parser = build_parser()
     args = parser.parse_args()
+    if args.reopen_seconds is not None and args.reopen_seconds <= 0:
+        parser.error("--reopen-seconds must be positive")
     if args.undo_check and (args.no_global_input or args.ui != "qt"):
         parser.error("--undo-check requires Qt with global input")
     if args.profile:
@@ -129,6 +138,9 @@ def main():
     app._call_model_stream = stream
     app._call_model = lambda *_args, **_options: "Review the fictional release notes."
     counter = install_call_counter(app, location / COUNTER_FILE, lambda line: print(line, flush=True))
+    if args.reopen_seconds is not None:
+        app.REOPEN_SECONDS = args.reopen_seconds
+        print(f"Last result is kept for {args.reopen_seconds:g} s (fixture only).", flush=True)
     if args.undo_check:
         app.VK_P = 0x78  # F9, separate from the usual optimization shortcut.
         app.start_mouse_hook = lambda: False

@@ -407,6 +407,8 @@ STYLE_PROFILE_PATH = os.environ.get("PROMPT_OPT_STYLE", os.path.join(os.path.exp
 style_preferences = StylePreferences(STYLE_PROFILE_PATH)
 # Input-history sampling: recent drafts are stored locally for later style mining.
 HISTORY_PATH = os.environ.get("PROMPT_OPT_HISTORY", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "history.jsonl"))
+# The last dismissed result stays in memory (never on disk) so it can be reopened without a model call.
+REOPEN_SECONDS = 600
 HISTORY_ENABLED = os.environ.get("PROMPT_OPT_HISTORY_ENABLED", str(_cfg.get("history_enabled", True))).lower() not in ("0", "false", "no")
 # An existing profile with an implicit count keeps its old three-slot default.
 CANDIDATES = max(1, min(SLOT_COUNT, int(os.environ.get(

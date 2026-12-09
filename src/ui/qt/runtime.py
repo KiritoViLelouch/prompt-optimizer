@@ -6,10 +6,11 @@ from functools import partial
 import signal
 import sys
 import threading
+import time
 from types import SimpleNamespace
 
 from PySide6.QtCore import QObject, QPoint, Qt, Signal, Slot, QTimer
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QMessageBox, QVBoxLayout
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QMenu, QMessageBox, QVBoxLayout
 
 from model_client import MODELS, ModelError, Operation
 from ui_strings import translate
@@ -25,6 +26,15 @@ from .theme import application_palette, scheme, stylesheet
 from .windows import clamp, from_native, native_bounds, screen_for_native, to_native
 
 
+class LastResult(SimpleNamespace):
+    """The last dismissed picker and its open session, kept in memory only (picker, session, created_at)."""
+
+
+def selection_snippet(text, limit=24):
+    flat = " ".join(text.split())
+    return flat if len(flat) <= limit else flat[:limit] + "…"
+
+
 class QtRuntime(QObject):
     incoming = Signal(object)
     native_finished = Signal(int)
@@ -37,6 +47,11 @@ class QtRuntime(QObject):
         self.request = self.origin = self.anchor = None
         self.session = self.target = self.onboarding = None
         self.gate = self.gate_request = None
+        self.replace_draft = self.last_result = self.capsule_menu = None
+        self.last_timer = QTimer(self)
+        self.last_timer.setSingleShot(True)
+        self.last_timer.timeout.connect(self.clear_last_result)
+        QApplication.instance().aboutToQuit.connect(self.clear_last_result)
         self.provider = "opencode"
         self.model_groups = set(PROVIDERS)
         self.provider_results = {}
@@ -93,6 +108,8 @@ class QtRuntime(QObject):
                 self.show_undo_notice(args[0])
             elif kind == "replace_outcome":
                 self.show_outcome(*args)
+            elif kind == "fresh_selection":
+                self.finish_fresh_selection(*args)
             elif kind == "undo_result" and args[0] == self.undo_notice_token:
                 if args[1] == "undo_refused" and self.core.undo_state.remaining(args[0]):
                     self.show_undo_notice(args[0], copy_only=True)
@@ -181,9 +198,109 @@ class QtRuntime(QObject):
         if name == "voice":
             self.core._chip_dictate()
         elif name == "settings":
-            self.show_settings()
+            if self.last_result is not None:
+                self.show_capsule_menu()
+            else:
+                self.show_settings()
         else:
             self.core._begin_capsule_rewrite(self.hide_capsule, QTimer.singleShot)
+
+    def show_capsule_menu(self):
+        """While a result is kept, the existing Settings segment offers Reopen last result · Settings."""
+        c = self.core
+        if self.capsule_menu is not None:
+            self.capsule_menu.close()
+            self.capsule_menu.deleteLater()
+        self.capsule_menu = menu = QMenu(self.capsule)
+        menu.addAction(c.tr("reopen_last", minutes=self.kept_minutes()), self.reopen_last)
+        menu.addAction(c.tr("settings"), self.show_settings)
+        segment = self.capsule.segments["settings"]
+        menu.popup(segment.mapToGlobal(segment.rect().bottomLeft()))
+
+    def kept_minutes(self):
+        kept = self.last_result
+        return max(1, round((time.monotonic() - kept.created_at) / 60)) if kept else 0
+
+    def keep_result(self, picker, session):
+        """Hide, don't delete: the session stays open in memory for REOPEN_SECONDS."""
+        self.clear_last_result()
+        picker.hide()
+        self.last_result = LastResult(picker=picker, session=session, created_at=time.monotonic())
+        self.last_timer.start(max(1, round(float(getattr(self.core, "REOPEN_SECONDS", 600)) * 1000)))
+
+    def clear_last_result(self):
+        self.last_timer.stop()
+        kept, self.last_result = self.last_result, None
+        if kept is None:
+            return
+        kept.session.close()
+        try:
+            kept.picker.deleteLater()
+        except RuntimeError:
+            pass
+
+    def reopen_last(self):
+        """Re-show the kept picker in compact mode. No session, model call or cache lookup."""
+        if self.last_result is None:
+            return False
+        if self.picker is not None:
+            self.close_picker()
+        kept = self.last_result
+        if kept is None:
+            return False
+        self.close_gate()
+        self.last_timer.stop()
+        self.last_result = None
+        c, picker = self.core, kept.picker
+        self.picker, self.session = picker, kept.session
+        self.target = self.origin = self.request = self.replace_draft = None
+        picker.set_reopened(max(1, round((time.monotonic() - kept.created_at) / 60)))
+        picker.set_replace_allowed(False, c.tr("replace_needs_selection"))
+        picker.set_target("none")
+        for index in range(len(picker.cards)):
+            self.refresh_candidate(index)
+        if picker.mode != "compact":
+            picker.set_mode("compact")
+        self.fit_picker()
+        self.reveal(picker)
+        return True
+
+    def use_selection(self, picker):
+        """Read a fresh, explicit selection from the focused editor. There is no clipboard fallback."""
+        if picker is not self.picker or picker.mode != "compact":
+            return
+        picker.target_button.setEnabled(False)
+        c = self.core
+
+        def worker():
+            target, text, app = None, None, ""
+            try:
+                with c._selection_lock:
+                    target = c._selection_target()
+                    text = c._copy_current_selection(target, retry=True) if target else None
+                app = c._capture_app(target)
+            except Exception as exc:
+                c.log(f"use selection: {type(exc).__name__}")
+                text = None
+            self.incoming.emit(("fresh_selection", picker, target, text if text and text.strip() else None, app))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def finish_fresh_selection(self, picker, target, text, app):
+        if picker is not self.picker:
+            return
+        c = self.core
+        picker.target_button.setEnabled(True)
+        app = app or c.tr("app_unknown")
+        if text and target:
+            self.target, self.origin, self.replace_draft = target, target[0], text
+            picker.source = "selection"
+            picker.set_target("fresh", app=app, snippet=selection_snippet(text))
+            picker.set_replace_allowed(True)
+        else:
+            self.target = self.origin = self.replace_draft = None
+            picker.set_target("failed", app=app)
+            picker.set_replace_allowed(False, c.tr("replace_needs_selection"))
 
     def show_gate(self, draft, anchor, request, gate_target=None):
         """Show clipboard text before any request. Nothing is sent until the user confirms it."""
@@ -236,7 +353,9 @@ class QtRuntime(QObject):
     def open_picker(self, draft, anchor, request, target=None, session=None, source=None):
         self.close_gate()
         self.close_picker()
+        self.clear_last_result()  # A newer run replaces the kept result.
         self.hide_capsule()
+        self.replace_draft = None
         c = self.core
         self.origin = target[0] if target else None
         self.target, self.session = target, session
@@ -258,6 +377,7 @@ class QtRuntime(QObject):
         picker.source = source
         if source == "clipboard":
             picker.set_replace_allowed(False, c.tr("replace_needs_selection"))
+            picker.set_target("none")
         if target:
             picker.set_target("target", app=c._target_app(target) or c.tr("app_unknown"))
         picker.dismissed.connect(lambda: self.dismiss_picker(picker))
@@ -285,17 +405,27 @@ class QtRuntime(QObject):
         picker.size_delta.connect(self.resize_picker)
         picker.size_changed.connect(self.persist_size)
         picker.content_changed.connect(self.request_fit)
+        picker.selection_requested.connect(lambda: self.use_selection(picker))
         self.fit_picker(reposition=True, saved_pos=saved_pos)
         self.reveal(picker)
 
     def dismiss_picker(self, widget):
+        """Close, Esc or Replace: cancel pending requests and keep completed candidates for Reopen."""
         if self.picker is not widget:
             return
         self.fit_timer.stop()
-        self.picker, self.request = None, None
-        if self.session:
-            self.session.close()
-        self.session = self.target = None
+        session = self.session
+        self.picker = self.request = self.session = self.target = self.origin = self.replace_draft = None
+        if session:
+            for ids in session.pending_requests():
+                session.cancel(ids)
+        kept = session is not None and self.core.HISTORY_ENABLED and any(
+            session.selected(key) for key in session.candidate_ids)
+        if kept:
+            self.keep_result(widget, session)
+            return
+        if session:
+            session.close()
         widget.deleteLater()
 
     def close_picker(self):
@@ -330,6 +460,8 @@ class QtRuntime(QObject):
         versions = session.versions(key)
         selected = session.selected(key)
         pending, preview, error = session.status(key)
+        if error == "cancelled" and selected:
+            error = None  # A closed panel cancelled a later version; the selected one is intact.
         state = ("streaming" if preview else "loading") if pending else (
             ("timeout" if error == "timeout" else "error") if error else
             ("cached" if event == "cached" else "success") if selected else "loading"
@@ -498,7 +630,8 @@ class QtRuntime(QObject):
         card = self.candidate(index)
         if card is not None and card.complete and self.picker.replace_allowed:
             c = self.core
-            draft, chosen, target, origin = self.picker.draft, card.text, self.target, self.origin
+            draft = self.replace_draft or self.picker.draft
+            chosen, target, origin = card.text, self.target, self.origin
             foreground = c.user32.GetForegroundWindow()
             owned_foreground = origin and c._is_own_hwnd(foreground)
             # Give the editor focus while Windows still grants our active window that right.
@@ -790,8 +923,16 @@ class QtRuntime(QObject):
         self.show_toast(c.outcome_message(kind, app, copied), level, duration_ms=8000, action=self.reopen_control())
 
     def reopen_control(self):
-        # Reopen arrives with last-result recovery; until then failure toasts carry no action.
-        return None
+        if self.last_result is None:
+            return None
+        control = button(self.core.tr("reopen"), self.reopen_from_toast)
+        control.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        return control
+
+    def reopen_from_toast(self):
+        if self.toast:
+            self.toast.hide()
+        self.reopen_last()
 
     def show_undo_notice(self, token, *, copy_only=False, app=None):
         c = self.core
@@ -918,6 +1059,7 @@ def run(core, *, open_settings=False):
         return app.exec()
     finally:
         pulse.stop()
+        controller.clear_last_result()
         signal.signal(signal.SIGINT, previous_interrupt)
         if thread.is_alive():
             registered.wait(timeout=.5)

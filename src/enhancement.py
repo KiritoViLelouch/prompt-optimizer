@@ -330,6 +330,13 @@ class Session:
     def cancel(self, ids):
         return self.fail(ids, "cancelled")
 
+    def pending_requests(self):
+        """Identities of requests still in flight, so a closing view can cancel them."""
+        with self._lock:
+            if self._closed:
+                return ()
+            return tuple(item.pending.ids for item in self._candidates.values() if item.pending)
+
     def edit(self, candidate_id, text):
         if not text.strip():
             raise ModelError("empty_edit")
