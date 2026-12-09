@@ -6,10 +6,30 @@ import time
 from urllib import error, request
 
 
+MODEL_ERROR_CODES = frozenset("""
+    attempt_budget authentication cancelled connection_failed distill_response_limit empty_edit
+    empty_feedback empty_response inactive_candidate incomplete_response incomplete_stream
+    initial_already_started input_budget invalid_credential invalid_response legacy_endpoint_unverified
+    managed_credential_missing managed_credential_present missing_credential model_not_admitted
+    no_complete_version not_found output_budget preferences_changed provider_confirmation_required
+    provider_error provider_http rate_limit rewrite_error secure_storage_read_failed
+    secure_storage_unavailable secure_storage_write_failed settings_write_failed stale_iteration
+    timeout transport_error truncated unknown_depth unknown_provider unknown_model_error
+""".split())
+
+
+def safe_http_status(value):
+    return value if type(value) is int and 100 <= value <= 599 else None
+
+
+def safe_model_error(value):
+    return value if type(value) is str and value in MODEL_ERROR_CODES else "unknown_model_error"
+
+
 class ModelError(RuntimeError):
     def __init__(self, code, *, retryable=False, status=None):
-        self.code, self.retryable, self.status = code, retryable, status
-        super().__init__(f"{code} (HTTP {status})" if status else code)
+        self.code, self.retryable, self.status = safe_model_error(code), retryable, safe_http_status(status)
+        super().__init__(f"{self.code} (HTTP {self.status})" if self.status else self.code)
 
 
 @dataclass(frozen=True)
@@ -33,7 +53,7 @@ MODELS = {model.identity: model for model in (
     Model("opencode", "gpt-6-luna", "gpt-6-luna", (16384, 24576, 12288), (900, 1600, 600)),
     Model("opencode", "deepseek-v4.1-flash", "deepseek-v4.1-flash", (16384, 24576, 12288), (1200, 2000, 750)),
     Model("opencode", "glm-5.3-flash", "glm-5.3-flash", (16384, 24576, 12288), (900, 1600, 600)),
-    Model("gemini", "gemini-3.1-flash-lite", "gemini-3.1-flash-lite", (20000, 30000, 12288), (2500, 3200, 2500), "none"),
+    Model("gemini", "gemini-3.1-flash-lite", "gemini-3.1-flash-lite", (20000, 30000, 12288), (2500, 3200, 2500), "minimal"),
     Model("gemini", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", (20000, 30000, 12288), (2500, 3200, 2500)),
     Model("gemini", "gemini-3.8-flash", "gemini-3.8-flash", (20000, 30000, 12288), (2500, 3600, 2500), "none"),
 )}
@@ -95,7 +115,7 @@ def usage_values(raw, names):
 class ChatCompletions:
     """The common wire envelope. Providers own their URL, headers and extensions."""
 
-    def generation(self, model, system, user, output, temperature, stream, key, session):
+    def generation(self, model, system, user, output, temperature, stream, key, session, *, response_format=None):
         body = {
             "model": model.api_model_id,
             "messages": [{"role": "system", "content": system},
@@ -103,6 +123,8 @@ class ChatCompletions:
             "stream": stream,
         }
         body.update(self.parameters(model, output, temperature, stream))
+        if response_format is not None:
+            body["response_format"] = response_format
         return request.Request(self.endpoint, json.dumps(body).encode("utf-8"),
                                {"Content-Type": "application/json",
                                 "Accept": "text/event-stream" if stream else "application/json",
@@ -142,10 +164,14 @@ class OpenCode(ChatCompletions):
     endpoint = "https://opencode.ai/inference/go/openai/v1/chat/completions"
     models_endpoint = None
 
+    # Identify the application as itself. Presenting a browser user agent and a spoofed
+    # Origin to look like a different client is not allowed, and it made every failure
+    # ambiguous: an unfamiliar client is indistinguishable from a blocked one.
+    application = "prompt-optimizer/2.3f"
+
     def headers(self, key, session):
         return {**super().headers(key, session),
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0",
-                "Origin": "https://opencode.ai", "Referer": "https://opencode.ai/",
+                "User-Agent": self.application,
                 "x-opencode-session": session}
 
 
@@ -312,7 +338,7 @@ class Client:
     @staticmethod
     def _error(exc):
         if isinstance(exc, error.HTTPError):
-            status = exc.code
+            status = safe_http_status(exc.code)
             exc.close()
             return ModelError({401: "authentication", 403: "authentication", 404: "not_found",
                                429: "rate_limit"}.get(status, "provider_http"),
@@ -323,18 +349,27 @@ class Client:
             return ModelError("timeout", retryable=True)
         if isinstance(exc, (ConnectionResetError, ConnectionAbortedError, ConnectionRefusedError)):
             return ModelError("connection_failed", retryable=True)
-        return ModelError("invalid_response" if isinstance(exc, ValueError) else "transport_error")
+        return ModelError("invalid_response" if isinstance(exc, (ValueError, KeyError, TypeError, AttributeError, IndexError))
+                          else "transport_error")
 
     def generate(self, identity, task, system, user, *, depth="quick", stream=True,
-                 on_delta=None, operation=None, cancelled=None, output_limit=None, temperature=0.45):
+                 on_delta=None, operation=None, cancelled=None, output_limit=None, temperature=0.45,
+                 response_format=None):
         model = admitted(identity, task)
         if depth not in ("quick", "deep"):
             raise ModelError("unknown_depth")
+        options = {}
+        if response_format is not None:
+            if model.provider != "gemini" or task != "memory_distill" or stream:
+                raise ModelError("invalid_response")
+            options["response_format"] = response_format
         op = operation if operation is not None else Operation(max_attempts=2)
         op.logical()
         # UTF-8 bytes plus envelope headroom provide a conservative local input bound.
         # The separate estimate is for display only and is never recorded as API usage.
         size = len(system.encode("utf-8")) + len(user.encode("utf-8")) + 128
+        if options:
+            size += len(json.dumps(options, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
         budget_index = 2 if task == "predict" else int(depth == "deep" or task in ("deep", "more_complete"))
         if size > model.inputs[budget_index]:
             raise ModelError("input_budget")
@@ -358,7 +393,7 @@ class Client:
 
         check()
         key = validate_key(self.credential(model.provider))
-        req = adapter.generation(model, system, user, output, temperature, stream, key, self.session)
+        req = adapter.generation(model, system, user, output, temperature, stream, key, self.session, **options)
         for attempt in (1, 2):
             parts, usage, finish = [], {}, None
             terminal = False
@@ -404,6 +439,6 @@ class Client:
                 failure = self._error(exc)
             except ModelError as exc:
                 failure = exc
-            if attempt == 2 or parts or not failure.retryable:
+            if attempt == 2 or parts or not failure.retryable or op.attempts >= op.max_attempts:
                 raise failure from None
         raise AssertionError("attempt loop must return or raise")

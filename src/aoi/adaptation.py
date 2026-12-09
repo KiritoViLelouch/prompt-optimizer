@@ -7,7 +7,7 @@ import sqlite3
 from uuid import uuid4
 
 from .evidence import PRIVATE, UNTRUSTED
-from .learning import TEMPORARY, directions, suppressed
+from .learning import OPEN_PREFIX, TEMPORARY, directions, open_conflict, open_relevance, open_topic, qualifying_groups, suppressed
 from .store import checksum, json_text, now, scope
 
 
@@ -22,6 +22,12 @@ KEYWORDS = {
     "conciseness": r"\b(?:explain|write|summary|summari[sz]e|draft|rewrite|brief)\b|解释|写|总结|改写|简洁",
     "scope_discipline": r"\b(?:implement|change|edit|modify|plan|code|requirements)\b|实现|修改|改动|边界|需求|代码",
     "paragraphs": r"\b(?:write|draft|article|report|paragraphs)\b|写|报告|段落|文章",
+    # Behaviour rules describe how every answer should be shaped, so any non-empty
+    # draft is relevant. Without an entry here the keyword gate drops them.
+    "no_opening_filler": r".",
+    "no_closing_offer": r".",
+    "no_headings": r".",
+    "no_lists": r".",
 }
 SAFE_EXAMPLE = {
     "conclusion": ("Explain the approach.", "Give the conclusion first, then explain the steps.", "explain 解释 结论"),
@@ -68,7 +74,10 @@ def respect_feedback(snapshot, feedback):
     if not snapshot or not feedback:
         return snapshot
     current = dict(directions(TEMPORARY.sub("",feedback)))
-    allowed = lambda item: current.get(item.topic,item.polarity) == item.polarity
+    def allowed(item):
+        return (current.get(item.topic,item.polarity) == item.polarity
+                and not open_conflict(item.output or item.text, feedback))
+
     rules = tuple(item for item in snapshot.rules if allowed(item))
     examples = tuple(item for item in snapshot.examples if allowed(item))
     return replace(snapshot,rules=rules,examples=examples) if rules or examples else None
@@ -93,14 +102,16 @@ def eligible_rule(db, row, policy, at):
     if row["source"] == "manual":
         return True
     cutoff = (datetime.fromisoformat(at)-timedelta(days=policy["retain_days"])).isoformat()
-    evidence = db.execute("""SELECT e.optimization_group_id, min(e.event_date) day, group_concat(DISTINCT r.polarity) sign
-                            FROM rule_evidence r JOIN optimization_events e ON e.id=r.event_id
-                            JOIN source_grants g ON g.namespace=e.source_namespace AND g.revision=e.grant_revision
-                            WHERE r.rule_id=? AND r.evidence_grade='qualified' AND g.allow_local=1
-                            AND e.imported_at>=? AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
-                            GROUP BY e.optimization_group_id""",(row["id"],cutoff,at)).fetchall()
-    supports = [g for g in evidence if g["sign"]=="support" and g["day"]]
-    return len(supports)>=3 and len({item["day"] for item in supports})>=2
+    qualified = [g for g in qualifying_groups(db, row["id"], at, cutoff=cutoff)
+                 if g["polarity"] == "support" and g["day"]]
+    if len(qualified) >= 3 and len({item["day"] for item in qualified}) >= 2:
+        return True
+    # A rule learned purely from repeated edits has auxiliary evidence only. Once it has
+    # earned activation on the auxiliary bar it must actually reach the next request,
+    # otherwise the whole edit-learning path would be inert.
+    auxiliary = [g for g in qualifying_groups(db, row["id"], at, "auxiliary", cutoff=cutoff)
+                 if g["polarity"] == "support" and g["day"]]
+    return len(auxiliary) >= 5 and len({item["day"] for item in auxiliary}) >= 3
 
 
 def eligible_example(db, row, policy, at):
@@ -124,7 +135,7 @@ def query_terms(draft):
     return tuple(dict.fromkeys(terms+han))[:36]
 
 
-def matching_examples(db, keys, draft, at, policy, fts=True):
+def matching_examples(db, keys, draft, at, policy, fts=True, project=None, target=None):
     terms = query_terms(draft)
     if not terms or not policy["external_examples"]:
         return []
@@ -142,10 +153,32 @@ def matching_examples(db, keys, draft, at, policy, fts=True):
         except sqlite3.OperationalError:
             pass
     contains = " OR ".join("instr(lower(f.search_text),?)>0" for _ in terms)
-    rows = db.execute(f"SELECT f.* FROM few_shot_examples f WHERE {condition} AND ({contains})",
+    source = (", e.project_id AS source_project, e.target_ai AS source_target"
+              " FROM few_shot_examples f LEFT JOIN optimization_events e ON e.id=f.event_id")
+    rows = db.execute(f"SELECT f.*{source} WHERE {condition} AND ({contains})",
                       (*values,*terms)).fetchall()
-    return sorted((row for row in rows if eligible_example(db,row,policy,at)),
-                  key=lambda row:(keys.index(row["scope_key"]),row["id"] not in ids,row["id"]))
+    # A scenario example was authorized for the whole scenario, but the words in it may
+    # still belong to one project. Never carry that project's material into another.
+    kept = []
+    for row in rows:
+        if not eligible_example(db,row,policy,at):
+            continue
+        # A project request may only use material from that same project: an unscoped
+        # example is not a wildcard, it is a different scope.
+        if project and row["source_project"] != project:
+            continue
+        if target and row["source_target"] not in (None, target):
+            continue
+        kept.append(row)
+    ranked = sorted(kept, key=lambda row:(keys.index(row["scope_key"]),row["id"] not in ids,row["id"]))
+    # One example per distinct content; several scopes can hold the same remembered pair.
+    seen, unique = set(), []
+    for row in ranked:
+        if row["content_hash"] in seen:
+            continue
+        seen.add(row["content_hash"])
+        unique.append(row)
+    return unique
 
 
 def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=None, examples=True):
@@ -163,12 +196,29 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
             bindings = ",".join("?" for _ in keys)
             rows = db.execute(f"""SELECT * FROM preference_rules WHERE scope_key IN ({bindings})
                                   AND status='active' AND allow_send=1 AND conflict_hold=0 AND user_paused=0""",keys)
-            holds = {row["topic"] for row in db.execute(
-                f"SELECT topic FROM preference_rules WHERE scope_key IN ({bindings}) AND conflict_hold=1",keys)}
+            def topic_of(row):
+                if row["topic"] == "manual":
+                    return row["normalized_text"]
+                if row["topic"].startswith(OPEN_PREFIX):
+                    return open_topic(row["rule_text"]) or row["topic"]
+                return row["topic"]
+
+            holds = {topic_of(row) for row in db.execute(
+                f"""SELECT topic,rule_text,normalized_text FROM preference_rules
+                    WHERE scope_key IN ({bindings}) AND conflict_hold=1""",keys)}
             current = dict(directions(TEMPORARY.sub("",draft)))
+
+            def relevant(row):
+                if row["source"] == "manual":
+                    return not open_conflict(row["rule_text"], draft)
+                if row["topic"] in KEYWORDS:
+                    return bool(re.search(KEYWORDS[row["topic"]], draft, re.I))
+                # A topic outside the curated table is decided locally from its own words.
+                return open_relevance(row["rule_text"], row["polarity"], row["scope_type"], draft) == "match"
+
             candidates = sorted((row for row in rows if
-                                 (row["source"]=="manual" or re.search(KEYWORDS.get(row["topic"],r"(?!)"),draft,re.I))
-                                 and (row["source"]=="manual" or row["topic"] not in holds)
+                                 relevant(row)
+                                 and (row["source"]=="manual" or topic_of(row) not in holds)
                                  and current.get(row["topic"],row["polarity"])==row["polarity"]
                                  and eligible_rule(db,row,policy,at)),
                                 key=lambda row:(not row["is_pinned"],row["source"]!="manual",
@@ -178,7 +228,7 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                 return len(Snapshot(policy["revision"],scenario,project,target,tuple(memory),tuple(examples))
                            .content.encode("utf-8"))<=BYTE_LIMIT
             for row in candidates:
-                topic = row["topic"] if row["topic"]!="manual" else row["normalized_text"]
+                topic = topic_of(row)
                 if topic in used:
                     continue
                 item = Item(row["id"],row["version"],row["rule_text"],topic=row["topic"],polarity=row["polarity"])
@@ -187,10 +237,18 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                 if len(rules)==5:
                     break
             if examples:
-                for row in matching_examples(db,keys,draft,at,policy,store.fts):
-                    topic = EXAMPLE_TOPICS.get(row["edited_delta_summary"])
-                    if topic is None or topic in holds or current.get(topic,1) != 1:
+                for row in matching_examples(db,keys,draft,at,policy,store.fts,project,target):
+                    tag = row["edited_delta_summary"]
+                    # A personal example is a real remembered pair, not a curated template;
+                    # its relevance is already decided by the lexical match, so it has no
+                    # topic entry to gate on. Curated ones still go through the gate.
+                    topic = ""
+                    if open_conflict(row["ideal_output"], draft):
                         continue
+                    if tag != "personal":
+                        topic = EXAMPLE_TOPICS.get(tag)
+                        if topic is None or topic in holds or current.get(topic,1) != 1:
+                            continue
                     item = Item(row["id"],row["version"],row["user_raw_input"],row["ideal_output"],topic)
                     if fits(rules,[*shots,item]):
                         shots.append(item)
@@ -224,6 +282,85 @@ def valid_snapshot(store, snapshot, *, at=None):
         return False
 
 
+PERSONAL_MIN_CHARS = 8
+
+
+def personal_key(event_id, content_hash):
+    return "personal:" + checksum(str(event_id), content_hash)[:32]
+
+
+def personal_candidates(db, *, at, limit=8):
+    """Verified edits that can still become a personal style example."""
+    rows = db.execute("""SELECT e.id, e.user_raw_input, e.user_final_text, e.ai_selected_output,
+                                e.project_id, e.target_ai, e.scenario_id, e.content_version, e.imported_at
+                         FROM optimization_events e
+                         JOIN source_grants g ON g.namespace=e.source_namespace
+                              AND g.revision=e.grant_revision
+                         WHERE e.signal_type='user_edited' AND e.author_kind='human_verified'
+                           AND e.provenance='confirmed_editor' AND g.allow_local=1
+                         ORDER BY e.id DESC LIMIT ?""", (max(1, min(64, limit * 4)),)).fetchall()
+    found = []
+    for row in rows:
+        draft = (row["user_raw_input"] or row["ai_selected_output"] or "").strip()
+        final = (row["user_final_text"] or "").strip()
+        if len(draft) < PERSONAL_MIN_CHARS or len(final) < PERSONAL_MIN_CHARS or draft == final:
+            continue
+        if PRIVATE.search(draft) or PRIVATE.search(final) or UNTRUSTED.search(draft) or UNTRUSTED.search(final):
+            continue
+        found.append(row)
+        if len(found) >= limit:
+            break
+    return tuple(found)
+
+
+def personal_scope(row):
+    """A personal example inherits exactly the scope of the edit it came from."""
+    if row["project_id"]:
+        return scope("project", row["project_id"])
+    if row["target_ai"]:
+        return scope("target_ai", row["target_ai"])
+    scenario = row["scenario_id"] or "development"
+    return scope("scenario", scenario)
+
+
+def discover_personal(store, *, permit=None, limit=4, days=90):
+    """Turn qualifying verified edits into personal examples, at most once each."""
+    created = []
+    with store.write() as db:
+        policy = db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone()
+        if not policy or not policy["enabled"] or not policy["personal_examples"]:
+            return ()
+        at = now()
+        if permit is None:
+            permit = bool(policy["personal_send"]) if "personal_send" in policy.keys() else False
+        for row in personal_candidates(db, at=at, limit=limit):
+            draft = (row["user_raw_input"] or row["ai_selected_output"]).strip()
+            final = row["user_final_text"].strip()
+            content = checksum(draft, final, "personal")
+            key = personal_key(row["id"], content)
+            if db.execute("SELECT 1 FROM example_tombstones WHERE content_key=?", (key,)).fetchone():
+                continue
+            existing = db.execute("SELECT disabled FROM few_shot_examples WHERE example_uid=?",
+                                  (key,)).fetchone()
+            if existing or db.execute("SELECT 1 FROM example_tombstones WHERE content_key=?",
+                                      (key,)).fetchone():
+                continue
+            scope_target = personal_scope(row)
+            expiry = (datetime.fromisoformat(at) + timedelta(days=days)).isoformat()
+            db.execute("""INSERT INTO few_shot_examples(example_uid,event_id,curated_source,scope_type,scope_key,
+                          scenario_id,project_id,target_ai,author_kind,user_raw_input,ideal_output,
+                          edited_delta_summary,search_text,content_hash,allow_external_send,auth_revision,
+                          expires_at)
+                          VALUES(?,?,NULL,?,?,?,?,?,'human_verified',?,?,'personal',?,?,?,?,?)""",
+                       (key, row["id"], *scope_target, draft, final,
+                        (draft + " " + final)[:2000], content, permit,
+                        row["content_version"], expiry))
+            created.append(key)
+        if created:
+            db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
+    return tuple(created)
+
+
 def add_example(store, template, target, *, permit=False, event_id=None, days=90):
     raw, ideal, tags = SAFE_EXAMPLE[template]
     if type(permit) is not bool or type(days) is not int or not 7<=days<=365:
@@ -231,6 +368,7 @@ def add_example(store, template, target, *, permit=False, event_id=None, days=90
     with store.write() as db:
         version = 1
         source = "curated:"+uuid4().hex if event_id is None else None
+        search_tags = tags
         if event_id is not None:
             event = db.execute("""SELECT * FROM optimization_events WHERE id=? AND signal_type='user_edited'
                                   AND author_kind='human_verified' AND provenance='confirmed_editor'""",(event_id,)).fetchone()
@@ -241,12 +379,30 @@ def add_example(store, template, target, *, permit=False, event_id=None, days=90
             if not authorized:
                 raise ValueError("example_scope")
             version = event["content_version"]
-        uid = uuid4().hex
+            # A style example is only useful if it is the user's own text. The curated
+            # template stays as a fallback for retained-nothing events, but a verified
+            # edit carries the real draft and the real correction.
+            raw = event["user_raw_input"] or event["ai_selected_output"]
+            ideal = event["user_final_text"]
+            if not raw or not ideal:
+                # No real paired text: refuse. The curated template is a separate cold
+                # start reference and must never stand in for a personal example.
+                raise ValueError("example_no_text")
+            if PRIVATE.search(raw) or PRIVATE.search(ideal) or UNTRUSTED.search(raw) or UNTRUSTED.search(ideal):
+                raise ValueError("example_private")
+            if raw.strip() == ideal.strip() or len(raw.strip()) < 8:
+                raise ValueError("example_uninformative")
+            # Search over both the real text and the curated tags: the tags carry the
+            # Chinese vocabulary a future draft is likely to use, the text carries this
+            # user's own words.
+            search_tags = (str(raw) + " " + str(tags))[:2000]
+        uid = personal_key(event_id, checksum(raw, ideal, template)) if event_id is not None else uuid4().hex
         expiry = (datetime.fromisoformat(now())+timedelta(days=days)).isoformat()
         db.execute("""INSERT INTO few_shot_examples(example_uid,event_id,curated_source,scope_type,scope_key,
                       scenario_id,project_id,target_ai,author_kind,user_raw_input,ideal_output,edited_delta_summary,
                       search_text,content_hash,allow_external_send,auth_revision,expires_at)
                       VALUES(?,?,?,?,?,?,?,?,'human_verified',?,?,?,?,?,?,?,?)""",
-                   (uid,event_id,source,*target,raw,ideal,template,tags,checksum(raw,ideal,tags),permit,version,expiry))
+                   (uid,event_id,source,*target,raw,ideal,template,search_tags,
+                    checksum(raw,ideal,template),permit,version,expiry))
         db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
         return uid

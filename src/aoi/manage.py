@@ -8,14 +8,16 @@ from threading import Event as ThreadEvent, Lock, Thread
 import time
 from uuid import uuid4
 
-from .adaptation import add_example
+from .adaptation import add_example, discover_personal
 from .evidence import PRIVATE, UNTRUSTED
 from .learning import VOCABULARY, directions, forget, govern, learn, normalize, qualifying_groups, remove_source
 from .semantic import authorize, authorize_source, claim, entered_policy, pause, recover, run
 from .store import json_text, now
 
 
-DEFAULTS = {"enabled":0,"learn":1,"apply":0,"retain_full":0,"retain_days":90,"external_examples":0,"target_ai":None}
+DEFAULTS = {"enabled":0,"learn":1,"apply":0,"retain_full":0,"retain_days":90,"external_examples":0,
+            "target_ai":None,"learn_selected":0,"learn_attested":0,"cloud_selected":0,
+            "local_time_assumed":0,"personal_examples":0,"personal_send":0}
 
 
 class Memory:
@@ -184,14 +186,36 @@ class Memory:
         authorize_source(self.store,namespace,permit)
         self.evidence.refresh()
 
-    def create_example(self, template, target, permit=True):
-        example = add_example(self.store,template,target,permit=permit)
+    def create_example(self, template, target, permit=False, event_id=None):
+        """A curated template, or a real verified edit when one is named.
+
+        A personal example is only ever built from the user's own confirmed edit; the
+        template stays a separate cold-start reference and is never used to stand in for
+        real text.
+        """
+        example = add_example(self.store,template,target,permit=permit,event_id=event_id)
         self.evidence.refresh()
         return example
 
+    def discover_examples(self, *, permit=None, limit=4):
+        """Turn qualifying verified edits into personal examples, once each.
+
+        `permit=None` means "follow the stored personal_send authorization", which is what
+        the background scheduler uses. A caller may only narrow it.
+        """
+        created = discover_personal(self.store,permit=permit,limit=limit)
+        if created:
+            self.evidence.refresh()
+        return created
+
     def delete_example(self, uid):
         with self.store.write() as db:
+            row = db.execute("SELECT example_uid FROM few_shot_examples WHERE example_uid=?",(uid,)).fetchone()
             db.execute("DELETE FROM few_shot_examples WHERE example_uid=?",(uid,))
+            if row and str(row["example_uid"]).startswith("personal:"):
+                # Remember the deletion, otherwise the next discovery pass recreates it.
+                db.execute("""INSERT OR REPLACE INTO example_tombstones(content_key,deleted_at)
+                              VALUES(?,?)""",(row["example_uid"],now()))
             db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
         self.evidence.refresh()
 

@@ -4,6 +4,12 @@ from locale import getlocale
 
 # Each entry is (English, Simplified Chinese). Keep format fields identical.
 STRINGS = {
+    "aoi_attested": ("I confirm the drafts in this file are mostly mine and may be used for initial preference learning", "我确认此文件中的草稿主要由本人编写，允许用于初始偏好学习"),
+    "aoi_attested_local": ("Treat timestamps without a time zone as this machine's local time", "将无时区的时间戳按本机本地时间理解"),
+    "aoi_personal_local": ("Keep my corrected drafts locally to build personal examples", "在本地保留我修改后的文本，用于生成个人示例"),
+    "aoi_personal_send": ("Allow sending personal examples with requests", "允许把个人示例随请求一起外发"),
+    "aoi_cloud_selected": ("Allow cloud learning from my selected drafts", "允许用我提交的草稿进行云端学习"),
+    "aoi_learn_selected": ("Learn from drafts I hand to the optimizer", "从我用快捷键提交的草稿中学习"),
     "aoi_preview_query": ("Try a draft excerpt to preview what would be sent", "输入草稿片段，预览本次可发送的内容"),
     "aoi_preview_memory": ("Preview matching memory", "预览匹配记忆"),
     "aoi_last_injection": ("{at} · {rules} rules and {examples} examples", "{at} · {rules} 条规则、{examples} 个示例"),
@@ -95,7 +101,7 @@ STRINGS = {
     'aoi_polarity_support': ('Supports', '支持'),
     'aoi_polarity_contradict': ('Contradicts', '反证'),
     'aoi_turn_on': ('Save the master switch as enabled before importing.', '请先启用并保存总开关，再导入。'),
-    'aoi_preview': ('Found {total} records and {eligible} verified human messages. Unknown authors {unknown}, missing dates {missing_dates}, filtered {filtered}. Trusted dates {dates}. Import the chosen source?', '共 {total} 条，其中 {eligible} 条可核实为人类发言。作者未知 {unknown} 条，日期未知 {missing_dates} 条，已过滤 {filtered} 条。可信日期 {dates}。导入选中的来源吗？'),
+        "aoi_preview": ("Found {total} records. Verified {verified}, attested by you {attested}, optimizer drafts {selected}, unattributed {unknown}, non-human {non_human}. Trusted dates {trusted_dates}, missing dates {missing_dates}, filtered {filtered}. Import the chosen source?", "共 {total} 条。已核实 {verified} 条，您确认本人编写 {attested} 条，优化器草稿 {selected} 条，未归因 {unknown} 条，非人类 {non_human} 条。可信日期 {trusted_dates} 条，日期缺失 {missing_dates} 条，已过滤 {filtered} 条。导入选中的来源吗？"),
     'aoi_confirm_source': ('Remove this source and its derived evidence and examples?', '删除此来源及其派生证据与示例？'),
     'aoi_confirm_example': ('Allow the following safe example in requests that match its scope?\n{text}', '允许在同作用域的请求中发送以下安全示例？\n{text}'),
     'aoi_confirm_semantic': ('Authorize the selected sources and spending limits for {provider}?', '授权 {provider} 使用已选来源和设定费用上限？'),

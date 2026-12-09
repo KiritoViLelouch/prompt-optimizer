@@ -9,9 +9,16 @@ import sqlite3
 import threading
 
 
-VERSION = 3
+VERSION = 6
 SCENARIOS = frozenset(("development", "everyday", "learning", "writing", "work"))
-FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples", "target_ai"))
+FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples", "target_ai",
+                   "learn_selected", "learn_attested", "cloud_selected", "local_time_assumed",
+                   "personal_examples", "personal_send"))
+# Attribution for drafts the user handed to the optimizer themselves. Kept separate from
+# author_kind so `human_verified` keeps meaning "the user confirmed this text".
+DRAFT_AUTHORS = frozenset(("user_selected_draft", "user_attested"))
+SKIP_REASONS = frozenset(("unverified_author", "missing_scope", "privacy_blocked",
+                          "insufficient_evidence", "source_grant_revoked", "unsupported_signal"))
 
 
 def now():
@@ -47,12 +54,15 @@ class Store:
         self.capabilities = {}
 
     def _connection(self, *, read_only=False, timeout=5):
+        from .learning import stored_open_evidence
+
         if read_only:
             connection = sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True, timeout=timeout, isolation_level=None)
         else:
             connection = sqlite3.connect(self.path, timeout=timeout, isolation_level=None)
         try:
             connection.row_factory = sqlite3.Row
+            connection.create_function("aoi_open_evidence", 4, stored_open_evidence, deterministic=True)
             connection.execute("PRAGMA foreign_keys=ON")
             if not read_only:
                 connection.execute("PRAGMA synchronous=NORMAL")
@@ -162,6 +172,26 @@ class Store:
         with self.write() as db:
             for key, value in changes.items():
                 db.execute(f"UPDATE aoi_meta SET {key}=? WHERE id=1", (value,))
+            if changes.get("personal_examples") is False:
+                # Pair text kept only for personal examples goes away with the
+                # authorization; anything kept under another reason stays.
+                db.execute("""UPDATE optimization_events
+                              SET ai_selected_output=NULL,user_final_text=NULL,content_version=content_version+1
+                              WHERE retention='minimal' AND features_json LIKE '%personal_example%'""")
+                # The identity of a personal example is its uid prefix, not its summary tag,
+                # and the stored copy has to go with the authorization: empty text, empty
+                # search text (which drops the FTS row through the trigger) and sending off.
+                # The row itself stays as a text-free tombstone so discovery cannot revive it.
+                # The stored copy goes with the authorization. The row is removed and a
+                # text-free tombstone keeps it from being rediscovered; clearing the text
+                # in place would leave the external-content FTS row holding the words.
+                db.execute("""INSERT OR REPLACE INTO example_tombstones(content_key,deleted_at)
+                              SELECT example_uid,? FROM few_shot_examples
+                              WHERE example_uid LIKE 'personal:%'""", (now(),))
+                db.execute("DELETE FROM few_shot_examples WHERE example_uid LIKE 'personal:%'")
+            if changes.get("personal_send") is False:
+                db.execute("""UPDATE few_shot_examples SET allow_external_send=0
+                              WHERE example_uid LIKE 'personal:%'""")
             if changes.get("retain_full") is False:
                 db.execute("""UPDATE optimization_events SET user_raw_input=NULL,ai_selected_output=NULL,
                               user_final_text=NULL,regen_feedback=NULL,retention='minimal',

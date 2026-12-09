@@ -2,6 +2,7 @@
 
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 
@@ -84,7 +85,28 @@ def chat_row(row):
                  scenario=scenario, raw=body if author == "human_verified" else None)
 
 
-def legacy_row(row):
+def local_iso(value):
+    """Read a zone-less stamp as the machine's local time, only when the user says so.
+
+    The offset is attached rather than converted to UTC so the stored event_date stays the
+    user's natural day; converting east-of-UTC stamps would otherwise move them back a day.
+    """
+    try:
+        parsed = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.astimezone()
+    return parsed.isoformat()
+
+
+def legacy_row(row, *, attested=False, local_time=False):
+    """One history row. `attested` is the user's own statement that they wrote the drafts.
+
+    Even then the author stays `unknown`: nobody verified it, so the row is attributed as
+    `user_attested` and never promoted to `human_verified`. The AI result is kept in its
+    own column so it can never be read back as the user's own words.
+    """
     if not isinstance(row, dict) or not isinstance(row.get("draft"), str):
         raise ValueError("invalid_legacy_row")
     draft, selected = row["draft"][:2000], row.get("result")
@@ -93,13 +115,27 @@ def legacy_row(row):
     timestamp_value = row.get("ts")
     if not isinstance(timestamp_value, str):
         timestamp_value = None
-    return Event("legacy:unknown-group", "legacy:optimizer", checksum(timestamp_value,draft,selected),
-                 "raw_only", "legacy_history", "unknown", "legacy_author_unverified", timestamp_value,
-                 raw=draft, action="adoption" if isinstance(selected, str) and selected else "draft",
-                 outcome="legacy_limited")
+    occurred, provenance = timestamp_value, "legacy_author_unverified"
+    if attested:
+        provenance = "user_attested_history"
+        if local_time and timestamp_value:
+            assumed = local_iso(timestamp_value)
+            if assumed:
+                occurred, provenance = assumed, "user_attested_local"
+    # Each history row is one optimization session, so it gets its own group. A shared
+    # "legacy:unknown-group" made every row count as a single independent evidence group,
+    # which silently capped a 66-row import at one group. The identity is a checksum of
+    # the row, so a re-import reproduces the same groups instead of adding new ones.
+    identity = checksum(timestamp_value, draft, selected)
+    return Event("legacy:row:" + identity[:24], "legacy:optimizer", identity,
+                 "raw_only", "legacy_history", "unknown", provenance, occurred,
+                 raw=draft, ai=selected if isinstance(selected, str) and selected else None,
+                 action="adoption" if isinstance(selected, str) and selected else "draft",
+                 outcome="legacy_limited",
+                 draft_author="user_attested" if attested else None)
 
 
-def preview(path, *, legacy=False):
+def preview(path, *, legacy=False, attested=False, local_time=False):
     path = Path(path)
     if path.is_dir() and not legacy:
         files = sorted(item for item in path.iterdir() if item.is_file() and not item.is_symlink()
@@ -110,7 +146,12 @@ def preview(path, *, legacy=False):
         files = (path,)
     else:
         raise ValueError("import_source_unavailable")
-    rows, counts, dates = [], Counter(), set()
+    rows, dates = [], set()
+    # Every counter is present even when its value is zero, so a preview always reports the
+    # same fields and no caller has to guess which keys happened to be incremented.
+    counts = Counter({key: 0 for key in (
+        "seen", "filtered", "eligible", "unknown_author", "non_human", "human_verified",
+        "user_attested", "user_selected_draft", "unknown", "trusted_date", "unknown_date")})
     for item in files:
         content = read_text(item)
         if item.suffix.lower() == ".json" and not legacy:
@@ -132,17 +173,25 @@ def preview(path, *, legacy=False):
             if counts["seen"] > MAX_RECORDS:
                 raise ValueError("import_record_limit")
             try:
-                event = (legacy_row if legacy else chat_row)(raw)
+                event = legacy_row(raw, attested=attested, local_time=local_time) if legacy else chat_row(raw)
             except ValueError:
                 counts["filtered"] += 1
                 continue
             counts["eligible"] += int(event.author == "human_verified")
             counts["unknown_author"] += int(event.author == "unknown")
             counts["non_human"] += int(event.author in ("ai", "automated"))
+            # Reported separately so an attested draft is never displayed as a verified one.
+            counts["human_verified"] += int(event.author == "human_verified")
+            counts["user_attested"] += int(event.draft_author == "user_attested")
+            counts["user_selected_draft"] += int(event.draft_author == "user_selected_draft")
+            counts["unknown"] += int(event.author == "unknown" and not event.draft_author)
             date = timestamp(event.occurred)[1]
             if date:
                 dates.add(date)
+                counts["trusted_date"] += 1
             else:
                 counts["unknown_date"] += 1
             rows.append(event)
+    counts["attested"] = int(bool(attested))
+    counts["local_time_assumed"] = int(bool(attested and local_time))
     return ImportBatch(tuple(rows), dict(counts), tuple(sorted(dates)))

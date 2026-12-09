@@ -77,7 +77,16 @@ PROFILE_PATH = os.environ.get("PROMPT_OPT_PROFILES", os.path.join(
 prompt_profiles = ProfileStore(PROFILE_PATH)
 aoi_store = Store(os.environ.get("PROMPT_OPT_AOI", str(Path(CONFIG_PATH).absolute().with_name("aoi.db"))))
 aoi_evidence = EvidenceService(aoi_store, lambda code: log(code))
-aoi_evidence._after = lambda: learn(aoi_store)
+def _aoi_after_evidence():
+    """Runs on the evidence worker after a new event is stored."""
+    learn(aoi_store)
+    try:
+        aoi_memory.discover_examples()
+    except Exception as exc:  # discovery must never break evidence capture
+        log(f"AOI discover_examples failed: {type(exc).__name__}")
+
+
+aoi_evidence._after = _aoi_after_evidence
 aoi_memory = Memory(aoi_store, aoi_evidence, lambda *args, **kw: _model_client.generate(*args, **kw))
 _aoi_undo = None
 
@@ -2875,6 +2884,7 @@ def aoi_event(session, candidate_id, source_id, *, settings=None, **values):
     item = settings or session.settings(candidate_id)
     return Event(session.id, LIVE, f"{session.id}:{source_id}", occurred=datetime.now().astimezone().isoformat(),
                  scenario=item.scenario, depth=item.depth, project=item.profile.id if item.profile else None,
+                 target=getattr(item, "target", None),
                  **values)
 
 
@@ -2882,6 +2892,14 @@ def aoi_post(session, candidate_id, source_id, **values):
     event = aoi_event(session, candidate_id, source_id, **values)
     if event is not None:
         aoi_evidence.submit(event)
+
+
+def aoi_learns_selected():
+    """True once the user allowed their own selected drafts to be learned from."""
+    try:
+        return bool(aoi_store.policy().get("learn_selected"))
+    except Exception:
+        return False
 
 
 def active_prompt_profile():
@@ -2899,6 +2917,9 @@ def new_enhancement_session(original_draft, *, single=False):
     profile = active_prompt_profile()
     with _config_lock:
         selected_scenario = get_scenario() or DEFAULT_SCENARIO
+        # Frozen from the AOI policy the user already sets in Memory Center; not derived
+        # from whether a snapshot exists, and not the rewriting model.
+        selected_target = aoi_store.policy().get("target_ai") or None
         slots = []
         count = 1 if single else active_slots()
         for index in range(count):
@@ -2906,7 +2927,8 @@ def new_enhancement_session(original_draft, *, single=False):
             model = get_model() if single else slot_model(index)
             depth, _ = split_depth(original_draft, VERBOSITY_RULES[verbosity])
             direction = VARIANT_ANGLES[index][1] if count > 1 else ""
-            slots.append(Settings(model, selected_scenario, depth, direction, style, profile=profile))
+            slots.append(Settings(model, selected_scenario, depth, direction, style, profile=profile,
+                                  target=selected_target))
     if aoi_evidence.active:
         snapshot = compile_snapshot(aoi_store, original_draft, selected_scenario, profile.id if profile else None)
         if snapshot:
@@ -3250,7 +3272,9 @@ def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None) -> None:
         show_toast(tr("paste_error"), "err")
     finally:
         if aoi is not None:
-            aoi_evidence.submit(replace(aoi, outcome=outcome))
+            # The event was written before the paste happened, so its outcome has to be
+            # completed here: a verified paste and a failed one are different facts.
+            aoi_evidence.finalize(aoi.namespace, aoi.source_id, outcome)
 
 
 def process_selection(*, select_field=False, retry_copy=False) -> None:
@@ -3293,7 +3317,12 @@ def process_selection(*, select_field=False, retry_copy=False) -> None:
         anchor = _selection_anchor(target)
         session = new_enhancement_session(draft)
         if target and aoi_evidence.active:
-            aoi_post(session, session.candidate_ids[0], "draft", signal="raw_only", raw=draft)
+            # The user handed this selection to the optimizer themselves. That is real
+            # evidence of how they write, but nobody confirmed it, so it is attributed as
+            # user_selected_draft — never as human_verified. It only travels once the user
+            # has switched personal learning on.
+            aoi_post(session, session.candidate_ids[0], "draft", signal="raw_only", raw=draft,
+                     draft_author="user_selected_draft" if aoi_learns_selected() else None)
         _ui_post(("picker", draft, anchor, request, target, session) if qt
                  else ("picker", draft, anchor, request, target))
         log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")

@@ -51,6 +51,10 @@ class MemoryCenter(FeatureDialog):
         page = self.tab("aoi_controls")
         page.addWidget(label(self.labels("aoi_intro"),"muted"))
         for key, title in (("enabled","aoi_master"),("learn","aoi_learn"),("apply","aoi_apply"),
+                           ("learn_selected","aoi_learn_selected"),
+                           ("personal_examples","aoi_personal_local"),
+                           ("personal_send","aoi_personal_send"),
+                           ("cloud_selected","aoi_cloud_selected"),
                            ("retain_full","aoi_full"),("external_examples","aoi_examples_send")):
             self.flags[key] = CheckBox(self.labels(title),self.colors)
             page.addWidget(self.flags[key])
@@ -105,6 +109,11 @@ class MemoryCenter(FeatureDialog):
         page.addWidget(label(self.labels("aoi_import_hint"),"muted"))
         self.generalize = CheckBox(self.labels("aoi_generalize"),self.colors)
         page.addWidget(self.generalize)
+        # Both default off: a history file is not the user's word until they say it is.
+        self.attested = CheckBox(self.labels("aoi_attested"),self.colors)
+        page.addWidget(self.attested)
+        self.attested_local = CheckBox(self.labels("aoi_attested_local"),self.colors)
+        page.addWidget(self.attested_local)
         for key, kind in (("aoi_import_history","legacy"),("aoi_import_file","file"),("aoi_import_dir","directory")):
             page.addWidget(button(self.labels(key),lambda _=False,k=kind:self.select_import(k)))
         self.source = QComboBox()
@@ -337,17 +346,25 @@ class MemoryCenter(FeatureDialog):
         if not path:
             return
         generalize = self.generalize.isChecked()
+        # Unchecked by default: nothing is attributed to the user until they say so.
+        attested = kind == "legacy" and self.attested.isChecked()
+        local_time = attested and self.attested_local.isChecked()
         profile = self.core.active_prompt_profile()
         project = profile.id if profile else None
         def commit(batch):
             counts = batch.counts
-            dates = " / ".join(batch.dates[::max(1,len(batch.dates)-1)]) if batch.dates else "—"
-            text = self.labels("aoi_preview",total=counts.get("seen",0),eligible=counts.get("eligible",0),
-                               unknown=counts.get("unknown_author",0),missing_dates=counts.get("unknown_date",0),
-                               filtered=counts.get("filtered",0),dates=dates)
+            text = self.labels("aoi_preview",total=counts.get("seen",0),
+                               verified=counts.get("human_verified",0),
+                               attested=counts.get("user_attested",0),
+                               selected=counts.get("user_selected_draft",0),
+                               unknown=counts.get("unknown",0),
+                               non_human=counts.get("non_human",0),
+                               trusted_dates=counts.get("trusted_date",0),
+                               missing_dates=counts.get("unknown_date",0),
+                               filtered=counts.get("filtered",0))
             if self.confirm(self,text,"aoi_import_file"):
                 self.change(lambda:self.memory.import_batch(batch,project,generalize and project is None))
-        self.perform(lambda:preview(path,legacy=(kind=="legacy")),commit)
+        self.perform(lambda:preview(path,legacy=(kind=="legacy"),attested=attested,local_time=local_time),commit)
 
     def remove_source(self):
         selected = self.source.currentData()
