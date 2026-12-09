@@ -124,7 +124,8 @@ Press **Ctrl+Shift+Alt+O** for settings. Use `%USERPROFILE%\.prompt-optimizer\co
 | --- | --- |
 | `model`, `slot_models` | Global model and optional per-card overrides |
 | `candidates`, `verbosity`, `slot_verbosity` | 1–6 candidates and global or per-card detail |
-| `mouse_side_button`, `chip_enabled` | Forward side button by default, with navigation swallowed. Set `mouse_side_button` to `off` to disable it. The chip needs optional `uiautomation`. |
+| `mouse_side_button` | The forward side button triggers optimization and suppresses navigation by default. Set this to `off` to disable the button. |
+| `trigger_mode` (Qt) | `hybrid` is the default. Choose `inline`, `docked`, `shortcut`, or `legacy` in Settings. UI Automation extends editor detection. In `legacy`, the existing `chip_enabled` and `chip_hover_only` settings apply. |
 | `predict_enabled` | Opt-in next-message prediction. Optional `zstandard` is needed for compressed dsh sessions. |
 
 If exactly two slots use the same model, they get one concise and one detailed result. In Settings, **One model, two versions** keeps both slots on the same model.

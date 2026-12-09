@@ -168,6 +168,7 @@ class QtTests(unittest.TestCase):
     def test_queued_hover_gate_respects_dwell_and_cooldown(self):
         c, r = self.core, self.runtime
         c.CHIP_ENABLED = c.CHIP_HOVER_ONLY = True
+        c._cfg["trigger_mode"] = "legacy"
         field = ((100, 100, 680, 520), 10)
         c._cursor_pos.return_value = (340, 350)
 

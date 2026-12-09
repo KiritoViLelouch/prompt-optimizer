@@ -38,6 +38,7 @@ from aoi.store import Store, now
 from aoi.learning import learn
 from aoi.manage import Memory
 
+from dot_trigger import trigger_mode
 from enhancement import DEFAULT_SCENARIO, PROMPT_VERSION, SCENARIOS, Session, Settings
 from enhancement import rewrite_input, scenario, split_depth
 from model_client import ADAPTERS, MODELS, Client, ModelError, Operation, admitted, configured_id
@@ -2322,11 +2323,15 @@ def _ensure_com() -> None:
 
 
 _chip_watch_thread = None
+_chip_watch_stop = threading.Event()
 
 
 def _start_chip_watcher():
     global _chip_watch_thread
+    if _ui_sink is not None and trigger_mode(_cfg) != "legacy":
+        return
     if UIA_OK and (_chip_watch_thread is None or not _chip_watch_thread.is_alive()):
+        _chip_watch_stop.clear()
         _chip_watch_thread = threading.Thread(target=_chip_watch_loop, daemon=True)
         _chip_watch_thread.start()
 
@@ -2340,9 +2345,9 @@ def _chip_watch_loop() -> None:
     # The library's initialiser must wrap the whole loop (context manager), not be entered
     # by hand: COM has to stay initialised for the life of the thread.
     with auto.UIAutomationInitializerInThread(debug=False):
-        while True:
-            if not CHIP_ENABLED:
-                time.sleep(0.45)
+        while not _chip_watch_stop.is_set():
+            if not CHIP_ENABLED or (_ui_sink is not None and trigger_mode(_cfg) != "legacy"):
+                _chip_watch_stop.wait(0.45)
                 continue
             try:
                 stats["polls"] += 1
@@ -2360,7 +2365,7 @@ def _chip_watch_loop() -> None:
                 stats = {"polls": 0, "hits": 0, "errs": 0}
                 last_report = time.time()
             # Hover-only mode needs a faster tick so the pill appears/disappears promptly.
-            time.sleep(CHIP_POLL_SEC if not CHIP_HOVER_ONLY else min(CHIP_POLL_SEC, 0.08))
+            _chip_watch_stop.wait(CHIP_POLL_SEC if not CHIP_HOVER_ONLY else min(CHIP_POLL_SEC, 0.08))
 
 
 def _render_chip(root) -> None:
@@ -2581,6 +2586,9 @@ def _mouse_proc(nCode, wParam, lParam):
     global _last_side_fire
     handled = False
     try:
+        if nCode == HC_ACTION and wParam in (0x0201, 0x0204) and _chip.get("dot_expanded"):
+            point = ctypes.cast(lParam, ctypes.POINTER(MSLLHOOKSTRUCT)).contents.pt
+            _ui_post(("dot_outside_press", (point.x, point.y)))
         if nCode == HC_ACTION and wParam in (WM_XBUTTONDOWN, WM_XBUTTONUP) and MOUSE_SIDE_BUTTON != "off":
             info = ctypes.cast(lParam, ctypes.POINTER(MSLLHOOKSTRUCT)).contents
             which = (info.mouseData >> 16) & 0xFFFF
@@ -3277,7 +3285,7 @@ def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None) -> None:
             aoi_evidence.finalize(aoi.namespace, aoi.source_id, outcome)
 
 
-def process_selection(*, select_field=False, retry_copy=False) -> None:
+def process_selection(*, select_field=False, retry_copy=False, expected_target=None) -> None:
     """Capture the draft and deliver only this request's updates to its picker."""
     if _ui_sink is not None and not get_scenario():
         _ui_post(("onboarding",))
@@ -3288,12 +3296,19 @@ def process_selection(*, select_field=False, retry_copy=False) -> None:
         t_start = time.time()
         with _selection_lock:
             target = _selection_target()
-            before = get_clipboard_text()
+            if expected_target is not None and target != expected_target:
+                show_toast(tr("dot_no_text"), "warn")
+                return
+            # A dot must never use old clipboard content as the source of a new request.
+            before = get_clipboard_text() if expected_target is None else None
             captured = _copy_current_selection(target, retry=retry_copy)
             if select_field and not (captured and captured.strip()) and target and _selection_target() == target:
                 tap_ctrl(0x41)  # Preserve the capsule's whole-field action when nothing is selected.
                 time.sleep(.08)
                 captured = _copy_current_selection(target)
+            if expected_target is not None and (not captured or _selection_target() != expected_target):
+                show_toast(tr("dot_no_text"), "warn")
+                return
         draft = captured if captured and captured.strip() else before or ""
         if not captured or not captured.strip():
             target = None
@@ -3461,6 +3476,7 @@ def _optimize_hotkey():
 
 
 def _release_input():
+    _chip_watch_stop.set()
     aoi_memory.stop()
     stop_mouse_hook()
     user32.UnregisterHotKey(None, HOTKEY_ID)

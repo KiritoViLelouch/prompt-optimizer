@@ -479,7 +479,7 @@ class Settings(Overlay):
         layout.addWidget(control)
         self.watch(lambda: control.update_choices(options(), selected(), enabled()))
 
-    def switch(self, layout, name, title, value, *, enabled=lambda: True):
+    def switch(self, layout, name, title, value, *, enabled=lambda: True, visible=lambda: True):
         control = CheckBox(self.labels(title), self.colors)
         control.toggled.connect(lambda value: self.change(name, value))
         layout.addWidget(control)
@@ -488,6 +488,7 @@ class Settings(Overlay):
             with QSignalBlocker(control):
                 control.setChecked(value())
             control.setEnabled(enabled())
+            control.setVisible(visible())
 
         self.watch(refresh)
 
@@ -502,12 +503,18 @@ class Settings(Overlay):
                      lambda: self.state.mouse_side_button)
         self.switch(shortcuts, "swallow_side_button", "consume_side", lambda: self.state.swallow_side_button)
         self.describe(shortcuts, "restart_shortcuts")
-        capsule = self.group("capsule")
-        self.describe(capsule, "capsule_hint")
+        capsule = self.group("trigger_mode")
+        capsule.parentWidget().setProperty("triggerControls", True)
+        self.describe(capsule, "trigger_mode_hint")
+        for modes in (("hybrid", "inline", "docked"), ("shortcut", "legacy")):
+            self.choices(capsule, "trigger_mode",
+                         lambda items=modes: [(mode, t("trigger_"+mode)) for mode in items],
+                         lambda: self.state.trigger_mode)
+        legacy = lambda: self.state.trigger_mode == "legacy"
         self.switch(capsule, "chip_enabled", "capsule", lambda: self.state.chip_requested,
-                    enabled=lambda: self.state.uia)
+                    enabled=lambda: self.state.uia, visible=legacy)
         self.switch(capsule, "chip_hover_only", "hover_only", lambda: self.state.chip_hover_only,
-                    enabled=lambda: self.state.uia)
+                    enabled=lambda: self.state.uia, visible=legacy)
         self.describe(capsule, "voice_unavailable")
         prediction = self.group("prediction")
         self.describe(prediction, "prediction_hint")

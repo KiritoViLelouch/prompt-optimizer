@@ -124,7 +124,8 @@ flowchart TD
 | --- | --- |
 | `model`、`slot_models` | 全局模型和逐候选覆盖 |
 | `candidates`、`verbosity`、`slot_verbosity` | 1–6 条候选，以及全局或逐候选详略 |
-| `mouse_side_button`、`chip_enabled` | 默认使用前进侧键并拦截原本的导航动作。可设 `mouse_side_button` 为 `off` 关闭侧键。芯片需安装可选的 `uiautomation`。 |
+| `mouse_side_button` | 默认用前进侧键触发优化并拦截导航。设为 `off` 可关闭侧键。 |
+| `trigger_mode`（Qt） | 默认 `hybrid`（混合）。设置中可切换 `inline`（输入框旁）、`docked`（右侧停靠）、`shortcut`（仅快捷键）或 `legacy`（旧版边缘）。可选的 UI Automation 支持更多编辑器。旧版边缘沿用 `chip_enabled` 和 `chip_hover_only`。 |
 | `predict_enabled` | 手动开启下一句预测。读取压缩的 dsh 会话时需安装可选的 `zstandard`。 |
 
 候选数为两条且使用同一模型时，程序会分配一条简要、一条详细。设置中的**同模型简略**可将两条候选固定为同一模型。
