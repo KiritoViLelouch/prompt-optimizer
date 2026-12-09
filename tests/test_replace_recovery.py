@@ -12,7 +12,7 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-from ui_fixture import UIFixture  # Adds src to the import path.
+from ui_fixture import ROOT, UIFixture  # Adds src to the import path.
 from model_client import Result, Usage
 from undo_replacement import EditorState
 from windows_edit import ES_PASSWORD, WindowsEdit
@@ -460,6 +460,7 @@ class OutcomeTests(QtCase):
                          [f"applied: {len(self.DRAFT)} -> {len(self.CHOSEN)} chars"])
         self.assertNotIn("not_replaced", self.logs)
         self.assertNotIn("paste_unconfirmed", self.logs)
+        self.core.record_history.assert_called_with(self.DRAFT, self.CHOSEN, outcome="verified")
         self.assertEqual(self.toast_for(event).action.text(), self.core.tr("undo"))
         self.assertLessEqual(self.clock.now, self.core.PASTE_READBACK_POLL)  # Returned on the first match.
         # The Undo expiry is scheduled (as a double here, so no 30 s thread outlives the test).
@@ -476,6 +477,7 @@ class OutcomeTests(QtCase):
         self.assertEqual(len(self.pastes(tap)), 1)  # No automatic retry.
         self.assertIn("not_replaced", self.logs)
         self.assertFalse([line for line in self.logs if line.startswith("applied")])
+        c.record_history.assert_called_with(self.DRAFT, self.CHOSEN, outcome="not_replaced")  # Kept, marked.
         self.assertGreaterEqual(self.clock.now, c.PASTE_READBACK_SECONDS)  # It waited for the window.
         self.expiry_timer.assert_not_called()
         toast = self.toast_for(event)
@@ -513,6 +515,7 @@ class OutcomeTests(QtCase):
         self.assertIn("paste_unconfirmed", self.logs)
         self.assertFalse([line for line in self.logs if line.startswith("applied")])
         self.assertNotIn("not_replaced", self.logs)
+        self.core.record_history.assert_called_with(self.DRAFT, self.CHOSEN, outcome="unconfirmed")
         toast = self.toast_for(event)
         self.assert_toast(toast, "outcome_unconfirmed", "info", 8000, app=self.APP)
         self.assertNotIn(self.core.tr("undo"), [b.text() for b in toast.findChildren(QPushButton)])
@@ -1099,6 +1102,35 @@ class TkGateTests(unittest.TestCase):
                 self.assertNotIn("picker", [item[0] for item in posted])
                 patch.stopall()
 
+
+
+class HistoryOutcomeTests(unittest.TestCase):
+    """History keeps unsuccessful and unconfirmed results, marked so only verified ones count as successes."""
+
+    def real_record_history(self, path):
+        import ast
+        from datetime import datetime
+        source = (ROOT / "src/prompt_optimizer_clipboard.py").read_text(encoding="utf-8")
+        node = next(n for n in ast.parse(source).body
+                    if isinstance(n, ast.FunctionDef) and n.name == "record_history")
+        namespace = {"os": os, "json": json, "datetime": datetime,
+                     "HISTORY_ENABLED": True, "HISTORY_PATH": str(path)}
+        exec(compile(ast.Module([node], []), "record_history", "exec"), namespace)
+        return namespace["record_history"]
+
+    def test_entries_carry_the_outcome_and_only_verified_counts_as_success(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "history.jsonl"
+            record = self.real_record_history(path)
+            record("d1", "r1", outcome="verified")
+            record("d2", "r2", outcome="not_replaced")
+            record("d3", "r3", outcome="unconfirmed")
+            record("d4", "r4")  # Older callers: no outcome field, never counted as a success.
+            entries = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([e.get("outcome") for e in entries], ["verified", "not_replaced", "unconfirmed", None])
+        self.assertEqual([e["result"] for e in entries], ["r1", "r2", "r3", "r4"])  # All kept in History.
+        self.assertEqual(sum(e.get("outcome") == "verified" for e in entries), 1)
 
 if __name__ == "__main__":
     unittest.main()

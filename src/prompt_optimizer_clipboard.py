@@ -2717,14 +2717,20 @@ def load_style_profile() -> str:
         return legacy
 
 
-def record_history(draft: str, optimized: str) -> None:
-    """Sample recent drafts + results locally so style habits can be mined later."""
+def record_history(draft: str, optimized: str, outcome: str | None = None) -> None:
+    """Sample recent drafts + results locally so style habits can be mined later.
+
+    outcome tells a verified replacement apart from one that was not replaced or could not be
+    confirmed ("verified" / "not_replaced" / "unconfirmed"). Only "verified" counts as a success.
+    """
     if not HISTORY_ENABLED:
         return
     try:
         os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
         entry = {"ts": datetime.now().isoformat(timespec="seconds"),
                  "draft": draft[:2000], "result": optimized[:2000]}
+        if outcome:
+            entry["outcome"] = outcome
         with open(HISTORY_PATH, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         # cap the file to the most recent 500 entries
@@ -3292,6 +3298,10 @@ def _report_outcome(kind, app, token=None, copied=False) -> None:
         show_toast(outcome_message(kind, app, copied), outcome_level(kind))
 
 
+# Readback classification -> the outcome stored with the History entry.
+HISTORY_OUTCOMES = {"verified": "verified", "unchanged": "not_replaced", "inconclusive": "unconfirmed"}
+
+
 def _apply_choice(draft: str, chosen: str, target=None) -> None:
     """Recheck the original window, focused control, and selected text before pasting."""
     app = _target_app(target)
@@ -3319,7 +3329,8 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
                 expiry = threading.Timer(undo_state.lifetime, undo_state.clear, args=(token,))
                 expiry.daemon = True
                 expiry.start()
-        record_history(draft, chosen)
+        # Unsuccessful and unconfirmed results stay in History, marked so they never count as successes.
+        record_history(draft, chosen, outcome=HISTORY_OUTCOMES.get(readback, "unconfirmed"))
         if readback == "verified":
             log(f"applied: {len(draft)} -> {len(chosen)} chars")
             _report_outcome("verified", app, token)
