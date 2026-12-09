@@ -62,6 +62,11 @@ def main():
         raise SystemExit("usage: qa_rc_launch.py [env|capture|run]")
     print("launching:", script)
     print("profile  :", profile)
+    if mode == "capture":
+        # capture_qt_ui.py takes its output directory as the first argument.
+        out = RC / "qa-captures-rc"
+        sys.argv = [str(script), str(out)]
+        print("output   :", out)
     runpy.run_path(str(script), run_name="__main__")
 
 
