@@ -307,6 +307,31 @@ def proposals(text, events, rules):
     return result
 
 
+SAFE_CODE = re.compile(r"[^A-Za-z0-9_.:-]")
+SECRET = re.compile(r"(?i)(?:bearer\s+\S+|api[_-]?key\s*[=:]\s*\S+|sk-[A-Za-z0-9_-]{8,})")
+
+
+def classify(exc):
+    """A bounded, secret-free code: stage plus exception type, never the message body."""
+    name = type(exc).__name__[:40]
+    status = getattr(exc, "status", None) or getattr(exc, "status_code", None) \
+        or getattr(exc, "code", None)
+    stage = "transport"
+    if isinstance(exc, (ValueError, TypeError, KeyError, AttributeError)):
+        stage = "protocol"
+    elif isinstance(exc, sqlite3.Error):
+        stage = "commit"
+    elif isinstance(exc, TimeoutError):
+        stage = "timeout"
+    detail = getattr(exc, "reason", None) or getattr(exc, "body", None)
+    parts = [stage, name]
+    if isinstance(status, int):
+        parts.append("http%d" % status)
+    if isinstance(detail, str) and detail:
+        parts.append(SECRET.sub("[redacted]", detail)[:60])
+    return SAFE_CODE.sub("_", ":".join(parts))[:120]
+
+
 def _finish(db, lease, at, status, code, usage=None):
     job = db.execute("SELECT * FROM learning_jobs WHERE id=? AND lease_token=? AND status IN ('claimed','sending')",
                      (lease.id,lease.token)).fetchone()
@@ -384,7 +409,17 @@ def run(store, lease, provider, *, clock=now, stop=None):
             govern(db,at)
             _finish(db,lease,at,"done",None,usage)
             return True
-    except Exception:
+    except Exception as exc:
+        # A sent request whose outcome is unknown must stay `uncertain` so it is not billed
+        # twice, but the reason has to survive: the previous version collapsed every cause
+        # into "transport_or_commit" and made a real provider failure undiagnosable.
+        code = classify(exc)
+        try:
+            log = getattr(store, "log", None)
+            if log:
+                log(f"AOI learning failed: {code}")
+        except Exception:
+            pass
         with store.write() as db:
-            _finish(db,lease,clock(),"uncertain","transport_or_commit")
+            _finish(db,lease,clock(),"uncertain",code)
         return False

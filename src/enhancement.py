@@ -64,6 +64,9 @@ class Settings:
     prompt_version: str = PROMPT_VERSION
     profile: Profile | None = None
     aoi: Snapshot | None = None
+    # The platform the prompt is meant for, frozen for this session. Different from the
+    # model doing the rewriting; None means the user did not name one.
+    target: str | None = None
 
     def __post_init__(self):
         if self.scenario not in SCENARIOS or self.depth not in DEPTHS:

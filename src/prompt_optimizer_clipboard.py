@@ -2884,6 +2884,7 @@ def aoi_event(session, candidate_id, source_id, *, settings=None, **values):
     item = settings or session.settings(candidate_id)
     return Event(session.id, LIVE, f"{session.id}:{source_id}", occurred=datetime.now().astimezone().isoformat(),
                  scenario=item.scenario, depth=item.depth, project=item.profile.id if item.profile else None,
+                 target=getattr(item, "target", None),
                  **values)
 
 
@@ -2916,6 +2917,9 @@ def new_enhancement_session(original_draft, *, single=False):
     profile = active_prompt_profile()
     with _config_lock:
         selected_scenario = get_scenario() or DEFAULT_SCENARIO
+        # Frozen from the AOI policy the user already sets in Memory Center; not derived
+        # from whether a snapshot exists, and not the rewriting model.
+        selected_target = aoi_store.policy().get("target_ai") or None
         slots = []
         count = 1 if single else active_slots()
         for index in range(count):
@@ -2923,7 +2927,8 @@ def new_enhancement_session(original_draft, *, single=False):
             model = get_model() if single else slot_model(index)
             depth, _ = split_depth(original_draft, VERBOSITY_RULES[verbosity])
             direction = VARIANT_ANGLES[index][1] if count > 1 else ""
-            slots.append(Settings(model, selected_scenario, depth, direction, style, profile=profile))
+            slots.append(Settings(model, selected_scenario, depth, direction, style, profile=profile,
+                                  target=selected_target))
     if aoi_evidence.active:
         snapshot = compile_snapshot(aoi_store, original_draft, selected_scenario, profile.id if profile else None)
         if snapshot:

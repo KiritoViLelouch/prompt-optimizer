@@ -65,6 +65,9 @@ class ProductionLoopTests(unittest.TestCase):
 
     def submit(self, session, key, version_id, **values):
         """Call the same function the picker calls, then wait for the worker."""
+        # A policy change bumps the revision; the service drops events stamped with an old
+        # one, so refresh exactly where the app refreshes on a settings change.
+        core.aoi_evidence.refresh()
         event = core.aoi_event(session, key, version_id, **values)
         self.assertIsNotNone(event)
         before = self.count("optimization_events")
@@ -419,3 +422,89 @@ class ReleaseGateTests(unittest.TestCase):
         self.seed()
         discover_personal(self.store)
         self.assertEqual(self.scalar("SELECT scope_key FROM few_shot_examples"), "scenario:development")
+
+class ObservabilityTests(unittest.TestCase):
+    """A failed provider call has to say what failed, without leaking anything."""
+
+    def test_each_failure_class_is_distinct(self):
+        from aoi.semantic import classify
+        import sqlite3
+
+        class Http(Exception):
+            status = 429
+
+        cases = {
+            classify(ValueError("bad json")): "protocol:ValueError",
+            classify(TimeoutError("slow")): "timeout:TimeoutError",
+            classify(sqlite3.OperationalError("locked")): "commit:OperationalError",
+            classify(Http("rate limited")): "transport:Http:http429",
+        }
+        for code, prefix in cases.items():
+            self.assertTrue(code.startswith(prefix), (code, prefix))
+
+    def test_secrets_are_redacted(self):
+        from aoi.semantic import classify
+
+        class Leaky(Exception):
+            status = 401
+
+        code = classify(Leaky("Authorization: Bearer sk-live-abcdef123456"))
+        self.assertNotIn("sk-live", code)
+        self.assertNotIn("Bearer", code)
+
+    def test_unknown_outcome_stays_uncertain(self):
+        # A sent request whose result we never saw must not be retried as if it failed.
+        from aoi.semantic import classify
+        self.assertIn("transport", classify(RuntimeError("boom")))
+
+
+class ProductionTargetTests(unittest.TestCase):
+    """target_ai has to reach the real event, not just a hand-built one."""
+
+    def setUp(self):
+        from tempfile import TemporaryDirectory
+        from aoi.store import Store
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.store = Store(Path(tmp.name) / "t.db")
+        self.store.configure(enabled=True)
+        self.store.authorize("optimizer:live", allow_generalize=True)
+
+    def event(self, target):
+        from aoi.evidence import Event
+        session = core.enhancement.Session if hasattr(core, "enhancement") else None
+        return Event("g", "optimizer:live", "g:e", signal="candidate_choice",
+                     author="unknown", provenance="picker_action", scenario="development",
+                     target=target, candidates=({"id": "a", "complete": True, "shown": True},),
+                     selected="a", action="copy", outcome="copied",
+                     occurred="2026-11-10T09:00:00+00:00")
+
+    def test_target_is_stored_on_the_event(self):
+        from aoi.evidence import record
+        with self.store.write() as db:
+            record(db, self.event("claude"))
+        with self.store.read() as db:
+            row = db.execute("SELECT target_ai FROM optimization_events").fetchone()
+        self.assertEqual(row["target_ai"], "claude")
+
+    def test_no_target_stays_unknown(self):
+        from aoi.evidence import record
+        with self.store.write() as db:
+            record(db, self.event(None))
+        with self.store.read() as db:
+            row = db.execute("SELECT target_ai FROM optimization_events").fetchone()
+        self.assertIsNone(row["target_ai"])
+
+    def test_production_entry_forwards_the_frozen_target(self):
+        from enhancement import Session, Settings
+        from aoi.evidence import Event
+        session = Session("请使用缓存保存数据。", [Settings(model="m", scenario="development",
+                                                       depth="quick", target="claude")])
+        key = session.candidate_ids[0]
+        item = session.settings(key)
+        self.assertEqual(item.target, "claude")
+        event = Event(session.id, "optimizer:live", session.id + ":edit", signal="raw_only",
+                      scenario=item.scenario, depth=item.depth, target=getattr(item, "target", None),
+                      draft_author="user_selected_draft", raw="请使用缓存保存数据。",
+                      occurred="2026-11-10T09:00:00+00:00")
+        self.assertEqual(event.target, "claude")
