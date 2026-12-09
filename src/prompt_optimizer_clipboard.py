@@ -3237,21 +3237,50 @@ def copy_undo_original(token):
         show_toast(tr("clipboard_error"), "warn")
 
 
+OUTCOME_TOASTS = {
+    "verified": ("outcome_verified", "ok"),
+    "unconfirmed": ("outcome_unconfirmed", "info"),
+    "copy_only": ("outcome_copy_only", "warn"),
+    "paste_error": ("outcome_paste_error", "err"),
+}
+
+
+def outcome_message(kind, app, copied=False):
+    key = "outcome_paste_error_copied" if kind == "paste_error" and copied else OUTCOME_TOASTS[kind][0]
+    return tr(key, app=app or tr("app_unknown"))
+
+
+def _clipboard_holds(text) -> bool:
+    try:
+        return get_clipboard_text() == text
+    except Exception:
+        return False
+
+
+def _report_outcome(kind, app, token=None, copied=False) -> None:
+    """Post exactly one Replace outcome. Only a readback token makes a replacement verified."""
+    if _ui_sink is not None:
+        _ui_post(("replace_outcome", kind, app, token, copied))
+    else:
+        show_toast(outcome_message(kind, app, copied), OUTCOME_TOASTS[kind][1])
+
+
 def _apply_choice(draft: str, chosen: str, target=None) -> None:
     """Recheck the original window, focused control, and selected text before pasting."""
+    app = _target_app(target)
     try:
         with _selection_lock:
             confirmed = target and _copy_current_selection(target) == draft
             set_clipboard_text(chosen)
             if not confirmed or _selection_target() != target:
-                show_toast(tr("replace_copied"), "warn")
+                _report_outcome("copy_only", app)
                 return
             if get_clipboard_text() != chosen or _selection_target() != target:
-                show_toast(tr("paste_error"), "err")
+                _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
                 return
             plan = _prepare_undo(target, draft, chosen)
             if _ui_sink is not None and (_selection_target() != target or get_clipboard_text() != chosen):
-                show_toast(tr("paste_error"), "err")
+                _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
                 return
             tap_ctrl(VK_V)
             undo_state.clear()
@@ -3262,13 +3291,10 @@ def _apply_choice(draft: str, chosen: str, target=None) -> None:
                 expiry.start()
         record_history(draft, chosen)
         log(f"applied: {len(draft)} -> {len(chosen)} chars")
-        if token:
-            _ui_post(("undo_offer", token))
-        else:
-            show_toast(tr("applied"), "ok")
+        _report_outcome("verified" if token else "unconfirmed", app, token)
     except Exception as e:
         log(f"apply error: {type(e).__name__}")
-        show_toast(tr("paste_error"), "err")
+        _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
 
 
 def _admit_draft(draft) -> bool:

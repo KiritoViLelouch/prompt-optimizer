@@ -8,7 +8,8 @@ from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlai
 
 from ui_tokens import BRAND
 
-from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button, button_icon, label, rounded, section
+from .components import (Glyph, Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button,
+                         button_icon, label, rounded, section)
 from .design import PROVIDERS, model_name, scenario_labels
 from .icons import paint_icon
 from . import overlay_skin
@@ -416,6 +417,7 @@ class Picker(Overlay):
         self.editor_values = {}
         # A clipboard-sourced result has no verified target: Copy works, Replace is disabled.
         self.source, self.replace_allowed, self.replace_reason = None, True, ""
+        self.target_state, self.target_app, self.target_snippet = "hidden", "", ""
         self.setWindowTitle("Prompt Optimizer")
         self.setMinimumSize(310, 92)
         layout = QVBoxLayout(self)
@@ -550,6 +552,23 @@ class Picker(Overlay):
         self.back.setProperty("compact", True)
         footer.addWidget(self.back)
         stack.addWidget(self.detail_footer)
+        # Where Replace will write. Never a window title: {app} is the executable's friendly name.
+        self.target_row = QWidget()
+        self.target_row.setObjectName("target_row")
+        target_layout = QHBoxLayout(self.target_row)
+        target_layout.setContentsMargins(2, 2, 2, 2)
+        target_layout.setSpacing(7)
+        self.target_glyph = Glyph("replace", colors["muted"], 16)
+        self.target_text = label("", "muted")
+        self.target_button = button("", self.target_action)
+        self.target_button.setProperty("compact", True)
+        self.target_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        target_layout.addWidget(self.target_glyph, 0, Qt.AlignmentFlag.AlignVCenter)
+        target_layout.addWidget(self.target_text, 1)
+        target_layout.addWidget(self.target_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.target_layout = None
+        stack.addWidget(self.target_row)
+        self.target_layout = stack
         self.grips = [Corner(self, edge) for edge in ("nw", "ne", "sw", "se")]
         for grip in self.grips:
             grip.dragged.connect(self.size_delta.emit)
@@ -616,7 +635,8 @@ class Picker(Overlay):
     def update_layout(self):
         # Streaming changes the document width/height, but it normally does not
         # reparent any controls. Fit the text without repolishing the whole window.
-        signature = (self.mode, self.current, self.expanded,
+        signature = (self.mode, self.current, self.expanded, self.target_state,
+                     self.target_app, self.target_snippet,
                      tuple((card.status.isHidden(), card.versions > 0) for card in self.cards))
         if getattr(self, "_layout_signature", None) == signature:
             self.refresh_generation()
@@ -694,6 +714,7 @@ class Picker(Overlay):
         for control in (self.feedback_title, self.depth_row, self.generate, self.append_note):
             control.setVisible(full)
         self.adjust_footer.setVisible(adjust)
+        self.place_target_row(focused, adjust)
         overlay_skin.arrange(self, self.mode)
         if getattr(self, "_badge_mode", None) != self.mode:
             self._badge_mode = self.mode
@@ -708,6 +729,38 @@ class Picker(Overlay):
         self.generate.setEnabled(ready)
         self.adjust_generate.setEnabled(ready)
         self.adjust_replace.setEnabled(card.complete and self.replace_allowed)
+
+    def set_target(self, state, *, app="", snippet=""):
+        """hidden: no row · target: the captured selection in {app}."""
+        self.target_state, self.target_app, self.target_snippet = state, app, snippet
+        self.update_layout()
+        self.content_changed.emit()
+
+    def target_action(self):
+        pass
+
+    def place_target_row(self, focused, adjust):
+        """Keep the target row directly above the footer that holds Replace."""
+        row = self.target_row
+        if self.target_layout is not None:
+            self.target_layout.removeWidget(row)
+        if adjust:
+            layout = self.feedback_layout
+            index = layout.indexOf(self.adjust_footer)
+        elif self.mode == "compact" and len(self.cards) > 1:
+            layout = self.scroller.content
+            index = layout.indexOf(self.cards[-1].frame) + 1
+        else:
+            layout = focused.frame.layout()
+            index = layout.indexOf(focused.footer)
+        layout.insertWidget(index, row)
+        self.target_layout = layout
+        state, labels = self.target_state, self.labels
+        row.setVisible(state != "hidden")
+        if state == "target":
+            self.target_text.setText(labels("replace_target", app=self.target_app))
+        self.target_glyph.setVisible(state == "target")
+        self.target_button.setVisible(False)
 
     def set_replace_allowed(self, allowed, reason=""):
         """Gate every Replace control; the reason is shown as the disabled control's tooltip."""

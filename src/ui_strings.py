@@ -289,6 +289,15 @@ STRINGS = {
     "replace_needs_selection": ("Select text and click Use selection first", "请先选中文本并点击“使用选中文本”"),
     "selection_unreadable": ("Couldn’t read the selection. Nothing was sent.", "无法读取选区，未发送任何内容。"),
     "app_unknown": ("the active app", "当前应用"),
+    "replace_target": ("Replaces your selection in {app}", "将替换此处的选中文本：{app}"),
+    "outcome_verified": ("Replaced in {app} · verified", "已在 {app} 中替换 · 已验证"),
+    "outcome_unconfirmed": ("Pasted into {app} · couldn’t confirm the result. Check the text there.",
+                            "已粘贴到 {app} · 无法确认结果，请在该处检查文本。"),
+    "outcome_copy_only": ("Not replaced — couldn’t confirm the selection in {app}. Result copied; paste with Ctrl+V.",
+                          "未替换 — 无法确认 {app} 中的选区。结果已复制，可按 Ctrl+V 粘贴。"),
+    "outcome_paste_error": ("Couldn’t paste the result. Reopen to copy it.", "无法粘贴结果。可重新打开后复制。"),
+    "outcome_paste_error_copied": ("Couldn’t paste the result. Result copied; paste with Ctrl+V.",
+                                   "无法粘贴结果。结果已复制，可按 Ctrl+V 粘贴。"),
 }
 
 ANGLE_KEYS = ("angle_concise", "angle_predictive", "angle_complete",

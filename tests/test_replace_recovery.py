@@ -1,5 +1,7 @@
 """Replace outcomes and last-result recovery (2.2 P1/P2) with offline platform doubles."""
 
+import ctypes
+import inspect
 import io
 import json
 import os
@@ -9,12 +11,14 @@ from unittest.mock import MagicMock, patch
 
 from ui_fixture import UIFixture  # Adds src to the import path.
 from model_client import Result, Usage
+from undo_replacement import EditorState
+from windows_edit import ES_PASSWORD, WindowsEdit
 from windows_ui_fixture import COUNTER_FILE, install_call_counter
 
 try:
     from PySide6.QtCore import QCoreApplication, QEvent, Qt
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QPushButton
 except ImportError:
     QApplication = None
 
@@ -267,6 +271,175 @@ class ClipboardGateTests(QtCase):
         self.assertIs(self.runtime.picker, picker)
         card.copy_action.trigger()
         c.set_clipboard_text.assert_called_once_with(RESULT)
+
+
+@unittest.skipUnless(QApplication, "Requires requirements-qt.txt")
+class OutcomeTests(QtCase):
+    DRAFT, CHOSEN, OTHER, APP = "原文 draft", "改写 result", (501, 777), "Fixture Editor"
+
+    def apply(self, *, copies=None, targets=None, clipboard=None, editor=None, keys=None):
+        """Run the real _apply_choice with platform doubles and return its posted events."""
+        c, posted, board = self.core, [], {"text": "before"}
+        c._ui_sink = posted.append
+        c.set_clipboard_text = MagicMock(side_effect=lambda text: board.__setitem__("text", text))
+        c._undo_editor = editor if editor is not None else MagicMock(**{"read.return_value": None})
+        sequence = list(targets or [])
+        options = {"side_effect": lambda: sequence.pop(0) if len(sequence) > 1 else sequence[0]} \
+            if targets else {"return_value": self.TARGET}
+        with patch.object(c, "_selection_target", **options), \
+                patch.object(c, "get_clipboard_text", side_effect=clipboard or (lambda: board["text"])), \
+                patch.object(c, "tap_ctrl", **({"side_effect": keys} if keys else {})) as tap, \
+                patch.object(c, "_target_app", return_value=self.APP), patch.object(c.time, "sleep"):
+            if copies is None:
+                c._apply_choice(self.DRAFT, self.CHOSEN, self.TARGET)
+            else:
+                with patch.object(c, "_copy_current_selection", side_effect=copies):
+                    c._apply_choice(self.DRAFT, self.CHOSEN, self.TARGET)
+        c._ui_sink = self.runtime.incoming.emit
+        self.assertEqual(len(posted), 1, posted)
+        return posted[0], tap, board
+
+    def toast_for(self, event):
+        self.runtime.dispatch(event)
+        return self.runtime.toast
+
+    def assert_toast(self, toast, key, level, duration, **values):
+        self.assertEqual(toast.message, self.core.tr(key, **values))
+        self.assertEqual(toast.level, level)
+        self.assertEqual(toast.duration_ms, duration)
+
+    def readback_editor(self):
+        identity = (501, 502, 9, (0, 1), 3, 1001, "Edit")
+        before = EditorState(identity, "A " + self.DRAFT + " B", (2, 2 + len(self.DRAFT)))
+        after = EditorState(identity, "A " + self.CHOSEN + " B", (2 + len(self.CHOSEN),) * 2)
+        return MagicMock(**{"read.side_effect": [before, after]})
+
+    def test_verified_outcome_keeps_undo_toast(self):
+        event, tap, board = self.apply(copies=[self.DRAFT], editor=self.readback_editor())
+        kind, app, token, copied = event[1:]
+        self.assertEqual((event[0], kind, app, copied), ("replace_outcome", "verified", self.APP, False))
+        self.assertTrue(token)
+        tap.assert_called_once_with(self.core.VK_V)
+        toast = self.toast_for(event)
+        self.assertEqual(toast.message, self.core.tr("outcome_verified", app=self.APP))
+        self.assertEqual(toast.level, "ok")
+        self.assertGreater(toast.duration_ms, 29000)
+        self.assertLessEqual(toast.duration_ms, 30000)
+        self.assertEqual(toast.action.text(), self.core.tr("undo"))
+        self.assertEqual(self.runtime.undo_notice_token, token)
+
+    def test_unconfirmed_outcome_has_no_undo(self):
+        event, tap, board = self.apply(copies=[self.DRAFT])
+        self.assertEqual(event, ("replace_outcome", "unconfirmed", self.APP, None, False))
+        tap.assert_called_once_with(self.core.VK_V)
+        toast = self.toast_for(event)
+        self.assert_toast(toast, "outcome_unconfirmed", "info", 8000, app=self.APP)
+        self.assertNotEqual(toast.message, self.core.tr("applied"))
+        self.assertIsNone(self.runtime.undo_notice_token)
+        self.assertNotIn(self.core.tr("undo"), [b.text() for b in toast.findChildren(QPushButton)])
+
+    def test_copy_only_when_the_text_was_edited(self):
+        event, tap, board = self.apply(copies=["user edited the selection"])
+        self.assertEqual(event, ("replace_outcome", "copy_only", self.APP, None, False))
+        tap.assert_not_called()
+        self.assertEqual(board["text"], self.CHOSEN)
+        self.assert_toast(self.toast_for(event), "outcome_copy_only", "warn", 8000, app=self.APP)
+
+    def test_focus_moved_to_another_control_is_copy_only_and_writes_nothing(self):
+        editor = MagicMock()
+        # The real _copy_current_selection sees a different focused control and sends no Ctrl+C.
+        event, tap, board = self.apply(targets=[self.OTHER], editor=editor)
+        self.assertEqual(event, ("replace_outcome", "copy_only", self.APP, None, False))
+        tap.assert_not_called()  # Neither Ctrl+C nor Ctrl+V reached either control.
+        editor.read.assert_not_called()
+        editor.restore.assert_not_called()
+        self.assertEqual(board["text"], self.CHOSEN)
+        self.core.record_history.assert_not_called()
+
+    def test_paste_error_reports_whether_the_result_was_copied(self):
+        event, tap, _ = self.apply(copies=[self.DRAFT], clipboard=lambda: "clipboard write failed")
+        self.assertEqual(event, ("replace_outcome", "paste_error", self.APP, None, False))
+        tap.assert_not_called()
+        self.assert_toast(self.toast_for(event), "outcome_paste_error", "err", 8000)
+        event, tap, board = self.apply(copies=[self.DRAFT], targets=[self.TARGET, self.OTHER])
+        self.assertEqual(event, ("replace_outcome", "paste_error", self.APP, None, True))
+        tap.assert_not_called()
+        self.assert_toast(self.toast_for(event), "outcome_paste_error_copied", "err", 8000)
+
+        def fail(_key):
+            raise OSError("keyboard")
+        event, tap, board = self.apply(copies=[self.DRAFT], keys=fail)
+        self.assertEqual(event, ("replace_outcome", "paste_error", self.APP, None, True))
+
+    def test_richedit_browser_and_password_targets_are_never_verified(self):
+        for name, style in (("RichEdit20W", 0), ("Chrome_RenderWidgetHostHWND", 0), ("Edit", ES_PASSWORD)):
+            with self.subTest(control=name):
+                user = MagicMock()
+                user.GetClassNameW.side_effect = lambda _hwnd, buffer, _size, value=name: (
+                    setattr(buffer, "value", value) or len(value))
+                user.GetWindowLongW.return_value = style
+                editor = WindowsEdit(user, MagicMock(), lambda: self.TARGET)
+                self.assertIsNone(editor.read(self.TARGET))
+                event, tap, _ = self.apply(copies=[self.DRAFT], editor=editor)
+                self.assertEqual(event[1], "unconfirmed")
+                self.assertIsNone(event[3])
+                tap.assert_called_once_with(self.core.VK_V)
+
+    def test_app_name_is_the_executable_never_the_window_title(self):
+        c = self.core
+        source = "".join(inspect.getsource(f) for f in (c._app_name_of, c._process_image, c._file_description,
+                                                        c._capture_app, c._target_app))
+        self.assertNotIn("GetWindowText", source)
+        c._app_descriptions.clear()
+        with patch.object(c, "_process_image", return_value=r"C:\Apps\Fixture\fixture-editor.exe"), \
+                patch.object(c, "_file_description", return_value="Fixture Editor"):
+            self.assertEqual(c._app_name_of(42), "Fixture Editor")
+        c._app_descriptions.clear()
+        with patch.object(c, "_process_image", return_value=r"C:\Apps\Fixture\fixture-editor.exe"), \
+                patch.object(c, "_file_description", return_value=""):
+            self.assertEqual(c._capture_app((42, 43)), "fixture-editor")
+            self.assertEqual(c._target_app((42, 43)), "fixture-editor")
+
+        path = r"C:\Apps\Fixture\fixture-editor.exe"
+        c.user32.GetWindowThreadProcessId.side_effect = lambda _hwnd, pid: setattr(pid._obj, "value", 77) or 5
+        c.kernel32.OpenProcess.return_value = 99
+        c.kernel32.QueryFullProcessImageNameW.side_effect = lambda _h, _f, buffer, _size: (
+            setattr(buffer, "value", path) or True)
+        try:
+            self.assertEqual(c._process_image(42), path)
+        finally:
+            c.user32.GetWindowThreadProcessId.side_effect = None
+        c.kernel32.CloseHandle.assert_called_with(99)
+        c.user32.GetWindowTextW.assert_not_called()
+        c.user32.GetWindowTextLengthW.assert_not_called()
+
+    def test_target_row_compact_and_expanded_hidden_without_target(self):
+        c, r = self.core, self.runtime
+        with patch.object(c, "_target_app", return_value=self.APP):
+            session = c.new_enhancement_session(self.DRAFT)
+            pending = session.start_initial(session.candidate_ids[0])
+            r.open_picker(self.DRAFT, (300, 200), object(), target=self.TARGET, session=session)
+        session.finish(pending.ids, self.CHOSEN)
+        r.dispatch(("session_event", pending.ids, "success"))
+        self.settle()
+        picker = r.picker
+        expected = c.tr("replace_target", app=self.APP)
+        for mode in ("compact", "adjust", "full", "compare", "compact"):
+            picker.set_mode(mode)
+            self.settle()
+            with self.subTest(mode=mode):
+                self.assertTrue(picker.target_row.isVisible())
+                self.assertEqual(picker.target_text.text(), expected)
+                self.assertFalse(picker.target_button.isVisible())
+                replace = picker.adjust_replace if mode == "adjust" else picker.cards[0].replace
+                self.assertTrue(replace.isEnabled())
+                footer = picker.adjust_footer if mode == "adjust" else picker.cards[0].footer
+                self.assertLess(picker.target_row.mapTo(picker, picker.target_row.rect().topLeft()).y(),
+                                footer.mapTo(picker, footer.rect().topLeft()).y())
+        r.close_picker()
+        r.open_picker(self.DRAFT, (300, 200), object(), session=c.new_enhancement_session(self.DRAFT))
+        self.settle()
+        self.assertFalse(r.picker.target_row.isVisible())
 
 
 class TkGateTests(unittest.TestCase):

@@ -91,6 +91,8 @@ class QtRuntime(QObject):
                 self.show_onboarding()
             elif kind == "undo_offer":
                 self.show_undo_notice(args[0])
+            elif kind == "replace_outcome":
+                self.show_outcome(*args)
             elif kind == "undo_result" and args[0] == self.undo_notice_token:
                 if args[1] == "undo_refused" and self.core.undo_state.remaining(args[0]):
                     self.show_undo_notice(args[0], copy_only=True)
@@ -256,6 +258,8 @@ class QtRuntime(QObject):
         picker.source = source
         if source == "clipboard":
             picker.set_replace_allowed(False, c.tr("replace_needs_selection"))
+        if target:
+            picker.set_target("target", app=c._target_app(target) or c.tr("app_unknown"))
         picker.dismissed.connect(lambda: self.dismiss_picker(picker))
         picker.mode_changed.connect(self.change_picker_mode)
         picker.regenerate_requested.connect(lambda index: self.iterate(index))
@@ -776,7 +780,20 @@ class QtRuntime(QObject):
                 window.provider_status.setText(window.labels(status))
         self.show_toast(self.core.tr(status), "ok" if status == "connected" else "warn")
 
-    def show_undo_notice(self, token, *, copy_only=False):
+    def show_outcome(self, kind, app, token=None, copied=False):
+        """One toast per Replace. Only verified carries Undo; the others last 8 s."""
+        c = self.core
+        if kind == "verified" and token:
+            self.show_undo_notice(token, app=app or c.tr("app_unknown"))
+            return
+        level = c.OUTCOME_TOASTS[kind][1]
+        self.show_toast(c.outcome_message(kind, app, copied), level, duration_ms=8000, action=self.reopen_control())
+
+    def reopen_control(self):
+        # Reopen arrives with last-result recovery; until then failure toasts carry no action.
+        return None
+
+    def show_undo_notice(self, token, *, copy_only=False, app=None):
         c = self.core
         remaining = c.undo_state.remaining(token)
         if not remaining:
@@ -791,7 +808,9 @@ class QtRuntime(QObject):
 
         control = button(caption, handle)
         control.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.show_toast(c.tr("undo_refused" if copy_only else "undo_review"), "warn" if copy_only else "ok",
+        message = (c.tr("undo_refused") if copy_only else
+                   c.tr("outcome_verified", app=app) if app is not None else c.tr("undo_review"))
+        self.show_toast(message, "warn" if copy_only else "ok",
                         duration_ms=max(1, round(remaining*1000)), action=control)
 
     def show_toast(self, message, level="info", *, duration_ms=2200, action=None):
@@ -799,6 +818,7 @@ class QtRuntime(QObject):
             self.toast.close()
             self.toast.deleteLater()
         self.toast = window = Overlay(self.colors, margin=6)
+        window.message, window.level, window.duration_ms, window.action = message, level, duration_ms, action
         tone = {"warn": "warning", "err": "error", "ok": "success"}.get(level, "text")
         colors = {**self.colors, "text": self.colors[tone]}
         layout = QVBoxLayout(window)

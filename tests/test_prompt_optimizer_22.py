@@ -292,8 +292,9 @@ class UndoTests(unittest.TestCase):
                 patch.object(app, "tap_ctrl") as key:
             app._apply_choice("🎯原文", "改写🎯", self.target)
             key.assert_called_once_with(app.VK_V)
-        self.assertEqual(posted[0][0], "undo_offer")
-        self.assertGreater(app.undo_state.remaining(posted[0][1]), 0)
+        # 2.2 P1: the verified outcome carries the readback token that offers Undo.
+        self.assertEqual(posted[0][:2], ("replace_outcome", "verified"))
+        self.assertGreater(app.undo_state.remaining(posted[0][3]), 0)
         app.undo_state.clear()
 
 
