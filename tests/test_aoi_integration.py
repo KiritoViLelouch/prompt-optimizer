@@ -74,6 +74,10 @@ class ProductionLoopTests(unittest.TestCase):
         core.aoi_evidence.submit(event)
         self.assertTrue(wait_for(lambda: self.count("optimization_events") > before),
                         "the evidence worker did not store the event")
+        # The worker can advance the policy revision while discovering a personal example.
+        # Wait for that same submission to finish before stamping the next event.
+        self.assertTrue(wait_for(lambda: core.aoi_evidence.queue.unfinished_tasks == 0),
+                        "the evidence worker did not finish learning from its event")
         return event
 
     def count(self, table):
@@ -528,13 +532,30 @@ class OfflineDiagnosisTests(unittest.TestCase):
         self.assertNotEqual(open_polarity("以后都用 emoji"), open_polarity("不要用 emoji"))
 
     def test_validator_reason_is_specific(self):
-        import re
-        import io
-        source = io.open(
-            r"C:\Users\o\Documents\deepseek-harness\default-workspace\prompt-optimizer\src\aoi\semantic.py",
-            encoding="utf-8").read()
-        # The bucket must carry the reason, not just "proposal_invalid".
-        self.assertIn('"proposal_invalid:"+reason', source)
+        from types import SimpleNamespace
+        from aoi import semantic
+        from aoi.evidence import Event, record
+        from aoi.store import Store
+        from model_client import Usage
+
+        at = "2026-11-16T00:00:00+00:00"
+        with TemporaryDirectory() as root:
+            store = Store(Path(root) / "qa.db")
+            store.configure(enabled=True, learn=True)
+            store.authorize("fixture", allow_cloud=True, allow_generalize=True)
+            with store.write() as db:
+                self.assertTrue(record(db, Event("group", "fixture", "event", "raw_only", "imported_chat",
+                                                "human_verified", "import_review",
+                                                "2026-11-15T09:00:00+00:00", raw="以后使用自然段")))
+            semantic.authorize(store, model="opencode:gpt-6-luna", requests=1, tokens=8768,
+                               cost_limit=50000, input_price=100000, output_price=200000)
+            lease = semantic.claim(store, at=at)
+            self.assertIsNotNone(lease)
+            reply = SimpleNamespace(text='{"wrong":[]}', usage=Usage(100, 10, 110))
+            self.assertFalse(semantic.run(store, lease, lambda *args, **kwargs: reply, clock=lambda: at))
+            with store.read() as db:
+                self.assertEqual(tuple(db.execute("SELECT status,error_code FROM learning_jobs").fetchone()),
+                                 ("validation_rejected", "proposal_invalid:response_schema"))
 
     def test_opencode_does_not_pretend_to_be_a_browser(self):
         from model_client import OpenCode

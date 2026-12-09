@@ -54,12 +54,15 @@ class Store:
         self.capabilities = {}
 
     def _connection(self, *, read_only=False, timeout=5):
+        from .learning import stored_open_evidence
+
         if read_only:
             connection = sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True, timeout=timeout, isolation_level=None)
         else:
             connection = sqlite3.connect(self.path, timeout=timeout, isolation_level=None)
         try:
             connection.row_factory = sqlite3.Row
+            connection.create_function("aoi_open_evidence", 4, stored_open_evidence, deterministic=True)
             connection.execute("PRAGMA foreign_keys=ON")
             if not read_only:
                 connection.execute("PRAGMA synchronous=NORMAL")

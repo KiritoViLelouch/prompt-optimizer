@@ -7,7 +7,7 @@ import sqlite3
 from uuid import uuid4
 
 from .evidence import PRIVATE, UNTRUSTED
-from .learning import TEMPORARY, directions, open_relevance, suppressed
+from .learning import OPEN_PREFIX, TEMPORARY, directions, open_conflict, open_relevance, open_topic, qualifying_groups, suppressed
 from .store import checksum, json_text, now, scope
 
 
@@ -74,7 +74,10 @@ def respect_feedback(snapshot, feedback):
     if not snapshot or not feedback:
         return snapshot
     current = dict(directions(TEMPORARY.sub("",feedback)))
-    allowed = lambda item: current.get(item.topic,item.polarity) == item.polarity
+    def allowed(item):
+        return (current.get(item.topic,item.polarity) == item.polarity
+                and not open_conflict(item.output or item.text, feedback))
+
     rules = tuple(item for item in snapshot.rules if allowed(item))
     examples = tuple(item for item in snapshot.examples if allowed(item))
     return replace(snapshot,rules=rules,examples=examples) if rules or examples else None
@@ -99,22 +102,15 @@ def eligible_rule(db, row, policy, at):
     if row["source"] == "manual":
         return True
     cutoff = (datetime.fromisoformat(at)-timedelta(days=policy["retain_days"])).isoformat()
-    query = """SELECT e.optimization_group_id, min(e.event_date) day, group_concat(DISTINCT r.polarity) sign
-               FROM rule_evidence r JOIN optimization_events e ON e.id=r.event_id
-               JOIN source_grants g ON g.namespace=e.source_namespace AND g.revision=e.grant_revision
-               WHERE r.rule_id=? AND r.evidence_grade=? AND g.allow_local=1
-               AND r.evidence_type<>'candidate_choice'
-               AND e.imported_at>=? AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
-               GROUP BY e.optimization_group_id"""
-    qualified = [g for g in db.execute(query, (row["id"], "qualified", cutoff, at))
-                 if g["sign"] == "support" and g["day"]]
+    qualified = [g for g in qualifying_groups(db, row["id"], at, cutoff=cutoff)
+                 if g["polarity"] == "support" and g["day"]]
     if len(qualified) >= 3 and len({item["day"] for item in qualified}) >= 2:
         return True
     # A rule learned purely from repeated edits has auxiliary evidence only. Once it has
     # earned activation on the auxiliary bar it must actually reach the next request,
     # otherwise the whole edit-learning path would be inert.
-    auxiliary = [g for g in db.execute(query, (row["id"], "auxiliary", cutoff, at))
-                 if g["sign"] == "support" and g["day"]]
+    auxiliary = [g for g in qualifying_groups(db, row["id"], at, "auxiliary", cutoff=cutoff)
+                 if g["polarity"] == "support" and g["day"]]
     return len(auxiliary) >= 5 and len({item["day"] for item in auxiliary}) >= 3
 
 
@@ -200,13 +196,21 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
             bindings = ",".join("?" for _ in keys)
             rows = db.execute(f"""SELECT * FROM preference_rules WHERE scope_key IN ({bindings})
                                   AND status='active' AND allow_send=1 AND conflict_hold=0 AND user_paused=0""",keys)
-            holds = {row["topic"] for row in db.execute(
-                f"SELECT topic FROM preference_rules WHERE scope_key IN ({bindings}) AND conflict_hold=1",keys)}
+            def topic_of(row):
+                if row["topic"] == "manual":
+                    return row["normalized_text"]
+                if row["topic"].startswith(OPEN_PREFIX):
+                    return open_topic(row["rule_text"]) or row["topic"]
+                return row["topic"]
+
+            holds = {topic_of(row) for row in db.execute(
+                f"""SELECT topic,rule_text,normalized_text FROM preference_rules
+                    WHERE scope_key IN ({bindings}) AND conflict_hold=1""",keys)}
             current = dict(directions(TEMPORARY.sub("",draft)))
 
             def relevant(row):
                 if row["source"] == "manual":
-                    return True
+                    return not open_conflict(row["rule_text"], draft)
                 if row["topic"] in KEYWORDS:
                     return bool(re.search(KEYWORDS[row["topic"]], draft, re.I))
                 # A topic outside the curated table is decided locally from its own words.
@@ -214,7 +218,7 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
 
             candidates = sorted((row for row in rows if
                                  relevant(row)
-                                 and (row["source"]=="manual" or row["topic"] not in holds)
+                                 and (row["source"]=="manual" or topic_of(row) not in holds)
                                  and current.get(row["topic"],row["polarity"])==row["polarity"]
                                  and eligible_rule(db,row,policy,at)),
                                 key=lambda row:(not row["is_pinned"],row["source"]!="manual",
@@ -224,7 +228,7 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                 return len(Snapshot(policy["revision"],scenario,project,target,tuple(memory),tuple(examples))
                            .content.encode("utf-8"))<=BYTE_LIMIT
             for row in candidates:
-                topic = row["topic"] if row["topic"]!="manual" else row["normalized_text"]
+                topic = topic_of(row)
                 if topic in used:
                     continue
                 item = Item(row["id"],row["version"],row["rule_text"],topic=row["topic"],polarity=row["polarity"])
@@ -239,13 +243,9 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                     # its relevance is already decided by the lexical match, so it has no
                     # topic entry to gate on. Curated ones still go through the gate.
                     topic = ""
-                    if tag == "personal":
-                        # No curated topic to gate on, but the current request still wins:
-                        # an example that asks for the opposite of what is being requested
-                        # is not relevant.
-                        if open_relevance(row["ideal_output"], 1, "scenario", draft) == "opposite":
-                            continue
-                    else:
+                    if open_conflict(row["ideal_output"], draft):
+                        continue
+                    if tag != "personal":
                         topic = EXAMPLE_TOPICS.get(tag)
                         if topic is None or topic in holds or current.get(topic,1) != 1:
                             continue

@@ -6,10 +6,30 @@ import time
 from urllib import error, request
 
 
+MODEL_ERROR_CODES = frozenset("""
+    attempt_budget authentication cancelled connection_failed distill_response_limit empty_edit
+    empty_feedback empty_response inactive_candidate incomplete_response incomplete_stream
+    initial_already_started input_budget invalid_credential invalid_response legacy_endpoint_unverified
+    managed_credential_missing managed_credential_present missing_credential model_not_admitted
+    no_complete_version not_found output_budget preferences_changed provider_confirmation_required
+    provider_error provider_http rate_limit rewrite_error secure_storage_read_failed
+    secure_storage_unavailable secure_storage_write_failed settings_write_failed stale_iteration
+    timeout transport_error truncated unknown_depth unknown_provider unknown_model_error
+""".split())
+
+
+def safe_http_status(value):
+    return value if type(value) is int and 100 <= value <= 599 else None
+
+
+def safe_model_error(value):
+    return value if type(value) is str and value in MODEL_ERROR_CODES else "unknown_model_error"
+
+
 class ModelError(RuntimeError):
     def __init__(self, code, *, retryable=False, status=None):
-        self.code, self.retryable, self.status = code, retryable, status
-        super().__init__(f"{code} (HTTP {status})" if status else code)
+        self.code, self.retryable, self.status = safe_model_error(code), retryable, safe_http_status(status)
+        super().__init__(f"{self.code} (HTTP {self.status})" if self.status else self.code)
 
 
 @dataclass(frozen=True)
@@ -33,7 +53,7 @@ MODELS = {model.identity: model for model in (
     Model("opencode", "gpt-6-luna", "gpt-6-luna", (16384, 24576, 12288), (900, 1600, 600)),
     Model("opencode", "deepseek-v4.1-flash", "deepseek-v4.1-flash", (16384, 24576, 12288), (1200, 2000, 750)),
     Model("opencode", "glm-5.3-flash", "glm-5.3-flash", (16384, 24576, 12288), (900, 1600, 600)),
-    Model("gemini", "gemini-3.1-flash-lite", "gemini-3.1-flash-lite", (20000, 30000, 12288), (2500, 3200, 2500), "none"),
+    Model("gemini", "gemini-3.1-flash-lite", "gemini-3.1-flash-lite", (20000, 30000, 12288), (2500, 3200, 2500), "minimal"),
     Model("gemini", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", (20000, 30000, 12288), (2500, 3200, 2500)),
     Model("gemini", "gemini-3.8-flash", "gemini-3.8-flash", (20000, 30000, 12288), (2500, 3600, 2500), "none"),
 )}
@@ -316,7 +336,7 @@ class Client:
     @staticmethod
     def _error(exc):
         if isinstance(exc, error.HTTPError):
-            status = exc.code
+            status = safe_http_status(exc.code)
             exc.close()
             return ModelError({401: "authentication", 403: "authentication", 404: "not_found",
                                429: "rate_limit"}.get(status, "provider_http"),
@@ -327,7 +347,8 @@ class Client:
             return ModelError("timeout", retryable=True)
         if isinstance(exc, (ConnectionResetError, ConnectionAbortedError, ConnectionRefusedError)):
             return ModelError("connection_failed", retryable=True)
-        return ModelError("invalid_response" if isinstance(exc, ValueError) else "transport_error")
+        return ModelError("invalid_response" if isinstance(exc, (ValueError, KeyError, TypeError, AttributeError, IndexError))
+                          else "transport_error")
 
     def generate(self, identity, task, system, user, *, depth="quick", stream=True,
                  on_delta=None, operation=None, cancelled=None, output_limit=None, temperature=0.45):
@@ -408,6 +429,6 @@ class Client:
                 failure = self._error(exc)
             except ModelError as exc:
                 failure = exc
-            if attempt == 2 or parts or not failure.retryable:
+            if attempt == 2 or parts or not failure.retryable or op.attempts >= op.max_attempts:
                 raise failure from None
         raise AssertionError("attempt loop must return or raise")

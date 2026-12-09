@@ -2,18 +2,19 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from inspect import getattr_static
 import json
 import re
 import sqlite3
 from uuid import uuid4
 
-from model_client import Operation, admitted
+from model_client import ModelError, Operation, admitted, safe_http_status, safe_model_error
 
 from .evidence import PRIVATE, RULE_FACTS, TEMPORARY, UNTRUSTED
 from .imports import decode
-from .learning import (CATEGORIES, OPEN_PREFIX, VOCABULARY, add_event_evidence, canonical, direction_evidence,
-                       directions, event_details, event_scope, govern, normalize, open_polarity, open_topic,
-                       overlaps, rule_identity, suppressed, valid_grant)
+from .learning import (CATEGORIES, OPEN_PREFIX, VOCABULARY, add_event_evidence, attach, canonical,
+                       directions, event_details, event_scope, evidence_grade, govern, normalize, open_evidence,
+                       open_polarity, open_topic, rule_identity, suppressed, valid_grant)
 from .store import checksum, json_text, now, scope
 
 
@@ -134,7 +135,8 @@ def _known_rule(row):
     if row["topic"] in VOCABULARY:
         return row["rule_text"] == canonical(row["topic"], row["polarity"])
     return bool(row["topic"].startswith(OPEN_PREFIX) and row["category"] in CATEGORIES
-                and isinstance(row["rule_text"], str) and 0 < len(row["rule_text"]) <= 160)
+                and isinstance(row["rule_text"], str) and 0 < len(row["rule_text"]) <= 160
+                and open_polarity(row["rule_text"]) == row["polarity"])
 
 
 def _rules(db, scopes):
@@ -217,37 +219,57 @@ def _validate_lease(db, lease, at, status):
     return job,policy,events,payload["rules"]
 
 
+PROPOSAL_FAILURES = frozenset({
+    "scope_fields", "response_limit", "response_json", "response_schema", "proposal_count",
+    "proposal_schema", "reason_schema", "category_schema", "rule_direction", "rule_vocabulary",
+    "rule_scope", "operation_schema", "rule_identity", "rule_is_fact", "evidence_count",
+    "evidence_schema", "evidence_membership", "evidence_attribution", "rule_held",
+})
+
+
+class ProposalError(ValueError):
+    def __init__(self, code):
+        self.code = code
+        super().__init__(code)
+
+
 def _eligible_scope(value):
     kind = value["scope_type"]
     fields = {"scenario":value["scenario_id"],"project":value["project_id"],"target_ai":value["target_ai"]}
     if any(item is not None for key,item in fields.items() if key != kind):
-        raise ValueError("scope_fields")
-    return scope(kind,fields.get(kind))
+        raise ProposalError("scope_fields")
+    try:
+        return scope(kind,fields.get(kind))
+    except (ValueError, TypeError):
+        raise ProposalError("scope_fields") from None
 
 
-def proposals(text, events, rules):
+def proposals(text, events, rules, *, include_operations=False):
     if not isinstance(text,str) or len(text.encode("utf-8")) > 20000:
-        raise ValueError("response_limit")
-    parsed = decode(text)
+        raise ProposalError("response_limit")
+    try:
+        parsed = decode(text)
+    except (ValueError, TypeError, RecursionError):
+        raise ProposalError("response_json") from None
     if not isinstance(parsed,dict) or parsed.keys() != {"proposals"} or not isinstance(parsed["proposals"],list):
-        raise ValueError("response_schema")
+        raise ProposalError("response_schema")
     if len(parsed["proposals"]) > 12:
-        raise ValueError("proposal_count")
+        raise ProposalError("proposal_count")
     available = {row["id"]:row for row in rules}
     result = []
     seen = set()
     for proposal in parsed["proposals"]:
         if not isinstance(proposal,dict) or proposal.keys() != PROPOSAL_KEYS:
-            raise ValueError("proposal_schema")
+            raise ProposalError("proposal_schema")
         operation = proposal["operation"]
         target = _eligible_scope(proposal)
         rule_id, text, category = proposal["rule_id"],proposal["rule_text"],proposal["category"]
         if not isinstance(proposal["reason"],str) or len(proposal["reason"])>280:
-            raise ValueError("reason_schema")
+            raise ProposalError("reason_schema")
         supplied = None
         if operation == "propose_add" and rule_id is None and isinstance(text,str) and 0<len(text)<=160:
             if category not in CATEGORIES:
-                raise ValueError("category_schema")
+                raise ProposalError("category_schema")
             options = [(key, sign) for key,item in VOCABULARY.items() for sign in (-1,1)
                        if item.category == category and canonical(key,sign) and
                        normalize(canonical(key,sign)) == normalize(text)]
@@ -258,78 +280,81 @@ def proposals(text, events, rules):
                 # and polarity, so the same preference keeps merging and its opposite can
                 # be held against it. It still starts as a plain candidate rule.
                 topic, sign, supplied = open_topic(text), open_polarity(text), text
+                if topic is None:
+                    raise ProposalError("rule_direction")
             else:
-                raise ValueError("rule_vocabulary")
+                raise ProposalError("rule_vocabulary")
         elif operation in ("propose_strengthen","propose_deprecation") and type(rule_id) is int and text is None:
             rule = available.get(rule_id)
             if not rule or rule["category"] != category or rule["scope_key"] != target[1]:
-                raise ValueError("rule_scope")
+                raise ProposalError("rule_scope")
             topic, sign, supplied = rule["topic"],rule["polarity"],rule["rule_text"]
         else:
-            raise ValueError("operation_schema")
+            raise ProposalError("operation_schema")
         final_text, final_category = rule_identity(topic, sign, supplied, category)
         if not final_text or final_category != category:
-            raise ValueError("rule_identity")
+            raise ProposalError("rule_identity")
         if topic.startswith(OPEN_PREFIX):
             # A style rule must not smuggle in a fact, a version, a path or a one-off task.
             if RULE_FACTS.search(final_text) or TEMPORARY.search(final_text) or PRIVATE.search(final_text):
-                raise ValueError("rule_is_fact")
+                raise ProposalError("rule_is_fact")
+        evidence_topic = open_topic(final_text) if topic.startswith(OPEN_PREFIX) else topic
         evidence = proposal["evidence"]
         if not isinstance(evidence,list) or not 1 <= len(evidence) <= 20:
-            raise ValueError("evidence_count")
+            raise ProposalError("evidence_count")
         for entry in evidence:
             if not isinstance(entry,dict) or entry.keys() != EVIDENCE_KEYS or type(entry["event_id"]) is not int:
-                raise ValueError("evidence_schema")
+                raise ProposalError("evidence_schema")
             pair = events.get(entry["event_id"])
             polarity = "contradict" if operation == "propose_deprecation" else "support"
             if not pair or entry["polarity"] != polarity:
-                raise ValueError("evidence_membership")
+                raise ProposalError("evidence_membership")
             row, snapshot = pair
             quote = entry["source_excerpt"]
             if (not isinstance(quote,str) or quote not in snapshot["quotes"] or
+                    any(TEMPORARY.search(item) for item in snapshot["quotes"]) or
                     entry["source_field"]!=snapshot["source_field"] or entry["evidence_type"]!=snapshot["evidence_type"]
-                    or tuple(snapshot["scope"])!=target or (target[1],topic,row["id"]) in seen):
-                raise ValueError("evidence_attribution")
+                    or tuple(snapshot["scope"])!=target or (target[1],evidence_topic,row["id"]) in seen):
+                raise ProposalError("evidence_attribution")
             if topic in VOCABULARY:
                 if (topic, -sign if polarity=="contradict" else sign) not in directions(quote):
-                    raise ValueError("evidence_attribution")
+                    raise ProposalError("evidence_attribution")
             else:
-                # Shared wording alone is not enough: the quote must point where this
-                # proposal says it points. Support agrees with the rule, contradiction
-                # must be the opposite — 「不要用 emoji」cannot support 「用 emoji」and cannot
-                # deprecate 「不要用 emoji」either.
                 expected = -sign if polarity == "contradict" else sign
-                if not overlaps(final_text, quote) or open_polarity(quote) != expected:
-                    raise ValueError("evidence_attribution")
-            seen.add((target[1],topic,row["id"]))
-            result.append((row,target,topic,-sign if polarity=="contradict" else sign,quote,
-                           event_details(row),final_text,final_category))
+                if (not open_evidence(final_text, quote, expected)
+                        or any(open_evidence(final_text, other, -expected) for other in snapshot["quotes"])):
+                    raise ProposalError("evidence_attribution")
+            seen.add((target[1],evidence_topic,row["id"]))
+            decision = (row,target,topic,-sign if polarity=="contradict" else sign,quote,
+                        event_details(row),final_text,final_category)
+            result.append((decision, operation, rule_id) if include_operations else decision)
     return result
 
 
-SAFE_CODE = re.compile(r"[^A-Za-z0-9_.:-]")
-SECRET = re.compile(r"(?i)(?:bearer\s+\S+|api[_-]?key\s*[=:]\s*\S+|sk-[A-Za-z0-9_-]{8,})")
-
-
 def classify(exc):
-    """A bounded, secret-free code: stage plus exception type, never the message body."""
-    name = type(exc).__name__[:40]
-    status = getattr(exc, "status", None) or getattr(exc, "status_code", None) \
-        or getattr(exc, "code", None)
-    stage = "transport"
-    if isinstance(exc, (ValueError, TypeError, KeyError, AttributeError)):
-        stage = "protocol"
-    elif isinstance(exc, sqlite3.Error):
-        stage = "commit"
-    elif isinstance(exc, TimeoutError):
-        stage = "timeout"
-    detail = getattr(exc, "reason", None) or getattr(exc, "body", None)
-    parts = [stage, name]
-    if isinstance(status, int):
-        parts.append("http%d" % status)
-    if isinstance(detail, str) and detail:
-        parts.append(SECRET.sub("[redacted]", detail)[:60])
-    return SAFE_CODE.sub("_", ":".join(parts))[:120]
+    """Keep only allowlisted codes, fixed exception labels and legal HTTP status."""
+    status = next((value for key in ("status", "status_code", "code")
+                   if (value := safe_http_status(getattr_static(exc, key, None))) is not None), None)
+    if isinstance(exc, ModelError):
+        reason = safe_model_error(getattr_static(exc, "code", None))
+        stage = {"timeout": "timeout", "invalid_response": "protocol",
+                 "cancelled": "cancelled"}.get(reason, "transport")
+        parts = [stage, "ModelError", reason]
+    else:
+        known = (("commit", "OperationalError", sqlite3.OperationalError),
+                 ("commit", "DatabaseError", sqlite3.Error),
+                 ("timeout", "TimeoutError", TimeoutError),
+                 ("protocol", "ValueError", ValueError),
+                 ("protocol", "TypeError", TypeError),
+                 ("protocol", "KeyError", KeyError),
+                 ("protocol", "AttributeError", AttributeError),
+                 ("transport", "OSError", OSError))
+        stage, label = next(((stage, label) for stage, label, kind in known if isinstance(exc, kind)),
+                            ("transport", "Http" if status is not None else "Exception"))
+        parts = [stage, label]
+    if status is not None:
+        parts.append(f"http{status}")
+    return ":".join(parts)
 
 
 def _finish(db, lease, at, status, code, usage=None):
@@ -372,6 +397,7 @@ def run(store, lease, provider, *, clock=now, stop=None):
         except (OSError, sqlite3.Error):
             return True
 
+    usage = None
     try:
         if cancelled():
             with store.write() as db:
@@ -387,29 +413,34 @@ def run(store, lease, provider, *, clock=now, stop=None):
                 return False
             job,policy,events,rules = validated
             x,y = reply.usage.input_tokens,reply.usage.output_tokens
-            if (type(x) is not int or type(y) is not int or x<0 or y<0 or x+y>job["reserved_tokens"]
-                    or cost(x,y,policy)>job["reserved_micros"]):
+            if any(type(value) is not int or not 0 <= value < 2**63 for value in (x, y)):
                 _finish(db,lease,at,"uncertain","usage_uncontrolled")
                 return False
             usage = (x,y,cost(x,y,policy))
+            if x > job["reserved_tokens"] - OUTPUT_LIMIT or y > OUTPUT_LIMIT or usage[2] > job["reserved_micros"]:
+                _finish(db,lease,at,"uncertain","usage_uncontrolled",usage if usage[2] < 2**63 else (x,y,None))
+                return False
             try:
-                decisions = proposals(reply.text,events,rules)
-                for _,target,topic,sign,_,_,text,category in decisions:
+                decisions = proposals(reply.text,events,rules,include_operations=True)
+                for decision, _, _ in decisions:
+                    _,target,topic,sign,_,_,text,category = decision
                     if suppressed(db,target[1],category,topic,sign,text) or db.execute(
                         """SELECT 1 FROM preference_rules WHERE scope_key=? AND category=?
                            AND normalized_text=? AND (source='manual' OR is_pinned=1)""",
                         (target[1],category,normalize(text)),
                     ).fetchone():
-                        raise ValueError("rule_held")
+                        raise ProposalError("rule_held")
             except (ValueError,TypeError,KeyError,AttributeError) as exc:
-                # One bucket hid which contract the proposal broke. The reason is a short
-                # code from our own raises, never the response body.
-                reason = str(exc)[:60] or type(exc).__name__
-                _finish(db,lease,at,"validation_rejected",
-                        SAFE_CODE.sub("_","proposal_invalid:"+reason)[:120],usage)
+                code = getattr_static(exc, "code", None) if isinstance(exc, ProposalError) else None
+                reason = code if type(code) is str and code in PROPOSAL_FAILURES else "validator_exception"
+                _finish(db,lease,at,"validation_rejected","proposal_invalid:"+reason,usage)
                 return False
-            for row,target,topic,sign,quote,details,text,category in decisions:
-                add_event_evidence(db,row,target,topic,sign,quote,details,at,text,category)
+            for decision, operation, rule_id in decisions:
+                row,target,topic,sign,quote,details,text,category = decision
+                if operation == "propose_deprecation":
+                    attach(db,rule_id,row["id"],"contradict",details,quote,evidence_grade(row))
+                else:
+                    add_event_evidence(db,row,target,topic,sign,quote,details,at,text,category,rule_id=rule_id)
             govern(db,at)
             _finish(db,lease,at,"done",None,usage)
             return True
@@ -425,5 +456,5 @@ def run(store, lease, provider, *, clock=now, stop=None):
         except Exception:
             pass
         with store.write() as db:
-            _finish(db,lease,clock(),"uncertain",code)
+            _finish(db,lease,clock(),"uncertain",code,usage)
         return False

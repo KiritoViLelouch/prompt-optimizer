@@ -8,7 +8,7 @@ import re
 import unicodedata
 from uuid import uuid4
 
-from .evidence import PRIVATE, visible_human_lines
+from .evidence import PRIVATE, TEMPORARY, visible_human_lines
 from .store import DRAFT_AUTHORS, now, scope
 
 
@@ -58,10 +58,6 @@ VOCABULARY = {
     "no_lists": Vocabulary("formatting", "Prefer running prose over bullet lists.",
                            "", r"(?!)", r"(?!)"),
 }
-TEMPORARY = re.compile(r"\b(?:this time|this task|this answer|one.off|for this request)\b|这次|本次|这个任务|这篇", re.I)
-NEGATION = re.compile(r"(?:不要|不再|禁止|不得|do not|don.t|never|avoid)\s*.{0,12}$", re.I)
-
-
 def normalize(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split()).strip("。.!！")
 
@@ -70,18 +66,22 @@ def directions(text):
     """Map limited, readable human formulations to known policy topics."""
     if PRIVATE.search(text) or TEMPORARY.search(text):
         return ()
-    found = []
-    for topic, spec in VOCABULARY.items():
-        positive = re.search(spec.trigger, text, re.I)
-        negative = re.search(spec.negative, text, re.I)
-        if topic != "scope_discipline" and positive and NEGATION.search(text[:positive.start()]):
-            positive = None
-            negative = True
-        if negative and spec.opposite:
-            found.append((topic, -1))
-        if positive and not negative:
-            found.append((topic, 1))
-    return tuple(found)
+    found = {}
+    clauses = tuple(human_clauses(text))
+    for clause in clauses:
+        sign = open_polarity(clause)
+        for topic, spec in VOCABULARY.items():
+            if sign is None:
+                continue
+            if re.search(spec.negative, clause, re.I) and spec.opposite:
+                found.setdefault(topic, set()).add(-sign)
+            elif re.search(spec.trigger, clause, re.I) and (sign == 1 or topic == "scope_discipline" or spec.opposite):
+                found.setdefault(topic, set()).add(1 if topic == "scope_discipline" else sign)
+    for first, second in zip(clauses, clauses[1:]):
+        if (second.startswith("再") and open_polarity(first) == open_polarity(second) == 1
+                and re.search(VOCABULARY["conclusion_first"].negative, f"{first} {second}", re.I)):
+            found.setdefault("conclusion_first", set()).add(-1)
+    return tuple((topic, signs.pop()) for topic, signs in found.items() if len(signs) == 1)
 
 
 def canonical(topic, polarity):
@@ -95,33 +95,77 @@ CATEGORIES = frozenset(("tone", "structure", "language", "constraint", "formatti
 # text with the negation stripped, so "不要用 emoji" and "用 emoji" land on one topic and
 # can be held against each other as conflicting rules.
 OPEN_PREFIX = "open:"
-META_PREFIX = re.compile(r"^\s*(?:以后|今后|未来|后续|每次|一律|长期|统一|"
-                         r"from now on|going forward|always|in future)\s*", re.I)
-NEGATION_PREFIX = re.compile(r"^\s*(?:不要|别|勿|禁止|不再|never|do\s*not|don'?t|dont|no)\s*", re.I)
+DIRECTIVE_PREFIX = re.compile(
+    r"^(?:(?:以后|今后|每次|一律|请|都|就)\s*|"
+    r"(?:改写|润色|优化)(?:时|的时候)?\s*(?=请|都|就|不要|不得|禁止|别|勿|不再|不用)|"
+    r"(?:from now on|going forward|in future|always|please|when rewriting)\b\s*)+")
+NEGATION_PREFIX = re.compile(
+    r"^(?:不要|不得|禁止|不再|别|勿|不(?=用)|(?:never|do not|don't|dont|no)\b)\s*")
+# Outside a direct leading prohibition, negation can belong to a qualifier, a
+# different predicate, or reported speech. Do not guess which one it governs.
+UNRESOLVED = re.compile(r"不|不得|禁止|勿|忘记|忘了|[“”「」『』‘’\"\x60]"
+                        r"|\b(?:not|never|without|no|don't|dont|avoid|forget|prohibit)\b")
+CLAUSE_BREAK = re.compile(r"[,，;；。！？!?\n]|\.(?:\s|$)|\b(?:but|rather than|instead of)\b|而不是")
+
+
+def human_clauses(text):
+    for line in visible_human_lines(text):
+        for clause in CLAUSE_BREAK.split(unicodedata.normalize("NFKC", line).casefold()):
+            if clause.strip():
+                yield clause.strip()
+
+
+def open_directive(text):
+    """A single attributable action and its direction, or no safe interpretation."""
+    value = DIRECTIVE_PREFIX.sub("", normalize(text).replace("’", "'"))
+    if not value or CLAUSE_BREAK.search(value) or TEMPORARY.search(value):
+        return None
+    sign = -1 if NEGATION_PREFIX.match(value) else 1
+    subject = DIRECTIVE_PREFIX.sub("", NEGATION_PREFIX.sub("", value))
+    subject = re.sub(r"(?:\s+please|\s*(?:吧|就行))$", "", subject)
+    if not subject or NEGATION_PREFIX.match(subject) or UNRESOLVED.search(subject):
+        return None
+    # Normalize the narrow equivalent verb form without treating partial word overlap
+    # or a different verb on the same object as evidence of the same preference.
+    if subject.startswith("使用"):
+        subject = "用" + subject[2:]
+    subject = re.sub(r"(?<=[\u3400-\u9fff])\s+|\s+(?=[\u3400-\u9fff])", "", subject)
+    return subject, sign
 
 
 def open_topic(text):
-    # Spaces between CJK and Latin are not meaningful here: people type 「不要用emoji」and
-    # 「不要用 emoji」for the same preference and both must land on one rule. A leading
-    # 「以后 / from now on」 marks the sentence as a preference, not a new one.
-    value = META_PREFIX.sub("", normalize(text))
-    stripped = re.sub(r"\s+", "", NEGATION_PREFIX.sub("", value))
-    return OPEN_PREFIX + hashlib.sha1(stripped.encode("utf-8")).hexdigest()[:16]
-
-
-# A preference is often worded with a clause in front of the negation — 「改写不要使用 emoji」
-# — so looking only at the first character classified it as positive. The detector reads the
-# leading clause instead, and ignores the words that merely contain 别.
-NEGATION_ANY = re.compile(r"(?:不要|不用|不再|不必|别|勿|禁止|never|do\s*not|don'?t)", re.I)
-FALSE_NEGATION = re.compile(r"[特别分类区级告]别")
+    parsed = open_directive(text)
+    return OPEN_PREFIX + hashlib.sha1(parsed[0].encode("utf-8")).hexdigest()[:16] if parsed else None
 
 
 def open_polarity(text):
-    value = META_PREFIX.sub("", normalize(text))
-    head = FALSE_NEGATION.sub("", value[:24])
-    if NEGATION_PREFIX.match(value) or NEGATION_ANY.search(head):
-        return -1
-    return 1
+    parsed = open_directive(text)
+    return parsed[1] if parsed else None
+
+
+def open_evidence(rule_text, quote, expected):
+    rule = open_directive(rule_text)
+    if not rule or not isinstance(quote, str) or TEMPORARY.search(quote):
+        return False
+    signs = {parsed[1] for clause in human_clauses(quote)
+             if (parsed := open_directive(clause)) and parsed[0] == rule[0]}
+    return signs == {expected}
+
+
+def stored_open_evidence(rule_text, quote, sign, polarity):
+    return (open_polarity(rule_text) == sign
+            and open_evidence(rule_text, quote, sign if polarity == "support" else -sign))
+
+
+def open_conflict(preference, request):
+    """Test only opposing directions of the same action, even inside mixed feedback."""
+    def explicit(text):
+        for clause in human_clauses(TEMPORARY.sub("", text)):
+            if parsed := open_directive(re.sub(r"^这段\s*(?=就|请|用|不)", "", clause)):
+                yield parsed
+
+    current = set(explicit(request))
+    return any((subject, -sign) in current for subject, sign in explicit(preference))
 
 
 def word_tokens(text):
@@ -164,10 +208,8 @@ def open_relevance(rule_text, polarity, scope_type, draft):
     direction.
     """
     text = draft or ""
-    subject = word_tokens(NEGATION_PREFIX.sub("", normalize(rule_text)))
-    tokens = word_tokens(text)
-    if subject and tokens and (subject & tokens):
-        return "opposite" if open_polarity(text) != polarity else "match"
+    if open_conflict(rule_text, text):
+        return "opposite"
     if scope_type in ("project", "target_ai"):
         return "match"
     return "match" if WRITING.search(text) else "silent"
@@ -178,7 +220,7 @@ def rule_identity(topic, polarity, text=None, category=None):
     if topic in VOCABULARY:
         return canonical(topic, polarity), VOCABULARY[topic].category
     if (not isinstance(text, str) or not 0 < len(text) <= 160
-            or category not in CATEGORIES or not topic.startswith(OPEN_PREFIX)):
+            or category not in CATEGORIES or not isinstance(topic, str) or not topic.startswith(OPEN_PREFIX)):
         return None, None
     return text, category
 
@@ -299,15 +341,32 @@ def direction_evidence(row):
 
 
 def suppressed(db, found_scope, category, topic, polarity, text):
-    return db.execute("""SELECT 1 FROM suppressed_rules WHERE scope_key=? AND category=? AND withdrawn=0
-                         AND (normalized_text=? OR (topic=? AND polarity=?))""",
-                      (found_scope, category, normalize(text), topic, polarity)).fetchone() is not None
+    rows = db.execute("""SELECT topic,polarity,normalized_text FROM suppressed_rules
+                         WHERE scope_key=? AND category=? AND withdrawn=0""", (found_scope, category))
+    normalized = normalize(text)
+    directive = open_directive(text) if topic.startswith(OPEN_PREFIX) else None
+    for item in rows:
+        if item["normalized_text"] == normalized:
+            return True
+        if item["polarity"] == polarity and (item["topic"] == topic
+                or (directive and item["topic"].startswith(OPEN_PREFIX)
+                    and open_directive(item["normalized_text"]) == directive)):
+            return True
+    return False
 
 
 def put_rule(db, target, topic, polarity, at, text=None, category=None):
     text, category = rule_identity(topic, polarity, text, category)
     if not text or suppressed(db, target[1], category, topic, polarity, text):
         return None
+    if topic.startswith(OPEN_PREFIX):
+        existing = db.execute("""SELECT * FROM preference_rules WHERE scope_key=? AND category=?
+                                 AND polarity=? AND topic LIKE 'open:%' ORDER BY id""",
+                              (target[1], category, polarity))
+        directive = open_directive(text)
+        for row in existing:
+            if directive and open_directive(row["rule_text"]) == directive:
+                return row
     db.execute("""INSERT INTO preference_rules(rule_uid,scope_type,scope_key,scenario_id,project_id,target_ai,
                 category,rule_text,normalized_text,source,status,topic,polarity,allow_send,created_at,updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,'auto','candidate',?,?,1,?,?)
@@ -324,12 +383,20 @@ def attach(db, rule_id, event_id, polarity, details, quote, grade="qualified"):
 
 
 def add_event_evidence(db, row, target, topic, polarity, quote, details, at, text=None, category=None,
-                       grade=None):
+                       grade=None, *, rule_id=None):
     grade = grade or evidence_grade(row)
-    rule = put_rule(db, target, topic, polarity, at, text, category)
+    rule = (put_rule(db, target, topic, polarity, at, text, category) if rule_id is None else
+            db.execute("SELECT * FROM preference_rules WHERE id=?", (rule_id,)).fetchone())
     # Counterevidence is attached to the opposing rule even when the new rule is suppressed.
-    opposite = db.execute("""SELECT id FROM preference_rules WHERE scope_key=? AND topic=? AND polarity=?
-                             AND source='auto'""", (target[1], topic, -polarity)).fetchall()
+    if topic.startswith(OPEN_PREFIX):
+        identity = open_directive(text)
+        opposite = [item for item in db.execute(
+            """SELECT id,rule_text FROM preference_rules WHERE scope_key=? AND topic LIKE 'open:%'
+               AND polarity=? AND source='auto'""", (target[1], -polarity))
+                    if identity and open_directive(item["rule_text"]) == (identity[0], -polarity)]
+    else:
+        opposite = db.execute("""SELECT id FROM preference_rules WHERE scope_key=? AND topic=? AND polarity=?
+                                 AND source='auto'""", (target[1], topic, -polarity)).fetchall()
     for other in opposite:
         attach(db, other["id"], row["id"], "contradict", details, quote, grade)
     if rule is None or rule["source"] != "auto":
@@ -342,18 +409,23 @@ def add_event_evidence(db, row, target, topic, polarity, quote, details, at, tex
                    (rule["id"], other["id"]))
 
 
-def qualifying_groups(db, rule_id, at, grade="qualified"):
+def qualifying_groups(db, rule_id, at, grade="qualified", *, cutoff=None):
+    # Older rows remain available for audit. Recheck attribution before counting them.
     return db.execute("""SELECT e.optimization_group_id, min(e.event_date) day,
                          min(CASE WHEN e.event_date IS NOT NULL THEN e.occurred_at END) occurred,
                          max(CASE WHEN e.event_date IS NOT NULL THEN e.occurred_at END) latest,
                          group_concat(DISTINCT r.polarity) polarity
                          FROM rule_evidence r
+                         JOIN preference_rules p ON p.id=r.rule_id
                          JOIN optimization_events e ON r.event_id=e.id
                          JOIN source_grants g ON e.source_namespace=g.namespace AND e.grant_revision=g.revision
                          WHERE r.rule_id=? AND r.evidence_grade=? AND g.allow_local=1
-               AND r.evidence_type<>'candidate_choice'
+                         AND r.evidence_type<>'candidate_choice'
+                         AND (p.topic NOT LIKE 'open:%' OR aoi_open_evidence(
+                              p.rule_text,r.source_excerpt,p.polarity,r.polarity))
+                         AND (? IS NULL OR e.imported_at>=?)
                          AND (e.timestamp_quality='unknown' OR e.occurred_at<=?)
-                         GROUP BY e.optimization_group_id""", (rule_id, grade, at)).fetchall()
+                         GROUP BY e.optimization_group_id""", (rule_id, grade, cutoff, cutoff, at)).fetchall()
 
 
 def govern(db, at=None):
