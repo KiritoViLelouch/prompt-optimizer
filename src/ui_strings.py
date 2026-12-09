@@ -367,6 +367,8 @@ STRINGS = {
     "trigger_legacy": ("Legacy edge", "旧版边缘"),
     "dot_open": ("Open Prompt Optimizer", "打开 Prompt Optimizer"),
     "dot_field": ("Open Prompt Optimizer beside this field", "在此输入框旁打开 Prompt Optimizer"),
+    "dot_replace_unavailable": ("The original editor is no longer verified. You can copy the candidate.",
+                                "无法确认原编辑器。你仍可复制候选结果。"),
     "dot_no_text": ("Select or focus editable text, then open the capsule again.", "请选中文字或聚焦可编辑的输入框，然后重新打开胶囊。"),
     "capsule_hint": ("Show the capsule in supported fields. Requires optional UI Automation.", "在支持的输入框显示胶囊，需要可选的 UI Automation。"),
     "uia_missing": ("UI Automation is unavailable in this process.", "当前进程无法使用 UI Automation。"),

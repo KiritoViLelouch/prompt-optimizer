@@ -351,9 +351,17 @@ class DotController(QObject):
                 current.signature != initial.signature or self.core._selection_target()!=initial.target):
             self.runtime.show_toast(self.core.tr("dot_no_text"),"warn")
             return True
+        def editor_still_matches():
+            # The clipboard worker may call this. Read only the immutable mailbox
+            # and native focus, with no Qt access from that worker.
+            sample = self.probe.latest if self.probe else self.context
+            return (self.current(sample) and not sample.ime and sample.target == initial.target
+                    and sample.editor == initial.editor and self.core._selection_target() == initial.target)
+
         self.reserved = True
         self.reserved_until = self.clock()+1
         threading.Thread(target=self.core.process_selection,
-                         kwargs={"select_field":True,"expected_target":initial.target},
-                         name="dot-optimize",daemon=True).start()
+                         kwargs={"select_field": True, "expected_target": initial.target,
+                                 "validate_editor": editor_still_matches},
+                         name="dot-optimize", daemon=True).start()
         return True

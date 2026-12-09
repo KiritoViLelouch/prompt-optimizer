@@ -6,6 +6,7 @@ from functools import partial
 import signal
 import sys
 import threading
+import time
 from types import SimpleNamespace
 
 from PySide6.QtCore import QObject, QPoint, Qt, Signal, Slot, QTimer
@@ -19,7 +20,7 @@ from ui_strings import translate
 from .capsule import Capsule
 from .components import Heading, Overlay, ScrollPanel, TextBlock, button
 from .design import PROVIDERS, model_name
-from .dots import DotController
+from .dots import DotController, FRESH
 from .onboarding import Onboarding
 from .memory import MemoryCenter
 from .picker import Picker
@@ -40,6 +41,7 @@ class QtRuntime(QObject):
         self.capsule = self.picker = self.settings = self.prediction = self.toast = None
         self.request = self.origin = self.anchor = None
         self.session = self.target = self.onboarding = None
+        self.validate_editor = None
         self.provider = "opencode"
         self.model_groups = set(PROVIDERS)
         self.provider_results = {}
@@ -195,7 +197,7 @@ class QtRuntime(QObject):
         elif not self.dots.optimize():
             self.core._begin_capsule_rewrite(self.hide_capsule, QTimer.singleShot)
 
-    def open_picker(self, draft, anchor, request, target=None, session=None):
+    def open_picker(self, draft, anchor, request, target=None, session=None, validate_editor=None):
         self.dots.hide_entries()
         if self.dots.expanded:
             self.dots.close()
@@ -204,6 +206,7 @@ class QtRuntime(QObject):
         c = self.core
         self.origin = target[0] if target else None
         self.target, self.session = target, session
+        self.validate_editor = validate_editor
         self.request, self.anchor = request, anchor
         language = c.UI_LANGUAGE
         labels = partial(translate, language)
@@ -256,7 +259,7 @@ class QtRuntime(QObject):
             self.core.aoi_post(self.session, self.session.candidate_ids[0], "dismiss",
                                action="dismiss", outcome="closed")
             self.session.close()
-        self.session = self.target = None
+        self.session = self.target = self.validate_editor = None
         widget.deleteLater()
 
     def close_picker(self):
@@ -507,9 +510,13 @@ class QtRuntime(QObject):
         if card is not None and card.complete:
             c = self.core
             draft, chosen, target, origin = self.picker.draft, card.text, self.target, self.origin
-            evidence = self.aoi_choice(index, "replace", "pending")
+            check_editor = self.validate_editor
             foreground = c.user32.GetForegroundWindow()
             owned_foreground = origin and c._is_own_hwnd(foreground)
+            if check_editor is not None and not owned_foreground and not check_editor():
+                self.show_toast(c.tr("dot_replace_unavailable"), "warn")
+                return
+            evidence = self.aoi_choice(index, "replace", "pending")
             # Give the editor focus while Windows still grants our active window that right.
             if owned_foreground and c.user32.GetForegroundWindow() == foreground:
                 c.user32.SetForegroundWindow(origin)
@@ -520,10 +527,18 @@ class QtRuntime(QObject):
                 if owned_foreground and c._selection_target() != target:
                     c._restore_focus(origin, own_only=True)
                     c._restore_editor_input(target)
-                if evidence is None:
-                    c._apply_choice(draft, chosen, target)
-                else:
-                    c._apply_choice(draft, chosen, target, aoi=evidence)
+                if owned_foreground and check_editor is not None and c._selection_target() == target:
+                    # Wait for the context worker to observe the restored editor.
+                    # This runs off the GUI thread, bounded by one freshness interval.
+                    deadline = time.monotonic() + FRESH
+                    while not check_editor() and time.monotonic() < deadline:
+                        time.sleep(.025)
+                options = {}
+                if evidence is not None:
+                    options["aoi"] = evidence
+                if check_editor is not None:
+                    options["validate_editor"] = check_editor
+                c._apply_choice(draft, chosen, target, **options)
 
             threading.Thread(target=apply, daemon=True).start()
 

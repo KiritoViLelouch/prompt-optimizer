@@ -3241,13 +3241,14 @@ def copy_undo_original(token):
         show_toast(tr("clipboard_error"), "warn")
 
 
-def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None) -> None:
+def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None, validate_editor=None) -> None:
     """Recheck the original window, focused control, and selected text before pasting."""
     global _aoi_undo
     outcome = "error"
     try:
         with _selection_lock:
-            confirmed = target and _copy_current_selection(target) == draft
+            confirmed = (target and (validate_editor is None or validate_editor())
+                         and _copy_current_selection(target) == draft)
             set_clipboard_text(chosen)
             if not confirmed or _selection_target() != target:
                 outcome = "clipboard_fallback"
@@ -3259,6 +3260,10 @@ def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None) -> None:
             plan = _prepare_undo(target, draft, chosen)
             if _ui_sink is not None and (_selection_target() != target or get_clipboard_text() != chosen):
                 show_toast(tr("paste_error"), "err")
+                return
+            if validate_editor is not None and not validate_editor():
+                outcome = "clipboard_fallback"
+                show_toast(tr("replace_copied"), "warn")
                 return
             tap_ctrl(VK_V)
             undo_state.clear()
@@ -3285,7 +3290,7 @@ def _apply_choice(draft: str, chosen: str, target=None, *, aoi=None) -> None:
             aoi_evidence.finalize(aoi.namespace, aoi.source_id, outcome)
 
 
-def process_selection(*, select_field=False, retry_copy=False, expected_target=None) -> None:
+def process_selection(*, select_field=False, retry_copy=False, expected_target=None, validate_editor=None) -> None:
     """Capture the draft and deliver only this request's updates to its picker."""
     if _ui_sink is not None and not get_scenario():
         _ui_post(("onboarding",))
@@ -3296,17 +3301,20 @@ def process_selection(*, select_field=False, retry_copy=False, expected_target=N
         t_start = time.time()
         with _selection_lock:
             target = _selection_target()
-            if expected_target is not None and target != expected_target:
+            if expected_target is not None and (target != expected_target or
+                                                (validate_editor is not None and not validate_editor())):
                 show_toast(tr("dot_no_text"), "warn")
                 return
             # A dot must never use old clipboard content as the source of a new request.
             before = get_clipboard_text() if expected_target is None else None
             captured = _copy_current_selection(target, retry=retry_copy)
-            if select_field and not (captured and captured.strip()) and target and _selection_target() == target:
+            if (select_field and not (captured and captured.strip()) and target and _selection_target() == target
+                    and (validate_editor is None or validate_editor())):
                 tap_ctrl(0x41)  # Preserve the capsule's whole-field action when nothing is selected.
                 time.sleep(.08)
                 captured = _copy_current_selection(target)
-            if expected_target is not None and (not captured or _selection_target() != expected_target):
+            if expected_target is not None and (not captured or _selection_target() != expected_target or
+                                                (validate_editor is not None and not validate_editor())):
                 show_toast(tr("dot_no_text"), "warn")
                 return
         draft = captured if captured and captured.strip() else before or ""
@@ -3338,8 +3346,12 @@ def process_selection(*, select_field=False, retry_copy=False, expected_target=N
             # has switched personal learning on.
             aoi_post(session, session.candidate_ids[0], "draft", signal="raw_only", raw=draft,
                      draft_author="user_selected_draft" if aoi_learns_selected() else None)
-        _ui_post(("picker", draft, anchor, request, target, session) if qt
-                 else ("picker", draft, anchor, request, target))
+        if not qt:
+            _ui_post(("picker", draft, anchor, request, target))
+        elif validate_editor is not None:
+            _ui_post(("picker", draft, anchor, request, target, session, validate_editor))
+        else:
+            _ui_post(("picker", draft, anchor, request, target, session))
         log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
 
         def on_ready(i, text, cached=False):

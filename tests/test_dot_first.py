@@ -222,9 +222,29 @@ class DotQtTests(unittest.TestCase):
             self.click(self.dots.dock.button)
             self.click(self.runtime.capsule.segments["optimize"])
             self.assertTrue(worker.wait(.5))
-            selection.assert_called_once_with(select_field=True, expected_target=(41, 42))
+            selection.assert_called_once()
+            options = selection.call_args.kwargs
+            self.assertTrue(options["select_field"])
+            self.assertEqual(options["expected_target"], (41, 42))
+            self.assertTrue(options["validate_editor"]())
+            self.tick(.12, editor=(42, 8))
+            self.assertFalse(options["validate_editor"]())
             self.assertFalse(self.runtime.capsule.isVisible())
             self.assertTrue(self.dots.reserved)
+
+    def test_dot_replacement_refuses_same_native_window_with_changed_editor(self):
+        core = self.core
+        with patch.multiple(core, _selection_target=Mock(return_value=(41, 42)), tap_ctrl=Mock(),
+                            _copy_current_selection=Mock(return_value="Original"), show_toast=Mock(),
+                            _prepare_undo=Mock(), get_clipboard_text=Mock(return_value="Revised")):
+            # Simulate an editor transition between confirming selected text and pasting.
+            core._apply_choice("Original", "Revised", (41, 42),
+                               validate_editor=Mock(side_effect=[True, False]))
+            core._copy_current_selection.assert_called_once_with((41, 42))
+            core.tap_ctrl.assert_not_called()
+            core.record_history.assert_not_called()
+            core.set_clipboard_text.assert_called_once_with("Revised")
+            core.show_toast.assert_called_once_with(core.tr("replace_copied"), "warn")
 
     def test_explicit_no_text_does_not_fall_back_to_clipboard(self):
         core = self.core
