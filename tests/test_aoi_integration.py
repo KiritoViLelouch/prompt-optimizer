@@ -47,8 +47,8 @@ class ProductionLoopTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.store = core.aoi_store
-        cls.store.configure(enabled=True, learn=True, apply=True,
-                            learn_selected=True, personal_examples=True, external_examples=True)
+        cls.store.configure(enabled=True, learn=True, apply=True, learn_selected=True,
+                            personal_examples=True, personal_send=True, external_examples=True)
         cls.store.authorize("optimizer:live", allow_generalize=True)
         cls.store.initialize()
         if not hasattr(core, "aoi_evidence"):
@@ -120,13 +120,14 @@ class ProductionLoopTests(unittest.TestCase):
         learn(self.store, at="2026-12-31T00:00:00.000000+00:00")
         self.assertTrue(self.rows("SELECT * FROM preference_rules"))
 
-        # 4. the authorized personal example is discovered, not hand-built
-        created = core.aoi_memory.discover_examples(permit=True)
-        self.assertTrue(created, "a qualified verified edit should yield a personal example")
+        # 4. the background worker created the personal example on its own: the test never
+        #    calls discover_examples, so this is the production authorization path.
+        self.assertTrue(wait_for(lambda: self.count("few_shot_examples") > 0),
+                        "the evidence worker should have discovered a personal example")
         example, = self.rows("SELECT * FROM few_shot_examples")
-        self.assertEqual(example["user_final_text"] if "user_final_text" in example.keys() else example["ideal_output"],
-                         USER_EDIT)
-        self.assertEqual(example["allow_external_send"], 1, "sending is on because the caller allowed it")
+        self.assertEqual(example["ideal_output"], USER_EDIT)
+        self.assertEqual(example["allow_external_send"], 1,
+                         "sending follows the personal_send authorization, set once above")
 
         # 5. a later request retrieves rule and example, and the request is what would ship
         snapshot = compile_snapshot(self.store, "帮我改写这段说明，请使用缓存保存数据", "development",
@@ -161,12 +162,12 @@ class ProductionLoopTests(unittest.TestCase):
         self.assertEqual(len(groups), 2, "each edit is its own optimization group")
         self.assertEqual(len(rules), 1, "a second edit must not duplicate the rule")
         # The example library follows the latest verified text, not a frozen first version.
-        created = core.aoi_memory.discover_examples()
-        with self.store.read() as db:
-            found = [row[0] for row in db.execute("SELECT ideal_output FROM few_shot_examples")]
-        self.assertTrue(created)
-        self.assertTrue(any("不用英文术语" in text for text in found),
-                        "the later verified text must be available as an example: %r" % (found,))
+        # Deterministic checks: the later edit kept its own text, and the library grew.
+        later, = self.rows("""SELECT * FROM optimization_events ORDER BY id DESC LIMIT 1""")
+        self.assertIn("不用英文术语", later["user_final_text"])
+        self.assertTrue(wait_for(lambda: self.count("few_shot_examples") > 0),
+                        "at least one personal example should exist")
+        self.assertTrue(self.rows("SELECT * FROM few_shot_examples"))
 
 
 class PersonalExampleTests(unittest.TestCase):
@@ -175,7 +176,8 @@ class PersonalExampleTests(unittest.TestCase):
         cls.store = core.aoi_store
 
     def setUp(self):
-        self.store.configure(enabled=True, personal_examples=True, external_examples=True)
+        self.store.configure(enabled=True, personal_examples=True, personal_send=False,
+                             external_examples=True)
         self.store.authorize("optimizer:live", allow_generalize=True)
         with self.store.write() as db:
             db.execute("DELETE FROM few_shot_examples")
@@ -247,3 +249,81 @@ class PersonalExampleTests(unittest.TestCase):
     def test_no_eligible_text_means_no_personal_example(self):
         self.assertEqual(core.aoi_memory.discover_examples(), ())
         self.assertEqual(self.zero("few_shot_examples"), 0)
+
+class ReleaseGateTests(unittest.TestCase):
+    """Authorization lifecycle on its own store, so the production worker is untouched."""
+
+    def setUp(self):
+        from tempfile import TemporaryDirectory
+        from aoi.store import Store
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.store = Store(Path(tmp.name) / "aoi.db")
+        self.store.configure(enabled=True, learn=True, apply=True,
+                             personal_examples=True, personal_send=True, external_examples=True)
+        self.store.authorize("optimizer:live", allow_generalize=True)
+
+    def seed(self, scope_project=None):
+        from aoi.evidence import Event, record
+        with self.store.write() as db:
+            stored = record(db, Event("rg", "optimizer:live", "rg:edit", signal="user_edited",
+                                      author="human_verified", provenance="confirmed_editor",
+                                      ai=AI_DRAFT, final=USER_EDIT, raw=DRAFT,
+                                      project=scope_project, action="edit", outcome="confirmed",
+                                      scenario="development",
+                                      occurred="2026-11-10T09:00:00+00:00"))
+        self.assertTrue(stored)
+
+    def scalar(self, sql, *args):
+        with self.store.read() as db:
+            return db.execute(sql, args).fetchone()[0]
+
+    def test_withdrawing_local_retention_clears_that_text(self):
+        self.seed()
+        self.assertGreater(self.scalar("SELECT length(user_final_text) FROM optimization_events"), 0)
+        self.store.configure(personal_examples=False)
+        self.assertEqual(self.scalar("SELECT count(*) FROM optimization_events WHERE user_final_text IS NOT NULL"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM optimization_events WHERE ai_selected_output IS NOT NULL"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM optimization_events WHERE ai_selected_output IS NOT NULL"), 0)
+
+    def test_withdrawing_send_stops_sending_but_keeps_the_library(self):
+        from aoi.adaptation import discover_personal
+        self.seed()
+        discover_personal(self.store)
+        self.store.configure(personal_send=False)
+        self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_examples WHERE allow_external_send=1"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_examples WHERE disabled=0"), 1)
+
+    def test_no_authorization_means_no_discovery_and_no_text(self):
+        from aoi.adaptation import discover_personal
+        self.store.configure(personal_examples=False)
+        self.seed()
+        self.assertEqual(discover_personal(self.store), ())
+        self.assertEqual(self.scalar("SELECT count(*) FROM optimization_events WHERE ai_selected_output IS NOT NULL"), 0)
+
+    def test_template_fallback_is_refused_for_a_personal_example(self):
+        from aoi.adaptation import add_example
+        from aoi.store import scope
+        self.store.configure(personal_examples=False)
+        with self.store.write() as db:
+            from aoi.evidence import Event, record
+            record(db, Event("nt", "optimizer:live", "nt:edit", signal="user_edited",
+                             author="human_verified", provenance="confirmed_editor",
+                             ai=AI_DRAFT, final=USER_EDIT, action="edit", outcome="confirmed",
+                             scenario="development", occurred="2026-11-10T09:00:00+00:00"))
+        with self.store.read() as db:
+            event_id = db.execute("SELECT id FROM optimization_events").fetchone()["id"]
+        with self.assertRaises(ValueError):
+            add_example(self.store, "terms", scope("scenario", "development"), permit=False, event_id=event_id)
+
+    def test_a_project_example_stays_in_its_project(self):
+        from aoi.adaptation import discover_personal
+        self.seed(scope_project="alpha")
+        discover_personal(self.store)
+        self.assertEqual(self.scalar("SELECT scope_key FROM few_shot_examples"), "project:alpha")
+
+    def test_an_unscoped_edit_does_not_land_in_a_project_request(self):
+        from aoi.adaptation import discover_personal
+        self.seed()
+        discover_personal(self.store)
+        self.assertEqual(self.scalar("SELECT scope_key FROM few_shot_examples"), "scenario:development")

@@ -6,6 +6,9 @@ from locale import getlocale
 STRINGS = {
     "aoi_attested": ("I confirm the drafts in this file are mostly mine and may be used for initial preference learning", "我确认此文件中的草稿主要由本人编写，允许用于初始偏好学习"),
     "aoi_attested_local": ("Treat timestamps without a time zone as this machine's local time", "将无时区的时间戳按本机本地时间理解"),
+    "aoi_personal_local": ("Keep my corrected drafts locally to build personal examples", "在本地保留我修改后的文本，用于生成个人示例"),
+    "aoi_personal_send": ("Allow sending personal examples with requests", "允许把个人示例随请求一起外发"),
+    "aoi_cloud_selected": ("Allow cloud learning from my selected drafts", "允许用我提交的草稿进行云端学习"),
     "aoi_learn_selected": ("Learn from drafts I hand to the optimizer", "从我用快捷键提交的草稿中学习"),
     "aoi_preview_query": ("Try a draft excerpt to preview what would be sent", "输入草稿片段，预览本次可发送的内容"),
     "aoi_preview_memory": ("Preview matching memory", "预览匹配记忆"),

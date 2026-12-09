@@ -9,11 +9,11 @@ import sqlite3
 import threading
 
 
-VERSION = 5
+VERSION = 6
 SCENARIOS = frozenset(("development", "everyday", "learning", "writing", "work"))
 FLAGS = frozenset(("enabled", "learn", "apply", "retain_full", "retain_days", "external_examples", "target_ai",
                    "learn_selected", "learn_attested", "cloud_selected", "local_time_assumed",
-                   "personal_examples"))
+                   "personal_examples", "personal_send"))
 # Attribution for drafts the user handed to the optimizer themselves. Kept separate from
 # author_kind so `human_verified` keeps meaning "the user confirmed this text".
 DRAFT_AUTHORS = frozenset(("user_selected_draft", "user_attested"))
@@ -169,6 +169,16 @@ class Store:
         with self.write() as db:
             for key, value in changes.items():
                 db.execute(f"UPDATE aoi_meta SET {key}=? WHERE id=1", (value,))
+            if changes.get("personal_examples") is False:
+                # Pair text kept only for personal examples goes away with the
+                # authorization; anything kept under another reason stays.
+                db.execute("""UPDATE optimization_events
+                              SET ai_selected_output=NULL,user_final_text=NULL,content_version=content_version+1
+                              WHERE retention='minimal' AND features_json LIKE '%personal_example%'""")
+                db.execute("""UPDATE few_shot_examples SET disabled=1
+                              WHERE edited_delta_summary='personal'""")
+            if changes.get("personal_send") is False:
+                db.execute("UPDATE few_shot_examples SET allow_external_send=0 WHERE edited_delta_summary='personal'")
             if changes.get("retain_full") is False:
                 db.execute("""UPDATE optimization_events SET user_raw_input=NULL,ai_selected_output=NULL,
                               user_final_text=NULL,regen_feedback=NULL,retention='minimal',

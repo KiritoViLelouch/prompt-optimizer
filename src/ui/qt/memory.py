@@ -52,6 +52,9 @@ class MemoryCenter(FeatureDialog):
         page.addWidget(label(self.labels("aoi_intro"),"muted"))
         for key, title in (("enabled","aoi_master"),("learn","aoi_learn"),("apply","aoi_apply"),
                            ("learn_selected","aoi_learn_selected"),
+                           ("personal_examples","aoi_personal_local"),
+                           ("personal_send","aoi_personal_send"),
+                           ("cloud_selected","aoi_cloud_selected"),
                            ("retain_full","aoi_full"),("external_examples","aoi_examples_send")):
             self.flags[key] = CheckBox(self.labels(title),self.colors)
             page.addWidget(self.flags[key])

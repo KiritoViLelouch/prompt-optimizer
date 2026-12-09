@@ -115,7 +115,8 @@ class AdaptationTests(unittest.TestCase):
         provider.assert_not_called()
 
     def test_examples_authorization_and_fts_and_source_cascades(self):
-        self.store.configure(external_examples=True)
+        # A personal example needs the real paired text, so this fixture keeps it.
+        self.store.configure(external_examples=True, retain_full=True)
         self.store.authorize("editor",project_id="p")
         with self.store.write() as db:
             record(db,Event("g","editor","confirmed","user_edited",author="human_verified",

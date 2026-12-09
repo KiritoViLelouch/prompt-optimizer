@@ -77,7 +77,16 @@ PROFILE_PATH = os.environ.get("PROMPT_OPT_PROFILES", os.path.join(
 prompt_profiles = ProfileStore(PROFILE_PATH)
 aoi_store = Store(os.environ.get("PROMPT_OPT_AOI", str(Path(CONFIG_PATH).absolute().with_name("aoi.db"))))
 aoi_evidence = EvidenceService(aoi_store, lambda code: log(code))
-aoi_evidence._after = lambda: learn(aoi_store)
+def _aoi_after_evidence():
+    """Runs on the evidence worker after a new event is stored."""
+    learn(aoi_store)
+    try:
+        aoi_memory.discover_examples()
+    except Exception as exc:  # discovery must never break evidence capture
+        log(f"AOI discover_examples failed: {type(exc).__name__}")
+
+
+aoi_evidence._after = _aoi_after_evidence
 aoi_memory = Memory(aoi_store, aoi_evidence, lambda *args, **kw: _model_client.generate(*args, **kw))
 _aoi_undo = None
 

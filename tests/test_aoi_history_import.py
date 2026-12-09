@@ -101,7 +101,7 @@ class HistoryImportTests(unittest.TestCase):
         batch.commit(self.store)
         for row in self.rows("SELECT * FROM optimization_events"):
             self.assertEqual(row["allow_cloud_learning"], 0)
-        self.assertEqual(VERSION, 5)
+        self.assertEqual(VERSION, 6)
 
     def test_dry_run_reports_attribution_and_date_quality(self):
         batch = self.batch(attested=True, local_time=True)

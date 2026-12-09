@@ -234,7 +234,13 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                     # its relevance is already decided by the lexical match, so it has no
                     # topic entry to gate on. Curated ones still go through the gate.
                     topic = ""
-                    if tag != "personal":
+                    if tag == "personal":
+                        # No curated topic to gate on, but the current request still wins:
+                        # an example that asks for the opposite of what is being requested
+                        # is not relevant.
+                        if open_relevance(row["ideal_output"], 1, "scenario", draft) == "opposite":
+                            continue
+                    else:
                         topic = EXAMPLE_TOPICS.get(tag)
                         if topic is None or topic in holds or current.get(topic,1) != 1:
                             continue
@@ -302,7 +308,15 @@ def personal_candidates(db, *, at, limit=8):
     return tuple(found)
 
 
-def discover_personal(store, *, permit=False, target=None, limit=4, days=90):
+def personal_scope(row):
+    """A personal example inherits exactly the scope of the edit it came from."""
+    if row["project_id"]:
+        return scope("project", row["project_id"])
+    scenario = row["scenario_id"] or "development"
+    return scope("scenario", scenario)
+
+
+def discover_personal(store, *, permit=None, limit=4, days=90):
     """Turn qualifying verified edits into personal examples, at most once each."""
     created = []
     with store.write() as db:
@@ -310,6 +324,8 @@ def discover_personal(store, *, permit=False, target=None, limit=4, days=90):
         if not policy or not policy["enabled"] or not policy["personal_examples"]:
             return ()
         at = now()
+        if permit is None:
+            permit = bool(policy["personal_send"]) if "personal_send" in policy.keys() else False
         for row in personal_candidates(db, at=at, limit=limit):
             draft = (row["user_raw_input"] or row["ai_selected_output"]).strip()
             final = row["user_final_text"].strip()
@@ -319,7 +335,7 @@ def discover_personal(store, *, permit=False, target=None, limit=4, days=90):
                 continue
             if db.execute("SELECT 1 FROM few_shot_examples WHERE example_uid=?", (key,)).fetchone():
                 continue
-            scope_target = target or scope("scenario", row["scenario_id"] or "development")
+            scope_target = personal_scope(row)
             expiry = (datetime.fromisoformat(at) + timedelta(days=days)).isoformat()
             db.execute("""INSERT INTO few_shot_examples(example_uid,event_id,curated_source,scope_type,scope_key,
                           scenario_id,project_id,target_ai,author_kind,user_raw_input,ideal_output,
@@ -356,8 +372,12 @@ def add_example(store, template, target, *, permit=False, event_id=None, days=90
             # A style example is only useful if it is the user's own text. The curated
             # template stays as a fallback for retained-nothing events, but a verified
             # edit carries the real draft and the real correction.
-            raw = event["user_raw_input"] or event["ai_selected_output"] or raw
-            ideal = event["user_final_text"] or ideal
+            raw = event["user_raw_input"] or event["ai_selected_output"]
+            ideal = event["user_final_text"]
+            if not raw or not ideal:
+                # No real paired text: refuse. The curated template is a separate cold
+                # start reference and must never stand in for a personal example.
+                raise ValueError("example_no_text")
             if PRIVATE.search(raw) or PRIVATE.search(ideal) or UNTRUSTED.search(raw) or UNTRUSTED.search(ideal):
                 raise ValueError("example_private")
             if raw.strip() == ideal.strip() or len(raw.strip()) < 8:

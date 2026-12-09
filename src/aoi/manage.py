@@ -17,7 +17,7 @@ from .store import json_text, now
 
 DEFAULTS = {"enabled":0,"learn":1,"apply":0,"retain_full":0,"retain_days":90,"external_examples":0,
             "target_ai":None,"learn_selected":0,"learn_attested":0,"cloud_selected":0,
-            "local_time_assumed":0}
+            "local_time_assumed":0,"personal_examples":0,"personal_send":0}
 
 
 class Memory:
@@ -197,8 +197,12 @@ class Memory:
         self.evidence.refresh()
         return example
 
-    def discover_examples(self, *, permit=False, limit=4):
-        """Turn qualifying verified edits into personal examples, once each."""
+    def discover_examples(self, *, permit=None, limit=4):
+        """Turn qualifying verified edits into personal examples, once each.
+
+        `permit=None` means "follow the stored personal_send authorization", which is what
+        the background scheduler uses. A caller may only narrow it.
+        """
         created = discover_personal(self.store,permit=permit,limit=limit)
         if created:
             self.evidence.refresh()
