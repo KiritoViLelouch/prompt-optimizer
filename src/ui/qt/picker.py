@@ -253,8 +253,9 @@ class CandidateCard:
         shown = raw or (self.labels("candidate_" + state) if state in ("timeout", "error") else "")
         self.content.set_text(shown, muted=not bool(raw))
         self.content_holder.setVisible(bool(shown))
-        for control in (self.replace, self.copy, self.edit, self.copy_action):
+        for control in (self.copy, self.edit, self.copy_action):
             control.setEnabled(self.complete)
+        self.replace.setEnabled(self.complete and self.picker.replace_allowed)
         self.regenerate.setEnabled(not self.busy)
         self.inline_regenerate.setEnabled(not self.busy)
         for control in (self.adjust, self.deep, self.adjust_action, self.full_action):
@@ -413,6 +414,8 @@ class Picker(Overlay):
         self.setStyleSheet(self.optical_sheet)
         self.mode, self.current = initial_mode, 0
         self.editor_values = {}
+        # A clipboard-sourced result has no verified target: Copy works, Replace is disabled.
+        self.source, self.replace_allowed, self.replace_reason = None, True, ""
         self.setWindowTitle("Prompt Optimizer")
         self.setMinimumSize(310, 92)
         layout = QVBoxLayout(self)
@@ -704,7 +707,16 @@ class Picker(Overlay):
         ready = card.complete and not card.busy
         self.generate.setEnabled(ready)
         self.adjust_generate.setEnabled(ready)
-        self.adjust_replace.setEnabled(card.complete)
+        self.adjust_replace.setEnabled(card.complete and self.replace_allowed)
+
+    def set_replace_allowed(self, allowed, reason=""):
+        """Gate every Replace control; the reason is shown as the disabled control's tooltip."""
+        self.replace_allowed, self.replace_reason = bool(allowed), "" if allowed else reason
+        for card in self.cards:
+            card.replace.setEnabled(card.complete and self.replace_allowed)
+        for control in [card.replace for card in self.cards] + [self.adjust_replace]:
+            control.setToolTip(self.replace_reason)
+        self.refresh_generation()
 
     def submit(self):
         card = self.cards[self.current]
@@ -761,6 +773,75 @@ class Picker(Overlay):
             # Child text size hints can propagate after the first queued fit.
             self.content_changed.emit()
         return super().eventFilter(widget, event)
+
+    def closeEvent(self, event):
+        super().closeEvent(event)
+        self.dismissed.emit()
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_Escape:
+            self.close()
+        else:
+            super().keyPressEvent(event)
+
+
+class ClipboardGate(Overlay):
+    """The selection could not be read: show the clipboard text before anything is sent.
+
+    The panel is passive like the compact picker, so the editor keeps focus and
+    Read selection again can still copy its selection.
+    """
+    retry_requested = Signal()
+    confirmed = Signal()
+    dismissed = Signal()
+
+    def __init__(self, draft, app, labels, colors):
+        super().__init__(colors, passive=True)
+        self.draft, self.labels = draft, labels
+        self.setWindowTitle("Prompt Optimizer")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 14, 20, 14)
+        layout.setSpacing(8)
+        self.head = Heading(labels("clipboard_gate_title"), None, labels, colors, self.close, compact=True, inline=True)
+        self.head.moved.connect(lambda delta: self.move(self.pos() + delta.toPoint()))
+        layout.addWidget(self.head)
+        self.message = label(labels("clipboard_gate_body", app=app), "warning")
+        layout.addWidget(self.message)
+        self.text_frame, text_layout = section()
+        text_layout.setContentsMargins(12, 8, 12, 8)
+        text_layout.setSpacing(4)
+        self.scroller = ScrollPanel()
+        self.text = TextBlock(draft, colors)
+        self.scroller.content.addWidget(self.text)
+        text_layout.addWidget(self.scroller)
+        self.source = label(labels("clipboard_gate_source", count=len(draft)), "muted")
+        text_layout.addWidget(self.source)
+        layout.addWidget(self.text_frame)
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        self.retry = button(labels("read_selection_again"), self.retry_requested.emit)
+        button_icon(self.retry, "refresh", colors["text"])
+        self.cancel = button(labels("cancel"), self.close)
+        self.optimize = button(labels("optimize_this_text"), self.confirmed.emit, primary=True)
+        button_icon(self.optimize, "stars", colors["on_action"])
+        row.addWidget(self.retry)
+        row.addStretch()
+        row.addWidget(self.cancel)
+        row.addWidget(self.optimize)
+        for control in (self.retry, self.cancel, self.optimize):
+            control.setProperty("compact", True)
+        layout.addLayout(row)
+
+    def fit(self, width, max_height):
+        """Size the window for its text; long clipboard text scrolls inside the read-only block."""
+        margins = self.layout().contentsMargins()
+        inner = width - margins.left() - margins.right() - 24 - 8
+        self.scroller.setFixedHeight(max(24, min(168, self.text.heightForWidth(inner))))
+        self.resize(width, min(max_height, max(self.minimumSizeHint().height(), self.layout().totalHeightForWidth(width))))
+
+    def set_busy(self, busy):
+        for control in (self.retry, self.optimize):
+            control.setEnabled(not busy)
 
     def closeEvent(self, event):
         super().closeEvent(event)

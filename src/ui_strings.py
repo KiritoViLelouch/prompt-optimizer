@@ -279,6 +279,16 @@ STRINGS = {
     "no_candidates": ("No candidates were generated.", "未生成候选。"),
     "rewrite_error": ("Could not optimize this draft. Check the local log.", "无法优化这份草稿，请查看本地日志。"),
     "startup": ("Ready · Select text and press Ctrl+Shift+Alt+P.", "已就绪 · 选中文字后按 Ctrl+Shift+Alt+P。"),
+    # 2.2 P1/P2 · Replace outcomes and last-result recovery (wording from the B2-18 board and prototype).
+    "clipboard_gate_title": ("Use clipboard text?", "使用剪贴板文本？"),
+    "clipboard_gate_body": ("The selection in {app} couldn’t be read. The text below is from your clipboard and has not been sent.",
+                            "无法读取 {app} 中的选区。以下文本来自剪贴板，尚未发送。"),
+    "clipboard_gate_source": ("{count} characters · from clipboard", "{count} 个字符 · 来自剪贴板"),
+    "read_selection_again": ("Read selection again", "重新读取选区"),
+    "optimize_this_text": ("Optimize this text", "优化此文本"),
+    "replace_needs_selection": ("Select text and click Use selection first", "请先选中文本并点击“使用选中文本”"),
+    "selection_unreadable": ("Couldn’t read the selection. Nothing was sent.", "无法读取选区，未发送任何内容。"),
+    "app_unknown": ("the active app", "当前应用"),
 }
 
 ANGLE_KEYS = ("angle_concise", "angle_predictive", "angle_complete",

@@ -18,7 +18,7 @@ from .capsule import Capsule
 from .components import Heading, Overlay, ScrollPanel, TextBlock, button
 from .design import PROVIDERS, model_name
 from .onboarding import Onboarding
-from .picker import Picker
+from .picker import ClipboardGate, Picker
 from .preferences22 import CandidateEditor, ProfilesDialog, RememberStyleDialog, StyleDialog, update_intent_notice
 from .settings import Settings
 from .theme import application_palette, scheme, stylesheet
@@ -36,6 +36,7 @@ class QtRuntime(QObject):
         self.capsule = self.picker = self.settings = self.prediction = self.toast = None
         self.request = self.origin = self.anchor = None
         self.session = self.target = self.onboarding = None
+        self.gate = self.gate_request = None
         self.provider = "opencode"
         self.model_groups = set(PROVIDERS)
         self.provider_results = {}
@@ -74,6 +75,11 @@ class QtRuntime(QObject):
                 self.show_toast(*args)
             elif kind == "picker":
                 self.open_picker(*args)
+            elif kind == "picker_gate":
+                self.show_gate(*args)
+            elif kind == "picker_gate_failed":
+                if self.gate and args[0] is self.gate_request:
+                    self.show_toast(self.core.tr("selection_unreadable"), "warn")
             elif kind == "session_event":
                 ids, state = args
                 if self.session and ids.session_id == self.session.id:
@@ -99,6 +105,8 @@ class QtRuntime(QObject):
                 request, busy = args
                 active = self.core._chip["busy"]
                 (active.add if busy else active.discard)(request)
+                if not busy and self.gate and request is self.gate_request:
+                    self.gate.set_busy(False)
                 if self.capsule and self.capsule.busy != bool(active):
                     self.capsule.busy = bool(active)
                     self.capsule.update()
@@ -175,7 +183,56 @@ class QtRuntime(QObject):
         else:
             self.core._begin_capsule_rewrite(self.hide_capsule, QTimer.singleShot)
 
-    def open_picker(self, draft, anchor, request, target=None, session=None):
+    def show_gate(self, draft, anchor, request, gate_target=None):
+        """Show clipboard text before any request. Nothing is sent until the user confirms it."""
+        self.close_gate()
+        self.close_picker()
+        self.hide_capsule()
+        c = self.core
+        labels = partial(translate, c.UI_LANGUAGE)
+        app = c._target_app(gate_target) or c.tr("app_unknown")
+        self.gate = gate = ClipboardGate(draft, app, labels, self.colors)
+        self.gate_request = request
+        gate.dismissed.connect(lambda: self.dismiss_gate(gate))
+        gate.confirmed.connect(lambda: self.confirm_gate(gate, anchor))
+        gate.retry_requested.connect(lambda: self.retry_gate(gate, anchor, gate_target))
+        screen = screen_for_native(anchor)
+        area = screen.availableGeometry()
+        gate.fit(min(area.width(), 372), area.height() - min(12, area.height() // 10))
+        pointer = from_native(anchor, screen)
+        point = pointer + QPoint(12, 12)
+        if point.x() + gate.width() > area.right():
+            point.setX(pointer.x() - gate.width() - 12)
+        if point.y() + gate.height() > area.bottom():
+            point.setY(pointer.y() - gate.height() - 12)
+        gate.move(clamp(point, gate.size(), area))
+        self.reveal(gate)
+
+    def dismiss_gate(self, widget):
+        if self.gate is widget:
+            self.gate = self.gate_request = None
+        widget.deleteLater()
+
+    def close_gate(self):
+        if self.gate:
+            self.gate.close()
+
+    def confirm_gate(self, gate, anchor):
+        if self.gate is not gate:
+            return
+        draft, request = gate.draft, self.gate_request
+        gate.close()
+        threading.Thread(target=self.core.optimize_clipboard_text, args=(draft, anchor, request), daemon=True).start()
+
+    def retry_gate(self, gate, anchor, gate_target):
+        if self.gate is not gate:
+            return
+        gate.set_busy(True)
+        threading.Thread(target=self.core.read_gated_selection, args=(anchor, self.gate_request, gate_target),
+                         daemon=True).start()
+
+    def open_picker(self, draft, anchor, request, target=None, session=None, source=None):
+        self.close_gate()
         self.close_picker()
         self.hide_capsule()
         c = self.core
@@ -196,6 +253,9 @@ class QtRuntime(QObject):
             initial_mode=c.get_overlay_mode(),
         )
         picker.language = language
+        picker.source = source
+        if source == "clipboard":
+            picker.set_replace_allowed(False, c.tr("replace_needs_selection"))
         picker.dismissed.connect(lambda: self.dismiss_picker(picker))
         picker.mode_changed.connect(self.change_picker_mode)
         picker.regenerate_requested.connect(lambda index: self.iterate(index))
@@ -432,7 +492,7 @@ class QtRuntime(QObject):
 
     def replace_candidate(self, index):
         card = self.candidate(index)
-        if card is not None and card.complete:
+        if card is not None and card.complete and self.picker.replace_allowed:
             c = self.core
             draft, chosen, target, origin = self.picker.draft, card.text, self.target, self.origin
             foreground = c.user32.GetForegroundWindow()
