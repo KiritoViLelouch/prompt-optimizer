@@ -33,7 +33,7 @@ class DraftAttributionTests(unittest.TestCase):
             return db.execute(sql, args).fetchall()
 
     def test_schema_accepts_attribution_column(self):
-        self.assertEqual(VERSION, 4)
+        self.assertEqual(VERSION, 5)
         self.message("a", "以后先给结论", "2026-11-12")
         row = self.rows("SELECT * FROM optimization_events")[0]
         self.assertIn("draft_author", row.keys())

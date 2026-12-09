@@ -229,9 +229,15 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                     break
             if examples:
                 for row in matching_examples(db,keys,draft,at,policy,store.fts,project):
-                    topic = EXAMPLE_TOPICS.get(row["edited_delta_summary"])
-                    if topic is None or topic in holds or current.get(topic,1) != 1:
-                        continue
+                    tag = row["edited_delta_summary"]
+                    # A personal example is a real remembered pair, not a curated template;
+                    # its relevance is already decided by the lexical match, so it has no
+                    # topic entry to gate on. Curated ones still go through the gate.
+                    topic = ""
+                    if tag != "personal":
+                        topic = EXAMPLE_TOPICS.get(tag)
+                        if topic is None or topic in holds or current.get(topic,1) != 1:
+                            continue
                     item = Item(row["id"],row["version"],row["user_raw_input"],row["ideal_output"],topic)
                     if fits(rules,[*shots,item]):
                         shots.append(item)
@@ -265,6 +271,70 @@ def valid_snapshot(store, snapshot, *, at=None):
         return False
 
 
+PERSONAL_MIN_CHARS = 8
+
+
+def personal_key(event_id, content_hash):
+    return "personal:" + checksum(str(event_id), content_hash)[:32]
+
+
+def personal_candidates(db, *, at, limit=8):
+    """Verified edits that can still become a personal style example."""
+    rows = db.execute("""SELECT e.id, e.user_raw_input, e.user_final_text, e.ai_selected_output,
+                                e.project_id, e.scenario_id, e.content_version, e.imported_at
+                         FROM optimization_events e
+                         JOIN source_grants g ON g.namespace=e.source_namespace
+                              AND g.revision=e.grant_revision
+                         WHERE e.signal_type='user_edited' AND e.author_kind='human_verified'
+                           AND e.provenance='confirmed_editor' AND g.allow_local=1
+                         ORDER BY e.id DESC LIMIT ?""", (max(1, min(64, limit * 4)),)).fetchall()
+    found = []
+    for row in rows:
+        draft = (row["user_raw_input"] or row["ai_selected_output"] or "").strip()
+        final = (row["user_final_text"] or "").strip()
+        if len(draft) < PERSONAL_MIN_CHARS or len(final) < PERSONAL_MIN_CHARS or draft == final:
+            continue
+        if PRIVATE.search(draft) or PRIVATE.search(final) or UNTRUSTED.search(draft) or UNTRUSTED.search(final):
+            continue
+        found.append(row)
+        if len(found) >= limit:
+            break
+    return tuple(found)
+
+
+def discover_personal(store, *, permit=False, target=None, limit=4, days=90):
+    """Turn qualifying verified edits into personal examples, at most once each."""
+    created = []
+    with store.write() as db:
+        policy = db.execute("SELECT * FROM aoi_meta WHERE id=1").fetchone()
+        if not policy or not policy["enabled"] or not policy["personal_examples"]:
+            return ()
+        at = now()
+        for row in personal_candidates(db, at=at, limit=limit):
+            draft = (row["user_raw_input"] or row["ai_selected_output"]).strip()
+            final = row["user_final_text"].strip()
+            content = checksum(draft, final, "personal")
+            key = personal_key(row["id"], content)
+            if db.execute("SELECT 1 FROM example_tombstones WHERE content_key=?", (key,)).fetchone():
+                continue
+            if db.execute("SELECT 1 FROM few_shot_examples WHERE example_uid=?", (key,)).fetchone():
+                continue
+            scope_target = target or scope("scenario", row["scenario_id"] or "development")
+            expiry = (datetime.fromisoformat(at) + timedelta(days=days)).isoformat()
+            db.execute("""INSERT INTO few_shot_examples(example_uid,event_id,curated_source,scope_type,scope_key,
+                          scenario_id,project_id,target_ai,author_kind,user_raw_input,ideal_output,
+                          edited_delta_summary,search_text,content_hash,allow_external_send,auth_revision,
+                          expires_at)
+                          VALUES(?,?,NULL,?,?,?,?,?,'human_verified',?,?,'personal',?,?,?,?,?)""",
+                       (key, row["id"], *scope_target, draft, final,
+                        (draft + " " + final)[:2000], content, permit,
+                        row["content_version"], expiry))
+            created.append(key)
+        if created:
+            db.execute("UPDATE aoi_meta SET revision=revision+1 WHERE id=1")
+    return tuple(created)
+
+
 def add_example(store, template, target, *, permit=False, event_id=None, days=90):
     raw, ideal, tags = SAFE_EXAMPLE[template]
     if type(permit) is not bool or type(days) is not int or not 7<=days<=365:
@@ -296,7 +366,7 @@ def add_example(store, template, target, *, permit=False, event_id=None, days=90
             # Chinese vocabulary a future draft is likely to use, the text carries this
             # user's own words.
             search_tags = (str(raw) + " " + str(tags))[:2000]
-        uid = uuid4().hex
+        uid = personal_key(event_id, checksum(raw, ideal, template)) if event_id is not None else uuid4().hex
         expiry = (datetime.fromisoformat(now())+timedelta(days=days)).isoformat()
         db.execute("""INSERT INTO few_shot_examples(example_uid,event_id,curated_source,scope_type,scope_key,
                       scenario_id,project_id,target_ai,author_kind,user_raw_input,ideal_output,edited_delta_summary,

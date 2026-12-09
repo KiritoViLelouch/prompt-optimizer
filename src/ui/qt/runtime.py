@@ -383,7 +383,11 @@ class QtRuntime(QObject):
             if text != before:
                 self.core.aoi_post(session, key, edited.id, settings=edited.settings,
                                    signal="user_edited", author="human_verified", provenance="confirmed_editor",
-                                   ai=before, final=text, action="edit", outcome="confirmed")
+                                   # The draft is what the user actually typed. Passing it lets the edit
+                                   # be judged against the original; it does not widen retention, because
+                                   # the raw field is only stored when the policy already allows it.
+                                   ai=before, final=text, raw=session.original_draft,
+                                   action="edit", outcome="confirmed")
             self.refresh_candidate(index)
             if dialog.remember_requested:
                 preference = RememberStyleDialog(picker, picker.labels, self.colors, self.core.style_preferences)

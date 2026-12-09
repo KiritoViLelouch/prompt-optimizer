@@ -1,0 +1,249 @@
+"""Full AOI loop through the real production entry points.
+
+optimize -> confirmed edit -> stored event -> automatic learning -> authorized personal
+example -> retrieval on a later request -> the request that would actually be sent.
+"""
+
+import importlib
+import os
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
+import unittest
+
+# The production module reads its paths at import time, so point every one of them at a
+# throwaway profile before importing it. Nothing here may touch the real user profile.
+_PROFILE = TemporaryDirectory()
+_ROOT = Path(_PROFILE.name)
+for _name in ("PROMPT_OPT_CONFIG", "PROMPT_OPT_STATS", "PROMPT_OPT_HISTORY", "PROMPT_OPT_CACHE",
+              "PROMPT_OPT_LOG", "PROMPT_OPT_STYLE", "PROMPT_OPT_KEY_FILE", "PROMPT_OPT_GEMINI_KEY_FILE",
+              "PROMPT_OPT_AOI"):
+    os.environ[_name] = str(_ROOT / (_name.replace("PROMPT_OPT_", "").lower() or "config"))
+os.environ["PROMPT_OPT_CONFIG"] = str(_ROOT / "config.json")
+os.environ["PROMPT_OPT_AOI"] = str(_ROOT / "aoi.db")
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+core = importlib.import_module("prompt_optimizer_clipboard")
+from enhancement import Session, Settings  # noqa: E402
+from aoi.adaptation import compile_snapshot  # noqa: E402
+from aoi.evidence import diff_text  # noqa: E402
+
+DRAFT = "请使用 Redis 缓存来保存数据。"
+AI_DRAFT = "请使用缓存来保存数据。"
+USER_EDIT = "请使用 Redis 缓存来保存数据。先给结论，再给理由。"
+
+
+def wait_for(predicate, timeout=5.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+class ProductionLoopTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.store = core.aoi_store
+        cls.store.configure(enabled=True, learn=True, apply=True,
+                            learn_selected=True, personal_examples=True, external_examples=True)
+        cls.store.authorize("optimizer:live", allow_generalize=True)
+        cls.store.initialize()
+        if not hasattr(core, "aoi_evidence"):
+            raise unittest.SkipTest("no evidence service")
+        core.aoi_evidence.refresh()
+
+    def setUp(self):
+        with self.store.write() as db:
+            db.execute("DELETE FROM optimization_events")
+            db.execute("DELETE FROM preference_rules")
+            db.execute("DELETE FROM few_shot_examples")
+            db.execute("DELETE FROM example_tombstones")
+        core.aoi_evidence.refresh()
+
+    def submit(self, session, key, version_id, **values):
+        """Call the same function the picker calls, then wait for the worker."""
+        event = core.aoi_event(session, key, version_id, **values)
+        self.assertIsNotNone(event)
+        before = self.count("optimization_events")
+        core.aoi_evidence.submit(event)
+        self.assertTrue(wait_for(lambda: self.count("optimization_events") > before),
+                        "the evidence worker did not store the event")
+        return event
+
+    def count(self, table):
+        with self.store.read() as db:
+            return db.execute("SELECT count(*) FROM %s" % table).fetchone()[0]
+
+    def rows(self, sql, *args):
+        with self.store.read() as db:
+            return db.execute(sql, args).fetchall()
+
+    def session(self, draft=DRAFT, model="gpt-6-luna", text=AI_DRAFT):
+        """A session whose single candidate has finished, as the picker leaves it."""
+        session = Session(draft, [Settings(model=model, scenario="development", depth="quick")])
+        key = session.candidate_ids[0]
+        pending = session.start_initial(key)
+        session.finish(pending.ids, text)
+        return session
+
+    def edit(self, session, key, text):
+        session.finish(session.start_initial(key), text) if False else None
+        return session.edit(key, text)
+
+    def test_the_whole_loop(self):
+        session = self.session()
+        key = session.candidate_ids[0]
+        edited = session.edit(key, USER_EDIT)
+        self.submit(session, key, edited.id, settings=edited.settings,
+                    signal="user_edited", author="human_verified", provenance="confirmed_editor",
+                    ai=AI_DRAFT, final=USER_EDIT, raw=session.original_draft,
+                    action="edit", outcome="confirmed")
+
+        # 1. the event is attributed to the user, with the draft attached for the detector
+        event, = self.rows("SELECT * FROM optimization_events")
+        self.assertEqual((event["author_kind"], event["provenance"]),
+                         ("human_verified", "confirmed_editor"))
+        self.assertEqual(event["signal_type"], "user_edited")
+
+        # 2. the draft reaching the detector is what makes the term restoration visible
+        summary, parts = diff_text(AI_DRAFT, USER_EDIT)
+        self.assertIn("Redis", parts["inserted"])
+        from aoi.evidence import behavior_signals
+        signals = behavior_signals(AI_DRAFT, USER_EDIT, summary, parts["deleted"], DRAFT)
+        self.assertIn("english_terms", [item["topic"] for item in signals])
+
+        # 3. learning turns the edit into a rule
+        from aoi.learning import learn
+        learn(self.store, at="2026-12-31T00:00:00.000000+00:00")
+        self.assertTrue(self.rows("SELECT * FROM preference_rules"))
+
+        # 4. the authorized personal example is discovered, not hand-built
+        created = core.aoi_memory.discover_examples(permit=True)
+        self.assertTrue(created, "a qualified verified edit should yield a personal example")
+        example, = self.rows("SELECT * FROM few_shot_examples")
+        self.assertEqual(example["user_final_text"] if "user_final_text" in example.keys() else example["ideal_output"],
+                         USER_EDIT)
+        self.assertEqual(example["allow_external_send"], 1, "sending is on because the caller allowed it")
+
+        # 5. a later request retrieves rule and example, and the request is what would ship
+        snapshot = compile_snapshot(self.store, "帮我改写这段说明，请使用缓存保存数据", "development",
+                                    at="2026-12-31T00:00:00.000000+00:00")
+        self.assertIsNotNone(snapshot)
+        content = snapshot.content
+        self.assertIn("Redis", content)
+        self.assertIn("writing_examples", content)
+
+    def test_a_later_correction_is_what_the_next_request_uses(self):
+        session = self.session()
+        key = session.candidate_ids[0]
+        edited = session.edit(key, USER_EDIT)
+        self.submit(session, key, edited.id, settings=edited.settings,
+                    signal="user_edited", author="human_verified", provenance="confirmed_editor",
+                    ai=AI_DRAFT, final=USER_EDIT, raw=session.original_draft,
+                    action="edit", outcome="confirmed")
+        from aoi.learning import learn
+        learn(self.store, at="2026-12-31T00:00:00.000000+00:00")
+
+        # The user now edits again, in the opposite direction.
+        session2 = self.session(text="请使用 Redis 缓存来保存数据。")
+        key2 = session2.candidate_ids[0]
+        edited2 = session2.edit(key2, "请使用缓存来保存数据，不用英文术语。")
+        self.submit(session2, key2, edited2.id, settings=edited2.settings,
+                    signal="user_edited", author="human_verified", provenance="confirmed_editor",
+                    ai="请使用 Redis 缓存来保存数据。", final="请使用缓存来保存数据，不用英文术语。",
+                    raw=session2.original_draft, action="edit", outcome="confirmed")
+        learn(self.store, at="2026-12-31T00:00:00.000000+00:00")
+        groups = self.rows("SELECT DISTINCT optimization_group_id FROM optimization_events")
+        rules = self.rows("SELECT * FROM preference_rules WHERE topic='english_terms'")
+        self.assertEqual(len(groups), 2, "each edit is its own optimization group")
+        self.assertEqual(len(rules), 1, "a second edit must not duplicate the rule")
+        # The example library follows the latest verified text, not a frozen first version.
+        created = core.aoi_memory.discover_examples()
+        with self.store.read() as db:
+            found = [row[0] for row in db.execute("SELECT ideal_output FROM few_shot_examples")]
+        self.assertTrue(created)
+        self.assertTrue(any("不用英文术语" in text for text in found),
+                        "the later verified text must be available as an example: %r" % (found,))
+
+
+class PersonalExampleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.store = core.aoi_store
+
+    def setUp(self):
+        self.store.configure(enabled=True, personal_examples=True, external_examples=True)
+        self.store.authorize("optimizer:live", allow_generalize=True)
+        with self.store.write() as db:
+            db.execute("DELETE FROM few_shot_examples")
+            db.execute("DELETE FROM example_tombstones")
+            db.execute("DELETE FROM optimization_events")
+
+    def zero(self, table):
+        with self.store.read() as db:
+            return db.execute("SELECT count(*) FROM %s" % table).fetchone()[0]
+
+    def seed(self, ai=AI_DRAFT, final=USER_EDIT, raw=DRAFT):
+        with self.store.write() as db:
+            from aoi.evidence import Event, record
+            record(db, Event("pie", "optimizer:live", "pie:edit", signal="user_edited",
+                             author="human_verified", provenance="confirmed_editor",
+                             ai=ai, final=final, raw=raw, action="edit", outcome="confirmed",
+                             scenario="development", occurred="2026-11-10T09:00:00+00:00"))
+        with self.store.read() as db:
+            return db.execute("SELECT id FROM optimization_events").fetchone()["id"]
+
+    def test_discovery_is_idempotent(self):
+        self.seed()
+        first = core.aoi_memory.discover_examples()
+        second = core.aoi_memory.discover_examples()
+        self.assertEqual(len(first), 1)
+        self.assertEqual(second, ())
+        self.assertEqual(self.zero("few_shot_examples"), 1)
+
+    def test_a_deleted_example_is_not_recreated(self):
+        self.seed()
+        uid, = core.aoi_memory.discover_examples()
+        core.aoi_memory.delete_example(uid)
+        self.assertEqual(self.zero("few_shot_examples"), 0)
+        again = core.aoi_memory.discover_examples()
+        self.assertEqual(again, (), "a deleted example must stay deleted")
+        self.assertEqual(self.zero("few_shot_examples"), 0)
+
+    def test_personal_examples_are_local_until_sent_is_allowed(self):
+        self.seed()
+        core.aoi_memory.discover_examples(permit=False)
+        with self.store.read() as db:
+            row = db.execute("SELECT allow_external_send FROM few_shot_examples").fetchone()
+        self.assertEqual(row[0], 0)
+
+    def test_authorization_gate_blocks_discovery(self):
+        self.store.configure(personal_examples=False)
+        self.seed()
+        self.assertEqual(core.aoi_memory.discover_examples(), ())
+        self.assertEqual(self.zero("few_shot_examples"), 0)
+
+    def test_short_or_private_edits_are_refused(self):
+        self.seed(final="短的")
+        self.assertEqual(core.aoi_memory.discover_examples(), ())
+        self.assertEqual(self.zero("few_shot_examples"), 0)
+
+        with self.store.write() as db:
+            db.execute("DELETE FROM optimization_events")
+        with self.store.write() as db:
+            from aoi.evidence import Event, record
+            stored = record(db, Event("bad", "optimizer:live", "bad:edit", signal="user_edited",
+                                      author="human_verified", provenance="confirmed_editor",
+                                      ai=AI_DRAFT, final="结论。密钥 sk_live_abcdefghijklmnop1234",
+                                      action="edit", outcome="confirmed", scenario="development",
+                                      occurred="2026-11-10T09:00:00+00:00"))
+        self.assertFalse(stored, "a private edit must not be stored at all")
+        self.assertEqual(core.aoi_memory.discover_examples(), ())
+        self.assertEqual(self.zero("few_shot_examples"), 0)
+
+    def test_no_eligible_text_means_no_personal_example(self):
+        self.assertEqual(core.aoi_memory.discover_examples(), ())
+        self.assertEqual(self.zero("few_shot_examples"), 0)

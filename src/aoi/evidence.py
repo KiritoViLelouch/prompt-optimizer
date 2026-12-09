@@ -357,6 +357,18 @@ def record(db, event, *, imported_at=None):
         if excerpts:
             index = 0 if event.signal == "raw_only" else 2 if event.final else 3
             fields[index] = "\n".join(excerpts)
+        # Personal examples need the user's own corrected answer, but asking for that must
+        # not mean switching on full retention for everything. Keep only the corrected
+        # text, bounded, and only while the user has authorized personal examples.
+        if ("personal_examples" in policy.keys() and policy["personal_examples"]
+                and event.signal == "user_edited"):
+            # An example is a pair: what the AI wrote and what the user made of it. Keep
+            # both halves, bounded, and only while personal examples are authorized.
+            if not fields[1] and event.ai and not PRIVATE.search(event.ai):
+                fields[1] = event.ai[:2000]
+            if event.final and not fields[2] and not PRIVATE.search(event.final):
+                fields[2] = event.final[:2000]
+            features["retention_reason"] = "personal_example"
     elif event.draft_author:
         # The user handed this draft to the optimizer themselves, so it may inform local
         # analysis — but it is never treated as a confirmed statement of preference, so it
