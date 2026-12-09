@@ -139,7 +139,7 @@ def query_terms(draft):
     return tuple(dict.fromkeys(terms+han))[:36]
 
 
-def matching_examples(db, keys, draft, at, policy, fts=True, project=None):
+def matching_examples(db, keys, draft, at, policy, fts=True, project=None, target=None):
     terms = query_terms(draft)
     if not terms or not policy["external_examples"]:
         return []
@@ -157,7 +157,8 @@ def matching_examples(db, keys, draft, at, policy, fts=True, project=None):
         except sqlite3.OperationalError:
             pass
     contains = " OR ".join("instr(lower(f.search_text),?)>0" for _ in terms)
-    source = ", e.project_id AS source_project FROM few_shot_examples f LEFT JOIN optimization_events e ON e.id=f.event_id"
+    source = (", e.project_id AS source_project, e.target_ai AS source_target"
+              " FROM few_shot_examples f LEFT JOIN optimization_events e ON e.id=f.event_id")
     rows = db.execute(f"SELECT f.*{source} WHERE {condition} AND ({contains})",
                       (*values,*terms)).fetchall()
     # A scenario example was authorized for the whole scenario, but the words in it may
@@ -166,7 +167,11 @@ def matching_examples(db, keys, draft, at, policy, fts=True, project=None):
     for row in rows:
         if not eligible_example(db,row,policy,at):
             continue
-        if project and row["source_project"] and row["source_project"] != project:
+        # A project request may only use material from that same project: an unscoped
+        # example is not a wildcard, it is a different scope.
+        if project and row["source_project"] != project:
+            continue
+        if target and row["source_target"] not in (None, target):
             continue
         kept.append(row)
     ranked = sorted(kept, key=lambda row:(keys.index(row["scope_key"]),row["id"] not in ids,row["id"]))
@@ -228,7 +233,7 @@ def compile_snapshot(store, draft, scenario, project=None, target=None, *, at=No
                 if len(rules)==5:
                     break
             if examples:
-                for row in matching_examples(db,keys,draft,at,policy,store.fts,project):
+                for row in matching_examples(db,keys,draft,at,policy,store.fts,project,target):
                     tag = row["edited_delta_summary"]
                     # A personal example is a real remembered pair, not a curated template;
                     # its relevance is already decided by the lexical match, so it has no
@@ -287,7 +292,7 @@ def personal_key(event_id, content_hash):
 def personal_candidates(db, *, at, limit=8):
     """Verified edits that can still become a personal style example."""
     rows = db.execute("""SELECT e.id, e.user_raw_input, e.user_final_text, e.ai_selected_output,
-                                e.project_id, e.scenario_id, e.content_version, e.imported_at
+                                e.project_id, e.target_ai, e.scenario_id, e.content_version, e.imported_at
                          FROM optimization_events e
                          JOIN source_grants g ON g.namespace=e.source_namespace
                               AND g.revision=e.grant_revision
@@ -312,6 +317,8 @@ def personal_scope(row):
     """A personal example inherits exactly the scope of the edit it came from."""
     if row["project_id"]:
         return scope("project", row["project_id"])
+    if row["target_ai"]:
+        return scope("target_ai", row["target_ai"])
     scenario = row["scenario_id"] or "development"
     return scope("scenario", scenario)
 

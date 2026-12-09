@@ -251,6 +251,73 @@ class PersonalExampleTests(unittest.TestCase):
         self.assertEqual(core.aoi_memory.discover_examples(), ())
         self.assertEqual(self.zero("few_shot_examples"), 0)
 
+class IsolationTests(unittest.TestCase):
+    """A unique marker proves what actually reached the request, not just the scope key."""
+
+    MARK = "ZZUNIQUEMARKERZZ"
+
+    def setUp(self):
+        from tempfile import TemporaryDirectory
+        from aoi.store import Store
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.store = Store(Path(tmp.name) / "iso.db")
+        self.store.configure(enabled=True, apply=True, personal_examples=True,
+                             personal_send=True, external_examples=True)
+        self.store.authorize("optimizer:live", allow_generalize=True)
+
+    def seed(self, project=None, target=None):
+        from aoi.evidence import Event, record
+        with self.store.write() as db:
+            record(db, Event("iso", "optimizer:live", "iso:edit", signal="user_edited",
+                             author="human_verified", provenance="confirmed_editor",
+                             ai="请使用缓存保存数据。", final="请使用缓存保存数据，先给结论 " + self.MARK,
+                             raw="请使用缓存保存数据。", project=project, target=target,
+                             action="edit", outcome="confirmed", scenario="development",
+                             occurred="2026-11-10T09:00:00+00:00"))
+
+    def content(self, draft="请使用缓存保存数据，帮我改写这段说明", **kwargs):
+        from aoi.adaptation import compile_snapshot
+        snap = compile_snapshot(self.store, draft, "development", at="2026-12-31T00:00:00.000000+00:00", **kwargs)
+        return "" if snap is None else snap.content
+
+    def test_project_to_same_project_allowed(self):
+        from aoi.adaptation import discover_personal
+        self.seed(project="alpha")
+        discover_personal(self.store)
+        self.assertIn(self.MARK, self.content(project="alpha"))
+
+    def test_project_to_other_project_blocked(self):
+        from aoi.adaptation import discover_personal
+        self.seed(project="alpha")
+        discover_personal(self.store)
+        self.assertNotIn(self.MARK, self.content(project="beta"))
+
+    def test_project_to_no_project_blocked(self):
+        from aoi.adaptation import discover_personal
+        self.seed(project="alpha")
+        discover_personal(self.store)
+        self.assertNotIn(self.MARK, self.content())
+
+    def test_no_project_to_project_blocked(self):
+        from aoi.adaptation import discover_personal
+        self.seed()
+        discover_personal(self.store)
+        self.assertNotIn(self.MARK, self.content(project="alpha"))
+
+    def test_no_project_to_same_scenario_allowed(self):
+        from aoi.adaptation import discover_personal
+        self.seed()
+        discover_personal(self.store)
+        self.assertIn(self.MARK, self.content())
+
+    def test_target_platforms_do_not_leak(self):
+        from aoi.adaptation import discover_personal
+        self.seed(target="claude")
+        discover_personal(self.store)
+        self.assertIn(self.MARK, self.content(target="claude"))
+        self.assertNotIn(self.MARK, self.content(target="gpt"))
+
 class ReleaseGateTests(unittest.TestCase):
     """Authorization lifecycle on its own store, so the production worker is untouched."""
 
