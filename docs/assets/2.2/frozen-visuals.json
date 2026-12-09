@@ -1,0 +1,247 @@
+{
+  "baseline": "dd5f143cb44d3fb0fbbb3f9cc402d14e574cd96f",
+  "environment": "Linux Xvfb 1600x1200 / Qt XCB / Qt 6.8.3 / DPR 1",
+  "method": "Compare dimensions and all four RGBA channels from actual QWidget grabs, matched fixture inputs.",
+  "captures": [
+    {
+      "capture": "en-01-onboarding.png",
+      "size": [
+        746,
+        588
+      ],
+      "baseline_rgba_sha256": "7483753858e55a27b34e9c6cd7a72a5e1a74d8bb9c223a78400683bca4b458dd",
+      "feature_rgba_sha256": "7483753858e55a27b34e9c6cd7a72a5e1a74d8bb9c223a78400683bca4b458dd",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-01-overlay-choice.png",
+      "size": [
+        746,
+        588
+      ],
+      "baseline_rgba_sha256": "ba8841e8345386247167c8c83a36dd1c8ebcf8c5f5ee7e24c91811173cd73084",
+      "feature_rgba_sha256": "ba8841e8345386247167c8c83a36dd1c8ebcf8c5f5ee7e24c91811173cd73084",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-02-compact-multiple.png",
+      "size": [
+        372,
+        322
+      ],
+      "baseline_rgba_sha256": "c1f2e06e0c118921db0caf40d06567414f9dc27d2fa147068280da818d0b43ea",
+      "feature_rgba_sha256": "c1f2e06e0c118921db0caf40d06567414f9dc27d2fa147068280da818d0b43ea",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-02-compact-one.png",
+      "size": [
+        372,
+        154
+      ],
+      "baseline_rgba_sha256": "40df67a5d2d5873c0eb0e4caf1e4db46b9bfa7d627c31d00a18d85adaa07f089",
+      "feature_rgba_sha256": "40df67a5d2d5873c0eb0e4caf1e4db46b9bfa7d627c31d00a18d85adaa07f089",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-02-loading.png",
+      "size": [
+        372,
+        180
+      ],
+      "baseline_rgba_sha256": "b76cc6ab6863f24b3aa0a2228b6639b9115a63bd9d7736ae1e32c36cbfbe155e",
+      "feature_rgba_sha256": "b76cc6ab6863f24b3aa0a2228b6639b9115a63bd9d7736ae1e32c36cbfbe155e",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-02B-adjust.png",
+      "size": [
+        394,
+        241
+      ],
+      "baseline_rgba_sha256": "fb4853786221cc2cbe7cbea5f3939625e3c02deb317cadfe54adf9c0a56a217b",
+      "feature_rgba_sha256": "fb4853786221cc2cbe7cbea5f3939625e3c02deb317cadfe54adf9c0a56a217b",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-03-failed-retry.png",
+      "size": [
+        760,
+        512
+      ],
+      "baseline_rgba_sha256": "f8ed01f7ec6ba9db7b102a393661122ff1e65db3b68d7fc98b70d35fd25c6f3e",
+      "feature_rgba_sha256": "f8ed01f7ec6ba9db7b102a393661122ff1e65db3b68d7fc98b70d35fd25c6f3e",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-03-refinement.png",
+      "size": [
+        760,
+        512
+      ],
+      "baseline_rgba_sha256": "bf7477ec1eb8f21bb13c2f9588635f72582cb7dddc47e460a659db9820a7290b",
+      "feature_rgba_sha256": "bf7477ec1eb8f21bb13c2f9588635f72582cb7dddc47e460a659db9820a7290b",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-03B-compare.png",
+      "size": [
+        760,
+        357
+      ],
+      "baseline_rgba_sha256": "79f5d83553f8a02aad39678b39d867bc6df5e23405c473301eca22994100daeb",
+      "feature_rgba_sha256": "79f5d83553f8a02aad39678b39d867bc6df5e23405c473301eca22994100daeb",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-04-providers.png",
+      "size": [
+        844,
+        620
+      ],
+      "baseline_rgba_sha256": "134cd44cecd73ccf4aaa907b9ece0083c4322775b394a1f90e7b3b3d01d6ef4d",
+      "feature_rgba_sha256": "134cd44cecd73ccf4aaa907b9ece0083c4322775b394a1f90e7b3b3d01d6ef4d",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-05-models.png",
+      "size": [
+        844,
+        620
+      ],
+      "baseline_rgba_sha256": "6bcb695d10edcd6c0202a7fa895fd127c339678273d8b71236b2cf19cf82999c",
+      "feature_rgba_sha256": "6bcb695d10edcd6c0202a7fa895fd127c339678273d8b71236b2cf19cf82999c",
+      "result": "PASS"
+    },
+    {
+      "capture": "en-06-capsule.png",
+      "size": [
+        178,
+        50
+      ],
+      "baseline_rgba_sha256": "d6f12e7fdb3d394d4ef7e0d6d15457c20ab03df05399b297f7e6c15a714d42a6",
+      "feature_rgba_sha256": "d6f12e7fdb3d394d4ef7e0d6d15457c20ab03df05399b297f7e6c15a714d42a6",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-01-onboarding.png",
+      "size": [
+        746,
+        588
+      ],
+      "baseline_rgba_sha256": "6c7e7e21478a26d0704228b8bae7d5aeab968c001d37a369ba29f8cf852ce80d",
+      "feature_rgba_sha256": "6c7e7e21478a26d0704228b8bae7d5aeab968c001d37a369ba29f8cf852ce80d",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-01-overlay-choice.png",
+      "size": [
+        746,
+        588
+      ],
+      "baseline_rgba_sha256": "83ae654785fa6eeb474462f14091676a74fc3c8b44a00fec80e20c6e8bb07895",
+      "feature_rgba_sha256": "83ae654785fa6eeb474462f14091676a74fc3c8b44a00fec80e20c6e8bb07895",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-02-compact-multiple.png",
+      "size": [
+        372,
+        334
+      ],
+      "baseline_rgba_sha256": "e224499d217e52a3e0f3c8150626169efb05e198b53be907b421ce0bb4855c5b",
+      "feature_rgba_sha256": "e224499d217e52a3e0f3c8150626169efb05e198b53be907b421ce0bb4855c5b",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-02-compact-one.png",
+      "size": [
+        372,
+        154
+      ],
+      "baseline_rgba_sha256": "4161a204bd7de2f2f08179bf51e41106b4e67852eaa6aec43c35c76624cafd2e",
+      "feature_rgba_sha256": "4161a204bd7de2f2f08179bf51e41106b4e67852eaa6aec43c35c76624cafd2e",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-02-loading.png",
+      "size": [
+        372,
+        183
+      ],
+      "baseline_rgba_sha256": "540bfac47e78d89020e12d42acf32358dd2d6864d0b4a0055501875f0ded6967",
+      "feature_rgba_sha256": "540bfac47e78d89020e12d42acf32358dd2d6864d0b4a0055501875f0ded6967",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-02B-adjust.png",
+      "size": [
+        394,
+        241
+      ],
+      "baseline_rgba_sha256": "b5858fbd48ce028d9a6b46cfcd2988c19754de280781abcbf349b4c57d2769cb",
+      "feature_rgba_sha256": "b5858fbd48ce028d9a6b46cfcd2988c19754de280781abcbf349b4c57d2769cb",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-03-failed-retry.png",
+      "size": [
+        760,
+        534
+      ],
+      "baseline_rgba_sha256": "7ab86e47e95292fe99c4204ce6cbf2223dfcc62ca0b5ad7d2692f27144ee57da",
+      "feature_rgba_sha256": "7ab86e47e95292fe99c4204ce6cbf2223dfcc62ca0b5ad7d2692f27144ee57da",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-03-refinement.png",
+      "size": [
+        760,
+        534
+      ],
+      "baseline_rgba_sha256": "da3ca0fec54e22516c0245ff22f2f43c6c28654d1051767ad31e5a926ed7680c",
+      "feature_rgba_sha256": "da3ca0fec54e22516c0245ff22f2f43c6c28654d1051767ad31e5a926ed7680c",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-03B-compare.png",
+      "size": [
+        760,
+        366
+      ],
+      "baseline_rgba_sha256": "e0e6f335d73080817312e55d157f0dab39fe0ed141e65e73ba31546c66bd16b8",
+      "feature_rgba_sha256": "e0e6f335d73080817312e55d157f0dab39fe0ed141e65e73ba31546c66bd16b8",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-04-providers.png",
+      "size": [
+        844,
+        620
+      ],
+      "baseline_rgba_sha256": "f34f84b23b9a3f93550662cb61a282856fb110d02affb4502b78e3133fde0c3f",
+      "feature_rgba_sha256": "f34f84b23b9a3f93550662cb61a282856fb110d02affb4502b78e3133fde0c3f",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-05-models.png",
+      "size": [
+        844,
+        620
+      ],
+      "baseline_rgba_sha256": "988760528f63bf4b76f2233d4d0013303be27bfc2d6c12fefb7690c81aca5218",
+      "feature_rgba_sha256": "988760528f63bf4b76f2233d4d0013303be27bfc2d6c12fefb7690c81aca5218",
+      "result": "PASS"
+    },
+    {
+      "capture": "zh-CN-06-capsule.png",
+      "size": [
+        178,
+        50
+      ],
+      "baseline_rgba_sha256": "3135caef8102d32793882ab815b3822773fefc1f50fd0ada28a714394015e48d",
+      "feature_rgba_sha256": "3135caef8102d32793882ab815b3822773fefc1f50fd0ada28a714394015e48d",
+      "result": "PASS"
+    }
+  ]
+}
