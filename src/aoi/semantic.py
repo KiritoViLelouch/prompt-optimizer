@@ -401,8 +401,12 @@ def run(store, lease, provider, *, clock=now, stop=None):
                         (target[1],category,normalize(text)),
                     ).fetchone():
                         raise ValueError("rule_held")
-            except (ValueError,TypeError,KeyError,AttributeError):
-                _finish(db,lease,at,"validation_rejected","proposal_invalid",usage)
+            except (ValueError,TypeError,KeyError,AttributeError) as exc:
+                # One bucket hid which contract the proposal broke. The reason is a short
+                # code from our own raises, never the response body.
+                reason = str(exc)[:60] or type(exc).__name__
+                _finish(db,lease,at,"validation_rejected",
+                        SAFE_CODE.sub("_","proposal_invalid:"+reason)[:120],usage)
                 return False
             for row,target,topic,sign,quote,details,text,category in decisions:
                 add_event_evidence(db,row,target,topic,sign,quote,details,at,text,category)

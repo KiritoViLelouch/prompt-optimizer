@@ -142,10 +142,14 @@ class OpenCode(ChatCompletions):
     endpoint = "https://opencode.ai/inference/go/openai/v1/chat/completions"
     models_endpoint = None
 
+    # Identify the application as itself. Presenting a browser user agent and a spoofed
+    # Origin to look like a different client is not allowed, and it made every failure
+    # ambiguous: an unfamiliar client is indistinguishable from a blocked one.
+    application = "prompt-optimizer/2.3f"
+
     def headers(self, key, session):
         return {**super().headers(key, session),
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0",
-                "Origin": "https://opencode.ai", "Referer": "https://opencode.ai/",
+                "User-Agent": self.application,
                 "x-opencode-session": session}
 
 

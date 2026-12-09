@@ -508,3 +508,49 @@ class ProductionTargetTests(unittest.TestCase):
                       draft_author="user_selected_draft", raw="请使用缓存保存数据。",
                       occurred="2026-11-10T09:00:00+00:00")
         self.assertEqual(event.target, "claude")
+
+class OfflineDiagnosisTests(unittest.TestCase):
+    """The two findings from the real provider round, reproduced without a network call."""
+
+    def test_negation_after_a_leading_clause_is_recognised(self):
+        from aoi.learning import open_polarity
+        # This exact wording is what the synthetic evidence used. It used to read as
+        # positive, so a correct proposal was rejected as evidence_attribution.
+        self.assertEqual(open_polarity("以后改写不要使用 emoji。"), -1)
+        self.assertEqual(open_polarity("请不要使用 emoji"), -1)
+        self.assertEqual(open_polarity("改写不要使用 emoji"), -1)
+        self.assertEqual(open_polarity("用表格比较"), 1)
+        # 别 inside an ordinary word is not a negation.
+        self.assertEqual(open_polarity("特别关注表格的对齐"), 1)
+
+    def test_direction_check_still_rejects_the_opposite(self):
+        from aoi.learning import open_polarity
+        self.assertNotEqual(open_polarity("以后都用 emoji"), open_polarity("不要用 emoji"))
+
+    def test_validator_reason_is_specific(self):
+        import re
+        import io
+        source = io.open(
+            r"C:\Users\o\Documents\deepseek-harness\default-workspace\prompt-optimizer\src\aoi\semantic.py",
+            encoding="utf-8").read()
+        # The bucket must carry the reason, not just "proposal_invalid".
+        self.assertIn('"proposal_invalid:"+reason', source)
+
+    def test_opencode_does_not_pretend_to_be_a_browser(self):
+        from model_client import OpenCode
+        headers = OpenCode().headers("k", "sess-1")
+        agent = headers["User-Agent"]
+        self.assertNotIn("Mozilla", agent)
+        self.assertNotIn("Chrome", agent)
+        self.assertIn("prompt-optimizer", agent)
+        self.assertNotIn("Origin", headers)
+        self.assertNotIn("Referer", headers)
+        self.assertEqual(headers["x-opencode-session"], "sess-1")
+        self.assertNotIn("k", headers.values())
+
+    def test_opencode_request_body_is_unchanged_by_the_header_fix(self):
+        from model_client import OpenCode, MODELS
+        model = MODELS["opencode:deepseek-v4.1-flash"]
+        request = OpenCode().generation(model, "sys", "user", 768, 0.2, False, "k", "sess-1")
+        self.assertTrue(request.full_url.endswith("/chat/completions"))
+        self.assertIn(model.api_model_id.encode(), request.data)

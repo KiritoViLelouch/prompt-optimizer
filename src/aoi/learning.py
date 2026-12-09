@@ -109,8 +109,19 @@ def open_topic(text):
     return OPEN_PREFIX + hashlib.sha1(stripped.encode("utf-8")).hexdigest()[:16]
 
 
+# A preference is often worded with a clause in front of the negation — 「改写不要使用 emoji」
+# — so looking only at the first character classified it as positive. The detector reads the
+# leading clause instead, and ignores the words that merely contain 别.
+NEGATION_ANY = re.compile(r"(?:不要|不用|不再|不必|别|勿|禁止|never|do\s*not|don'?t)", re.I)
+FALSE_NEGATION = re.compile(r"[特别分类区级告]别")
+
+
 def open_polarity(text):
-    return -1 if NEGATION_PREFIX.match(META_PREFIX.sub("", normalize(text))) else 1
+    value = META_PREFIX.sub("", normalize(text))
+    head = FALSE_NEGATION.sub("", value[:24])
+    if NEGATION_PREFIX.match(value) or NEGATION_ANY.search(head):
+        return -1
+    return 1
 
 
 def word_tokens(text):
