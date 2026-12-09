@@ -67,7 +67,7 @@
 | Step | Who | Needs owner approval |
 |---|---|---|
 | A1 · Push local `feat/prompt-optimizer-2.2` (`d04f8a0`) to origin, fast-forward. | Claude | **Done** (`9369995..d04f8a0`) |
-| A2 · Push the Design Kit as branch `design/po-2.4-kit` (adds only `design/po-2.4/`, §2.3). | Claude | **Done** (SHA in `design/po-2.4/handoff/README.md`) |
+| A2 · Push the Design Kit as branch `design/po-2.4-kit` (adds only `design/po-2.4/`, §2.3). | Claude | **Done** (the commit that added `design/po-2.4/`; run `git log --oneline -- design/po-2.4`) |
 | A3 · The 2.4 baseline = AOI 2.3F tip + Dot-first + 2.2 recovery, in a dedicated integration branch. | Owner | **Approved** |
 | M0 · Create `integrate/po-2.4-baseline` from `origin/fix/aoi-2.3f-real-world-learning` (`7a97eba`). Merge `origin/feat/dot-first-ui` (`85d7991`), then `origin/feat/prompt-optimizer-2.2` (`d04f8a0`), then `origin/design/po-2.4-kit` (adds `design/po-2.4/` only). Resolve conflicts with the rules below. Push only `integrate/po-2.4-baseline`, and open a draft PR into `fix/aoi-2.3f-real-world-learning` for review. **Never merge it.** | Codex Cloud | Start now |
 | M0-N · Native re-acceptance of the merged baseline (§10.2). | Local Codex | — |

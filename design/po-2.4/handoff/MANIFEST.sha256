@@ -65,7 +65,7 @@ c0f00bb2ac510d540bd7cf662721956233d56ffed9893ee68c07fd7acd7b2b2a  design/po-2.4/
 c51f4791704bc42a48d5b1d35ff5ffac3c6815ae1636fbeff934a2a8276e029e  design/po-2.4/docs/11-system-pass-review3.md
 2dc9d0f69531c10c856912bc250a6eff1241fa22aae6416c1f38c9737cb99e57  design/po-2.4/docs/12-coverage-pass.md
 37c412c0df87c52b398594c4e7d08b7a58195891bca7c1ad3cdc1172254d6d2e  design/po-2.4/handoff/CODEX_CLOUD_LAUNCH_PROMPT.md
-ee9c6604454e595ef728a1384ff03b1927eac1c9153bfb76f871fa4d5ed50a79  design/po-2.4/handoff/CODEX_CLOUD_UI_IMPLEMENTATION.md
+fb28c8fa970ec357ed7898a2efe40c4001b32a02abc0a4ccd0b70225f1a2bcf0  design/po-2.4/handoff/CODEX_CLOUD_UI_IMPLEMENTATION.md
 ee39aaec0c745ddaadc4b0dfeae932f3abd5cfdc33b7e760e767aa3854e7f6d8  design/po-2.4/handoff/LOCAL_CODEX_M1_SPIKES_PROMPT.md
 b6f8b68f439aed72ce9419e39fca1c1e0a1e4311ef4008496a090be50f9bd587  design/po-2.4/handoff/README.md
 22f087f648c37ff79fb4a73209cd20a91a77fe1e78cd7afd8cc9eecf7e65fa9f  design/po-2.4/handoff/tools/visual_diff.py
