@@ -1,13 +1,64 @@
 """Launch the native Windows app with synthetic responses and an isolated profile."""
 
 from argparse import ArgumentParser
+from functools import wraps
+import json
 import os
 from pathlib import Path
 import sys
 from tempfile import mkdtemp
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+COUNTER_FILE = "fixture-calls.json"
+
+
+class CallCounter:
+    """Count generation-related calls and publish the counts only.
+
+    The published file and console line never contain arguments or results, so prompt text,
+    clipboard content and window titles cannot reach them.
+    """
+
+    NAMES = ("sessions", "generate", "cache_get")
+
+    def __init__(self, path, echo=print):
+        self.path = Path(path)
+        self.echo = echo
+        self.counts = dict.fromkeys(self.NAMES, 0)
+        self.lock = threading.Lock()
+        with self.lock:
+            self.publish()
+
+    def bump(self, name):
+        with self.lock:
+            self.counts[name] += 1
+            self.publish()
+
+    def publish(self):
+        values = {name: int(self.counts[name]) for name in self.NAMES}
+        temporary = self.path.with_name(self.path.name + ".tmp")
+        temporary.write_text(json.dumps(values), encoding="utf-8")
+        os.replace(temporary, self.path)
+        self.echo("[fixture] " + " ".join(f"{name}={value}" for name, value in values.items()))
+
+    def wrap(self, name, function):
+        @wraps(function)
+        def counted(*args, **kwargs):
+            self.bump(name)
+            return function(*args, **kwargs)
+        return counted
+
+
+def install_call_counter(app, path, echo=print):
+    """Wrap the module attributes every caller resolves at call time; calls pass through unchanged."""
+    counter = CallCounter(path, echo)
+    app.new_enhancement_session = counter.wrap("sessions", app.new_enhancement_session)
+    app._call_model_stream = counter.wrap("generate", app._call_model_stream)
+    app._call_model = counter.wrap("generate", app._call_model)
+    app.cache_get = counter.wrap("cache_get", app.cache_get)
+    return counter
 
 
 def main():
@@ -77,6 +128,7 @@ def main():
     app._warmup = lambda: None
     app._call_model_stream = stream
     app._call_model = lambda *_args, **_options: "Review the fictional release notes."
+    counter = install_call_counter(app, location / COUNTER_FILE, lambda line: print(line, flush=True))
     if args.undo_check:
         app.VK_P = 0x78  # F9, separate from the usual optimization shortcut.
         app.start_mouse_hook = lambda: False
@@ -88,6 +140,7 @@ def main():
         app._release_input = lambda: app.log("stopped")
         print("Global hotkeys and mouse hook are bypassed. Use the capsule to trigger optimization.", flush=True)
     print(f"Native UI fixture profile: {location}", flush=True)
+    print(f"Native UI fixture call counts: {counter.path}", flush=True)
     print("Synthetic output. Use a disposable editor to exercise clipboard and paste.", flush=True)
     return app.main()
 
