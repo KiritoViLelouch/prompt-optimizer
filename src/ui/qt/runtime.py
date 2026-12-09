@@ -419,8 +419,8 @@ class QtRuntime(QObject):
         if session:
             for ids in session.pending_requests():
                 session.cancel(ids)
-        kept = session is not None and self.core.HISTORY_ENABLED and any(
-            session.selected(key) for key in session.candidate_ids)
+        # Kept in memory only, whatever history_enabled says: that setting gates the history file.
+        kept = session is not None and any(session.selected(key) for key in session.candidate_ids)
         if kept:
             self.keep_result(widget, session)
             return

@@ -786,7 +786,9 @@ class Picker(Overlay):
         if state == "target":
             text, caption = labels("replace_target", app=self.target_app), ""
         elif state == "fresh":
-            text, caption = labels("replace_target_fresh", snippet=self.target_snippet, app=self.target_app), ""
+            # Change re-runs Use selection in the passive compact picker.
+            text = labels("replace_target_fresh", snippet=self.target_snippet, app=self.target_app)
+            caption = labels("change") if compact else ""
         elif not compact:
             text, caption = labels("expanded_needs_selection"), labels("back_compact")
         elif state == "failed":
@@ -798,6 +800,9 @@ class Picker(Overlay):
         self.target_glyph.setVisible(valid)
         self.target_button.setText(caption)
         self.target_button.setVisible(bool(caption))
+        # One Back to compact: the target row's button replaces the detail footer's while it is shown.
+        row_back = state not in ("hidden", "target", "fresh") and not compact
+        self.back.setVisible(self.mode in ("compare", "full") and not row_back)
 
     def set_replace_allowed(self, allowed, reason=""):
         """Gate every Replace control; the reason is shown as the disabled control's tooltip."""
@@ -907,6 +912,8 @@ class ClipboardGate(Overlay):
         self.source = label(labels("clipboard_gate_source", count=len(draft)), "muted")
         text_layout.addWidget(self.source)
         layout.addWidget(self.text_frame)
+        self.note = label(labels("clipboard_gate_note"), "muted")
+        layout.addWidget(self.note)
         row = QHBoxLayout()
         row.setSpacing(6)
         self.retry = button(labels("read_selection_again"), self.retry_requested.emit)

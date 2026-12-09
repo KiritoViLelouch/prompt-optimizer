@@ -307,6 +307,8 @@ STRINGS = {
     "use_selection_failed": ("Couldn’t read the selection in {app}.", "无法读取 {app} 中的选区。"),
     "try_again": ("Try again", "重试"),
     "replace_target_fresh": ("Replaces “{snippet}” in {app}", "将替换 “{snippet}” 于 {app}"),
+    "clipboard_gate_note": ("Results can be copied. Replace needs a fresh selection.", "结果可复制；替换需要重新选中文本。"),
+    "change": ("Change", "更换"),
     "expanded_needs_selection": ("Replace needs a fresh selection. Go back to compact, select the text, then click Use selection.",
                                  "替换需要重新选中文本。请返回精简视图，选中文本后点击“使用选中文本”。"),
 }

@@ -49,6 +49,10 @@ def capture_replace_recovery(qt, grab, lang, theme):
         picker.set_mode("full")
         grab(picker, f"{prefix}-p1-target-row-expanded")
         picker.set_mode("compact")
+        more = picker.cards[0].menu  # Reference skin for the capsule menu.
+        more.popup(picker.mapToGlobal(picker.rect().center()))
+        grab(more, f"{prefix}-p2-picker-more-menu-reference")
+        more.close()
         ctl.close_picker()  # Kept for Reopen, so the failure toasts carry the action.
 
         plan = Replacement.prepare(EditorState((1, 2), "original", (0, 8)), "original", "result")

@@ -1,6 +1,7 @@
 """Replace outcomes and last-result recovery (2.2 P1/P2) with offline platform doubles."""
 
 import builtins
+from contextlib import contextmanager
 import ctypes
 import inspect
 import io
@@ -179,6 +180,10 @@ class ClipboardGateTests(QtCase):
         self.assertEqual(gate.head.title_label.text(), self.core.tr("clipboard_gate_title"))
         self.assertEqual(gate.message.text(), self.core.tr("clipboard_gate_body", app=self.core.tr("app_unknown")))
         self.assertEqual(gate.source.text(), self.core.tr("clipboard_gate_source", count=len(self.CLIPBOARD)))
+        self.assertEqual(gate.note.text(), self.core.tr("clipboard_gate_note"))
+        self.assertTrue(gate.note.isVisible())
+        self.assertLess(gate.note.geometry().bottom(), gate.optimize.geometry().top())
+        self.assertGreater(gate.note.geometry().top(), gate.text_frame.geometry().bottom())
         QTest.qWait(50)
         self.assert_nothing_sent(spies)
 
@@ -542,6 +547,12 @@ class RecoveryTests(QtCase):
         self.settle()
 
     def test_expiry_newer_run_and_quit_clear_the_kept_result(self):
+        for enabled in (True, False):
+            with self.subTest(history_enabled=enabled):
+                self.core.HISTORY_ENABLED = enabled
+                self.expiry_newer_run_and_quit()
+
+    def expiry_newer_run_and_quit(self):
         c, r = self.core, self.runtime
         c.REOPEN_SECONDS = 0.05
         session, picker, _ = self.kept()
@@ -567,8 +578,9 @@ class RecoveryTests(QtCase):
         self.assertIsNone(r.last_result)
         self.assertEqual(newer.candidate_ids, ())
 
-    def test_dismiss_keep_reopen_use_selection_and_expiry_write_nothing(self):
-        c, r = self.core, self.runtime
+    @contextmanager
+    def filesystem_spy(self):
+        """Record every file write: open for writing, replace, makedirs, remove and Path writes."""
         writes, real_open = [], builtins.open
 
         def spy_open(file, mode="r", *args, **kwargs):
@@ -582,13 +594,18 @@ class RecoveryTests(QtCase):
                 return real(*args, **kwargs)
             return record
 
-        session, picker, _ = self.open_result(target=self.TARGET)
         with patch("builtins.open", spy_open), \
                 patch("os.replace", recorder("replace", os.replace)), \
                 patch("os.makedirs", recorder("makedirs", os.makedirs)), \
                 patch("os.remove", recorder("remove", os.remove)), \
                 patch.object(Path, "write_text", recorder("write_text", Path.write_text)), \
-                patch.object(Path, "write_bytes", recorder("write_bytes", Path.write_bytes)), \
+                patch.object(Path, "write_bytes", recorder("write_bytes", Path.write_bytes)):
+            yield writes
+
+    def test_dismiss_keep_reopen_use_selection_and_expiry_write_nothing(self):
+        c, r = self.core, self.runtime
+        session, picker, _ = self.open_result(target=self.TARGET)
+        with self.filesystem_spy() as writes, \
                 patch.object(c, "_selection_target", return_value=self.TARGET), \
                 patch.object(c, "_copy_current_selection", return_value=self.FRESH), \
                 patch.object(c, "_capture_app", return_value=self.APP):
@@ -604,20 +621,132 @@ class RecoveryTests(QtCase):
             self.settle(lambda: r.last_result is None)
         self.assertEqual(writes, [])
 
-    def test_history_disabled_keeps_nothing(self):
+    def reopen_from_both_entry_points(self, history_enabled):
+        """Toast and capsule Reopen restore the kept result in memory, with no calls and no file writes."""
         c, r = self.core, self.runtime
-        c.HISTORY_ENABLED = False
-        session, picker, _ = self.open_result()
-        r.close_picker()
-        self.settle()
-        self.assertIsNone(r.last_result)
+        c.HISTORY_ENABLED = history_enabled
+        session, picker, _ = self.open_result(target=self.TARGET)
+        before = self.counts()
+        spies = self.no_generation_spies()
+
+        def assert_reopened():
+            self.assertIs(r.picker, picker)
+            self.assertTrue(picker.isVisible())
+            self.assertTrue(picker.reopened_label.isVisible())
+            self.assertEqual(picker.cards[0].text, "Version one.")
+            self.assertEqual(picker.target_state, "none")
+            self.assertEqual(self.counts(), before)  # T1 counter deltas: 0 sessions, generate, cache_get.
+
+        with self.filesystem_spy() as writes:
+            r.close_picker()
+            self.settle()
+            self.assertIs(r.last_result.picker, picker)
+            r.dispatch(("replace_outcome", "copy_only", self.APP, None, False))
+            self.assertEqual(r.toast.action.text(), c.tr("reopen"))
+            r.toast.action.click()  # (a) failure-toast entry point
+            self.settle()
+            assert_reopened()
+            r.close_picker()
+            self.click_capsule_settings()
+            self.assertEqual(r.capsule_menu.actions()[0].text(), c.tr("reopen_last", minutes=1))
+            r.capsule_menu.actions()[0].trigger()  # (b) capsule Settings menu entry point
+            self.settle()
+            assert_reopened()
+            c.REOPEN_SECONDS = 0.05
+            r.close_picker()
+            self.settle(lambda: r.last_result is None)  # expiry
+        self.assertEqual(writes, [])  # (c) no history file and no recovery file.
+        self.assertFalse(Path(c.HISTORY_PATH).exists())
         self.assertEqual(session.candidate_ids, ())
-        self.assertFalse(r.reopen_last())
-        r.dispatch(("replace_outcome", "copy_only", self.APP, None, False))
-        self.assertIsNone(r.toast.action)
+        for name, spy in spies.items():
+            self.assertEqual(spy.call_count, 0, name)
+
+    def test_history_off_still_reopens_from_toast_and_capsule_without_calls_or_writes(self):
+        self.reopen_from_both_entry_points(False)
+
+    def test_history_on_reopen_behaves_the_same(self):
+        self.reopen_from_both_entry_points(True)
+
+    def fresh_selection(self, picker, text, target=None):
+        c = self.core
+        target = target or self.TARGET
+        with patch.object(c, "_selection_target", return_value=target), \
+                patch.object(c, "_copy_current_selection", return_value=text) as copy, \
+                patch.object(c, "_capture_app", return_value=self.APP):
+            picker.target_button.click()
+            self.settle(lambda: picker.target_state == "fresh" and self.runtime.replace_draft == text)
+        copy.assert_called_once_with(target, retry=True)
+
+    def test_change_reruns_use_selection_and_failure_disables_replace(self):
+        c, r = self.core, self.runtime
+        _, picker, _ = self.kept(target=self.TARGET)
+        r.reopen_last()
+        self.settle()
+        self.fresh_selection(picker, self.FRESH)
+        self.assertTrue(picker.target_button.isVisible())
+        self.assertEqual(picker.target_button.text(), c.tr("change"))
+        self.assertTrue(picker.cards[0].replace.isEnabled())
+        second = "Second selection in another control"
+        self.fresh_selection(picker, second, self.OTHER_TARGET)  # Change: same Use selection path.
+        self.assertEqual(r.target, self.OTHER_TARGET)
+        self.assertEqual(picker.target_text.text(),
+                         c.tr("replace_target_fresh", snippet=selection_snippet(second), app=self.APP))
+        c.user32.GetClipboardSequenceNumber.return_value = 7
+        c.user32.GetAsyncKeyState.return_value = 0
+        with patch.object(c, "_selection_target", return_value=self.TARGET), \
+                patch.object(c, "get_clipboard_text", return_value=SENTINEL) as clipboard, \
+                patch.object(c, "tap_ctrl"), patch.object(c, "_capture_app", return_value=self.APP), \
+                patch.object(c.time, "sleep"):
+            picker.target_button.click()
+            self.settle(lambda: picker.target_state == "failed")
+        clipboard.assert_not_called()
+        self.assertEqual(picker.target_text.text(), c.tr("use_selection_failed", app=self.APP))
+        self.assertEqual(picker.target_button.text(), c.tr("try_again"))
+        self.assertFalse(picker.cards[0].replace.isEnabled())
+        self.assertIsNone(r.target)
+        self.assertIsNone(r.replace_draft)
+
+    def visible_back_buttons(self, picker):
+        return [b for b in picker.findChildren(QPushButton) if b.isVisible() and b.text() == self.core.tr("back_compact")]
+
+    def test_expanded_picker_shows_only_one_back_to_compact(self):
+        c, r = self.core, self.runtime
+        _, picker, _ = self.open_result(target=self.TARGET)
+        picker.set_mode("full")
+        self.settle()
+        self.assertEqual(self.visible_back_buttons(picker), [picker.back])  # Valid target: footer button.
+        r.close_picker()
+        r.reopen_last()
+        for mode in ("full", "compare"):
+            picker.set_mode(mode)
+            self.settle()
+            with self.subTest(mode=mode):
+                self.assertEqual(self.visible_back_buttons(picker), [picker.target_button])
+                self.assertFalse(picker.back.isVisible())
+        picker.target_button.click()
+        self.settle()
+        self.assertEqual(picker.mode, "compact")
+        self.fresh_selection(picker, self.FRESH)
+        picker.set_mode("full")
+        self.settle()
+        self.assertEqual(self.visible_back_buttons(picker), [picker.back])  # Restored with a valid target.
+        self.assertFalse(picker.target_button.isVisible())
+
+    def test_capsule_menu_uses_the_same_menu_skin_as_the_picker_more_menu(self):
+        r = self.runtime
+        _, picker, _ = self.open_result(target=self.TARGET)
+        more = picker.cards[0].menu
+        more.popup(picker.mapToGlobal(picker.rect().center()))
+        self.settle()
+        reference = more.grab().toImage()
+        more.close()
+        r.close_picker()
         self.click_capsule_settings()
-        self.assertIsNone(r.capsule_menu)
-        self.assertTrue(r.settings.isVisible())
+        menu = r.capsule_menu
+        image = menu.grab().toImage()
+        self.assertEqual(menu.font(), more.font())
+        for point in ((0, 0), (2, 2), (image.width() // 2, 2)):
+            self.assertEqual(image.pixelColor(*point), reference.pixelColor(*point), point)
 
     def test_use_selection_never_reads_clipboard_only_text(self):
         c, r = self.core, self.runtime
@@ -702,7 +831,7 @@ class RecoveryTests(QtCase):
         snippet = selection_snippet(self.FRESH)
         self.assertEqual(snippet, self.FRESH[:24] + "…")
         self.assertEqual(picker.target_text.text(), c.tr("replace_target_fresh", snippet=snippet, app=self.APP))
-        self.assertFalse(picker.target_button.isVisible())
+        self.assertEqual(picker.target_button.text(), c.tr("change"))  # Change re-runs Use selection.
         self.assertTrue(picker.cards[0].replace.isEnabled())
         applied = []
         with patch.object(c, "_apply_choice", side_effect=lambda *a: applied.append(a)), \
