@@ -175,10 +175,20 @@ class Store:
                 db.execute("""UPDATE optimization_events
                               SET ai_selected_output=NULL,user_final_text=NULL,content_version=content_version+1
                               WHERE retention='minimal' AND features_json LIKE '%personal_example%'""")
-                db.execute("""UPDATE few_shot_examples SET disabled=1
-                              WHERE edited_delta_summary='personal'""")
+                # The identity of a personal example is its uid prefix, not its summary tag,
+                # and the stored copy has to go with the authorization: empty text, empty
+                # search text (which drops the FTS row through the trigger) and sending off.
+                # The row itself stays as a text-free tombstone so discovery cannot revive it.
+                # The stored copy goes with the authorization. The row is removed and a
+                # text-free tombstone keeps it from being rediscovered; clearing the text
+                # in place would leave the external-content FTS row holding the words.
+                db.execute("""INSERT OR REPLACE INTO example_tombstones(content_key,deleted_at)
+                              SELECT example_uid,? FROM few_shot_examples
+                              WHERE example_uid LIKE 'personal:%'""", (now(),))
+                db.execute("DELETE FROM few_shot_examples WHERE example_uid LIKE 'personal:%'")
             if changes.get("personal_send") is False:
-                db.execute("UPDATE few_shot_examples SET allow_external_send=0 WHERE edited_delta_summary='personal'")
+                db.execute("""UPDATE few_shot_examples SET allow_external_send=0
+                              WHERE example_uid LIKE 'personal:%'""")
             if changes.get("retain_full") is False:
                 db.execute("""UPDATE optimization_events SET user_raw_input=NULL,ai_selected_output=NULL,
                               user_final_text=NULL,regen_feedback=NULL,retention='minimal',

@@ -46,7 +46,7 @@ def cost(inputs, outputs, pricing):
 
 
 def entered_policy(db):
-    return db.execute("""SELECT s.*,m.enabled master,m.learn,m.revision
+    return db.execute("""SELECT s.*,m.enabled master,m.learn,m.revision,m.cloud_selected
                          FROM semantic_policy s JOIN aoi_meta m ON m.id=s.id WHERE s.id=1""").fetchone()
 
 
@@ -109,6 +109,11 @@ def recover(store, at=None):
 def _entry(db,row):
     grant = valid_grant(db,row)
     if not grant or not grant["allow_cloud"] or not row["allow_cloud_learning"]:
+        return None
+    # Consent is re-read now, not trusted from capture time: revoking cloud learning must
+    # stop drafts from leaving on the very next claim.
+    if row["draft_author"] and not db.execute(
+            "SELECT cloud_selected FROM aoi_meta WHERE id=1").fetchone()[0]:
         return None
     details = event_details(row)
     target = event_scope(row,grant)
@@ -186,6 +191,10 @@ def claim(store, *, at=None, kind="manual_now"):
 def _validate_lease(db, lease, at, status):
     job = db.execute("SELECT * FROM learning_jobs WHERE id=?",(lease.id,)).fetchone()
     policy = entered_policy(db)
+    if job and not policy["cloud_selected"] and db.execute(
+            """SELECT 1 FROM learning_job_events m JOIN optimization_events e ON e.id=m.event_id
+               WHERE m.job_id=? AND e.draft_author IS NOT NULL""", (job["id"],)).fetchone():
+        return None
     if (not job or job["status"] != status or job["lease_token"] != lease.token or job["lease_until"]<=at
             or not (policy["enabled"] and policy["master"] and policy["learn"])
             or policy["revision"] != job["auth_revision"] or job["model_id"] != lease.model
@@ -327,8 +336,13 @@ def run(store, lease, provider, *, clock=now, stop=None):
                 policy = entered_policy(db)
                 job = db.execute("SELECT status,auth_revision,lease_until,lease_token FROM learning_jobs WHERE id=?",
                                  (lease.id,)).fetchone()
+                revoked = bool(db.execute(
+                    """SELECT 1 FROM learning_job_events m JOIN optimization_events e ON e.id=m.event_id
+                       WHERE m.job_id=? AND e.draft_author IS NOT NULL""", (lease.id,)).fetchone()) \
+                    and not policy["cloud_selected"]
                 return (not job or job["status"]!="sending" or job["lease_token"]!=lease.token
                         or job["lease_until"]<=clock() or job["auth_revision"]!=policy["revision"]
+                        or revoked
                         or not (policy["enabled"] and policy["master"] and policy["learn"]))
         except (OSError, sqlite3.Error):
             return True

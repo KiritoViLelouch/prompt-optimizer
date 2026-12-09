@@ -333,7 +333,10 @@ def discover_personal(store, *, permit=None, limit=4, days=90):
             key = personal_key(row["id"], content)
             if db.execute("SELECT 1 FROM example_tombstones WHERE content_key=?", (key,)).fetchone():
                 continue
-            if db.execute("SELECT 1 FROM few_shot_examples WHERE example_uid=?", (key,)).fetchone():
+            existing = db.execute("SELECT disabled FROM few_shot_examples WHERE example_uid=?",
+                                  (key,)).fetchone()
+            if existing or db.execute("SELECT 1 FROM example_tombstones WHERE content_key=?",
+                                      (key,)).fetchone():
                 continue
             scope_target = personal_scope(row)
             expiry = (datetime.fromisoformat(at) + timedelta(days=days)).isoformat()

@@ -508,7 +508,14 @@ class EvidenceService:
                                 db.execute("INSERT OR IGNORE INTO source_grants(namespace) VALUES(?)", (LIVE,))
                             created = record(db, event)
                 if created and self._after is not None:
-                    self._after()
+                    # The hook runs learning and discovery. If it raises, the worker thread
+                    # would die and every later event would sit in the queue forever, so a
+                    # failure here is contained and reported instead.
+                    try:
+                        self._after()
+                    except Exception as exc:
+                        self.status = "after_hook_failed"
+                        self.log(f"AOI after hook failed: {type(exc).__name__}")
             except (OSError, ValueError, sqlite3.Error):
                 self.status = "evidence_write_failed"
                 self.log("AOI evidence_write_failed")

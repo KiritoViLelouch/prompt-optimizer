@@ -163,7 +163,8 @@ class ProductionLoopTests(unittest.TestCase):
         self.assertEqual(len(rules), 1, "a second edit must not duplicate the rule")
         # The example library follows the latest verified text, not a frozen first version.
         # Deterministic checks: the later edit kept its own text, and the library grew.
-        later, = self.rows("""SELECT * FROM optimization_events ORDER BY id DESC LIMIT 1""")
+        later, = self.rows("SELECT * FROM optimization_events WHERE optimization_group_id=?",
+                           session2.id)
         self.assertIn("不用英文术语", later["user_final_text"])
         self.assertTrue(wait_for(lambda: self.count("few_shot_examples") > 0),
                         "at least one personal example should exist")
@@ -285,6 +286,30 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertEqual(self.scalar("SELECT count(*) FROM optimization_events WHERE user_final_text IS NOT NULL"), 0)
         self.assertEqual(self.scalar("SELECT count(*) FROM optimization_events WHERE ai_selected_output IS NOT NULL"), 0)
         self.assertEqual(self.scalar("SELECT count(*) FROM optimization_events WHERE ai_selected_output IS NOT NULL"), 0)
+
+    def test_withdrawing_local_retention_invalidates_discovered_examples(self):
+        """The case that was removed last round: it failed because the text stayed."""
+        from aoi.adaptation import discover_personal, compile_snapshot
+        self.seed()
+        self.assertEqual(len(discover_personal(self.store)), 1)
+        self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_examples WHERE disabled=0"), 1)
+        self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_examples WHERE allow_external_send=1"), 1)
+
+        self.store.configure(personal_examples=False)
+
+        # Text copy gone, index row gone, sending off, discovery cannot revive it.
+        self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_examples WHERE disabled=0"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_examples WHERE allow_external_send=1"), 0)
+        if self.store.capabilities.get("trigram"):
+            self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_fts"), 0)
+        self.assertEqual(discover_personal(self.store), ())
+        self.assertEqual(self.scalar("SELECT count(*) FROM few_shot_examples"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM example_tombstones"), 1,
+                         "a text-free tombstone prevents rediscovery")
+
+        snapshot = compile_snapshot(self.store, "帮我改写这段说明，请使用缓存保存数据", "development",
+                                    at="2026-12-31T00:00:00.000000+00:00")
+        self.assertTrue(snapshot is None or "writing_examples" not in snapshot.content)
 
     def test_withdrawing_send_stops_sending_but_keeps_the_library(self):
         from aoi.adaptation import discover_personal
