@@ -1,0 +1,2 @@
+# Frozen design reference: store every file byte-for-byte so design/po-2.4/handoff/MANIFEST.sha256 verifies on any OS.
+* -text
