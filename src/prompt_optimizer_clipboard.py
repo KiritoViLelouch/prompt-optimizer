@@ -407,6 +407,8 @@ STYLE_PROFILE_PATH = os.environ.get("PROMPT_OPT_STYLE", os.path.join(os.path.exp
 style_preferences = StylePreferences(STYLE_PROFILE_PATH)
 # Input-history sampling: recent drafts are stored locally for later style mining.
 HISTORY_PATH = os.environ.get("PROMPT_OPT_HISTORY", os.path.join(os.path.expanduser("~"), ".prompt-optimizer", "history.jsonl"))
+# The last dismissed result stays in memory (never on disk) so it can be reopened without a model call.
+REOPEN_SECONDS = 600
 HISTORY_ENABLED = os.environ.get("PROMPT_OPT_HISTORY_ENABLED", str(_cfg.get("history_enabled", True))).lower() not in ("0", "false", "no")
 # An existing profile with an implicit count keeps its old three-slot default.
 CANDIDATES = max(1, min(SLOT_COUNT, int(os.environ.get(
@@ -2053,6 +2055,103 @@ def _proc_name_of(hwnd) -> str:
     return name
 
 
+PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+kernel32.OpenProcess.restype = wintypes.HANDLE
+kernel32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
+                                                ctypes.POINTER(wintypes.DWORD)]
+kernel32.QueryFullProcessImageNameW.restype = wintypes.BOOL
+kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+kernel32.CloseHandle.restype = wintypes.BOOL
+version_info = ctypes.WinDLL("version", use_last_error=True)
+version_info.GetFileVersionInfoSizeW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+version_info.GetFileVersionInfoSizeW.restype = wintypes.DWORD
+version_info.GetFileVersionInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID]
+version_info.GetFileVersionInfoW.restype = wintypes.BOOL
+version_info.VerQueryValueW.argtypes = [wintypes.LPCVOID, wintypes.LPCWSTR, ctypes.POINTER(wintypes.LPVOID),
+                                        ctypes.POINTER(wintypes.UINT)]
+version_info.VerQueryValueW.restype = wintypes.BOOL
+_app_descriptions = {}
+_captured_apps = {}
+
+
+def _process_image(hwnd) -> str:
+    """Full path of the executable that owns a window (process identity only)."""
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    if not pid.value:
+        return ""
+    handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid.value)
+    if not handle:
+        return ""
+    try:
+        size = wintypes.DWORD(32768)
+        path = ctypes.create_unicode_buffer(size.value)
+        if not kernel32.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(size)):
+            return ""
+        return path.value
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def _file_description(path) -> str:
+    size = version_info.GetFileVersionInfoSizeW(path, None)
+    if not isinstance(size, int) or size <= 0:
+        return ""
+    data = ctypes.create_string_buffer(size)
+    if not version_info.GetFileVersionInfoW(path, 0, size, data):
+        return ""
+    pointer, length = wintypes.LPVOID(), wintypes.UINT()
+    languages = []
+    if version_info.VerQueryValueW(data, "\\VarFileInfo\\Translation", ctypes.byref(pointer),
+                                   ctypes.byref(length)) and pointer.value and length.value >= 4:
+        words = ctypes.cast(pointer, ctypes.POINTER(wintypes.WORD))
+        languages = [(words[i], words[i + 1]) for i in range(0, length.value // 2 - 1, 2)]
+    for language, codepage in languages + [(0x0409, 0x04B0), (0x0409, 0x04E4), (0x0000, 0x04B0)]:
+        key = f"\\StringFileInfo\\{language:04x}{codepage:04x}\\FileDescription"
+        if (version_info.VerQueryValueW(data, key, ctypes.byref(pointer), ctypes.byref(length))
+                and pointer.value and length.value):
+            text = ctypes.wstring_at(pointer.value, length.value).split("\0", 1)[0].strip()
+            if text:
+                return text
+    return ""
+
+
+def _app_name_of(hwnd) -> str:
+    """Friendly executable name: its FileDescription, else the exe base name. Never a window title."""
+    if not hwnd:
+        return ""
+    try:
+        path = _process_image(hwnd)
+    except Exception:
+        return ""
+    if not path:
+        return ""
+    if path not in _app_descriptions:
+        try:
+            description = _file_description(path)
+        except Exception:
+            description = ""
+        _app_descriptions[path] = description or os.path.splitext(os.path.basename(path))[0]
+    return _app_descriptions[path]
+
+
+def _capture_app(target) -> str:
+    """Resolve the target's app name at capture time and remember it for later display."""
+    if not target:
+        return ""
+    if len(_captured_apps) > 64:
+        _captured_apps.clear()
+    _captured_apps[target] = name = _app_name_of(target[0])
+    return name
+
+
+def _target_app(target) -> str:
+    if not target:
+        return ""
+    return _captured_apps[target] if target in _captured_apps else _app_name_of(target[0])
+
+
 def _is_excluded(proc: str) -> bool:
     """True when this process must not show the chip (Edge conflicts with it)."""
     if not proc:
@@ -2618,14 +2717,20 @@ def load_style_profile() -> str:
         return legacy
 
 
-def record_history(draft: str, optimized: str) -> None:
-    """Sample recent drafts + results locally so style habits can be mined later."""
+def record_history(draft: str, optimized: str, outcome: str | None = None) -> None:
+    """Sample recent drafts + results locally so style habits can be mined later.
+
+    outcome tells a verified replacement apart from one that was not replaced or could not be
+    confirmed ("verified" / "not_replaced" / "unconfirmed"). Only "verified" counts as a success.
+    """
     if not HISTORY_ENABLED:
         return
     try:
         os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
         entry = {"ts": datetime.now().isoformat(timespec="seconds"),
                  "draft": draft[:2000], "result": optimized[:2000]}
+        if outcome:
+            entry["outcome"] = outcome
         with open(HISTORY_PATH, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         # cap the file to the most recent 500 entries
@@ -3102,22 +3207,40 @@ def _prepare_undo(target, draft, chosen):
         return None
 
 
+# After the single Ctrl+V, read the same editor back for a bounded window. Retries stay manual.
+PASTE_READBACK_SECONDS = 1.0
+PASTE_READBACK_POLL = 0.05
+_readback_now = time.monotonic
+_readback_pause = time.sleep
+
+
 def _confirm_undo(target, plan):
+    """Classify the paste by readback: ("verified", token), ("unchanged", None) or ("inconclusive", None).
+
+    verified: the readback matches the replacement (returns as soon as it does).
+    unchanged: every read succeeded, the same control kept focus, and at the end of the window
+    the text and selection are exactly as they were before the paste.
+    inconclusive: no readback (plan is None), a read failed, the target changed, or the final
+    state is neither the replacement nor the original.
+    """
     if plan is None:
-        return None
+        return "inconclusive", None
     try:
         editor = _replacement_editor()
-        for delay in (.025, .05, .075, .1):
-            time.sleep(delay)
+        deadline = _readback_now() + PASTE_READBACK_SECONDS
+        while True:
+            _readback_pause(max(0.0, min(PASTE_READBACK_POLL, deadline - _readback_now())))
             state = editor.read(target)
             token = undo_state.confirm(target, plan, state)
             if token:
-                return token
-            if not plan.matches_before(state):
-                break
+                return "verified", token
+            if state is None or _selection_target() != target:
+                return "inconclusive", None
+            if _readback_now() >= deadline:
+                return ("unchanged" if plan.matches_before(state) else "inconclusive"), None
     except Exception as exc:
         log(f"undo readback: {type(exc).__name__}")
-    return None
+    return "inconclusive", None
 
 
 def undo_optimization(token):
@@ -3140,38 +3263,167 @@ def copy_undo_original(token):
         show_toast(tr("clipboard_error"), "warn")
 
 
+# kind: (string when the clipboard check confirmed the result, string otherwise, tone)
+OUTCOME_TOASTS = {
+    "verified": ("outcome_verified", "outcome_verified", "ok"),
+    "not_replaced": ("outcome_not_replaced_copied", "outcome_not_replaced", "warn"),
+    "unconfirmed": ("outcome_unconfirmed", "outcome_unconfirmed", "info"),
+    "copy_only": ("outcome_copy_only", "outcome_copy_only_not_copied", "warn"),
+    "paste_error": ("outcome_paste_error_copied", "outcome_paste_error", "err"),
+}
+
+
+def outcome_level(kind):
+    return OUTCOME_TOASTS[kind][2]
+
+
+def outcome_message(kind, app, copied=False):
+    """Say "Result copied" only when the clipboard check returned True at report time."""
+    copied_key, other_key, _ = OUTCOME_TOASTS[kind]
+    return tr(copied_key if copied else other_key, app=app or tr("app_unknown"))
+
+
+def _clipboard_holds(text) -> bool:
+    try:
+        return get_clipboard_text() == text
+    except Exception:
+        return False
+
+
+def _report_outcome(kind, app, token=None, copied=False) -> None:
+    """Post exactly one Replace outcome. Only a readback token makes a replacement verified."""
+    if _ui_sink is not None:
+        _ui_post(("replace_outcome", kind, app, token, copied))
+    else:
+        show_toast(outcome_message(kind, app, copied), outcome_level(kind))
+
+
+# Readback classification -> the outcome stored with the History entry.
+HISTORY_OUTCOMES = {"verified": "verified", "unchanged": "not_replaced", "inconclusive": "unconfirmed"}
+
+
 def _apply_choice(draft: str, chosen: str, target=None) -> None:
     """Recheck the original window, focused control, and selected text before pasting."""
+    app = _target_app(target)
     try:
         with _selection_lock:
             confirmed = target and _copy_current_selection(target) == draft
             set_clipboard_text(chosen)
             if not confirmed or _selection_target() != target:
-                show_toast(tr("replace_copied"), "warn")
+                log("copy_only")
+                _report_outcome("copy_only", app, copied=_clipboard_holds(chosen))
                 return
             if get_clipboard_text() != chosen or _selection_target() != target:
-                show_toast(tr("paste_error"), "err")
+                log("paste_error")
+                _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
                 return
             plan = _prepare_undo(target, draft, chosen)
             if _ui_sink is not None and (_selection_target() != target or get_clipboard_text() != chosen):
-                show_toast(tr("paste_error"), "err")
+                log("paste_error")
+                _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
                 return
-            tap_ctrl(VK_V)
+            tap_ctrl(VK_V)  # Sent once per Replace; the readback below never pastes again.
             undo_state.clear()
-            token = _confirm_undo(target, plan)
+            readback, token = _confirm_undo(target, plan)
             if token:
                 expiry = threading.Timer(undo_state.lifetime, undo_state.clear, args=(token,))
                 expiry.daemon = True
                 expiry.start()
-        record_history(draft, chosen)
-        log(f"applied: {len(draft)} -> {len(chosen)} chars")
-        if token:
-            _ui_post(("undo_offer", token))
+        # Unsuccessful and unconfirmed results stay in History, marked so they never count as successes.
+        record_history(draft, chosen, outcome=HISTORY_OUTCOMES.get(readback, "unconfirmed"))
+        if readback == "verified":
+            log(f"applied: {len(draft)} -> {len(chosen)} chars")
+            _report_outcome("verified", app, token)
+        elif readback == "unchanged":
+            log("not_replaced")
+            _report_outcome("not_replaced", app, copied=_clipboard_holds(chosen))
         else:
-            show_toast(tr("applied"), "ok")
+            log("paste_unconfirmed")
+            _report_outcome("unconfirmed", app)
     except Exception as e:
         log(f"apply error: {type(e).__name__}")
-        show_toast(tr("paste_error"), "err")
+        log("paste_error")
+        _report_outcome("paste_error", app, copied=_clipboard_holds(chosen))
+
+
+def _admit_draft(draft) -> bool:
+    """Reject empty, too short and oversized drafts with the existing toasts."""
+    if not draft.strip():
+        log("no selection / empty clipboard")
+        show_toast(tr("nothing_selected"), "warn")
+        return False
+    if len(draft.strip()) < SEED_MIN_CHARS:
+        log(f"draft too short even as a seed ({len(draft)})")
+        show_toast(tr("too_short", count=SEED_MIN_CHARS), "warn")
+        return False
+    if len(draft) > MAX_CHARS:
+        log(f"skipped oversized draft ({len(draft)} chars)")
+        show_toast(tr("too_long", count=MAX_CHARS), "warn")
+        return False
+    return True
+
+
+def _run_request(draft, anchor, request, target, *, source=None, t_start=None):
+    """Open the picker and generate candidates for a draft the user has committed to."""
+    t_start = time.time() if t_start is None else t_start
+    qt = _ui_sink is not None
+    if not PICKER_ENABLED and not qt:
+        _apply_choice(draft, optimize_text(draft), target)
+        return
+
+    session = new_enhancement_session(draft)
+    _ui_post(("picker", draft, anchor, request, target, session, source) if qt
+             else ("picker", draft, anchor, request, target))
+    log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
+
+    def on_ready(i, text, cached=False):
+        _ui_post(("picker_update", request, i, text, "cached" if cached else "success"))
+
+    def on_progress(i, partial):
+        _ui_post(("picker_update", request, i, partial, "streaming"))
+
+    def on_failure(i, state):
+        _ui_post(("picker_update", request, i, "", state))
+
+    def on_event(ids, state, value):
+        _ui_post(("session_event", ids, state))
+
+    candidates = generate_candidates_streaming(
+        draft, on_ready, on_progress, on_failure=on_failure,
+        session=session, on_event=on_event if qt else None,
+    )
+    log(f"candidates ready in {time.time()-t_start:.2f}s total ({len(candidates)} good)")
+    if not candidates and not qt:
+        show_toast(tr("no_candidates"), "warn")
+
+
+def _guarded_request(request, operation):
+    _ui_post(("chip_busy", request, True))
+    try:
+        operation()
+    except Exception as e:
+        log(f"ERROR: {type(e).__name__}: {e}")
+        show_toast(tr("rewrite_error"), "err")
+    finally:
+        _ui_post(("chip_busy", request, False))
+
+
+def optimize_clipboard_text(draft, anchor, request) -> None:
+    """The user confirmed gated clipboard text: run it with no target, so Replace stays off."""
+    _guarded_request(request, lambda: _run_request(draft, anchor, request, None, source="clipboard"))
+
+
+def read_gated_selection(anchor, request, gate_target) -> None:
+    """Read the gated selection again. Success continues as a normal selection; nothing else is sent."""
+    def read():
+        with _selection_lock:
+            captured = _copy_current_selection(gate_target, retry=True)
+        if not (captured and captured.strip()):
+            _ui_post(("picker_gate_failed", request))
+            return
+        if _admit_draft(captured):
+            _run_request(captured, anchor, request, gate_target)
+    _guarded_request(request, read)
 
 
 def process_selection(*, select_field=False, retry_copy=False) -> None:
@@ -3180,8 +3432,8 @@ def process_selection(*, select_field=False, retry_copy=False) -> None:
         _ui_post(("onboarding",))
         return
     request = object()
-    _ui_post(("chip_busy", request, True))
-    try:
+
+    def capture():
         t_start = time.time()
         with _selection_lock:
             target = _selection_target()
@@ -3191,56 +3443,24 @@ def process_selection(*, select_field=False, retry_copy=False) -> None:
                 tap_ctrl(0x41)  # Preserve the capsule's whole-field action when nothing is selected.
                 time.sleep(.08)
                 captured = _copy_current_selection(target)
-        draft = captured if captured and captured.strip() else before or ""
-        if not captured or not captured.strip():
-            target = None
-        if not draft.strip():
-            log("no selection / empty clipboard")
-            show_toast(tr("nothing_selected"), "warn")
+        _capture_app(target)
+        if captured and captured.strip():
+            if _admit_draft(captured):
+                _run_request(captured, _selection_anchor(target), request, target, t_start=t_start)
             return
-        if len(draft.strip()) < SEED_MIN_CHARS:
-            log(f"draft too short even as a seed ({len(draft)})")
-            show_toast(tr("too_short", count=SEED_MIN_CHARS), "warn")
+        # The selection could not be read. The clipboard may hold unrelated text, so nothing is
+        # sent (no session, cache lookup, model call or prediction) until the user confirms it.
+        draft, gate_target = before or "", target
+        if not _admit_draft(draft):
             return
-        if len(draft) > MAX_CHARS:
-            log(f"skipped oversized draft ({len(draft)} chars)")
-            show_toast(tr("too_long", count=MAX_CHARS), "warn")
+        if _ui_sink is None:
+            log("selection unreadable; clipboard text was not sent")
+            show_toast(tr("selection_unreadable"), "warn")
             return
-        qt = _ui_sink is not None
-        if not PICKER_ENABLED and not qt:
-            _apply_choice(draft, optimize_text(draft), target)
-            return
+        _ui_post(("picker_gate", draft, _selection_anchor(gate_target), request, gate_target))
+        log("clipboard gate opened; nothing sent")
 
-        anchor = _selection_anchor(target)
-        session = new_enhancement_session(draft)
-        _ui_post(("picker", draft, anchor, request, target, session) if qt
-                 else ("picker", draft, anchor, request, target))
-        log(f"popover opened in {time.time()-t_start:.2f}s (seed={len(draft)<MIN_CHARS}, anchor={anchor})")
-
-        def on_ready(i, text, cached=False):
-            _ui_post(("picker_update", request, i, text, "cached" if cached else "success"))
-
-        def on_progress(i, partial):
-            _ui_post(("picker_update", request, i, partial, "streaming"))
-
-        def on_failure(i, state):
-            _ui_post(("picker_update", request, i, "", state))
-
-        def on_event(ids, state, value):
-            _ui_post(("session_event", ids, state))
-
-        candidates = generate_candidates_streaming(
-            draft, on_ready, on_progress, on_failure=on_failure,
-            session=session, on_event=on_event if qt else None,
-        )
-        log(f"candidates ready in {time.time()-t_start:.2f}s total ({len(candidates)} good)")
-        if not candidates and not qt:
-            show_toast(tr("no_candidates"), "warn")
-    except Exception as e:
-        log(f"ERROR: {type(e).__name__}: {e}")
-        show_toast(tr("rewrite_error"), "err")
-    finally:
-        _ui_post(("chip_busy", request, False))
+    _guarded_request(request, capture)
 
 # ---------------- main loop ----------------
 def _warmup() -> None:

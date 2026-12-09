@@ -71,6 +71,8 @@ class UIFixture:
         app._cursor_pos = MagicMock(return_value=(400, 280))
         app._paste = MagicMock()
         app.set_clipboard_text = MagicMock()
+        # Outcome reports check the clipboard; tests never read the real one.
+        app.get_clipboard_text = MagicMock(return_value="")
 
     def close(self):
         self.network.stop()

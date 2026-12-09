@@ -8,7 +8,8 @@ from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QMenu, QPlai
 
 from ui_tokens import BRAND
 
-from .components import Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button, button_icon, label, rounded, section
+from .components import (Glyph, Heading, IconButton, Overlay, ScrollPanel, SurfacePanel, TextBlock, button,
+                         button_icon, label, rounded, section)
 from .design import PROVIDERS, model_name, scenario_labels
 from .icons import paint_icon
 from . import overlay_skin
@@ -253,8 +254,9 @@ class CandidateCard:
         shown = raw or (self.labels("candidate_" + state) if state in ("timeout", "error") else "")
         self.content.set_text(shown, muted=not bool(raw))
         self.content_holder.setVisible(bool(shown))
-        for control in (self.replace, self.copy, self.edit, self.copy_action):
+        for control in (self.copy, self.edit, self.copy_action):
             control.setEnabled(self.complete)
+        self.replace.setEnabled(self.complete and self.picker.replace_allowed)
         self.regenerate.setEnabled(not self.busy)
         self.inline_regenerate.setEnabled(not self.busy)
         for control in (self.adjust, self.deep, self.adjust_action, self.full_action):
@@ -402,6 +404,7 @@ class Picker(Overlay):
     size_changed = Signal()
     size_delta = Signal(str, QPointF)
     content_changed = Signal()
+    selection_requested = Signal()
 
     def __init__(self, draft, candidates, labels, colors, *, scenario=None, models=(), initial_mode="compact"):
         super().__init__(colors, passive=initial_mode == "compact")
@@ -413,6 +416,10 @@ class Picker(Overlay):
         self.setStyleSheet(self.optical_sheet)
         self.mode, self.current = initial_mode, 0
         self.editor_values = {}
+        # A clipboard-sourced result has no verified target: Copy works, Replace is disabled.
+        self.source, self.replace_allowed, self.replace_reason = None, True, ""
+        self.target_state, self.target_app, self.target_snippet = "hidden", "", ""
+        self.reopened_minutes = None
         self.setWindowTitle("Prompt Optimizer")
         self.setMinimumSize(310, 92)
         layout = QVBoxLayout(self)
@@ -448,6 +455,10 @@ class Picker(Overlay):
         self.scroller.content.setSpacing(6)
         layout.addWidget(self.scroller, 1)
         stack = self.scroller.content
+        self.reopened_label = label("", "muted")
+        self.reopened_label.setContentsMargins(4, 0, 4, 2)
+        self.reopened_label.hide()
+        stack.addWidget(self.reopened_label)
         self.original_frame, draft_layout = section(labels("original"))
         draft_layout.setContentsMargins(12, 6, 12, 6)
         draft_layout.setSpacing(3)
@@ -547,6 +558,23 @@ class Picker(Overlay):
         self.back.setProperty("compact", True)
         footer.addWidget(self.back)
         stack.addWidget(self.detail_footer)
+        # Where Replace will write. Never a window title: {app} is the executable's friendly name.
+        self.target_row = QWidget()
+        self.target_row.setObjectName("target_row")
+        target_layout = QHBoxLayout(self.target_row)
+        target_layout.setContentsMargins(2, 2, 2, 2)
+        target_layout.setSpacing(7)
+        self.target_glyph = Glyph("replace", colors["muted"], 16)
+        self.target_text = label("", "muted")
+        self.target_button = button("", self.target_action)
+        self.target_button.setProperty("compact", True)
+        self.target_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        target_layout.addWidget(self.target_glyph, 0, Qt.AlignmentFlag.AlignVCenter)
+        target_layout.addWidget(self.target_text, 1)
+        target_layout.addWidget(self.target_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.target_layout = None
+        stack.addWidget(self.target_row)
+        self.target_layout = stack
         self.grips = [Corner(self, edge) for edge in ("nw", "ne", "sw", "se")]
         for grip in self.grips:
             grip.dragged.connect(self.size_delta.emit)
@@ -613,7 +641,8 @@ class Picker(Overlay):
     def update_layout(self):
         # Streaming changes the document width/height, but it normally does not
         # reparent any controls. Fit the text without repolishing the whole window.
-        signature = (self.mode, self.current, self.expanded,
+        signature = (self.mode, self.current, self.expanded, self.target_state,
+                     self.target_app, self.target_snippet,
                      tuple((card.status.isHidden(), card.versions > 0) for card in self.cards))
         if getattr(self, "_layout_signature", None) == signature:
             self.refresh_generation()
@@ -691,6 +720,7 @@ class Picker(Overlay):
         for control in (self.feedback_title, self.depth_row, self.generate, self.append_note):
             control.setVisible(full)
         self.adjust_footer.setVisible(adjust)
+        self.place_target_row(focused, adjust)
         overlay_skin.arrange(self, self.mode)
         if getattr(self, "_badge_mode", None) != self.mode:
             self._badge_mode = self.mode
@@ -704,7 +734,84 @@ class Picker(Overlay):
         ready = card.complete and not card.busy
         self.generate.setEnabled(ready)
         self.adjust_generate.setEnabled(ready)
-        self.adjust_replace.setEnabled(card.complete)
+        self.adjust_replace.setEnabled(card.complete and self.replace_allowed)
+
+    def set_target(self, state, *, app="", snippet=""):
+        """hidden: no row · target: the captured selection in {app} · none: no verified target yet ·
+        fresh: a selection confirmed with Use selection · failed: Use selection could not read it."""
+        self.target_state, self.target_app, self.target_snippet = state, app, snippet
+        self.update_layout()
+        self.content_changed.emit()
+
+    def set_reopened(self, minutes):
+        self.reopened_minutes = minutes
+        self.reopened_label.setText(self.labels("reopened_line", minutes=minutes) if minutes is not None else "")
+        self.reopened_label.setVisible(minutes is not None)
+        self.content_changed.emit()
+
+    def target_action(self):
+        # The expanded picker takes focus, so it cannot read the editor's selection itself.
+        if self.mode == "compact":
+            self.selection_requested.emit()
+        else:
+            self.set_mode("compact")
+
+    @staticmethod
+    def _tone(widget, tone):
+        if widget.property("tone") != tone:
+            widget.setProperty("tone", tone)
+            widget.style().unpolish(widget)
+            widget.style().polish(widget)
+
+    def place_target_row(self, focused, adjust):
+        """Keep the target row directly above the footer that holds Replace."""
+        row = self.target_row
+        if self.target_layout is not None:
+            self.target_layout.removeWidget(row)
+        if adjust:
+            layout = self.feedback_layout
+            index = layout.indexOf(self.adjust_footer)
+        elif self.mode == "compact" and len(self.cards) > 1:
+            layout = self.scroller.content
+            index = layout.indexOf(self.cards[-1].frame) + 1
+        else:
+            layout = focused.frame.layout()
+            index = layout.indexOf(focused.footer)
+        layout.insertWidget(index, row)
+        self.target_layout = layout
+        state, labels = self.target_state, self.labels
+        row.setVisible(state != "hidden")
+        compact = self.mode == "compact"
+        valid = state in ("target", "fresh")
+        if state == "target":
+            text, caption = labels("replace_target", app=self.target_app), ""
+        elif state == "fresh":
+            # Change re-runs Use selection in the passive compact picker.
+            text = labels("replace_target_fresh", snippet=self.target_snippet, app=self.target_app)
+            caption = labels("change") if compact else ""
+        elif not compact:
+            text, caption = labels("expanded_needs_selection"), labels("back_compact")
+        elif state == "failed":
+            text, caption = labels("use_selection_failed", app=self.target_app), labels("try_again")
+        else:
+            text, caption = labels("reopen_no_target"), labels("use_selection")
+        self.target_text.setText(text if state != "hidden" else "")
+        self._tone(self.target_text, "muted" if valid or (compact and state == "none") else "warning")
+        self.target_glyph.setVisible(valid)
+        self.target_button.setText(caption)
+        self.target_button.setVisible(bool(caption))
+        # One Back to compact: the target row's button replaces the detail footer's while it is shown.
+        row_back = state not in ("hidden", "target", "fresh") and not compact
+        self.back.setVisible(self.mode in ("compare", "full") and not row_back)
+
+    def set_replace_allowed(self, allowed, reason=""):
+        """Gate every Replace control; the reason is shown as the disabled control's tooltip."""
+        self.replace_allowed, self.replace_reason = bool(allowed), "" if allowed else reason
+        for card in self.cards:
+            card.replace.setEnabled(card.complete and self.replace_allowed)
+        for control in [card.replace for card in self.cards] + [self.adjust_replace]:
+            control.setToolTip(self.replace_reason)
+        self.refresh_generation()
 
     def submit(self):
         card = self.cards[self.current]
@@ -761,6 +868,77 @@ class Picker(Overlay):
             # Child text size hints can propagate after the first queued fit.
             self.content_changed.emit()
         return super().eventFilter(widget, event)
+
+    def closeEvent(self, event):
+        super().closeEvent(event)
+        self.dismissed.emit()
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_Escape:
+            self.close()
+        else:
+            super().keyPressEvent(event)
+
+
+class ClipboardGate(Overlay):
+    """The selection could not be read: show the clipboard text before anything is sent.
+
+    The panel is passive like the compact picker, so the editor keeps focus and
+    Read selection again can still copy its selection.
+    """
+    retry_requested = Signal()
+    confirmed = Signal()
+    dismissed = Signal()
+
+    def __init__(self, draft, app, labels, colors):
+        super().__init__(colors, passive=True)
+        self.draft, self.labels = draft, labels
+        self.setWindowTitle("Prompt Optimizer")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 14, 20, 14)
+        layout.setSpacing(8)
+        self.head = Heading(labels("clipboard_gate_title"), None, labels, colors, self.close, compact=True, inline=True)
+        self.head.moved.connect(lambda delta: self.move(self.pos() + delta.toPoint()))
+        layout.addWidget(self.head)
+        self.message = label(labels("clipboard_gate_body", app=app), "warning")
+        layout.addWidget(self.message)
+        self.text_frame, text_layout = section()
+        text_layout.setContentsMargins(12, 8, 12, 8)
+        text_layout.setSpacing(4)
+        self.scroller = ScrollPanel()
+        self.text = TextBlock(draft, colors)
+        self.scroller.content.addWidget(self.text)
+        text_layout.addWidget(self.scroller)
+        self.source = label(labels("clipboard_gate_source", count=len(draft)), "muted")
+        text_layout.addWidget(self.source)
+        layout.addWidget(self.text_frame)
+        self.note = label(labels("clipboard_gate_note"), "muted")
+        layout.addWidget(self.note)
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        self.retry = button(labels("read_selection_again"), self.retry_requested.emit)
+        button_icon(self.retry, "refresh", colors["text"])
+        self.cancel = button(labels("cancel"), self.close)
+        self.optimize = button(labels("optimize_this_text"), self.confirmed.emit, primary=True)
+        button_icon(self.optimize, "stars", colors["on_action"])
+        row.addWidget(self.retry)
+        row.addStretch()
+        row.addWidget(self.cancel)
+        row.addWidget(self.optimize)
+        for control in (self.retry, self.cancel, self.optimize):
+            control.setProperty("compact", True)
+        layout.addLayout(row)
+
+    def fit(self, width, max_height):
+        """Size the window for its text; long clipboard text scrolls inside the read-only block."""
+        margins = self.layout().contentsMargins()
+        inner = width - margins.left() - margins.right() - 24 - 8
+        self.scroller.setFixedHeight(max(24, min(168, self.text.heightForWidth(inner))))
+        self.resize(width, min(max_height, max(self.minimumSizeHint().height(), self.layout().totalHeightForWidth(width))))
+
+    def set_busy(self, busy):
+        for control in (self.retry, self.optimize):
+            control.setEnabled(not busy)
 
     def closeEvent(self, event):
         super().closeEvent(event)

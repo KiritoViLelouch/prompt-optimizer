@@ -2,7 +2,9 @@
 
 from argparse import ArgumentParser
 import json
+import os
 from pathlib import Path
+import sys
 
 from PySide6.QtCore import QEvent, QTimer
 from PySide6.QtWidgets import QApplication, QPushButton
@@ -13,8 +15,92 @@ from ui.qt.runtime import QtRuntime
 from undo_replacement import EditorState, Replacement
 
 
+REPLACE_RECOVERY = {
+    "en": {"app": "Notepad", "draft": "write a weekly status update for the team with blockers and next steps",
+           "result": "Write a weekly status update for the team. List blockers first, then next steps with owners.",
+           "fresh": "weekly status update for the team"},
+    "zh-CN": {"app": "记事本", "draft": "给团队写一份周报，包含受阻事项和下一步",
+              "result": "为团队撰写一份周报：先列出受阻事项，再写出下一步计划及负责人。",
+              "fresh": "给团队写一份周报，包含受阻事项和下一步"},
+}
+
+
+def capture_replace_recovery(qt, grab, lang, theme):
+    """2.2 P1/P2 states: gate, target row, outcome toasts, reopened picker and the capsule menu."""
+    sample = REPLACE_RECOVERY[lang]
+    fixture = UIFixture(config={"scenario": "development", "language": lang, "theme": theme, "candidates": 1})
+    core = fixture.app
+    ctl = QtRuntime(core)
+    core._ui_sink = ctl.incoming.emit
+    target, prefix = (101, 102), f"{lang}-{theme}"
+    core._captured_apps[target] = sample["app"]
+    try:
+        ctl.show_gate(sample["draft"], (470, 280), object(), target)
+        grab(ctl.gate, f"{prefix}-p1-gate")
+        ctl.close_gate()
+
+        session = core.new_enhancement_session(sample["draft"])
+        pending = session.start_initial(session.candidate_ids[0])
+        ctl.open_picker(sample["draft"], (470, 280), object(), target=target, session=session)
+        session.finish(pending.ids, sample["result"])
+        ctl.dispatch(("session_event", pending.ids, "success"))
+        picker = ctl.picker
+        grab(picker, f"{prefix}-p1-target-row")
+        picker.set_mode("full")
+        grab(picker, f"{prefix}-p1-target-row-expanded")
+        picker.set_mode("compact")
+        more = picker.cards[0].menu  # Reference skin for the capsule menu.
+        more.popup(picker.mapToGlobal(picker.rect().center()))
+        grab(more, f"{prefix}-p2-picker-more-menu-reference")
+        more.close()
+        ctl.close_picker()  # Kept for Reopen, so the failure toasts carry the action.
+
+        plan = Replacement.prepare(EditorState((1, 2), "original", (0, 8)), "original", "result")
+        token = core.undo_state.confirm((1, 2), plan, EditorState((1, 2), "result", (6, 6)))
+        for name, event in (("verified", ("verified", token, False)), ("unconfirmed", ("unconfirmed", None, False)),
+                            ("not-replaced", ("not_replaced", None, False)),
+                            ("not-replaced-copied", ("not_replaced", None, True)),
+                            ("copy-only", ("copy_only", None, True)), ("copy-only-not-copied", ("copy_only", None, False)),
+                            ("paste-error", ("paste_error", None, False)),
+                            ("paste-error-copied", ("paste_error", None, True))):
+            kind, value, copied = event
+            ctl.dispatch(("replace_outcome", kind, sample["app"], value, copied))
+            grab(ctl.toast, f"{prefix}-p1-outcome-{name}")
+        core.undo_state.clear()
+        ctl.toast.close()
+
+        ctl.reopen_last()
+        grab(picker, f"{prefix}-p2-reopened-no-target")
+        picker.set_mode("full")
+        grab(picker, f"{prefix}-p2-expanded-no-target")
+        picker.set_mode("compact")
+        ctl.finish_fresh_selection(picker, None, None, sample["app"])
+        grab(picker, f"{prefix}-p2-use-selection-failed")
+        ctl.finish_fresh_selection(picker, target, sample["fresh"], sample["app"])
+        grab(picker, f"{prefix}-p2-fresh-target")
+        ctl.close_picker()
+
+        ctl.ensure_capsule()
+        ctl.show_capsule((80, 120, 650, 450))
+        ctl.show_capsule_menu()
+        grab(ctl.capsule, f"{prefix}-p2-capsule")
+        grab(ctl.capsule_menu, f"{prefix}-p2-capsule-menu")
+        ctl.capsule_menu.close()
+    finally:
+        ctl.clear_last_result()
+        core._ui_sink = None
+        for widget in qt.topLevelWidgets():
+            widget.close()
+            widget.deleteLater()
+        qt.processEvents()
+        fixture.close()
+
+
 def capture(directory):
     directory.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM", "").startswith("offscreen"):
+        # The offscreen platform has no system font database on Windows.
+        os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
     qt = QApplication([])
     qt.setQuitOnLastWindowClosed(False)
     captures = {}
@@ -102,9 +188,15 @@ def capture(directory):
             qt.processEvents()
             fixture.close()
 
+    for lang in ("en", "zh-CN"):
+        for theme in ("light", "dark"):
+            capture_replace_recovery(qt, grab, lang, theme)
+
     (directory / "render.json").write_text(json.dumps({
         "platform": qt.platformName(), "data": "offline synthetic fixtures",
         "undo": "real Qt notification with synthetic editor snapshots. Windows native NOT RUN",
+        "replace_recovery": "real Qt views with synthetic targets; app names are fixture values. Windows native NOT RUN",
+        "scale": os.environ.get("QT_SCALE_FACTOR", "1"),
         "captures": captures,
     }, indent=2) + "\n", encoding="utf-8")
 
