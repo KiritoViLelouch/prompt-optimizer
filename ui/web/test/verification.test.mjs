@@ -89,7 +89,11 @@ test('T1 Storybook parity against every frozen golden HTML', async () => {
   const differences = [];
   const sameEngineDifferences = [];
   for (const job of jobs) {
-    await page.setViewportSize({ width: job.width, height: 900 });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: job.width, height: 900, deviceScaleFactor: job.dsf, mobile: false,
+    });
+    await cdp.detach();
     await page.goto(url + '/ui/web/storybook/' + job.file.slice(4) + '?' + job.query);
     await page.evaluate(() => document.fonts.ready);
     if (job.batch === 'qa') {
@@ -158,7 +162,15 @@ test('designed surfaces match the kit builders and pass production overflow chec
               review: () => model.footer_only ? `<div class="rwin" style="display:block; width:980px">${kit.reviewFoot(model.target, false)}</div>`
                 : kit.review(model.mode, { target: model.target, marks: false }),
               settings: () => kit.window({ active: model.page, body: kit.pages[model.page](model.state) }),
-              memory: () => kit.window({ active: model.page, body: kit.pages[model.page](model.state) }),
+              memory: () => {
+                if (model.state === 'empty') return kit.emptyMemory();
+                if (model.state === 'revoke-dialog') return kit.revokeDialog();
+                if (model.state === 'revoke-toast') return kit.revokeToast();
+                if (['auth', 'pending', 'failed', 'revoked'].includes(model.state)) {
+                  return `<div class="group">${kit.memoryPermission(model.state)}</div>`;
+                }
+                return kit.window({ active: model.page, body: kit.pages[model.page](model.state) });
+              },
               onboarding: () => kit.onboarding(model.step),
               menu: () => `<div class="float menu glass-fx">
         <div class="mi on">${kit.I('history')}<span class="grow">${kit.t('Reopen last result', '重新打开上次结果')}</span><span class="k">${kit.t('2 min ago', '2 分钟前')}</span></div>

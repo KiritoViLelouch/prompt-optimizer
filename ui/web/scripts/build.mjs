@@ -35,12 +35,37 @@ for (const name of modules) {
   }
   await write('src/kit/' + name + '.js', converted);
 }
+// The privacy board inlines these designed states rather than naming a shared builder.
+const privacyBoard = await read('src/screens/optimize.html');
+function sliceBoard(start, end) {
+  const from = privacyBoard.indexOf(start);
+  const to = privacyBoard.indexOf(end, from);
+  if (from < 0 || to < 0) throw new Error('Missing frozen privacy board state');
+  return privacyBoard.slice(from, to);
+}
+const permission = sliceBoard('  const permRow = (state)', '  H += `<div class="grid"');
+const emptyMemory = sliceBoard('`<div class="group"><div class="empty">', '`)}');
+const revokeDialog = sliceBoard('`<div class="float dialog glass-fx"><h3>', "`, t('Dependent permission");
+const revokeToast = sliceBoard("`<div class=\"float toast glass-fx\">${I('check')}", '`)}');
+await write('src/kit/privacy-board.js', [
+  'export default function privacyBoard(PO) {',
+  '  const { I, t } = PO;',
+  permission,
+  '  PO.memoryPermission = permRow;',
+  '  PO.emptyMemory = () => ' + emptyMemory.trimEnd() + '`;',
+  '  PO.revokeDialog = () => ' + revokeDialog + '`;',
+  '  PO.revokeToast = () => ' + revokeToast + '`;',
+  '}',
+].join('\n'));
+
 await write('src/kit/index.js', [
   "import { createBase } from './kit.js';",
+  "import privacyBoard from './privacy-board.js';",
   ...modules.map(name => `import ${name} from './${name}.js';`),
   'export function createKit(theme, lang) {',
   '  const PO = createBase(theme, lang);',
   ...modules.map(name => `  ${name}(PO);`),
+  '  privacyBoard(PO);',
   '  return PO;',
   '}',
 ].join('\n'));
