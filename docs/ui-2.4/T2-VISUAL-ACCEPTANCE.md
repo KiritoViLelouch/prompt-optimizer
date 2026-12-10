@@ -66,16 +66,24 @@ Run in this order. **A pixel pass never compensates for a structural fail, and t
 | Container dimensions: explicit sizes, padding, borders, radii | **None** (≤ 0.5 CSS px) |
 | Spacing: gaps between siblings; offset of a child from its parent's content edge | **None** (≤ 0.5 CSS px) |
 | Alignment: shared edges and centres that are equal in the reference | Must stay equal (≤ 0.5 CSS px) |
-| **Text line boxes** (position and extent of each rendered line) | **≤ 2.5 CSS px per axis**, and only when the cause is the rendering environment (font metrics, rasterisation) |
+| Absolute position of every component box on the page, including components below text | **None** (≤ 0.5 CSS px). No inherited text drift. |
+| **Glyph position inside each individual text line box** | **≤ 2.5 CSS px per axis**, and only when the cause is the rendering environment (font metrics, rasterisation) |
+| Text line boxes themselves: line height and the position of each line box | **None** (≤ 0.5 CSS px) |
 | Text wrapping: line count and the character at which each line starts | **Identical** |
 | Content visibility and clipping | **Identical.** The overflow audit (§9.6) reports 0 clipped and 0 spilled on production surfaces. Text that is visible in the reference is fully visible. |
-| Board size | Reported. A difference is acceptable only if it is fully explained by text line-box differences within the allowance. |
+| Board size | **None** (≤ 0.5 CSS px per dimension) |
 
 How the 2.5 CSS px is applied:
-- Components are compared by their **own geometry and their relations** (size, padding, gaps, alignment), not by absolute page position. A component may sit lower on the page **only** by the accumulated shift of text lines above it. That shift must be traced line by line, each line within 2.5 CSS px.
-- An offset that can't be traced to text, or any change in a component's own size, spacing or alignment, is a **FAIL**.
-- A content-sized container (one whose height comes from the text inside it) must keep its own padding exactly. If its height differs, the difference must equal the sum of its line-box differences, and its line count must be unchanged. Anything else is a FAIL.
+- It applies **only to each text line on its own**: where the glyphs sit within that line's box. It is measured per line, against that line's own box, never accumulated.
+- Every box (components, containers, line boxes and the board) keeps the ≤ 0.5 CSS px rule. Text drift **must not propagate**:
+  - a line may not push the next line, its container or any component below it;
+  - a component may not sit lower on the page because of text above it;
+  - a container's height may not grow or shrink because of the text inside it.
+- Any accumulated vertical displacement down the page is a **FAIL**, even when each line on its own is within 2.5 CSS px.
+- Line height, line count, wrap points, content visibility and clipping must be consistent with the reference.
 - The allowance is a **ceiling, not a budget to spend**. Report every non-zero text offset.
+
+**Known finding from M1 (to resolve, not to tolerate):** the kit's own System board in WebView2 already shows displacement that accumulates down the page (up to 2.5 CSS px), and the board is 1 × 2 CSS px off the headless render. Under this rule that is an S2 FAIL. It must be investigated (for example, line boxes whose height depends on font metrics), fixed without editing `design/po-2.4/`, or logged in `DEVIATIONS.md` for the Design Director's decision. It must never be absorbed by the text allowance.
 
 **Check P: pixels.** Production page vs the WebView2 pixel reference.
 - Tolerance 8/255 per channel. Budget: **≤ 0.1 %** mismatching pixels per board.
@@ -103,6 +111,6 @@ How the 2.5 CSS px is applied:
 2. **Rendered-font record:** CDP `CSS.getPlatformFontsForNode`, plus the file versions of the system fonts.
 3. **Settle criterion:** the spike currently waits for byte-identical captures and, under GPU raster, gives up after 12 rounds. Change it to "≤ 3 levels between consecutive captures" (§2).
 4. **Structural data for the canonical reference:** S2 needs the headless-Edge renders' line and element boxes. These come from a box-dump run of `render.mjs` in the original environment, writing to a folder **outside** `design/po-2.4/` (needs owner approval to launch headless Edge). The kit renders don't record their Edge version; the run records it.
-5. **Explanation trace for S2:** the check that ties each component offset to the text lines above it (§3, "How the 2.5 CSS px is applied").
+5. **Per-line glyph offset for S2:** measures where the glyphs sit within each line's own box, separately from the line box itself. This is what keeps the 2.5 CSS px allowance from ever applying to box positions.
 
 Until items 1–5 exist, T2 can't be claimed as passed. Report it as **NOT RUN (tooling)**, not as a pass.
