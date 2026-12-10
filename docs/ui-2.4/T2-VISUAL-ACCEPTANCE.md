@@ -2,6 +2,11 @@
 
 **Owner:** the Design Director. **Approved by the project owner:** 2026-12-10. **Status:** in force.
 
+**Kit version (2026-12-10).** Design Kit 2.4.1 is the M2 visual authority. In this file, every `design/po-2.4/` path means `design/po-2.4.1/`: renders, golden HTML, kit pages and `render.mjs`. The 2.4 kit stays frozen. 2.4.1 differs from it in 8 of 104 renders and 7 of 90 golden HTML files; all the others are byte-identical. Nothing else in this file changes:
+- no tolerance is widened;
+- the 0.5 px box rule, the per-line 2.5 px text rule and the no-drift rule stay as they are;
+- T2 stays NOT RUN until the §6 tooling exists (decision D5, `design/po-2.4.1/docs/13-revision-2.4.1.md`).
+
 This file **replaces work order §9.3** (`design/po-2.4/handoff/CODEX_CLOUD_UI_IMPLEMENTATION.md`) for every surface that ships in WebView2. Where they differ, this file wins. §9.2 (T1), §9.4 (T3), §9.5 (deviation log) and §9.6 (overflow audit) still apply unchanged. The Design Kit in `design/po-2.4/` is not changed.
 
 **Evidence it rests on:** M1 R1 follow-up (local branch `spike/po-2.4-m1`, `spikes/M1-TIER-A-REPORT.md`):

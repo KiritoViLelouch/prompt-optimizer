@@ -1,0 +1,1155 @@
+{
+ "date": "2026-12-10",
+ "normaliser": "docs/ui-2.4/tools/t1-normalize.js",
+ "engine": "WebView2 158.0.4370.61 (T2 setup), Windows 11 26200 system fonts; kit page vs its own golden HTML",
+ "summary": {
+  "2.4": {
+   "boards": 90,
+   "section_9_2_only": 45,
+   "with_measured_rule": 90
+  },
+  "2.4.1": {
+   "boards": 90,
+   "section_9_2_only": 45,
+   "with_measured_rule": 90
+  }
+ },
+ "negative_control": {
+  "purpose": "the rule must not hide real markup changes: 2.4.1 pages compared with 2.4 golden HTML of the 7 revised boards",
+  "detected": 7,
+  "of": 7,
+  "rows": [
+   {
+    "page_kit": "2.4.1",
+    "golden_kit": "2.4",
+    "board": "B1-appearance-dark",
+    "base": false,
+    "rule": false
+   },
+   {
+    "page_kit": "2.4.1",
+    "golden_kit": "2.4",
+    "board": "B1-appearance-glass",
+    "base": false,
+    "rule": false
+   },
+   {
+    "page_kit": "2.4.1",
+    "golden_kit": "2.4",
+    "board": "B1-appearance-light",
+    "base": false,
+    "rule": false
+   },
+   {
+    "page_kit": "2.4.1",
+    "golden_kit": "2.4",
+    "board": "B2-04-providers-dark",
+    "base": false,
+    "rule": false
+   },
+   {
+    "page_kit": "2.4.1",
+    "golden_kit": "2.4",
+    "board": "B2-04-providers-glass",
+    "base": false,
+    "rule": false
+   },
+   {
+    "page_kit": "2.4.1",
+    "golden_kit": "2.4",
+    "board": "B2-04-providers-light",
+    "base": false,
+    "rule": false
+   },
+   {
+    "page_kit": "2.4.1",
+    "golden_kit": "2.4",
+    "board": "B2-zh-providers-glass",
+    "base": false,
+    "rule": false
+   }
+  ]
+ },
+ "rows": [
+  {
+   "kit": "2.4",
+   "board": "B1-appearance-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-appearance-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-appearance-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-board-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-board-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-board-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-floating-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-floating-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-floating-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-general-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-general-glass-zh",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-general-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B1-general-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-01-general-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-01-general-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-01-general-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-02-shortcuts-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-02-shortcuts-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-02-shortcuts-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-03-voice-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-03-voice-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-03-voice-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-04-providers-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-04-providers-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-04-providers-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-05-models-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-05-models-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-05-models-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-06-profiles-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-06-profiles-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-06-profiles-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-07-language-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-07-language-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-07-language-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-08-memory-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-08-memory-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-08-memory-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-09-memory-examples-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-09-memory-examples-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-09-memory-examples-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-10-privacy-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-10-privacy-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-10-privacy-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-11-flow-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-11-flow-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-11-flow-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-12-results-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-12-results-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-12-results-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-13-compare-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-13-compare-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-13-compare-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-14-refine-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-14-refine-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-14-refine-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-15-guard-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-15-guard-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-15-guard-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-16-voice-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-16-voice-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-16-voice-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-17-privacy-states-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-17-privacy-states-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-17-privacy-states-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-18-proposals-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-18-proposals-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-18-proposals-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-19-system-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-19-system-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-19-system-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-zh-compare-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-zh-memory-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-zh-providers-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-zh-shortcuts-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-zh-system-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-zh-system-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B2-zh-system-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-01-history-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-01-history-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-01-history-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-02-states-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-02-states-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-02-states-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-03-onboarding-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-03-onboarding-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-03-onboarding-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-04-shortcuts-final-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-zh-history-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-zh-onboarding-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4",
+   "board": "B25-zh-states-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-appearance-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-appearance-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-appearance-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-board-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-board-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-board-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-floating-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-floating-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-floating-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-general-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-general-glass-zh",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-general-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B1-general-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-01-general-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-01-general-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-01-general-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-02-shortcuts-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-02-shortcuts-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-02-shortcuts-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-03-voice-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-03-voice-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-03-voice-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-04-providers-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-04-providers-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-04-providers-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-05-models-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-05-models-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-05-models-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-06-profiles-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-06-profiles-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-06-profiles-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-07-language-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-07-language-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-07-language-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-08-memory-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-08-memory-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-08-memory-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-09-memory-examples-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-09-memory-examples-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-09-memory-examples-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-10-privacy-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-10-privacy-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-10-privacy-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-11-flow-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-11-flow-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-11-flow-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-12-results-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-12-results-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-12-results-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-13-compare-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-13-compare-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-13-compare-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-14-refine-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-14-refine-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-14-refine-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-15-guard-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-15-guard-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-15-guard-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-16-voice-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-16-voice-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-16-voice-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-17-privacy-states-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-17-privacy-states-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-17-privacy-states-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-18-proposals-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-18-proposals-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-18-proposals-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-19-system-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-19-system-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-19-system-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-zh-compare-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-zh-memory-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-zh-providers-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-zh-shortcuts-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-zh-system-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-zh-system-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B2-zh-system-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-01-history-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-01-history-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-01-history-light",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-02-states-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-02-states-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-02-states-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-03-onboarding-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-03-onboarding-glass",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-03-onboarding-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-04-shortcuts-final-dark",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-zh-history-glass",
+   "match_section_9_2_only": false,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-zh-onboarding-light",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  },
+  {
+   "kit": "2.4.1",
+   "board": "B25-zh-states-dark",
+   "match_section_9_2_only": true,
+   "match_with_measured_rule": true
+  }
+ ]
+}

@@ -1,0 +1,414 @@
+{
+ "engine": "WebView2 158.0.4370.61, DPR 1.75, settled, Windows 11 26200 system fonts",
+ "pr": "#24 @ 0a87cf1",
+ "rows": [
+  {
+   "surface": "appearance",
+   "theme": "glass",
+   "lang": "en",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 730.6,
+    "rightMargin": 13.4,
+    "overlaps": [
+     [
+      "ps-host:Summarize th",
+      "ps-cap:Inline Dot",
+      47.4,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "glass",
+   "lang": "en",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 467.4,
+    "capsuleR": 728,
+    "rightMargin": 16,
+    "overlaps": [
+     [
+      "ps-host:Summarize th",
+      "ps-cap:Inline Dot",
+      47.4,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "glass",
+   "lang": "pseudo",
+   "variant": "kit-2.4",
+   "audit_clipped": 1,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 747.3,
+    "rightMargin": -3.3,
+    "overlaps": [
+     [
+      "ps-host:Šûûmmârîzéé ",
+      "ps-cap:ÎÎñlîñé Dööt",
+      48,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "glass",
+   "lang": "pseudo",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 450.7,
+    "capsuleR": 728,
+    "rightMargin": 16,
+    "overlaps": [
+     [
+      "ps-host:Šûûmmârîzéé ",
+      "ps-cap:ÎÎñlîñé Dööt",
+      48,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "glass",
+   "lang": "zh",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 703,
+    "rightMargin": 41,
+    "overlaps": [
+     [
+      "ps-host:总结这个讨论并列出后续步",
+      "ps-cap:行内圆点",
+      44,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "glass",
+   "lang": "zh",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 703,
+    "rightMargin": 41,
+    "overlaps": [
+     [
+      "ps-host:总结这个讨论并列出后续步",
+      "ps-cap:行内圆点",
+      44,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "light",
+   "lang": "en",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 730.6,
+    "rightMargin": 13.4,
+    "overlaps": [
+     [
+      "ps-host:Summarize th",
+      "ps-cap:Inline Dot",
+      47.4,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "light",
+   "lang": "en",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 467.4,
+    "capsuleR": 728,
+    "rightMargin": 16,
+    "overlaps": [
+     [
+      "ps-host:Summarize th",
+      "ps-cap:Inline Dot",
+      47.4,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "light",
+   "lang": "pseudo",
+   "variant": "kit-2.4",
+   "audit_clipped": 1,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 747.3,
+    "rightMargin": -3.3,
+    "overlaps": [
+     [
+      "ps-host:Šûûmmârîzéé ",
+      "ps-cap:ÎÎñlîñé Dööt",
+      48,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "light",
+   "lang": "pseudo",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 450.7,
+    "capsuleR": 728,
+    "rightMargin": 16,
+    "overlaps": [
+     [
+      "ps-host:Šûûmmârîzéé ",
+      "ps-cap:ÎÎñlîñé Dööt",
+      48,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "light",
+   "lang": "zh",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 703,
+    "rightMargin": 41,
+    "overlaps": [
+     [
+      "ps-host:总结这个讨论并列出后续步",
+      "ps-cap:行内圆点",
+      44,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "appearance",
+   "theme": "light",
+   "lang": "zh",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "capsuleL": 470,
+    "capsuleR": 703,
+    "rightMargin": 41,
+    "overlaps": [
+     [
+      "ps-host:总结这个讨论并列出后续步",
+      "ps-cap:行内圆点",
+      44,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "glass",
+   "lang": "en",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456.8,
+    "intoPadding": 0.8,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "glass",
+   "lang": "en",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "glass",
+   "lang": "pseudo",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 486.7,
+    "intoPadding": 30.7,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "glass",
+   "lang": "pseudo",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": true
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "glass",
+   "lang": "zh",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "glass",
+   "lang": "zh",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "light",
+   "lang": "en",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456.8,
+    "intoPadding": 0.8,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "light",
+   "lang": "en",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "light",
+   "lang": "pseudo",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 486.7,
+    "intoPadding": 30.7,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "light",
+   "lang": "pseudo",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": true
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "light",
+   "lang": "zh",
+   "variant": "kit-2.4",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": false
+   }
+  },
+  {
+   "surface": "providers",
+   "theme": "light",
+   "lang": "zh",
+   "variant": "DR-2.4.1",
+   "audit_clipped": 0,
+   "audit_spilled": 0,
+   "geometry_css_px": {
+    "detailW": 456,
+    "intoPadding": 0,
+    "buttonWrapped": false
+   }
+  }
+ ]
+}
