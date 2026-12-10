@@ -4,6 +4,21 @@
 
 **Did not:** merge or approve the PR, edit the kit, ask Codex for changes, or resume M4.
 
+**Outcome (owner decisions, 2026-12-10):**
+
+| Finding | Decision |
+|---|---|
+| 1 · Providers | DR-2.4.1-B approved |
+| 3 · Appearance | DR-2.4.1-A approved |
+| 2 · Liquid Glass | Fail-closed rule approved for M4 |
+| 4 · T1 | Rule approved |
+| 6 · T2 | Stays strict |
+| 8 · Toast wording | Deferred |
+| 5 · Overflow audit | Recorded as a test-tooling requirement |
+| 7 · Evidence links | Recorded as a test-tooling requirement |
+
+All of these are published in Design Kit 2.4.1 (`design/po-2.4.1/`, decisions D1–D7 in its `docs/13-revision-2.4.1.md`). They are carried into `docs/ui-2.4/HANDOFF-2.4.1.md`, together with the additional Inline Dot implementation finding (U3).
+
 **How it was run:**
 - PR head `0a87cf1`, cloned for review only.
 - The Storybook and kit modules were generated with the PR's own `build.mjs` (minus the esbuild bundle step). No packages were installed.

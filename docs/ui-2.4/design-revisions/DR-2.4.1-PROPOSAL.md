@@ -1,6 +1,10 @@
 # DR-2.4.1: Design revision proposal (overflow in Settings › Appearance and Settings › Providers)
 
-**Status: PROPOSED. Not approved. Not to be implemented.** Codex must not implement any of this until the owner approves it.
+**Status: APPROVED by the owner on 2026-12-10 and published as Design Kit 2.4.1** (`design/po-2.4.1-kit` `1bbcb34`, imported as `design/po-2.4.1/`).
+- The published kit is authoritative. This proposal and its review-harness emulation are the historical record.
+- Implementation follows `docs/ui-2.4/HANDOFF-2.4.1.md` once the owner issues it.
+
+~~Status: PROPOSED. Not approved. Not to be implemented.~~
 **Author:** the Design Director, 2026-12-10. **Base:** Design Kit 2.4 (`design/po-2.4/`, frozen, `0f6f242`). **Origin:** PR #24 review, deviations M2-01 and M2-02.
 
 If approved, this revision would be published as **kit 2.4.1** on the design branch. Approval means:
