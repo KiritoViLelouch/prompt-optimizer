@@ -27,7 +27,11 @@ function applyAppearance() {
 
 forcedColors.addEventListener('change', applyAppearance);
 webview?.addEventListener('message', ({ data }) => {
-  if (data?.jsonrpc !== '2.0' || data.contract_version !== '1.0.0') return;
+  if (data?.jsonrpc !== '2.0' || data.contract_version !== '1.0.0' || !data.params) {
+    surface = undefined;
+    render();
+    return;
+  }
   const p = data.params;
   switch (data.method) {
     case 'surface.show':

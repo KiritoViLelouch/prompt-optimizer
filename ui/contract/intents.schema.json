@@ -1,0 +1,1422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prompt-optimizer.invalid/ui/contract/intents.schema.json",
+  "$ref": "#/$defs/Intent",
+  "$defs": {
+    "Args_dismiss": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_open_capsule": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_optimize": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_gate_send": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_gate_retry": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_use_selection": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_reopen": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_undo": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_style_menu": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_clear_filters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_stop": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_back_compact": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_regenerate": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_onboarding_next": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_onboarding_back": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_onboarding_skip": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_onboarding_finish": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_providers": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_memory": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_history_clear": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_copy": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_replace": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_retry": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_edit": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_select_candidate": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    "Args_review": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "compare",
+            "refine",
+            "guard"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_refine": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "feedback": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "depth": {
+          "enum": [
+            "quick",
+            "deep"
+          ]
+        },
+        "confirm_provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "index",
+        "feedback"
+      ],
+      "additionalProperties": false
+    },
+    "Args_commit_edit": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "index",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Args_version": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "change": {
+          "enum": [
+            -1,
+            1
+          ]
+        }
+      },
+      "required": [
+        "index",
+        "change"
+      ],
+      "additionalProperties": false
+    },
+    "Args_settings": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "enum": [
+            "general",
+            "appearance",
+            "providers",
+            "models",
+            "profiles",
+            "language",
+            "shortcuts",
+            "privacy",
+            "history",
+            "memory"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_set_filter": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "enum": [
+            "all",
+            "concise",
+            "brief",
+            "action"
+          ]
+        },
+        "detail": {
+          "enum": [
+            "all",
+            "Concise",
+            "Detailed"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Args_set_preference": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": [
+            "string",
+            "integer",
+            "boolean"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Args_provider_test": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "additionalProperties": false
+    },
+    "Args_provider_save": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "provider",
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "Args_provider_delete": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "confirmed": {
+          "const": true
+        }
+      },
+      "required": [
+        "provider",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "Args_profile_select": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Args_style_remember": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Args_memory_view": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "prefs",
+            "examples"
+          ]
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "Args_memory_evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Args_memory_local": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false
+    },
+    "Args_history_delete": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Args_history_filter": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "all",
+            "verified",
+            "not_replaced",
+            "unconfirmed"
+          ]
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "Intent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "dismiss"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_dismiss"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "open_capsule"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_open_capsule"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "optimize"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_optimize"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "gate_send"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_gate_send"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "gate_retry"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_gate_retry"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "use_selection"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_use_selection"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "reopen"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_reopen"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "undo"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_undo"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "style_menu"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_style_menu"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "clear_filters"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_clear_filters"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "stop"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_stop"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "back_compact"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_back_compact"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "regenerate"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_regenerate"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "onboarding_next"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_onboarding_next"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "onboarding_back"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_onboarding_back"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "onboarding_skip"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_onboarding_skip"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "onboarding_finish"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_onboarding_finish"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "providers"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_providers"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "memory"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_memory"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "history_clear"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_history_clear"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "copy"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_copy"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "replace"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_replace"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "retry"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_retry"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "edit"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_edit"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "select_candidate"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_select_candidate"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "review"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_review"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "refine"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_refine"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "commit_edit"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_commit_edit"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "version"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_version"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "settings"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_settings"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "set_filter"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_set_filter"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "set_preference"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_set_preference"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "provider_test"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_provider_test"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "provider_save"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_provider_save"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "provider_delete"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_provider_delete"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "profile_select"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_profile_select"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "style_remember"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_style_remember"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "memory_view"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_memory_view"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "memory_evidence"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_memory_evidence"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "memory_local"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_memory_local"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "history_delete"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_history_delete"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "const": "history_filter"
+            },
+            "args": {
+              "$ref": "#/$defs/Args_history_filter"
+            }
+          },
+          "required": [
+            "surface_id",
+            "name",
+            "args"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
