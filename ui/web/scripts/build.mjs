@@ -3,7 +3,7 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url';
 
 const project = new URL('../', import.meta.url);
-const kit = new URL('../../design/po-2.4/', project);
+const kit = new URL('../../design/po-2.4.1/', project);
 const read = path => readFile(new URL(path, kit), 'utf8');
 const write = (path, content) => writeFile(new URL(path, project), content);
 

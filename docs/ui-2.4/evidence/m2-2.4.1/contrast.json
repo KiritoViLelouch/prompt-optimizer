@@ -1,0 +1,86 @@
+[
+  {
+    "theme": "dark",
+    "glass": "frosted",
+    "transparency": "on",
+    "backdrop": "black",
+    "ratio": 15.645192183454704
+  },
+  {
+    "theme": "dark",
+    "glass": "frosted",
+    "transparency": "on",
+    "backdrop": "white",
+    "ratio": 15.645192183454704
+  },
+  {
+    "theme": "light",
+    "glass": "frosted",
+    "transparency": "on",
+    "backdrop": "black",
+    "ratio": 17.969934223475928
+  },
+  {
+    "theme": "light",
+    "glass": "frosted",
+    "transparency": "on",
+    "backdrop": "white",
+    "ratio": 17.969934223475928
+  },
+  {
+    "theme": "glass",
+    "glass": "frosted",
+    "transparency": "on",
+    "backdrop": "black",
+    "ratio": 18.01521286377315
+  },
+  {
+    "theme": "glass",
+    "glass": "frosted",
+    "transparency": "on",
+    "backdrop": "white",
+    "ratio": 8.898201942367374
+  },
+  {
+    "theme": "glass",
+    "glass": "liquid",
+    "transparency": "on",
+    "backdrop": "black",
+    "ratio": 18.01521286377315
+  },
+  {
+    "theme": "glass",
+    "glass": "liquid",
+    "transparency": "on",
+    "backdrop": "white",
+    "ratio": 8.898201942367374
+  },
+  {
+    "theme": "glass",
+    "glass": "clear",
+    "transparency": "on",
+    "backdrop": "black",
+    "ratio": 17.973759651984114
+  },
+  {
+    "theme": "glass",
+    "glass": "clear",
+    "transparency": "on",
+    "backdrop": "white",
+    "ratio": 10.355512694918694
+  },
+  {
+    "theme": "glass",
+    "glass": "frosted",
+    "transparency": "off",
+    "backdrop": "black",
+    "ratio": 16.435603894369535
+  },
+  {
+    "theme": "glass",
+    "glass": "frosted",
+    "transparency": "off",
+    "backdrop": "white",
+    "ratio": 16.435603894369535
+  }
+]

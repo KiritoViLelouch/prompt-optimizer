@@ -1,4 +1,5 @@
 import { renderSurface } from './surfaces/index.js';
+import { observeAppearancePreview } from './surfaces/appearance-preview.js';
 
 const root = document.querySelector('#surface');
 const appearance = document.documentElement;
@@ -8,9 +9,13 @@ let surface;
 let lang = 'en';
 let theme = 'dark';
 let preferences = {};
+let stopAppearancePreview;
 
 function render() {
+  stopAppearancePreview?.();
   root.replaceChildren(...(surface ? [renderSurface(surface.type, surface.model, theme, lang)] : []));
+  stopAppearancePreview = surface?.type === 'settings' && surface.model.page === 'appearance'
+    ? observeAppearancePreview(root) : undefined;
 }
 
 function applyAppearance() {

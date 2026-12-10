@@ -297,6 +297,13 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .ps-caret { display: inline-block; width: 1.5px; height: 17px; background: currentColor; vertical-align: -3px; margin-left: 2px; }
 .ps-cap { position: absolute; z-index: 3; font-size: 11px; line-height: 14px; color: var(--text-3); white-space: nowrap; }
 [data-theme="glass"] .ps-cap { color: rgba(230,235,255,.7); }
+/* 2.4.1 · DR-2.4.1-A: Appearance preview. The illustrative capsule keeps the kit's 34 px gap after the default
+   Inline Dot position and a 16 px right margin; it moves left (gap down to 14 px) only when its content needs the
+   room. Its caption sits under the capsule's right end. Illustration only: runtime dot and capsule are unchanged. */
+.preview-stage .ps-row { position: absolute; left: 436px; right: 16px; top: 92px; display: flex; align-items: flex-start; }
+.preview-stage .ps-gap { flex: 0 1 34px; min-width: 14px; }
+.preview-stage .ps-group { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.preview-stage .ps-group .ps-cap { position: static; }
 
 /* ================= RESULT / CANDIDATE PANEL (compact) ================= */
 .result { width: 456px; padding: 0 0 10px; }
@@ -348,7 +355,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .sdot.busy { background: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-soft); }
 
 /* two-pane list + detail */
-.split { display: grid; grid-template-columns: 272px 1fr; gap: 16px; align-items: start; }
+.split { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 16px; align-items: start; }   /* 2.4.1 DR-2.4.1-B: the detail track may shrink below its content */
 .list { background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--stroke-subtle); padding: 6px; }
 [data-theme="light"] .list { box-shadow: 0 0 0 1px var(--stroke-subtle), 0 1px 2px rgba(30,45,90,.05); }
 [data-theme="glass"] .list { box-shadow: 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.10); }

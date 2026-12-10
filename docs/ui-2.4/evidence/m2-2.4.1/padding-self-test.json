@@ -1,0 +1,169 @@
+{
+  "engine": "156.0.8078.79",
+  "fixture": "Kit 2.4 Providers",
+  "theme": "dark",
+  "lang": "pseudo",
+  "scale": 1,
+  "intrusions": [
+    {
+      "container": "div.content-scroll",
+      "element": "div.detail",
+      "fixtureText": "GÖÖpéñÇödéé GöDééfâûlt rööûté îîñ 2.3Çööññéçtîööñ vérîfîîéd ÅÅPÎ kéýŠtööréd éñçrýptééd öñ thîš PÇ · ñéévér šhöwñ ââgâîñ ••••••••••••••••ŠââvédRééplâçé ÉÉñdpöîñt",
+      "edges": {
+        "right": 41.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div.detail-head",
+      "fixtureText": "GÖÖpéñÇödéé GöDééfâûlt rööûté îîñ 2.3Çööññéçtîööñ vérîfîîéd",
+      "edges": {
+        "right": 41.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "span.chip.success",
+      "fixtureText": "Çööññéçtîööñ vérîfîîéd",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div",
+      "fixtureText": "ÅÅPÎ kéýŠtööréd éñçrýptééd öñ thîš PÇ · ñéévér šhöwñ ââgâîñ ••••••••••••••••ŠââvédRééplâçé ÉÉñdpöîñtFîîxéd för thîîš prövîdéérööpéñçödéé.âî · Göö gâtéwââý Çööññ",
+      "edges": {
+        "right": 41.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div",
+      "fixtureText": "ÅÅPÎ kéýŠtööréd éñçrýptééd öñ thîš PÇ · ñéévér šhöwñ ââgâîñ ••••••••••••••••ŠââvédRééplâçé",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div.field-label",
+      "fixtureText": "ÅÅPÎ kéýŠtööréd éñçrýptééd öñ thîš PÇ · ñéévér šhöwñ ââgâîñ",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "span",
+      "fixtureText": "Štööréd éñçrýptééd öñ thîš PÇ · ñéévér šhöwñ ââgâîñ",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div",
+      "fixtureText": "••••••••••••••••ŠââvédRééplâçé",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "button.btn.secondary",
+      "fixtureText": "Rééplâçé",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div",
+      "fixtureText": "ÉÉñdpöîñtFîîxéd för thîîš prövîdéérööpéñçödéé.âî · Göö gâtéwââý",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div.field-label",
+      "fixtureText": "ÉÉñdpöîñtFîîxéd för thîîš prövîdéér",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "span",
+      "fixtureText": "Fîîxéd för thîîš prövîdéér",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div.field.wide.mono",
+      "fixtureText": "ööpéñçödéé.âî · Göö gâtéwââý",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div.kv",
+      "fixtureText": "ÇööññéçtîööñVéérîfîééd 2 mîñ âgööTééšt çöññéçtîîöñ Möödélšgpt-6-lûûñâÇhöööšé îîñ Mödélš ÛÛšé för ööptîmîzââtîöñ",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "span",
+      "fixtureText": "Véérîfîééd 2 mîñ âgööTééšt çöññéçtîîöñ",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "button.btn.secondary.sm",
+      "fixtureText": "Tééšt çöññéçtîîöñ",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "span",
+      "fixtureText": "gpt-6-lûûñâÇhöööšé îîñ Mödélš",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "span",
+      "fixtureText": "",
+      "edges": {
+        "right": 23.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "div.detail-foot",
+      "fixtureText": "Réémövé pröövîdérÇhââñgéš šâvéé âûtöömâtîçââllý",
+      "edges": {
+        "right": 41.609
+      }
+    },
+    {
+      "container": "div.content-scroll",
+      "element": "span.t-caption",
+      "fixtureText": "Çhââñgéš šâvéé âûtöömâtîçââllý",
+      "edges": {
+        "right": 23.609
+      }
+    }
+  ]
+}

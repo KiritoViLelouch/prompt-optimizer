@@ -1,0 +1,39 @@
+{
+  "engine": "156.0.8078.79",
+  "previous_build": "0a87cf1",
+  "method": "Same production fixtures and padding audit on both builds, 45 combinations per fixture.",
+  "settings-profiles.json": {
+    "kit2.4": {
+      "affected": 15,
+      "max_px": 24.453,
+      "locales": [
+        "pseudo"
+      ]
+    },
+    "kit2.4.1": {
+      "affected": 15,
+      "max_px": 6.453,
+      "locales": [
+        "pseudo"
+      ]
+    }
+  },
+  "result-detail-filtered.json": {
+    "kit2.4": {
+      "affected": 30,
+      "max_px": 36,
+      "locales": [
+        "en",
+        "pseudo"
+      ]
+    },
+    "kit2.4.1": {
+      "affected": 30,
+      "max_px": 36,
+      "locales": [
+        "en",
+        "pseudo"
+      ]
+    }
+  }
+}

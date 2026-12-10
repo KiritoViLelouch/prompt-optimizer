@@ -58,6 +58,34 @@ test('the built host renders bridge state and emits intents for its own live sur
     assert.equal(blur, 'none');
     await page.evaluate(() => window.shell('surface.hide', { id: 'result-1' }));
     assert.equal(await page.locator('.result').count(), 0);
+
+    const waitForPreviewAnchor = () => page.waitForFunction(() => {
+      const stage = document.querySelector('.preview-stage');
+      if (!stage) return false;
+      const anchor = stage.getBoundingClientRect();
+      const caret = stage.querySelector('.ps-caret').getBoundingClientRect();
+      const dot = stage.querySelector('.dot');
+      return Math.abs(parseFloat(dot.style.left) - (caret.right - anchor.left + 6)) <= 0.5
+        && Math.abs(parseFloat(dot.style.top) - (caret.bottom - anchor.top + 2)) <= 0.5
+        && dot.style.zIndex === '4';
+    });
+    await page.evaluate(() => window.shell('surface.show', {
+      type: 'settings', id: 'settings-1', view_model: { page: 'appearance' },
+    }));
+    await waitForPreviewAnchor();
+    await page.evaluate(() => {
+      window.shell('theme.set', { theme: 'light', transparency: false, high_contrast: false });
+      window.shell('locale.set', { lang: 'en' });
+    });
+    await waitForPreviewAnchor();
+    await page.evaluate(() => {
+      document.querySelector('.ps-caret').style.transform = 'translateX(8px)';
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+    });
+    await waitForPreviewAnchor();
+    await page.evaluate(() => { document.querySelector('.ps-caret').style.transform = 'translateX(16px)'; });
+    await page.setViewportSize({ width: 1300, height: 850 });
+    await waitForPreviewAnchor();
   } finally {
     await browser?.close();
     server.close();

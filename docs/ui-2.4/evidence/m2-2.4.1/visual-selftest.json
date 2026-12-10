@@ -1,0 +1,6 @@
+{
+  "identical": "PASS",
+  "shift_1px": "FAIL",
+  "clipped_label": "FAIL",
+  "selftest": "PASS"
+}

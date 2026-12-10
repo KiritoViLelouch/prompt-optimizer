@@ -1,0 +1,729 @@
+{
+  "engine": "156.0.8078.79",
+  "checks": 3660,
+  "settingsChecks": 405,
+  "appearanceProvidersChecks": 90,
+  "overflowFailures": [],
+  "paddingFailures": [
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "en",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "en",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "en",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 36
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "en",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "en",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "en",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 36
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1.25,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "en",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "en",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "en",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 36
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1.5,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "en",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "en",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "en",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 36
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 1.75,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "en",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "en",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "en",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "parseOrder()",
+          "edges": {
+            "bottom": 18
+          }
+        }
+      ]
+    },
+    {
+      "file": "result-detail-filtered.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.cands.plate",
+          "element": "code.i",
+          "fixtureText": "pââršéÖrdéér()",
+          "edges": {
+            "bottom": 36
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "dark",
+      "lang": "pseudo",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "light",
+      "lang": "pseudo",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    },
+    {
+      "file": "settings-profiles.json",
+      "theme": "glass",
+      "lang": "pseudo",
+      "scale": 2,
+      "intrusions": [
+        {
+          "container": "div.content-scroll",
+          "element": "button.btn.primary.sm",
+          "fixtureText": "Šââvé",
+          "edges": {
+            "right": 6.453
+          }
+        }
+      ]
+    }
+  ]
+}
