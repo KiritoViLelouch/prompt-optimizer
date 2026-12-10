@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Prompt Optimizer 2.4 — Master concept board</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/artboard.css">
+<script src="../js/icons.js"></script>
+<script src="../js/kit.js"></script>
+<script src="../js/pages.js"></script>
+<style>
+  .artboard { width: 1920px; height: 1200px; }
+  .bp { position: absolute; z-index: 2; }
+  .bp > .panel { position: absolute; inset: 0; padding: 0; }
+  .bp > .inner { position: absolute; inset: 0; padding: 16px 22px; z-index: 3; }
+  .bp .panel-head .t-desc { font-size: 12.5px; }
+
+  .hdr { position: absolute; left: 28px; right: 28px; top: 22px; height: 60px; z-index: 3; display: flex; align-items: center; gap: 18px; }
+  .hdr .brandname { font-family: var(--font-display); font-size: 34px; line-height: 40px; font-weight: var(--fw-semibold); letter-spacing: -.01em; }
+  .hdr .vr { width: 1px; height: 40px; background: var(--stroke-strong); }
+  .hdr .h2 { font-size: 19px; font-weight: var(--fw-semibold); }
+  .hdr .grow { flex: 1; }
+  .theme-nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--control-bg); box-shadow: 0 0 0 1px var(--control-border); }
+  [data-theme="glass"] .theme-nav { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.2); }
+  .theme-nav span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 999px; font-size: 13px; color: var(--text-2); }
+  .theme-nav span .ico { width: 15px; height: 15px; }
+  .theme-nav span.on { background: var(--accent-fill); color: #fff; font-weight: var(--fw-semibold); box-shadow: var(--accent-glow); }
+  [data-theme="light"] .theme-nav { background: #fff; }
+
+  .scaled { position: absolute; transform-origin: 0 0; }
+  .ds h3 { margin: 0 0 10px; font-size: 15px; font-weight: var(--fw-semibold); }
+  .ds section + section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--divider); }
+  .sw-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .sw { display: flex; flex-direction: column; gap: 5px; }
+  .sw i { display: block; height: 36px; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  [data-theme="light"] .sw i { box-shadow: inset 0 0 0 1px rgba(20,35,80,.10); }
+  .sw span { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; }
+  .sw b { font-size: 10.5px; font-weight: var(--fw-medium); color: var(--text-2); }
+  .type { display: grid; grid-template-columns: 92px 1fr; gap: 6px 14px; align-items: center; }
+  .type .aa { font-family: var(--font-display); font-size: 64px; line-height: 64px; font-weight: var(--fw-semibold); grid-row: span 4; }
+  .type .r { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+  .type .r b { color: var(--text-1); font-weight: var(--fw-medium); }
+  .icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .icons span { height: 38px; border-radius: 9px; display: grid; place-items: center; background: var(--surface); box-shadow: 0 0 0 1px var(--stroke-subtle); color: var(--text-1); }
+  .icons span .ico { width: 19px; height: 19px; }
+  .mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .mat { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-2); text-align: center; }
+  .mat .bg { position: relative; height: 72px; border-radius: 12px; overflow: hidden; background: radial-gradient(40% 60% at 25% 30%, rgba(60,210,255,.95), transparent 70%), radial-gradient(45% 60% at 80% 75%, rgba(170,90,255,.95), transparent 70%), repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 2px, transparent 2px 9px), #0A0E36; }
+  .mat .g { position: absolute; inset: 12px; border-radius: 10px; }
+  .mat .g::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--glass-rim); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .mat .g.clear { background: var(--glass-clear-tint); backdrop-filter: blur(var(--glass-clear-blur)) saturate(var(--glass-clear-sat)); }
+  .mat .g.frosted { background: var(--glass-frosted-tint); backdrop-filter: blur(var(--glass-frosted-blur)) saturate(var(--glass-frosted-sat)); }
+  .mat .g.liquid { background: var(--glass-liquid-tint), radial-gradient(80% 60% at 30% 0%, rgba(255,255,255,.28), transparent 60%); backdrop-filter: blur(var(--glass-liquid-blur)) saturate(var(--glass-liquid-sat)); box-shadow: inset 0 -6px 14px rgba(120,220,255,.25), inset 0 2px 0 rgba(255,255,255,.35); }
+  .mat small { font-size: 10.5px; color: var(--text-3); font-family: var(--font-mono); }
+  .elev { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .elev div { height: 62px; border-radius: 10px; display: flex; align-items: flex-end; padding: 6px 8px; font-size: 10.5px; color: var(--text-2); }
+  .checks { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-1); }
+  .checks div { display: flex; gap: 10px; align-items: center; }
+  .checks .ico { width: 16px; height: 16px; color: var(--accent-text); stroke-width: 2; }
+
+  .ap-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .ap { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: center; }
+  .ap .mini { box-shadow: 0 0 0 1px var(--stroke); }
+  .ap.on .mini { box-shadow: 0 0 0 2px var(--accent-border), 0 10px 30px rgba(100,80,255,.25); }
+  .ap h4 { margin: 0 0 6px; font-size: 17px; font-weight: var(--fw-semibold); display: flex; align-items: center; gap: 8px; }
+  .ap h4 .ico { width: 18px; height: 18px; color: var(--accent-text); }
+  .ap p { margin: 0; font-size: 13px; line-height: 19px; color: var(--text-2); }
+
+  .flow { display: flex; align-items: center; gap: 14px; }
+  .host-line { position: relative; height: 44px; border-radius: 10px; display: flex; align-items: center; padding: 0 14px; font-size: 13px; }
+  [data-theme="dark"] .host-line, [data-theme="glass"] .host-line { background: #1A1D29; color: #C9CCD8; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+  [data-theme="light"] .host-line { background: #fff; color: #3A4256; box-shadow: 0 0 0 1px #D9DFEA; }
+  .sub-h { font-size: 12.5px; color: var(--text-2); display: flex; gap: 6px; align-items: center; }
+  .sub-h b { color: var(--text-1); font-weight: var(--fw-semibold); }
+  .sub-h .ico { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="artboard" id="ab"></div>
+<script>
+const { I, t } = PO;
+const th = PO.theme;
+const bp = (x, y, w, h, inner) => `<div class="bp" style="left:${x}px; top:${y}px; width:${w}px; height:${h}px"><div class="panel"></div><div class="inner">${inner}</div></div>`;
+const head = (n, title, desc) => `<div class="panel-head">${n ? `<span class="num">${n}</span>` : ''}<h2>${title}</h2><span class="t-desc">${desc}</span></div>`;
+
+let html = PO.wallpaper();
+
+/* header */
+html += `<header class="hdr">
+  <div class="logo-tile lg">${I('sparkle')}</div>
+  <div class="brandname">Prompt Optimizer</div><span class="vr"></span>
+  <div><div class="h2">Windows Desktop App · UI Concept Board — ${PO.THEMES[th].name}</div>
+    <div class="t-desc">Version 2.4 design direction · same product and information architecture in every theme.</div></div>
+  <span class="grow"></span>
+  <nav class="theme-nav">${['dark', 'light', 'glass'].map(k => `<span class="${k === th ? 'on' : ''}">${I(PO.THEMES[k].icon)}${PO.THEMES[k].name}</span>`).join('')}</nav>
+</header>`;
+
+/* 1 — main settings window */
+html += bp(24, 100, 1000, 760, head(1, 'Main Settings Window', 'Full feature coverage in one calm, structured window.') +
+  `<div class="scaled" style="left:24px; top:64px; transform:scale(.917)">${PO.window({ active: 'general', body: PO.pages.general() })}</div>`);
+
+/* 2 — capsule */
+html += bp(1044, 100, 500, 120, head(2, 'Floating Capsule', 'Ultra-compact, always-ready entry.') +
+  `<div style="display:flex; justify-content:center; margin-top:4px">${PO.capsule()}</div>`);
+
+/* 3 — dot-first */
+html += bp(1044, 232, 500, 232, head(3, 'Dot-First Trigger System', 'Never follows the mouse.') +
+  `<div style="display:grid; grid-template-columns: 1fr 120px; gap:16px">
+     <div><div class="sub-h">${I('chevron-right')}<b>Inline Dot</b> near a reliable caret</div>
+       <div style="position:relative; margin-top:40px">
+         <div class="host-line">Type a message…</div>
+         ${PO.dot({ state: 'hover', style: 'right:8px; top:6px' })}
+         ${PO.tip('Click to open Prompt Optimizer', 'top', 'right:-62px; top:-36px')}
+       </div></div>
+     <div style="position:relative"><div class="sub-h">${I('chevron-right')}<b>Docked Dot</b></div>
+       <div style="position:absolute; right:0; top:34px; bottom:-8px; border-left:1.5px dashed var(--cyan); opacity:.6"></div>
+       ${PO.dock({ style: 'right:0; top:48px' })}</div>
+   </div>
+   <div class="flow" style="margin-top:14px">${PO.dot({ style: 'position:relative' })}<span style="color:var(--text-3)">${I('chevron-right')}</span>${PO.capsule()}<span class="t-caption">click → expand</span></div>`);
+
+/* 4 — candidates (simulated) */
+const cands = [
+  ['Refactor <code>parseOrder()</code> into small pure functions, keep its signature, and add unit tests for edge cases.', 'Concise', true],
+  ['Goal: split <code>parseOrder()</code> into pure helpers. Keep the signature, add no dependencies, include tests…', 'Detailed', false],
+  ['Split <code>parseOrder()</code> into testable helpers and cover edge cases with unit tests.', 'Concise', false],
+];
+html += bp(1044, 476, 500, 400, head(4, 'Rewrite / Candidate Panel', 'Switch, compare and refine.') +
+  `<div class="float glass-fx result" style="margin-top:2px">
+    <div class="result-head"><div class="brand">${I('sparkle-solo')}</div><span class="ttl">3 candidates</span>${PO.chip('Development', 'accent', 'code')}<span class="grow"></span>${PO.chip('Simulated', 'sim')}<button class="icon-btn">${I('close', 's16')}</button></div>
+    <div class="result-bar">${PO.seg(['Candidates', 'Compare'], 0)}${PO.seg(['Concise', 'Detailed'], 0)}<span class="grow"></span><button class="btn ghost sm">${I('refresh')}Regenerate</button></div>
+    <div class="original"><b>Original</b><span>help me refactor this function and add tests</span></div>
+    <div class="cands">${cands.map((c, i) => `<div class="cand ${c[2] ? 'on' : ''}"><span class="idx">${i + 1}</span><div class="body">${c[0].replace(/<code>/g, '<span class="mono" style="font-size:12px">').replace(/<\/code>/g, '</span>')}</div><div class="tools">${I('copy')}<span class="radio ${c[2] ? 'on' : ''}"></span></div></div>`).join('')}</div>
+    <div class="result-foot"><span class="guard">${I('shield')}Intent kept${I('chevron-down', 's14')}</span><span class="grow"></span><button class="icon-btn">${I('edit', 's18')}</button><button class="btn secondary sm">${I('copy')}Copy</button><button class="btn primary sm">${I('replace')}Replace</button></div>
+  </div>`);
+
+/* design system column */
+const sw = (name, varName) => `<div class="sw"><i style="background:var(${varName})"></i><b>${name}</b><span data-var="${varName}"></span></div>`;
+const isGlass = th === 'glass';
+html += bp(1564, 100, 332, 1076, `<div class="ds">
+  <div class="panel-head" style="margin-bottom:4px"><h2>Design System</h2></div>
+  <div class="t-desc" style="margin:-6px 0 14px">Tokens, type, icons and materials.</div>
+  <section><h3>Color tokens</h3>
+    <div class="sw-row">${sw('Accent', '--accent')}${sw('Pressed', '--accent-pressed')}${sw('Cyan', '--cyan')}${sw('Success', '--success')}${sw('Danger', '--danger')}</div>
+    <div class="sw-row" style="margin-top:10px">${sw('Desk', '--desk-base')}${sw('Sidebar', '--sidebar-bg')}${sw('Surface', '--surface')}${sw('Text 2', '--text-2')}${sw('Text 1', '--text-1')}</div>
+  </section>
+  <section><h3>Typography</h3>
+    <div class="type"><div class="aa">Aa</div>
+      <div class="r"><b>Segoe UI Variable</b><span>+ YaHei UI</span></div>
+      <div class="r"><span>Title / Section</span><span class="mono">20 · 15</span></div>
+      <div class="r"><span>Body / Desc</span><span class="mono">14 · 13</span></div>
+      <div class="r"><span>Caption</span><span class="mono">12 · 400/600</span></div></div>
+    <div style="margin-top:10px; font-size:14px">优化提示词 · Optimize prompts</div>
+  </section>
+  <section><h3>Icons <span class="t-caption" style="font-weight:400">24 grid · 1.6 stroke</span></h3>
+    <div class="icons">${['general', 'providers', 'models', 'appearance', 'language', 'memory', 'mic', 'pen', 'briefcase', 'sparkle', 'shield', 'history', 'copy', 'refresh', 'replace', 'privacy', 'code', 'book'].map(n => `<span>${I(n)}</span>`).join('')}</div>
+  </section>
+  <section>${isGlass ? `<h3>Glass material</h3>
+    <div class="mats">
+      <div class="mat"><div class="bg"><div class="g clear"></div></div>Clear<small>blur 8 · 4%</small></div>
+      <div class="mat"><div class="bg"><div class="g frosted"></div></div>Frosted<small>blur 32 · 10%</small></div>
+      <div class="mat"><div class="bg"><div class="g liquid"></div></div>Liquid<small>blur 18 · sat 220</small></div>
+    </div>` : `<h3>Elevation</h3>
+    <div class="elev">
+      <div style="background:var(--sidebar-bg); box-shadow:0 0 0 1px var(--stroke-subtle)">Sidebar</div>
+      <div style="background:var(--win-bg); box-shadow:0 0 0 1px var(--stroke-subtle)">Window</div>
+      <div style="background:var(--surface); box-shadow:0 0 0 1px var(--stroke-subtle), 0 1px 2px rgba(0,0,0,.08)">Surface</div>
+      <div style="background:var(--float-bg); box-shadow:var(--float-shadow), 0 0 0 1px var(--float-border)">Float</div>
+    </div>`}
+  </section>
+  <section><div class="checks">${(isGlass
+    ? ['Translucent surface with depth', 'Soft blur and smooth layering', 'Fine luminous rim, never thick outlines', 'Restrained cyan / violet glow', 'Opaque fallback when transparency is off']
+    : th === 'dark' ? ['Midnight navy, never neutral grey', 'Violet = selection, cyan = focus', 'Glow only on primary + active dot', 'One surface level per region', 'AA contrast on all body text']
+    : ['Cool white over blue-grey', 'Elevation by shadow, not borders', 'AA-safe violet and cyan text', 'One surface level per region', 'Calm, professional density']
+  ).map(x => `<div>${I('check')}${x}</div>`).join('')}</div></section>
+</div>`);
+
+/* appearance previews */
+const apDesc = { dark: 'Immersive and focused; easy on the eyes for long sessions.', light: 'Clean, bright and high-contrast for a clear, efficient workspace.', glass: 'Translucent and layered with rich depth — the flagship look.' };
+html += bp(24, 892, 1520, 284, `${head('', 'Appearance Previews', 'Three complete themes, one unified experience.')}
+  <div class="ap-row" style="margin-top:20px">${['light', 'dark', 'glass'].map(k => `
+    <div class="ap ${k === th ? 'on' : ''}">${PO.themeMini(k)}
+      <div><h4>${I(PO.THEMES[k].icon)}${PO.THEMES[k].name}</h4><p>${apDesc[k]}</p>${k === th ? `<div style="margin-top:10px">${PO.chip('This board', 'accent', 'check')}</div>` : ''}</div>
+    </div>`).join('')}</div>
+  <div class="t-caption" style="position:absolute; left:22px; right:22px; bottom:14px">${isGlass ? 'Glass note — transmission is simulated over an in-board wallpaper. CSS backdrop-filter only blurs the WebView’s own content; blur of the Windows desktop needs native DWM composition (Mica/Acrylic) and must be verified separately.' : 'Themes share layout, spacing, type and icons; only tokens change. Theme switching is instant.'}</div>`);
+
+html += `<div class="ab-foot" style="bottom:6px"><span>Prompt Optimizer 2.4 Design Kit · Batch 1 · Master concept board</span><span class="grow"></span><span>Simulated: candidate text, model chip and Intent Guard result. Shortcut and side-button values are examples.</span></div>`;
+document.getElementById('ab').innerHTML = html;
+
+/* print resolved token values under each swatch */
+const cs = getComputedStyle(document.documentElement);
+document.querySelectorAll('[data-var]').forEach(el => {
+  let v = cs.getPropertyValue(el.dataset.var).trim();
+  if (v.startsWith('rgba')) { const m = v.match(/rgba\(([^)]+)\)/)[1].split(',').map(s => s.trim()); v = 'rgba ' + Math.round(+m[3] * 100) + '%'; }
+  el.textContent = v.startsWith('linear') || v.startsWith('radial') ? 'gradient' : v;
+});
+</script>
+</body>
+</html>

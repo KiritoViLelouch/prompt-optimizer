@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Prompt Optimizer 2.4 — Optimization views</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/artboard.css">
+<script src="../js/icons.js"></script>
+<script src="../js/kit.js"></script>
+<script src="../js/optimize.js"></script>
+<script src="../js/pages.js"></script>
+<script src="../js/pages2.js"></script>
+<script src="../js/pages3.js"></script>
+<style>
+  .artboard { width: 1600px; }
+  .ab-label { left: 40px; top: 28px; }
+  .lay { position: relative; z-index: 2; padding: 76px 40px 64px; }
+  .grid { display: grid; gap: 24px; }
+  .cell { min-width: 0; position: relative; border-radius: 18px; padding: 54px 22px 20px; }
+  .cell > .panel { position: absolute; inset: 0; padding: 0; z-index: 0; }
+  .cell > *:not(.panel) { position: relative; z-index: 2; }
+  .cell-label { position: absolute !important; left: 20px; top: 16px; display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--text-2); }
+  .cell-label b { color: var(--text-1); font-weight: var(--fw-semibold); margin-right: 6px; }
+  .note { font-size: 12px; line-height: 17px; color: var(--text-3); margin-top: 14px; }
+  .note b { color: var(--text-2); font-weight: var(--fw-semibold); }
+  .host { border-radius: 10px; overflow: hidden; }
+  [data-theme="dark"] .host, [data-theme="glass"] .host { background: #1A1D29; color: #E4E6EE; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 12px 30px rgba(0,0,0,.35); }
+  [data-theme="light"] .host { background: #FFFFFF; color: #1D2333; box-shadow: 0 0 0 1px #D9DFEA, 0 10px 24px rgba(30,45,90,.10); }
+  .host .bar { height: 26px; display: flex; align-items: center; gap: 5px; padding: 0 10px; font-size: 11px; opacity: .55; }
+  .host .bar i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .5; }
+  .host .bar span { margin-left: 6px; }
+  .host .fld { margin: 4px 12px 12px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; line-height: 21px; }
+  [data-theme="dark"] .host .fld, [data-theme="glass"] .host .fld { background: #232736; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  [data-theme="light"] .host .fld { background: #F4F6FA; box-shadow: inset 0 0 0 1px #E0E5EE; }
+  .host .sel { background: rgba(90,140,255,.35); border-radius: 2px; }
+  [data-theme="light"] .host .sel { background: rgba(60,120,255,.22); }
+  .host .caret { display: inline-block; width: 1.5px; height: 17px; background: currentColor; vertical-align: -3px; margin-left: 1px; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-fill); color: #fff; font-size: 12px; font-weight: 600; margin-right: 8px; }
+  .callouts { display: flex; flex-direction: column; gap: 18px; }
+  .stage-rel { position: relative; }
+  .mode-card { padding: 14px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--stroke); }
+  .mode-card.on { box-shadow: inset 0 0 0 1.5px var(--accent-border); background: var(--accent-soft); }
+  .mode-card h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .mode-card h4 .ico { width: 18px; height: 18px; color: var(--accent-text); }
+  .mode-card p { margin: 0; font-size: 12.5px; line-height: 18px; color: var(--text-2); }
+
+  /* system board (review 3) */
+  .sys-h { display: flex; align-items: baseline; gap: 14px; margin: 34px 0 14px; }
+  .sys-h .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--accent-fill); color: #fff; font-weight: 700; font-size: 14px; align-self: center; }
+  .sys-h .tt { font-size: 19px; font-weight: 600; color: var(--text-1); }
+  .sys-h .why { font-size: 13px; color: var(--text-3); }
+  .rule { font-size: 12.5px; line-height: 19px; color: var(--text-2); margin: 0; padding-left: 18px; }
+  .rule li { margin: 0 0 6px; } .rule b { color: var(--text-1); font-weight: 600; }
+  .tag-before, .tag-after { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-right: 8px; }
+  .tag-before { background: var(--danger-soft); color: var(--danger); } .tag-after { background: var(--success-soft); color: var(--success); }
+  .codebg { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; padding: 12px 14px; font: 12px/18px var(--font-mono, Consolas, monospace); }
+  [data-theme="dark"] .codebg, [data-theme="glass"] .codebg { background: #1A1D29; color: #C9CEE0; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+  [data-theme="light"] .codebg { background: #FFFFFF; color: #2A3145; box-shadow: 0 0 0 1px #D9DFEA; }
+  .codebg .k { color: #C678DD; } .codebg .s { color: #98C379; } .codebg .c { opacity: .5; }
+  [data-theme="light"] .codebg .k { color: #A626A4; } [data-theme="light"] .codebg .s { color: #2F8A3B; }
+  .mtab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .mtab th, .mtab td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+  .mtab th { font-size: 11px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .mtab td { color: var(--text-2); } .mtab td b { color: var(--text-1); }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; box-shadow: inset 0 0 0 1px var(--stroke-strong); }
+  .zoom175 { zoom: 1.75; }
+  .fixedbox { display: inline-flex; align-items: center; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--stroke-strong); padding: 0 8px; font-size: 12.5px; color: var(--text-1); overflow: hidden; white-space: nowrap; }
+  .zh-demo { font-family: "Microsoft YaHei UI", "Microsoft YaHei", var(--font-ui, sans-serif); }
+</style>
+</head>
+<body>
+<div class="artboard" id="ab"></div>
+<script>
+const { I, t } = PO;
+const view = new URLSearchParams(location.search).get('view') || 'flow';
+const cell = (label, state, inner, note = '', style = '') => `<div class="cell" style="${style}"><div class="panel"></div><div class="cell-label">${label ? `<b>${label}</b>` : ''}<span>${state || ''}</span></div>${inner}${note ? `<div class="note">${note}</div>` : ''}</div>`;
+const host = (inner, title = t('Any app · chat input', '任意应用 · 聊天输入框'), style = '') => `<div class="host" style="${style}"><div class="bar"><i></i><i></i><i></i><span>${title}</span></div><div class="fld">${inner}</div></div>`;
+const selText = `<span class="sel">${PO.D.original}</span><span class="caret"></span>`;
+const callout = (n, title, body) => `<div class="callout" style="position:relative; max-width:none"><b><span class="pin">${n}</span>${title}</b>${body}</div>`;
+const titles = { flow: 'Optimization flow — Dot → Capsule → Result', results: 'Compact results', compare: 'Expanded comparison', refine: 'Iterative refinement & version history', guard: 'Intent Guard — evidence', voice: 'Voice input — planned concept', 'privacy-states': 'Privacy & Memory — states', proposals: 'Proposals P1–P2 — clear Replace outcomes, recover the last result', system: 'System pass — readability, Copy, scale, placement, CJK (review 3)', states: 'Result panel — streaming, errors, High Contrast (Batch 2.5)', onboarding: 'Onboarding — five steps (Batch 2.5)' };
+let H = '';
+
+if (view === 'flow') {
+  // review 3: placement follows the FIELD, not the caret or the pointer. See the system board (view=system).
+  H += `<div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:24px">
+    ${[['dot-inline', t('Field edge · default', '字段边缘 · 默认'), t('The capsule rests as a small tab just outside the focused field’s top-right corner, so it never covers the text you’re working on.', '胶囊以小标签形式停在当前输入框右上角的外侧，不会遮住你正在处理的文字。'), true],
+       ['hybrid', t('Beside the selection', '选区旁'), t('When the field is taller than half the window (documents, editors), the tab sits in the right margin next to the selection’s first line.', '当输入框高于窗口一半（文档、编辑器）时，标签停在选区首行右侧的空白边距中。'), false],
+       ['dock-edge', t('Docked', '停靠'), t('When UI Automation gives no field outline, the tab docks to the edge of the active monitor. Nothing follows the mouse.', '当 UI 自动化无法提供输入框轮廓时，标签停靠在当前显示器边缘。不会跟随鼠标。'), false]]
+      .map(m => `<div class="mode-card ${m[3] ? 'on' : ''}"><h4>${I(m[0])}${m[1]}</h4><p>${m[2]}</p></div>`).join('')}</div>`;
+  const stage = (inner, h = 200) => `<div class="stage-rel" style="height:${h}px; padding-top:74px">${inner}</div>`;
+  H += `<div class="grid" style="grid-template-columns: repeat(4, 1fr)">
+    ${cell(`<span class="step">1</span>${t('Select text', '选中文本')}`, '', stage(`${host(selText, undefined, 'width:100%')}${PO.tab({ style: 'position:absolute', }).replace('class="cap-peek', 'class="cap-peek anc')}`), t('<b>Rest:</b> when a selection settles for 250 ms, a 22 px icon-only tab fades in just outside the field’s top-right corner (120 ms). Shortcut or <b>XBUTTON2</b> skips straight to step 3.', '<b>静止：</b>选区稳定 250 ms 后，22 px 纯图标标签在输入框右上角外侧淡入（120 ms）。快捷键或 <b>XBUTTON2</b> 可直接进入第 3 步。'))}
+    ${cell(`<span class="step">2</span>${t('Hover, then click', '悬停，然后点击')}`, '', stage(`${host(selText, undefined, 'width:100%')}${PO.tab({ style: 'position:absolute' }).replace('class="cap-peek', 'class="cap-peek anc hover')}<div class="tip top tip-anc" style="position:absolute; z-index:7">${PO.tabTip()}</div>`), t('<b>Hover</b> (400 ms) shows the tooltip only — hover never expands anything. <b>Click</b> grows the capsule <b>outward</b> from the tab (180 ms), right edges aligned. Focus stays in the host app.', '<b>悬停</b>（400 ms）只显示提示，悬停不会展开任何内容。<b>点击</b>后胶囊从标签<b>向外</b>展开（180 ms），右缘对齐。焦点保留在宿主应用中。'))}
+    ${cell(`<span class="step">3</span>${t('Capsule', '胶囊')}`, '', stage(`${host(selText, undefined, 'width:100%')}${PO.capsule({ style: 'position:absolute; z-index:5', hover: 'opt', cls: 'anc' })}`), t('Voice · Optimize · Settings (2.2 set). Esc, Close or a click outside returns to the tab.', '语音 · 优化 · 设置（2.2 组合）。Esc、关闭或点击外部返回标签。'))}
+    ${cell(`<span class="step">4</span>${t('Optimizing', '优化中')}`, '', stage(`${host(selText, undefined, 'width:100%')}${PO.capsule({ busy: true, style: 'position:absolute; z-index:5', cls: 'anc' })}`), t('<b>Busy:</b> the selection is captured once, so later edits in the host don’t change the request. Esc or Close cancels.', '<b>进行中：</b>选区只捕获一次，宿主中的后续修改不影响本次请求。Esc 或关闭将取消。'))}
+  </div>
+  <div class="grid" style="grid-template-columns: 1.25fr 1fr; margin-top:24px">
+    ${cell(`<span class="step">5</span>${t('Result panel', '结果面板')}`, t('· opens beside the field, never over it', '· 在输入框旁打开，不覆盖它'), `<div class="stage-rel" style="height:660px; padding-top:20px">${host(selText, undefined, 'width:560px')}${PO.result({ style: 'position:absolute; z-index:6', target: { app: t('Chat app', '聊天应用') } })}</div>`,
+      t('<b>Placement:</b> 8 px below the field, left edges aligned; above it when there’s less than 420 px below. The capsule hides while any Prompt Optimizer panel is open, so it can’t cover the panel’s title or the text you’re about to replace.', '<b>位置：</b>输入框下方 8 px，左缘对齐；下方不足 420 px 时改在上方。任何 Prompt Optimizer 面板打开期间胶囊都会隐藏，因此不会遮住面板标题或即将替换的文字。'))}
+    ${cell(`<span class="step">6</span>${t('After Replace', '替换后')}`, t('· the outcome is stated, not assumed', '· 明确说明结果，不做假设'), `<div class="stage-rel" style="height:660px">${host(`${PO.code(PO.D.cands[0].text)}<span class="caret"></span>`, undefined, 'width:100%')}
+        <div style="position:absolute; left:0; top:200px; right:0; display:flex; flex-direction:column; gap:10px; align-items:flex-start">
+          <div class="t-overline">${t('Verified replacement', '已验证替换')}</div>${PO.outcome('verified', t('Classic editor', '经典编辑器'), false)}
+          <div class="t-overline" style="margin-top:6px">${t('Paste sent, unconfirmed', '已发送粘贴，未确认')}</div>${PO.outcome('unconfirmed', t('Chat app', '聊天应用'), false)}
+          <div class="t-overline" style="margin-top:6px">${t('Not replaced · clipboard check failed', '未替换 · 剪贴板检查失败')}</div>${PO.outcome('copyonly', t('Chat app', '聊天应用'), false, false)}
+        </div>
+        ${PO.tab({ dim: true, style: 'left:0; top:600px' })}<span class="t-caption" style="position:absolute; left:34px; top:603px">${t('The tab returns to the field edge, dimmed, until the next selection', '标签以半透明状态回到输入框边缘，直到下一次选择')}</span></div>`,
+      t('<b>Replace</b> re-checks the selection, then pastes once. Undo only after a verified readback. Other outcomes say what happened; when the clipboard doesn’t hold the result, the toast offers <b>Copy result</b> directly.', '<b>替换</b>会先重新核对选区，再粘贴一次。只有读回验证后才提供撤销。其他结果会说明实际情况；剪贴板中没有结果时，提示直接提供<b>复制结果</b>。'))}
+  </div>`;
+}
+
+if (view === 'results') {
+  H += `<div class="grid" style="grid-template-columns: 480px 500px 1fr; align-items:start">
+    ${cell(t('Single candidate', '单个候选'), t('· candidates = 1', '· 候选数 = 1'), PO.result({ count: 1, width: 436 }), t('No list, no variant switch — just the text, Original strip and the three actions.', '无列表、无变体切换，只有结果、原文条和三个操作。'))}
+    ${cell(t('Multiple candidates', '多个候选'), t('· 3 shown, #1 selected', '· 显示 3 个，选中 #1'), PO.result({ width: 456 }), t('Filters follow each slot’s <b>style</b> (angle) and <b>detail level</b>; each control appears only when candidates differ on it. <b>1–3</b> / <b>Enter</b> keys are proposed.', '筛选依据每个槽位的<b>风格</b>（角度）与<b>详略</b>；仅当候选在该维度上不同时才显示对应控件。<b>1–3</b> / <b>Enter</b> 键为提议。'))}
+    <div class="grid" style="gap:24px">
+      ${cell(t('Intent Guard indicator', '意图守护指示'), t('· four states', '· 四种状态'), `<div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">
+        <span class="guard neutral">${I('shield')}${t('No issues found', '未发现问题')}</span>
+        <span class="guard warn">${I('shield')}${t('Review intent · 1', '核对意图 · 1')}</span>
+        <span class="guard neutral">${I('shield')}${t('Not checked — text too short', '未检查 — 文本过短')}</span>
+        <span class="guard err">${I('shield')}${t('Check failed — retry', '检查失败 — 重试')}</span></div>`, t('Compact pill in the result footer; click for evidence. 2.3 shows it only when evidence exists (“Review intent · N”). The checker is rule-based, so the pass state never says “kept”.', '位于结果底部的紧凑标签，点击查看证据。2.3 仅在有证据时显示（“核对意图 · N”）。检查基于规则，因此通过状态不使用“已保留”。'))}
+      ${cell(t('Capsule “More” menu', '胶囊“更多”菜单'), '', `<div class="float menu glass-fx">
+        <div class="mi on">${I('code')}<span class="grow">${t('Scenario: Development', '场景：日常开发')}</span>${I('chevron-right', 's14')}</div>
+        <div class="mi">${I('profiles')}<span class="grow">${t('Profile: Payments service', '档案：支付服务')}</span>${I('chevron-right', 's14')}</div>
+        <div class="mi prop" style="outline-offset:0">${I('history')}<span class="grow">${t('Reopen last result', '重新打开上次结果')} ${PO.propTag()}</span><span class="k">${t('2 min ago', '2 分钟前')}</span></div>
+        <div class="msep"></div>
+        <div class="mi">${I('eye-off')}<span class="grow">${t('Hide dot in this app', '在此应用中隐藏圆点')}</span></div>
+        <div class="mi">${I('general')}<span class="grow">${t('Settings', '设置')}</span></div></div>`, t('Opens below the capsule. Scenario / profile switch applies to this run only.', '在胶囊下方展开。场景/档案切换仅作用于本次。'))}
+    </div></div>`;
+}
+
+if (['compare', 'refine', 'guard'].includes(view)) {
+  const C = {
+    compare: [[t('Source rail', '来源栏'), t('Original is always first and visually distinct (outline, pen icon). Candidates show variant and a warning badge when Intent Guard flags them.', '原文始终置顶且样式不同（描边与笔形图标）。候选显示变体标签，若意图守护发现问题则显示警示。')],
+      [t('Compare any two', '任选两项对比'), t('Left and right pickers accept Original, any candidate or any earlier version. “Show changes” toggles word-level highlights.', '左右选择器可选原文、任意候选或历史版本。“显示改动”切换词级高亮。')],
+      [t('Same actions as compact', '与精简模式操作一致'), t('Replace, Copy and Edit act on the right-hand pane. Esc returns to the compact panel without losing state.', '替换、复制、编辑作用于右侧内容。Esc 返回精简面板且不丢失状态。')],
+      [t('Window', '窗口'), t('980 × auto, resizable, opens centred on the monitor of the host app. Native Qt window; content can be WebView.', '980 × 自适应，可调整大小，在宿主应用所在显示器居中。原生 Qt 窗口，内容可用 WebView。')]],
+    refine: [[t('Feedback composer', '反馈输入'), t('Free text plus quick chips. Refine applies to the selected candidate only and creates the next version.', '自由输入加快捷标签。调整只作用于当前候选并生成下一个版本。')],
+      [t('Versions', '版本'), t('Per-candidate timeline with the feedback that produced each version. Click to view; “Back to v2” makes it current again.', '每个候选都有版本时间线，并显示生成该版本的反馈。点击查看，“回到 v2”可将其设为当前。')],
+      [t('Change highlight', '改动高亮'), t('New text in the current version is highlighted against the previous version.', '当前版本相对上一版本的新内容会被高亮。')],
+      [t('Voice feedback', '语音反馈'), t('Mic in the composer is the planned voice entry for feedback — disabled until voice ships.', '输入框中的麦克风是规划中的语音反馈入口，语音上线前保持禁用。')]],
+    guard: [[t('Five check types', '五类检查'), t('Constraints, negation, identifiers, formatting and deliverables — each with the user’s words and where the result keeps or breaks them.', '约束、否定、标识符、格式与交付物，每项都对照原文与结果中保留或违背之处。')],
+      [t('Inline marks', '行内标记'), t('Underline = kept. Wavy amber = needs attention. Hover a mark to highlight its check.', '下划线 = 已保留；琥珀色波浪线 = 需要注意。悬停可定位对应检查项。')],
+      [t('Fix paths', '修复路径'), t('“Fix with refinement” pre-fills the composer (“Keep: no new dependencies”). Or switch to a candidate that passes.', '“通过调整修复”会预填反馈（“保留：不要加新依赖”），或改用通过检查的候选。')],
+      [t('Honesty', '如实'), t('Intent Guard never blocks Replace. It reports; the user decides. “Not checked” and “Check failed” are explicit states.', '意图守护不会阻止替换，只负责报告，由用户决定。“未检查”和“检查失败”都是明确的状态。')]],
+  }[view];
+  H += `<div style="display:grid; grid-template-columns: ${view === 'compare' ? 980 : 1120}px 1fr; gap:36px; align-items:start">${PO.review(view)}
+    <div class="callouts" style="padding-top:8px">${C.map((c, i) => callout(i + 1, c[0], c[1])).join('')}</div></div>`;
+}
+
+if (view === 'voice') {
+  const meter = (n = [6, 12, 16, 10, 7, 13, 9]) => `<span class="meter">${n.map(h => `<i style="height:${h}px"></i>`).join('')}</span>`;
+  const capV = (mid, micCls = 'mic-on', micIcon = 'mic') => `<div class="capsule glass-fx"><div class="brand">${I('sparkle-solo')}</div><span class="sep"></span><button class="cbtn ${micCls}">${I(micIcon)}</button>${mid}<button class="cbtn">${I('more')}</button><button class="cbtn">${I('close')}</button></div>`;
+  const opt = `<button class="opt">${I('sparkle-solo')}${t('Optimize', '优化')}</button>`;
+  H += `<div class="banner plan" style="margin-bottom:22px">${I('info')}<span class="grow">${t('<b>Planned concept.</b> Voice input is not implemented. These frames define the intended behaviour so the capsule layout doesn’t change when it ships.', '<b>规划中的概念。</b>语音输入尚未实现。这些画面定义了预期行为，确保上线时胶囊布局无需改变。')}</span></div>
+  <div class="grid" style="grid-template-columns: repeat(3, 1fr)">
+    ${cell(`<span class="step">1</span>${t('Ready', '就绪')}`, t('· mic enabled', '· 麦克风可用'), `<div style="height:150px; display:flex; align-items:center; justify-content:center; position:relative">${capV(opt)}<div class="tip top" style="left:96px; top:20px">${t('Hold to talk', '按住说话')} <span class="kbd">Win</span><span class="kbd-sep">+</span><span class="kbd">Alt</span><span class="kbd-sep">+</span><span class="kbd">V</span></div></div>`,
+      t('Same five items as today; only the mic becomes active. Hold mic (or the shortcut) to talk; release to stop.', '与当前相同的五个元素，只有麦克风变为可用。按住麦克风（或快捷键）说话，松开结束。'))}
+    ${cell(`<span class="step">2</span>${t('Listening', '聆听中')}`, t('· live transcript', '· 实时转写'), `<div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start">${capV(`<span class="rec"><span class="pulse"></span>0:07 ${meter()}</span>`, 'mic-live')}
+        <div class="float transcript glass-fx"><div class="lbl">${I('mic', 's14')}${t('Listening · English / 中文 auto', '聆听中 · 中英自动')}</div><div class="txt">${t('refactor the parse order function so it’s easier to test, keep the signature', '重构 parse order 函数让它更好测试，保持签名')} <span class="partial">${t('and no new dep…', '并且不要加新依…')}</span></div></div></div>`,
+      t('The Optimize slot becomes a recording pill (timer + level). The transcript panel uses the result-panel anchor. Partial words are dimmed.', '“优化”位置变为录音标签（计时 + 音量）。转写面板使用结果面板的锚点，未确定的词以浅色显示。'))}
+    ${cell(`<span class="step">3</span>${t('Transcript ready', '转写完成')}`, t('· review, then optimize', '· 检查后优化'), `<div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start">${capV(opt)}
+        <div class="float transcript glass-fx"><div class="lbl">${I('check', 's14')}${t('Transcribed on this PC · audio discarded', '已在本机转写 · 音频已丢弃')}</div><div class="txt">${t('Refactor the parseOrder function so it’s easier to test, keep the signature and add no new dependencies.', '重构 parseOrder 函数让它更好测试，保持签名，不要加新依赖。')}</div>
+        <div class="bar"><button class="btn ghost sm">${I('refresh')}${t('Retry', '重录')}</button><span class="grow"></span><button class="btn secondary sm">${t('Insert as text', '作为文本插入')}</button><button class="btn primary sm">${I('sparkle-solo')}${t('Optimize', '优化')}</button></div></div></div>`,
+      t('Default “Show transcript”. With “Optimize immediately” this frame is skipped and the result panel opens directly.', '默认“显示转写”。若选择“立即优化”，将跳过此画面直接打开结果面板。'))}
+    ${cell(`<span class="step">4</span>${t('Transcribing', '转写中')}`, '', `<div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start">${capV(`<button class="opt busy"><span class="spinner"></span>${t('Transcribing', '转写中')}</button>`, '')}</div>`, t('Short; usually under a second on-device.', '时间很短，本机通常不到 1 秒。'))}
+    ${cell(t('Error', '错误'), t('· microphone blocked by Windows', '· 麦克风被 Windows 阻止'), `<div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start">${capV(opt, 'is-disabled', 'mic-off')}
+        <div class="float transcript glass-fx"><div class="lbl" style="color:var(--danger)">${I('lock', 's14')}${t('Microphone access is off', '麦克风访问已关闭')}</div><div class="txt" style="font-size:13px; color:var(--text-2)">${t('Turn on “Let desktop apps access your microphone” in Windows settings, then try again.', '请在 Windows 设置中开启“允许桌面应用访问麦克风”，然后重试。')}</div>
+        <div class="bar"><span class="grow"></span><button class="btn secondary sm">${I('external')}${t('Open Windows settings', '打开 Windows 设置')}</button></div></div></div>`, t('Also: no microphone found, provider speech endpoint unreachable, nothing heard (auto-stop after 8 s of silence).', '其他情况：未找到麦克风、供应商语音接口不可达、未检测到声音（静音 8 秒后自动停止）。'))}
+    ${cell(t('Voice feedback', '语音反馈'), t('· in refinement', '· 在调整中'), `<div class="composer" style="box-shadow:0 0 0 1px var(--danger), 0 0 0 4px var(--danger-soft)"><div class="ph">${t('mention that money must be Decimal', '说明金额必须用 Decimal')} <span style="color:var(--text-3)">${t('and…', '并且…')}</span></div><div class="bar"><span class="rec" style="height:28px"><span class="pulse"></span>0:03 ${meter([5, 10, 14, 8, 11])}</span><span class="grow"></span><button class="btn primary sm">${I('sparkle-solo')}${t('Refine', '调整')}</button></div></div>`,
+      t('The same hold-to-talk works inside the feedback composer; text streams into the field.', '同样的按住说话也可用于反馈输入框，文字实时写入。'))}
+  </div>`;
+}
+
+if (view === 'privacy-states') {
+  const permRow = (state) => {
+    const S = {
+      auth: [PO.toggle(false), PO.chip(t('Authorization required', '需要授权'), 'warning'), `<button class="btn secondary sm">${I('shield')}${t('Review & authorize…', '查看并授权…')}</button>`, ''],
+      pending: [PO.toggle(true), PO.chip(t('Pending verification', '等待验证'), 'cyan'), '', `<div class="req"><span class="spinner" style="width:12px;height:12px;color:var(--cyan)"></span>${t('Waiting for the first verified sync. Nothing has been learned in the cloud yet.', '等待首次验证同步，云端尚未学习任何内容。')}</div>`],
+      failed: [PO.toggle(false), PO.chip(t('Validation failed', '验证失败'), 'danger'), `<button class="btn secondary sm">${I('refresh')}${t('Retry', '重试')}</button>`, `<div class="req" style="color:var(--danger)">${I('warning')}${t('The provider rejected the learning request (HTTP 403). Nothing was uploaded.', '供应商拒绝了学习请求 (HTTP 403)，未上传任何内容。')}</div>`],
+      revoked: [PO.toggle(false), PO.chip(t('Revoked', '已撤销'), 'neutral'), '', `<div class="req">${I('check')}${t('Revoked today. Cloud copy deletion requested — confirmation pending from the provider.', '今天已撤销，已请求删除云端副本，等待供应商确认。')}</div>`],
+    }[state];
+    return `<div class="perm"><div class="lead">${I('language')}</div><div><div class="title">${t('Allow cloud semantic learning', '允许云端语义学习')}</div><div class="t-desc" style="margin-top:3px">${t('Lets a cloud service generalize preferences from your examples.', '允许云端服务从你的示例中归纳偏好。')}</div>${S[3]}${S[2] ? `<div style="margin-top:10px">${S[2]}</div>` : ''}</div><div class="side">${S[0]}${S[1]}</div></div>`;
+  };
+  H += `<div class="grid" style="grid-template-columns: 1fr 1fr; align-items:start">
+    ${cell(t('Cloud semantic learning', '云端语义学习'), t('· all honest states', '· 全部真实状态'), `<div class="group">${['auth', 'pending', 'failed', 'revoked'].map(permRow).join('')}</div>`, t('No success statistics are shown until a real provider has been verified. “On” with data is intentionally not designed yet.', '在真实供应商验证通过前不显示任何成功统计。“已开启且有数据”状态暂不设计。'))}
+    <div class="grid" style="gap:24px">
+      ${cell(t('Revoke confirmation', '撤销确认'), t('· turning off “Retain personal examples locally”', '· 关闭“在本地保留个人示例”'), `<div class="float dialog glass-fx"><h3>${I('warning')}${t('Stop keeping personal examples?', '停止保留个人示例？')}</h3><p>${t('New examples won’t be saved. Choose what happens to the 14 already on this PC.', '将不再保存新的示例。请选择如何处理本机已有的 14 条示例。')}</p>
+        <div class="opts"><div class="opt on"><span class="radio on"></span><div><b>${t('Keep existing examples', '保留已有示例')}</b><div class="t-caption">${t('You can delete them later in Memory Center.', '之后可在记忆中心删除。')}</div></div></div>
+        <div class="opt"><span class="radio"></span><div><b>${t('Delete all 14 examples', '删除全部 14 条示例')}</b><div class="t-caption">${t('Can’t be undone. “Send externally” also turns off.', '无法撤销，“发送到外部”也会同时关闭。')}</div></div></div></div>
+        <div class="acts"><button class="btn secondary">${t('Cancel', '取消')}</button><button class="btn primary">${t('Turn off', '关闭')}</button></div></div>`, t('Dependent permission (#3) is switched off with an explanation, never silently.', '依赖的权限（#3）会被同时关闭并给出说明，绝不静默处理。'))}
+      ${cell(t('Memory Center — empty', '记忆中心 — 空状态'), t('· no data yet', '· 暂无数据'), `<div class="group"><div class="empty"><div class="art">${I('memory')}</div><div class="t-subtitle">${t('Nothing learned yet', '还没有学到任何内容')}</div><div class="t-desc" style="max-width:340px">${t('As you pick and edit candidates, preferences appear here with the edits that support them. Learning stays on this PC.', '当你选择并修改候选时，偏好会连同支持它的修改一起显示在这里。学习仅在本机进行。')}</div><div style="display:flex; gap:8px; margin-top:6px">${PO.chip(t('Local learning: on', '本地学习：开启'), 'success', 'check')}</div></div></div>`)}
+      ${cell(t('Toast', '提示'), t('· after revoke', '· 撤销后'), `<div class="float toast glass-fx">${I('check')}<span>${t('Personal examples turned off · 14 kept on this PC', '已关闭个人示例 · 本机保留 14 条')}</span><button class="btn ghost sm">${I('undo')}${t('Undo', '撤销')}</button></div>`)}
+    </div></div>`;
+}
+
+if (view === 'proposals') {
+  const sec = (k, title, why) => `<div style="display:flex; align-items:baseline; gap:12px; margin:30px 0 14px"><span class="prop-tag" style="height:22px; font-size:11px">${k}</span><span class="t-subtitle" style="font-size:17px">${title}</span><span class="t-desc">${why}</span></div>`;
+  const col = (label, html) => `<div class="t-overline" style="margin-top:4px">${label}</div>${html}`;
+  H += `<div class="banner" style="background:var(--proposed-soft); margin-bottom:4px">${I('info')}<span class="grow">${t('<b>Proposed, not in 2.3.</b> Core workflow first: clear Replace outcomes and recovery of the last result. Mapped to the 2.2 checkpoint <span class="mono">9369995</span> (<span class="mono">process_selection</span>, <span class="mono">_apply_choice</span>, <span class="mono">undo_replacement</span>). 0 extra model calls. “What’s applied” is a later pass.', '<b>提议，2.3 中尚无。</b>先做核心流程：清晰的替换结果与上次结果的恢复。对应 2.2 检查点 <span class="mono">9369995</span>（<span class="mono">process_selection</span>、<span class="mono">_apply_choice</span>、<span class="mono">undo_replacement</span>）。不增加模型调用。“已应用”放到后续。')}</span></div>`;
+
+  H += sec('P1', t('Clear Replace outcomes', '清晰的替换结果'), t('Nothing from the clipboard is sent without consent; after Replace, say exactly what happened.', '剪贴板文本未经同意不发送；替换后准确说明发生了什么。'));
+  H += `<div class="grid" style="grid-template-columns: 500px 470px 1fr; align-items:start">
+    ${cell(t('1 · Selection couldn’t be read', '1 · 无法读取选区'), t('· before any request', '· 任何请求之前'), PO.clipGate({ app: 'Chrome', width: 456 }),
+      t('Today 2.2 silently falls back to the clipboard (<span class="mono">draft = … else before</span>) and starts generating. Now the panel opens in this state and <b>no request is made</b> until “Optimize this text”. Cache lookups wait too.', '2.2 会静默回退到剪贴板（<span class="mono">draft = … else before</span>）并立即生成。现在面板以此状态打开，在点击“优化此文本”前<b>不发起任何请求</b>，缓存查找也同样等待。'))}
+    ${cell(t('2 · Before Replace', '2 · 替换前'), t('· target shown, no Undo promise', '· 显示目标，不承诺撤销'), PO.result({ count: 1, width: 426, target: { app: t('Classic editor', '经典编辑器') } }),
+      t('The row names the window the selection came from. It doesn’t predict Undo — Undo is offered only after a verified write.', '该行显示选区来源窗口，不预告撤销 — 只有在写入经验证后才提供撤销。'))}
+    ${cell(t('3 · After Replace', '3 · 替换后'), t('· readback decides', '· 由读回决定'), `<div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">
+        ${col(t('Verified · readback matched the replacement · log applied', '已验证 · 读回与替换一致 · 记录 applied'), PO.outcome('verified', t('Classic editor', '经典编辑器')))}
+        ${col(t('Not replaced · same editor still unchanged after the readback window', '未替换 · 读回窗口结束时同一编辑器仍未变化'), PO.outcome('notreplaced', t('Classic editor', '经典编辑器')))}
+        ${col(t('Unconfirmed · readback unavailable or inconclusive · log paste_unconfirmed', '未确认 · 无法读回或结果不明 · 记录 paste_unconfirmed'), PO.outcome('unconfirmed', 'Chrome'))}
+        ${col(t('Copy-only · selection or focus changed, nothing sent', '仅复制 · 选区或焦点已变化，未发送'), PO.outcome('copyonly', 'Chrome'))}
+        ${col(t('Clipboard check failed · never says “Result copied”', '剪贴板检查失败 · 不说“结果已复制”'), PO.outcome('copyonly', 'Chrome', true, false))}</div>`,
+      t('Undo appears <b>only</b> with a readback token. “Result copied” appears only when the clipboard check confirms it. 2.2 says “Replacement pasted.” even when nothing arrived (measured: 4 of 40 native attempts). Failure toasts stay 8 s and offer Reopen; retries stay manual.', '只有获得读回令牌时才显示<b>撤销</b>；只有剪贴板检查确认时才说“结果已复制”。2.2 即使未到达也提示“已粘贴替换”（实测原生 40 次中 4 次）。失败提示保留 8 秒并提供“重新打开”；重试由用户手动进行。'))}
+  </div>`;
+
+  H += sec('P2', t('Recover the last result', '恢复上次结果'), t('Kept in memory for 10 minutes. Reopening restores candidates, versions and feedback without calling a model.', '在内存中保留 10 分钟。重新打开会恢复候选、版本与反馈，不调用模型。'));
+  H += `<div class="grid" style="grid-template-columns: 1fr 1fr 1fr; align-items:start; margin-bottom:24px">
+    ${cell(t('Entry · failure message', '入口 · 失败提示'), '', `<div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">${PO.outcome('copyonly', 'Chrome')}</div>`, t('Every non-verified outcome carries Reopen.', '所有未验证的结果都带有“重新打开”。'))}
+    ${cell(t('Entry · existing capsule', '入口 · 现有胶囊'), '', `<div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start">${PO.capsule({ settings: true, hover: 'settings' })}<div class="float menu glass-fx">
+        <div class="mi on prop" style="outline-offset:0">${I('history')}<span class="grow">${t('Reopen last result', '重新打开上次结果')}</span><span class="k">${t('2 min ago', '2 分钟前')}</span></div>
+        <div class="mi">${I('general')}<span class="grow">${t('Settings', '设置')}</span></div></div></div>`, t('The 2.2 capsule keeps Voice · Optimize · Settings. While a result is kept, Settings opens this two-item menu; otherwise it opens Settings directly, as today.', '2.2 胶囊保持 语音 · 优化 · 设置。保留有结果时，“设置”先打开这个两项菜单；否则照常直接打开设置。'))}
+    ${cell(t('Deferred', '暂缓'), t('· not in the first release', '· 不在首个版本中'), `<div class="banner" style="margin:0">${I('info')}<span class="grow">${t('<b>Tray icon:</b> 2.2 and 2.3 have none; it would be a new surface. <b>Hotkey:</b> decided with the shortcut redesign. Both are left out of the first release.', '<b>托盘图标：</b>2.2 与 2.3 都没有，属于新增界面。<b>快捷键：</b>随快捷键重新设计决定。两者都不在首个版本中。')}</span></div>`)}
+  </div>
+  <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; align-items:start">
+    ${cell(t('Reopened · no target yet', '重新打开 · 尚无目标'), '', PO.result({ reopened: true, target: 'none', width: 456 }),
+      t('Replace is disabled until the user makes a <b>fresh, explicit selection</b>. Copy works immediately.', '在用户<b>重新明确选中文本</b>之前，替换不可用；复制可立即使用。'))}
+    ${cell(t('Fresh selection captured', '已获取新选区'), '', PO.result({ reopened: true, target: { app: t('Canvas editor', '画布编辑器'), fresh: t('weekly status upd…', '周报…') }, width: 456 }),
+      t('“Use selection” copies the current selection (no clipboard fallback) and shows the target before writing. Replace then runs the normal verification.', '“使用选中文本”会复制当前选区（不回退到剪贴板），并在写入前显示目标。之后的替换照常验证。'))}
+    ${cell(t('Selection couldn’t be read', '无法读取选区'), '', PO.result({ reopened: true, target: { app: 'Chrome', fail: true }, width: 456 }),
+      t('No silent fallback to the clipboard: the user can copy the result or try again.', '不会静默回退到剪贴板：用户可以复制结果或重试。'))}
+  </div>
+  <div class="grid" style="grid-template-columns: 1fr; align-items:start; margin-top:24px">
+    ${cell(t('Reopened in the expanded picker', '在展开视图中重新打开'), t('· footer', '· 底部'), `<div class="rwin" style="display:block; width:980px">${PO.reviewFoot('none')}</div>`,
+      t('The expanded picker takes focus, so it can’t read a fresh selection. Replace stays disabled and <b>Back to compact</b> returns to the passive picker (2.2 <span class="mono">back_compact</span>, which restores focus to the editor), where <b>Use selection</b> confirms the target.', '展开视图会获取焦点，无法读取新选区。替换保持不可用，<b>返回精简</b>会回到不抢焦点的精简面板（2.2 <span class="mono">back_compact</span>，会把焦点还给编辑器），在那里用<b>使用选中文本</b>确认目标。'))}
+  </div>
+  <div class="banner" style="margin-top:24px">${I('info')}<span class="grow">${t('<b>Later pass · What’s applied.</b> Start with an accurate per-request summary of what was sent and where it went; review consent and Remember separately afterwards.', '<b>后续 · 已应用内容。</b>先做准确的逐次请求摘要（发送了什么、发往何处），再分别评审确认与“记住”。')}</span></div>`;
+}
+
+
+if (view === 'system') {
+  const sh = (n, tt, why) => `<div class="sys-h"><span class="n">${n}</span><span class="tt">${tt}</span><span class="why">${why}</span></div>`;
+  const B = `<span class="tag-before">${t('2.2 today', '2.2 现状')}</span>`, A = `<span class="tag-after">${t('System rule', '系统规则')}</span>`;
+  const busy = `<div class="codebg">${Array.from({ length: 34 }, (_, i) => [
+    `<span class="k">def</span> parse_order(raw: <span class="k">str</span>) -> Order:`, `    <span class="c"># split, validate, normalise currency</span>`, `    parts = raw.split(<span class="s">"|"</span>)`, `    <span class="k">if</span> len(parts) &lt; 4: <span class="k">raise</span> ValueError(<span class="s">"short"</span>)`,
+    `    amount = Decimal(parts[2].strip())`, `    currency = CURRENCIES.get(parts[3], <span class="s">"USD"</span>)`, `    <span class="k">return</span> Order(parts[0], parts[1], amount, currency)`, ``][i % 8]).join('<br>')}</div>`;
+  const over = (inner, h = 440, legacy = false) => `<div class="stage-rel" style="height:${h}px">${busy}<div style="position:absolute; left:28px; top:44px; z-index:3">${inner}</div></div>`;
+  const legacyBg = 'background: rgba(18,26,68,.74) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important';
+  const legacyLight = 'background: rgba(255,255,255,.74) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important';
+  const legacy = PO.theme === 'light' ? legacyLight : legacyBg;
+
+  H += `<div class="banner" style="margin-bottom:6px">${I('info')}<span class="grow">${t('<b>Review 3 · system pass.</b> The five findings from the Windows acceptance run (docs/08 H1, F-4, A2) are handled as five rules that every surface inherits, in Dark, Light and Glass. Each row shows today’s 2.2 behaviour next to the rule. Nothing here is implemented in the app yet.', '<b>评审 3 · 系统层修订。</b>Windows 验收（docs/08 H1、F-4、A2）中的五个问题，被处理为所有界面在深色、浅色和玻璃主题中都遵循的五条规则。每一行把 2.2 现状与规则并列。以下内容尚未在应用中实现。')}</span></div>`;
+
+  /* 1 · Readability floor */
+  H += sh(1, t('Readability floor', '可读性底线'), t('Content behind our panels showed through the text (H1-b).', '面板后方的内容透过文字显示（H1-b）。'));
+  H += `<div class="grid" style="grid-template-columns: 1fr 1fr 1.05fr; align-items:start">
+    ${cell(B, t('· body painted at 74 % with no blur', '· 主体以 74% 不透明度绘制，无模糊'), over(PO.result({ count: 1, width: 420, marks: false, target: { app: 'VS Code' }, style: legacy }).replace('class="rtext plate"', 'class="rtext"')),
+      t('<span class="mono">overlay_material.py</span> paints the header at .82 and the body at .74, with nothing blurring what’s behind. Unblurred code lines interleave with the candidate text.', '<span class="mono">overlay_material.py</span> 以 .82 绘制标题、.74 绘制主体，且后方没有模糊。未模糊的代码行与候选文字交错。'))}
+    ${cell(A, t('· chrome may be glass; text sits on a plate', '· 外框可以是玻璃，文字位于阅读底板上'), over(PO.result({ count: 1, width: 420, marks: false, target: { app: 'VS Code' } })),
+      t('Translucency without blur is never used. Text the user reads or edits sits on a <b>reading plate</b>: opaque in Dark and Light, ≥ 78 % over a 32 px blur in Glass. Glass keeps its rim, header sheen and colour.', '不使用无模糊的半透明。用户阅读或编辑的文字位于<b>阅读底板</b>上：深色与浅色主题中完全不透明，玻璃主题中在 32 px 模糊之上不低于 78%。玻璃保留边缘、标题光泽与色彩。'))}
+    ${cell(t('Material tiers', '材质层级'), '', `<table class="mtab"><tr><th>${t('Tier', '层级')}</th><th>Dark</th><th>Light</th><th>Glass</th></tr>
+        <tr><td><b>${t('Chrome', '外框')}</b><br>${t('rim, header, capsule', '边缘、标题、胶囊')}</td><td>${t('solid', '实色')}</td><td>${t('solid', '实色')}</td><td>${t('blur 32 · tint .66', '模糊 32 · 着色 .66')}</td></tr>
+        <tr><td><b>${t('Panel body', '面板主体')}</b><br>${t('result, gate, review', '结果、确认、查看')}</td><td>${t('solid', '实色')}</td><td>${t('solid', '实色')}</td><td>${t('blur 32 · tint .66', '模糊 32 · 着色 .66')}</td></tr>
+        <tr><td><b>${t('Reading plate', '阅读底板')}</b><br>${t('candidates, original, editors', '候选、原文、编辑区')}</td><td>1.0</td><td>1.0</td><td>≥ .78</td></tr>
+        <tr><td><b>${t('Text-only floats', '纯文字浮层')}</b><br>${t('menus, toasts, dialogs', '菜单、提示、对话框')}</td><td>1.0</td><td>1.0</td><td>.82</td></tr>
+        <tr><td><b>${t('Transparency off', '透明效果关闭')}</b><br>${t('Windows setting · High contrast', 'Windows 设置 · 高对比度')}</td><td colspan="3">${t('Glass keeps its colours and rims; every tier becomes solid. Read from <span class="mono">EnableTransparency</span>.', '玻璃保留配色与边缘，所有层级变为实色。读取 <span class="mono">EnableTransparency</span>。')}</td></tr></table>
+      <ul class="rule" style="margin-top:12px"><li>${t('<b>No blur, no translucency.</b> If the OS backdrop (Win 11 acrylic) isn’t available, the tier is solid — never a semi-transparent fill over sharp content.', '<b>没有模糊就不半透明。</b>系统背景（Win 11 亚克力）不可用时，层级为实色，绝不在清晰内容上使用半透明填充。')}</li>
+      <li>${t('<b>Contrast check:</b> body text ≥ 4.5 : 1 against the plate composited over pure white <i>and</i> pure black.', '<b>对比度检查：</b>正文与底板合成在纯白<i>和</i>纯黑之上时均需 ≥ 4.5 : 1。')}</li></ul>`)}
+  </div>`;
+
+  if (PO.theme === 'glass') H += `<div class="grid" style="grid-template-columns: 1fr 2.05fr; margin-top:24px; align-items:start">
+    ${cell(t('Glass · Transparency effects off', '玻璃 · 透明效果关闭'), '', `<div data-theme="glass" data-transparency="off">${over(PO.result({ count: 1, width: 420, marks: false, target: { app: 'VS Code' } }))}</div>`, t('Same panel when Windows “Transparency effects” is off: solid indigo surfaces, Glass rims and highlights kept.', 'Windows“透明效果”关闭时的同一面板：靛蓝实色表面，保留玻璃边缘与高光。'))}
+    ${cell(t('Glass presets after review 3', '评审 3 后的玻璃预设'), '', `<table class="mtab"><tr><th>${t('Preset', '预设')}</th><th>${t('Window tint', '窗口着色')}</th><th>${t('Float body', '浮层主体')}</th><th>${t('Reading plate', '阅读底板')}</th><th>${t('Use', '用途')}</th></tr>
+        <tr><td><b>${t('Frosted', '磨砂')}</b> · ${t('default', '默认')}</td><td>.56</td><td>.66 · blur 32</td><td>.78</td><td>${t('Everyday; readable over any wallpaper or app.', '日常使用；在任何壁纸或应用上都可读。')}</td></tr>
+        <tr><td><b>${t('Liquid', '液态')}</b></td><td>.48</td><td>.60 · blur 40</td><td>.78</td><td>${t('More colour from behind; the plate floor still applies.', '透出更多背景色彩；底板下限仍适用。')}</td></tr>
+        <tr><td><b>${t('Clear', '通透')}</b></td><td>.40</td><td>.52 · blur 24</td><td>.82</td><td>${t('Lightest chrome; plates get <i>more</i> opaque to compensate.', '外框最轻；底板<i>更</i>不透明以补偿。')}</td></tr></table>
+      <div class="note">${t('Before review 3 the window tint was .38 and the float body .30 with no floor on text. The preset now changes chrome only; text contrast is fixed by the plate.', '评审 3 之前窗口着色为 .38、浮层主体为 .30，文字没有下限。现在预设只改变外框，文字对比度由底板保证。')}</div>`)}
+  </div>`;
+
+  /* 2 · Copy is always visible */
+  H += sh(2, t('Copy is always one click away', '复制始终一步可达'), t('The single-candidate picker hid Copy; recovery needed the right-click menu (A2).', '单候选面板隐藏了复制，恢复只能用右键菜单（A2）。'));
+  H += `<div class="grid" style="grid-template-columns: repeat(3, 1fr); align-items:start">
+    ${cell(t('Fresh result', '新结果'), t('· one candidate', '· 单个候选'), PO.result({ count: 1, width: 400, marks: false, target: { app: 'Chrome' } }), t('<b>[Copy] [Replace]</b> in the same place on every result surface. Ctrl+C copies, Enter replaces once the panel has focus.', '所有结果界面中 <b>[复制] [替换]</b> 位置一致。面板获得焦点后 Ctrl+C 复制、Enter 替换。'))}
+    ${cell(t('Reopened, no target', '重新打开，无目标'), '', PO.result({ count: 1, width: 400, marks: false, reopened: true, target: 'none' }), t('When Replace can’t run, <b>Copy becomes the primary button</b>. Replace stays visible but disabled, with the reason in its tooltip.', '替换无法执行时，<b>复制成为主按钮</b>。替换仍可见但不可用，原因显示在提示中。'))}
+    ${cell(t('Copied', '已复制'), t('· after the clipboard check', '· 剪贴板检查后'), PO.result({ count: 1, width: 400, marks: false, reopened: true, target: 'none', copied: true }), t('“Copied” only after the clipboard read-back matches, held 1.5 s, announced to screen readers. If the check fails, the button says “Couldn’t copy · Try again”.', '只有剪贴板读回一致后才显示“已复制”，保持 1.5 秒并通知屏幕阅读器。检查失败时按钮显示“无法复制 · 重试”。'))}
+  </div>
+  <div class="grid" style="grid-template-columns: 1fr 2fr; margin-top:24px; align-items:start">
+    ${cell(t('Toast without the result', '结果未复制的提示'), '', `<div style="display:flex; flex-direction:column; gap:10px">${PO.outcome('copyonly', 'Chrome', false, false)}${PO.outcome('notreplaced', t('Notepad', '记事本'), false, true)}</div>`, t('A toast never says “Reopen to copy”: if the result isn’t on the clipboard, <b>Copy result</b> is the toast’s first action. Reopen stays for candidates and versions.', '提示中不再出现“重新打开后复制”：结果不在剪贴板时，<b>复制结果</b>是提示的第一个操作。“重新打开”仍用于查看候选与版本。'))}
+
+    ${cell(t('Expanded picker', '展开视图'), t('· same contract', '· 同一规则'), `<div class="rwin" style="display:block; width:100%">${PO.reviewFoot('none', false)}</div>`, t('The footer follows the same order and rule: Copy is primary while the target is missing.', '底部遵循相同顺序与规则：缺少目标时复制为主按钮。'))}
+  </div>`;
+
+  /* 3 · Scale */
+  const depth = (fixed) => `<span class="fixedbox" style="${fixed ? 'width:86px' : ''}">${t('Quick adjust', '快速调整')}${fixed ? '' : `<span style="margin-left:6px; display:inline-flex">${I('chevron-down', 's14')}</span>`}</span>`;
+  const chips = (fixed) => `<div style="display:flex; gap:6px; ${fixed ? 'flex-wrap:nowrap; width:236px; overflow:hidden' : 'flex-wrap:wrap; width:236px'}">${[t('More natural', '更自然'), t('More concise', '更简洁'), t('More detailed', '更详细'), t('Keep my wording', '保留我的措辞')].map(x => `<span class="fchip" style="${fixed ? 'width:72px; overflow:hidden; white-space:nowrap; justify-content:center; flex:none' : ''}">${x}</span>`).join('')}</div>`;
+  H += sh(3, t('Sized by content, tested at 175 %', '按内容定尺寸，在 175% 下测试'), t('“Quick adju…” and clipped feedback chips in the expanded picker (F-4).', '展开视图中的“Quick adju…”与被裁切的反馈标签（F-4）。'));
+  H += `<div class="grid" style="grid-template-columns: 1fr 1fr 1.1fr; align-items:start">
+    ${cell(B, t('· fixed pixel widths', '· 固定像素宽度'), `<div class="zoom175" data-audit="expect-clip" style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">${depth(true)}${chips(true)}</div>`, t('Rendered at 175 %. Widths were measured once at 100 %; real font metrics at 168 DPI (hinting, fallback fonts, translated strings) are wider, so labels clip.', '以 175% 渲染。宽度在 100% 下量取一次；168 DPI 下的真实字体度量（微调、回退字体、翻译文本）更宽，因此标签被裁切。'))}
+    ${cell(A, t('· content-sized, wraps', '· 按内容定宽，可换行'), `<div class="zoom175" data-audit="check" style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">${depth(false)}${chips(false)}</div>`, t('Same frame at 175 %. Controls size to their label plus padding; chip rows wrap to a second line instead of clipping.', '同一画面，175%。控件宽度 = 标签 + 内边距；标签行换到第二行而不是裁切。'))}
+    ${cell(t('Scale rules', '缩放规则'), '', `<ul class="rule">
+        <li>${t('<b>No fixed width on anything that holds text.</b> Buttons, chips, combos and tabs declare a <i>minimum</i> width and grow with their label.', '<b>任何含文字的元素都不设固定宽度。</b>按钮、标签、下拉框与页签只声明<i>最小</i>宽度，随文字增长。')}</li>
+        <li>${t('<b>Every row names its overflow strategy:</b> wrap (messages, chips) · truncate + tooltip (titles, app names) · short label (Edit → icon) · overflow menu. Clipping is never a strategy.', '<b>每一行声明溢出策略：</b>换行（消息、标签）· 截断 + 提示（标题、应用名）· 短标签（编辑 → 图标）· 溢出菜单。裁切不是策略。')}</li>
+        <li>${t('<b>Copy and Replace keep their labels at every width</b>; the panel’s minimum width (340 px) is chosen so they always fit with the guard pill on its own row.', '<b>复制与替换在任何宽度下都保留文字</b>；面板最小宽度（340 px）保证它们总能放下，守护标签另起一行。')}</li>
+        <li>${t('<b>Test matrix:</b> 100 · 125 · 150 · 175 · 200 %, EN + ZH + pseudo-locale (+30 % length). The kit’s audit flags any clipped control; F-4 would have failed it.', '<b>测试矩阵：</b>100 · 125 · 150 · 175 · 200%，英文 + 中文 + 伪语言（长度 +30%）。设计稿的检查会标记任何被裁切的控件，F-4 会被检出。')}</li></ul>
+      <table class="mtab" style="margin-top:12px"><tr><th>${t('Display', '显示器')}</th><th>${t('Scale', '缩放')}</th><th>${t('Logical width', '逻辑宽度')}</th></tr>
+        <tr><td>2560 × 1600</td><td>175 %</td><td><b>1463 px</b> · ${t('acceptance PC', '验收电脑')}</td></tr><tr><td>1920 × 1080</td><td>150 %</td><td><b>1280 px</b></td></tr><tr><td>1366 × 768</td><td>125 %</td><td><b>1093 px</b></td></tr><tr><td>3840 × 2160</td><td>200 %</td><td><b>1920 px</b></td></tr></table>`)}
+  </div>`;
+
+  /* 4 · Placement */
+  const gate = PO.clipGate({ app: 'Chrome', width: 420, marks: false, style: 'position:absolute; left:0; top:132px; z-index:4' });
+  H += sh(4, t('Never cover what the user is reading', '绝不遮挡用户正在阅读的内容'), t('Our capsule sat on top of our own clipboard gate and hid its title (H1-a).', '我们的胶囊叠在自己的剪贴板确认面板上，遮住了标题（H1-a）。'));
+  H += `<div class="grid" style="grid-template-columns: 1fr 1fr 1.1fr; align-items:start">
+    ${cell(B, t('· capsule stays on top while the gate is open', '· 确认面板打开时胶囊仍在最上层'), `<div class="stage-rel" style="height:420px">${host(`<span class="caret"></span>`, t('Chrome · textarea', 'Chrome · 文本框'), 'width:100%')}${gate}${PO.capsule({ style: 'position:absolute; left:6px; top:126px; z-index:5' })}</div>`,
+      t('The capsule follows the pointer over the field and is raised above everything, including our panel.', '胶囊随指针停在输入框上，并置于所有窗口之上，包括我们自己的面板。'))}
+    ${cell(A, t('· one surface at a time', '· 同一时间只显示一个界面'), `<div class="stage-rel" style="height:420px">${host(`<span class="caret"></span>`, t('Chrome · textarea', 'Chrome · 文本框'), 'width:100%')}${gate}</div>`,
+      t('While any panel, gate, menu or toast of ours is open, the capsule is hidden. It returns to the field edge when they close.', '我们的任何面板、确认、菜单或提示打开时，胶囊隐藏；关闭后回到输入框边缘。'))}
+    ${cell(t('Placement rules', '位置规则'), '', `<ul class="rule">
+        <li>${t('<b>Anchor to the field, outside it.</b> Order: above the field’s top-right corner → below its bottom-right → right margin beside the selection’s first line (tall fields) → docked to the monitor edge (no field outline). Never inside the text rectangle.', '<b>锚定在输入框外侧。</b>顺序：输入框右上角上方 → 右下角下方 → 选区首行右侧边距（高输入框）→ 停靠在显示器边缘（无输入框轮廓）。绝不进入文字区域。')}</li>
+        <li>${t('<b>Rest small.</b> A 22 px icon-only tab. Hover (400 ms) shows a tooltip with the shortcut; only a click opens the capsule, growing outward. Ordinary pointer movement never expands anything.', '<b>静止时保持小巧。</b>22 px 纯图标标签。悬停 400 ms 显示带快捷键的提示；只有点击才会向外展开胶囊。普通的指针移动不会展开任何内容。')}</li>
+        <li>${t('<b>Yield.</b> Hidden while typing (keys within 1.5 s), during a drag-select, while any of our surfaces is open, and whenever its rectangle would overlap the selection.', '<b>主动让位。</b>打字时（1.5 秒内有按键）、拖动选择时、我们的任何界面打开时，以及其区域会与选区重叠时，都会隐藏。')}</li>
+        <li>${t('<b>Z-order.</b> The tab is topmost only over the host app; our own panels always sit above it.', '<b>层级。</b>标签只在宿主应用之上置顶；我们自己的面板始终在它之上。')}</li></ul>
+      <div style="position:relative; height:120px; margin-top:16px">${host(`<span class="sel">${t('weekly status update', '周报')}</span><span class="caret"></span>`, undefined, 'width:300px; position:absolute; left:0; top:30px')}${PO.tab({ style: 'left:278px; top:2px' })}</div>`)}
+  </div>`;
+
+  /* 5 · CJK */
+  const zhOld = `<div class="zh-demo" lang="zh" style="font-size:11.5px; line-height:16px; color:var(--text-3); white-space:nowrap"><span style="display:inline-flex; vertical-align:-2px; margin-right:6px">${I('history', 's14')}</span>已重新打开（2 分钟前）· 候选、版本与反馈已恢复 · 未调用模<br>型</div><div class="t-caption" style="margin-top:-8px">${t('as captured in the acceptance run (ZH light)', '验收运行中的实际截图（中文浅色）')}</div>`;
+  const zhNew = `<div class="reopened zh-demo" lang="zh" style="width:330px; padding:0">${I('history')}<span>已重新打开 · <span class="nb">2 分钟前</span></span>${PO.chip('未调用模型', 'neutral')}</div>`;
+  const zhToast = (fixed) => `<div class="float toast glass-fx zh-demo" lang="zh" style="width:360px">${fixed
+      ? `<span class="t-ico" style="color:var(--warning)">${I('warning')}</span><span class="msg" style="word-break:break-all; text-wrap:wrap">未替换 — 无法确认 Google Chrome 中的选区。结果已复制，可按 Ctrl+V 粘贴。</span><span class="acts"><button class="btn secondary sm">${I('history')}重新打开</button></span>`
+      : `<span class="t-ico" style="color:var(--warning)">${I('warning')}</span><span class="msg">未替换 — 无法确认 <span class="nb">Google Chrome</span> 中的选区。结果已复制，可按 <span class="nb">Ctrl+V</span> 粘贴。</span><span class="acts"><button class="btn secondary sm">${I('history')}重新打开</button></span>`}</div>`;
+  H += sh(5, t('Chinese text that wraps well', '中文排版与换行'), t('“未调用模 / 型”: a word split across lines, one character orphaned (H1-c).', '“未调用模 / 型”：词语被拆到两行，只剩一个字（H1-c）。'));
+  H += `<div class="grid" style="grid-template-columns: 1fr 1fr 1.1fr; align-items:start">
+    ${cell(B, t('· breaks anywhere', '· 任意位置断行'), `<div style="display:flex; flex-direction:column; gap:16px">${zhOld}${zhToast(true)}</div>`, t('Long sentences built from fragments, wrapped by character, so terms and key names split and single characters orphan.', '由片段拼成的长句按字符换行，术语与按键名被拆开，单字成行。'))}
+    ${cell(A, t('· structured, kept together', '· 结构化，整体不拆'), `<div style="display:flex; flex-direction:column; gap:16px">${zhNew}${zhToast(false)}</div>`, t('Status becomes a short line plus a chip; app names and key chords are unbreakable; wraps are balanced so no line holds a single character.', '状态改为短句加标签；应用名与组合键不可拆分；换行平衡，不出现单字成行。'))}
+    ${cell(t('CJK rules', '中文规则'), '', `<ul class="rule">
+        <li>${t('<b>Keep-together units:</b> app names, key chords, number + unit (“2 分钟”), and fixed terms (“未调用模型”, “重新打开”). In Qt, join them with U+2060 WORD JOINER.', '<b>不可拆分单元：</b>应用名、组合键、数字 + 单位（“2 分钟”）以及固定术语（“未调用模型”“重新打开”）。Qt 中用 U+2060 连接符连接。')}</li>
+        <li>${t('<b>Strict line breaking:</b> no line starts with 。，、；：！？）」 and none ends with （「.', '<b>严格断行：</b>行首不出现 。，、；：！？）」，行尾不出现 （「。')}</li>
+        <li>${t('<b>No orphans:</b> if the last line would hold fewer than 3 characters, narrow the wrap width until it doesn’t (balance, max 3 lines).', '<b>不留孤字：</b>末行少于 3 个字时缩窄换行宽度直至满足（平衡换行，最多 3 行）。')}</li>
+        <li>${t('<b>Leading:</b> CJK body 13 px / 22 px (Latin 13 / 20); Microsoft YaHei UI after Segoe UI Variable.', '<b>行距：</b>中文正文 13 px / 22 px（拉丁 13 / 20）；字体回退为 Segoe UI Variable → Microsoft YaHei UI。')}</li>
+        <li>${t('<b>Write for the space:</b> status lines are a phrase plus chips, not a sentence of clauses; details go in the tooltip.', '<b>按空间写作：</b>状态行用短语加标签，而不是多分句长句；细节放在提示中。')}</li></ul>`)}
+  </div>`;
+}
+
+if (view === 'states') {
+  const sh = (n, tt, why) => `<div class="sys-h"><span class="n">${n}</span><span class="tt">${tt}</span><span class="why">${why}</span></div>`;
+  const col = (label, state, inner, note) => cell(label, state, `<div style="display:flex; justify-content:flex-start">${inner}</div>`, note);
+  H += `<div class="banner" style="margin-bottom:6px">${I('info')}<span class="grow">${t('<b>Batch 2.5 · coverage pass (final).</b> States the result panel needs before and after the model answers, plus Windows High Contrast. Rules: nothing is replaced while generating or after an error; retries are always manual; keys are never shown.', '<b>批次 2.5 · 覆盖补全（定稿）。</b>结果面板在模型响应前后需要的状态，以及 Windows 高对比度。规则：生成中或出错后都不会替换任何内容；重试一律手动；从不显示密钥。')}</span></div>`;
+  H += sh('A', t('Streaming', '流式生成'), t('Candidates appear as they finish. Copy and Replace work on finished candidates only.', '候选完成一个显示一个。复制与替换只作用于已完成的候选。'));
+  H += `<div class="grid" style="grid-template-columns: repeat(3, 1fr)">
+    ${col(t('Generating', '生成中'), t('· 1 of 3 ready', '· 3 个中已完成 1 个'), PO.resultState('generating'), t('Opens as soon as the request starts. Finished candidates are selectable; the one being written shows a caret; waiting slots show a skeleton. Intent Guard runs per candidate. <b>Stop</b> keeps what’s finished.', '请求一开始就打开。已完成的候选可选；正在生成的显示光标；等待中的显示骨架。意图守护逐个检查。<b>停止</b>会保留已完成的内容。'))}
+    ${col(t('Partial result', '部分结果'), t('· one candidate failed', '· 一个候选失败'), PO.resultState('partial'), t('A failed candidate keeps its slot with a reason and its own <b>Retry</b>. The panel is still a normal result.', '失败的候选保留位置，显示原因并提供单独的<b>重试</b>。面板仍是正常结果。'))}
+    ${col(t('Copy failed', '复制失败'), t('· clipboard check didn’t match', '· 剪贴板检查不一致'), PO.resultState('copyfail'), t('“Copied” appears only after the clipboard read-back matches. Otherwise the button says so and stays clickable.', '只有剪贴板读回一致后才显示“已复制”。否则按钮会说明情况，并且仍可点击。'))}
+  </div>`;
+  H += sh('B', t('Errors', '错误'), t('Whole-request failures replace the candidate list with one plate: what happened, then what you can do.', '整个请求失败时，候选列表换成一块说明：发生了什么，以及你可以做什么。'));
+  H += `<div class="grid" style="grid-template-columns: repeat(3, 1fr)">
+    ${col(t('Timeout', '超时'), '', PO.resultState('timeout'), t('Uses the per-request timeout from Models. No automatic retry.', '使用“模型”中的单次请求超时，不自动重试。'))}
+    ${col(t('Key rejected', '密钥被拒'), t('· 401 / 403', '· 401 / 403'), PO.resultState('auth'), t('No Retry: the same key would fail again. Providers opens on that provider.', '不提供重试：同一密钥仍会失败。“供应商”会直接打开该供应商。'))}
+    ${col(t('Rate limited', '速率限制'), t('· 429', '· 429'), PO.resultState('ratelimit'), t('Retry unlocks when the provider’s wait ends (Retry-After). The countdown is live.', '供应商要求的等待结束后（Retry-After）重试才可用，倒计时实时更新。'))}
+    ${col(t('Offline', '离线'), t('· DNS / connect / proxy', '· DNS / 连接 / 代理'), PO.resultState('offline'), '')}
+    ${col(t('Provider error', '供应商错误'), t('· 5xx / invalid reply', '· 5xx / 无效响应'), PO.resultState('provider'), t('Status code only; response bodies are never shown or logged.', '只显示状态码，从不显示或记录响应内容。'))}
+    ${cell(t('Rules', '规则'), '', `<ul class="rule">
+      <li>${t('The <b>Original</b> line stays, so the user knows which text this was.', '保留<b>原文</b>行，让用户知道针对的是哪段文字。')}</li>
+      <li>${t('Every error says <b>nothing was replaced</b> when that’s true.', '只要属实，每个错误都会说明<b>未替换任何内容</b>。')}</li>
+      <li>${t('One primary action at most. Retry is never automatic.', '最多一个主要操作，重试从不自动进行。')}</li>
+      <li>${t('Errors from the capsule (before a panel exists) open this panel, not a toast.', '从胶囊发起的请求出错时（面板尚未出现），打开此面板而不是提示条。')}</li>
+      <li>${t('Strings map to the existing keys: <code class="i">timeout</code>, <code class="i">candidate_error</code>, <code class="i">rewrite_error</code>, <code class="i">clipboard_error</code>; new strings are listed in docs/12.', '文案对应现有键：<code class="i">timeout</code>、<code class="i">candidate_error</code>、<code class="i">rewrite_error</code>、<code class="i">clipboard_error</code>；新增文案见 docs/12。')}</li></ul>`)}
+  </div>`;
+  const hc = (pal, name) => `<div class="hc-frame" data-contrast="high" data-hc="${pal}"><div class="t-overline" style="color:var(--hc-text); margin-bottom:12px">${name}</div>
+      <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap">${PO.result({ count: 3, width: 440, marks: false, target: { app: 'Chrome' } })}
+      <div style="display:flex; flex-direction:column; gap:14px; align-items:flex-start; position:relative">${PO.capsule({})}<div style="display:flex; gap:10px; align-items:center">${PO.tab({ style: 'position:relative' })}<span class="t-caption" style="color:var(--hc-text)">${t('Resting tab', '静止标签')}</span></div>${PO.outcome('unconfirmed', 'Chrome', false)}${PO.resultState('auth', { width: 440 })}</div></div></div>`;
+  H += sh('C', t('High Contrast', '高对比度'), t('Windows contrast themes switch every surface to the user’s system colours. No glass, tints, gradients or shadows; borders carry the structure.', 'Windows 对比度主题会把所有界面切换为用户的系统颜色。无玻璃、着色、渐变或阴影，结构由边框表达。'));
+  H += `<div class="grid" style="grid-template-columns: 1fr 1fr">${hc('aquatic', t('Aquatic (dark contrast theme)', '水生（深色对比度主题）'))}${hc('desert', t('Desert (light contrast theme)', '沙漠（浅色对比度主题）'))}</div>
+    <div class="note" style="margin-top:12px">${t('<b>Mapping:</b> canvas → Canvas · text → CanvasText · secondary text → GrayText · selected / primary → Highlight + HighlightText · links and code → LinkText · buttons → ButtonFace + ButtonText. The selected candidate uses a 2 px Highlight border; disabled controls use GrayText. Focus is a 2 px Highlight outline. Theme choice (Dark / Light / Glass) is kept and comes back when contrast is turned off.', '<b>映射：</b>底色 → Canvas · 文字 → CanvasText · 次要文字 → GrayText · 选中/主要 → Highlight + HighlightText · 链接与代码 → LinkText · 按钮 → ButtonFace + ButtonText。选中的候选使用 2 px Highlight 边框；禁用控件使用 GrayText。焦点为 2 px Highlight 轮廓。主题选择（深色/浅色/玻璃）会保留，关闭对比度后恢复。')}</div>`;
+}
+
+if (view === 'onboarding') {
+  H += `<div class="banner" style="margin-bottom:22px">${I('info')}<span class="grow">${t('<b>Batch 2.5 · onboarding (final).</b> Shown once on first run, in a normal window. Every step can be skipped by closing; defaults apply. Steps 2–3 keep the 2.2 choices (scenario, result mode); step 4 is new; step 5 teaches the field-edge tab.', '<b>批次 2.5 · 首次引导（定稿）。</b>仅在首次运行时显示一次，使用普通窗口。关闭即跳过，应用默认值。第 2–3 步沿用 2.2 的选择（场景、结果方式）；第 4 步为新增；第 5 步介绍输入框边缘的标签。')}</span></div>
+  <div class="grid" style="grid-template-columns: 640px 640px; gap:28px 36px; justify-content:start">${[0, 1, 2, 3, 4].map(n => `<div>${PO.onboarding(n)}</div>`).join('')}
+    <div class="note" style="align-self:start; max-width:560px">${t('<b>Model step:</b> skippable (“Set up later”); without a model, Optimize opens Providers instead of failing. The key field is write-only; after saving it shows a fixed-length mask. <b>Try it:</b> the practice field is inside our own window, so nothing is sent to another app; the tab and tooltip there are the real components. The shortcut shown is the user’s actual Optimize chord.', '<b>模型步骤：</b>可跳过（“稍后设置”）；未设置模型时，优化会打开“供应商”而不是报错。密钥输入框只写不读，保存后显示固定长度的掩码。<b>试一试：</b>练习输入框位于我们自己的窗口中，不会向其他应用发送内容；其中的标签和提示是真实组件。显示的快捷键是用户实际的优化组合键。')}</div>
+  </div>`;
+}
+
+const AB = document.getElementById('ab');
+AB.innerHTML = PO.wallpaper() +
+  `<div class="ab-label"><b>${titles[view]}</b><span>·</span><span>${PO.THEMES[PO.theme].name}</span><span>·</span><span>${PO.lang.toUpperCase()}</span><span class="chip sim">${t('Simulated content', '模拟内容')}</span><span style="margin-left:18px">${PO.legend()}</span></div>
+   <div class="lay">${H}</div>
+   <div class="ab-foot"><span>Prompt Optimizer 2.4 Design Kit · Batch 2</span><span class="grow"></span><span>${t('Candidate text, models, Intent Guard results and timings are sample data / design targets.', '候选文本、模型、意图守护结果与时间均为示例数据或设计目标。')}</span></div>`;
+// review 3 anchoring: the capsule/tab sits OUTSIDE the field's top-right corner; panels open below the field.
+document.querySelectorAll('.stage-rel').forEach(st => {
+  const fld = st.querySelector('.host .fld'); if (!fld) return;
+  const sr = st.getBoundingClientRect(), f = fld.getBoundingClientRect();
+  const gap = 6, L = f.left - sr.left, R = f.right - sr.left, T = f.top - sr.top, B = f.bottom - sr.top;
+  st.querySelectorAll('.cap-peek.anc, .capsule.anc').forEach(c => {
+    const top = T - gap - c.offsetHeight;
+    c.style.left = 'auto'; c.style.right = Math.max(0, sr.width - R) + 'px'; c.style.width = 'max-content';
+    c.style.top = (top >= 0 ? top : B + gap) + 'px';
+  });
+  const tab = st.querySelector('.cap-peek.anc'), tip = st.querySelector('.tip-anc');
+  if (tab && tip) { const tr = tab.getBoundingClientRect(); tip.style.left = Math.max(0, tr.right - sr.left - tip.offsetWidth + 8) + 'px'; tip.style.top = (tr.top - sr.top - tip.offsetHeight - 8) + 'px'; }
+  const res = st.querySelector('.result'); if (res) { res.style.left = Math.max(0, Math.min(L, sr.width - res.offsetWidth)) + 'px'; res.style.top = (B + 8) + 'px'; }
+});
+</script>
+</body>
+</html>

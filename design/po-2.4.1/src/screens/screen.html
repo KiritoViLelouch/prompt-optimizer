@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Prompt Optimizer 2.4 — Settings screen</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/artboard.css">
+<script src="../js/icons.js"></script>
+<script src="../js/kit.js"></script>
+<script src="../js/pages.js"></script>
+<script src="../js/pages2.js"></script>
+<script src="../js/pages3.js"></script>
+<style>
+  .artboard { width: 1200px; }
+  .stage { position: absolute; left: 80px; top: 76px; z-index: 2; }
+  .ab-label { left: 80px; top: 30px; }
+</style>
+</head>
+<body>
+<div class="artboard" id="ab"></div>
+<script>
+  // ?page=general|appearance|shortcuts|voice|providers|models|profiles|language|memory|memory-examples|privacy
+  const qs = new URLSearchParams(location.search);
+  const page = qs.get('page') || 'general';
+  const [base, sub] = page.split('-');
+  const ab = document.getElementById('ab');
+  const notes = {
+    general: 'Full-length render — at the default 1040 × 720 window the content area scrolls.',
+    appearance: 'Preview content is illustrative. Theme switch is instant; no restart.',
+    shortcuts: 'Final — docs/12 §4. Warning and recorder states are shown on purpose.',
+    history: 'Batch 2.5 · history items and counts are example data. Logs never contain text, results, clipboard or keys.',
+    voice: 'Planned feature — design concept only. The current version records nothing.',
+    providers: 'Example data: provider list, connection states and model count are simulated.',
+    models: 'Example data: model names, capability labels and benchmark statuses are simulated. No benchmark values are shown.',
+    profiles: 'Example data: profile names and instructions are simulated.',
+    language: 'Output language and identifier handling are behaviour targets for the backend.',
+    memory: 'Simulated data: preferences, counts and evidence are illustrative — AOI cloud learning is not verified.',
+    privacy: 'Toggle states are illustrative. Cloud semantic learning shows its honest current state: authorization required.',
+  };
+  const nav = PO.NAV.find(n => n.id === base);
+  const title = (nav ? nav.en : base) + (sub === 'examples' ? ' · Personal examples' : '');
+  const body = base === 'memory' ? PO.pages.memory(sub === 'examples' ? 'examples' : 'prefs') : PO.pages[base]();
+  ab.innerHTML = PO.wallpaper() + `
+    <div class="ab-label"><b>${title}</b><span>·</span><span>${PO.THEMES[PO.theme].name}</span><span>·</span><span>${PO.lang.toUpperCase()}</span><span class="chip sim">1040 px window · 100 % scale</span></div>
+    <div class="stage">${PO.window({ active: base, body, cls: 'auto-h' })}</div>
+    <div class="ab-foot"><span>Prompt Optimizer 2.4 Design Kit</span><span class="grow"></span><span>${notes[base] || ''}</span></div>`;
+  // size the artboard to the window
+  ab.style.height = (ab.querySelector('.stage').offsetHeight + 76 + 64) + 'px';
+  // anchor the appearance preview's inline dot to the measured caret (offset 6 px right, 2 px below the line)
+  const caret = ab.querySelector('.ps-caret');
+  if (caret) {
+    const st = ab.querySelector('.preview-stage'), sr = st.getBoundingClientRect(), k = caret.getBoundingClientRect();
+    const dot = st.querySelector('.dot'), cap = st.querySelectorAll('.ps-cap')[0];
+    const x = k.right - sr.left + 6, y = k.bottom - sr.top + 2;
+    dot.style.left = x + 'px'; dot.style.top = y + 'px'; dot.style.zIndex = 4;
+    cap.style.left = (x - 10) + 'px'; cap.style.top = (y + 34) + 'px';
+  }
+</script>
+</body>
+</html>
