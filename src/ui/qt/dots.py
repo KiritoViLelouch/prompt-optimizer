@@ -201,7 +201,8 @@ class DotController(QObject):
         return (self.reserved or bool(self.core._chip["busy"]) or bool(QApplication.activePopupWidget())
                 or bool(QApplication.activeModalWidget())
                 or any(view and view.isVisible() for view in
-                       (runtime.picker,runtime.settings,runtime.onboarding,runtime.prediction)))
+                       (runtime.picker,runtime.settings,runtime.onboarding,runtime.prediction,
+                     getattr(runtime,"gate",None))))
 
     def current(self, sample):
         if (not sample or not sample.safe or not sample.window or

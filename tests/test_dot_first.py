@@ -236,7 +236,8 @@ class DotQtTests(unittest.TestCase):
         core = self.core
         with patch.multiple(core, _selection_target=Mock(return_value=(41, 42)), tap_ctrl=Mock(),
                             _copy_current_selection=Mock(return_value="Original"), show_toast=Mock(),
-                            _prepare_undo=Mock(), get_clipboard_text=Mock(return_value="Revised")):
+                            _prepare_undo=Mock(), get_clipboard_text=Mock(return_value="Revised"),
+                            _report_outcome=Mock()):
             # Simulate an editor transition between confirming selected text and pasting.
             core._apply_choice("Original", "Revised", (41, 42),
                                validate_editor=Mock(side_effect=[True, False]))
@@ -244,7 +245,10 @@ class DotQtTests(unittest.TestCase):
             core.tap_ctrl.assert_not_called()
             core.record_history.assert_not_called()
             core.set_clipboard_text.assert_called_once_with("Revised")
-            core.show_toast.assert_called_once_with(core.tr("replace_copied"), "warn")
+            # PO 2.4 baseline: the copy-only outcome goes through the replace-recovery outcome
+            # contract ("Result copied" only when the clipboard check confirms it), not replace_copied.
+            core._report_outcome.assert_called_once_with("copy_only", core._target_app((41, 42)), copied=True)
+            core.show_toast.assert_not_called()
 
     def test_explicit_no_text_does_not_fall_back_to_clipboard(self):
         core = self.core
