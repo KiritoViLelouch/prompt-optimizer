@@ -11,7 +11,8 @@ This file **supersedes** the sequencing and status parts of `design/po-2.4/hando
 | Design Kit | **Final and frozen** | `design/po-2.4/` (from `design/po-2.4-kit` `0f6f242`) |
 | **M0** integration baseline | **Done** (Design Director, 2026-12-10). Do not redo it. | `integrate/po-2.4-baseline` **`42c8ce2`**; report `docs/ui-2.4/M0-INTEGRATION-REPORT.md` |
 | M0-N native re-acceptance | Not run (Windows, local) | n/a |
-| M1 Windows spikes | Tier A done (S5 pass; S1 fail on glyph/metric drift; W1 glass not run); Tier B not run; **W1 vs W2 undecided** | local `spike/po-2.4-m1`, `spikes/M1-TIER-A-REPORT.md` |
+| M1 Windows spikes | Tier A and R1/R3 follow-up done: S5 pass; S1 has a stable WebView2 reference (0.000 % between runs; text 0–2.5 CSS px off headless Edge); desktop glass **NOT RUN** (no faithful capture); Tier B not run; **W1 vs W2 undecided**. Does not block M2/M3. | local `spike/po-2.4-m1`, `spikes/M1-TIER-A-REPORT.md` |
+| **T2 visual acceptance** | **Official methodology approved** (2026-12-10); its tooling is still open | `docs/ui-2.4/T2-VISUAL-ACCEPTANCE.md` |
 | **M2** web UI package | **Start now** (Codex Cloud) | this file §3 |
 | **M3** bridge contract | **Start now, contract and adapter only** (Codex Cloud) | this file §4 |
 | M4 native shell | **Do not start.** It waits for the W1/W2 decision. | n/a |
@@ -50,6 +51,7 @@ Build `ui/web/` from the kit exactly as §5 describes:
 - `host.css` may set `[data-host="desktop"] … { backdrop-filter: none }` exactly as §5.2(a) says. The desktop material comes from the shell, not from the page.
 - **Do not implement any desktop glass in the page.** CSS `backdrop-filter` only blurs page content; it cannot see the desktop.
 - Linux screenshots are self-regression only.
+- Visual acceptance on Windows (T2) follows `docs/ui-2.4/T2-VISUAL-ACCEPTANCE.md`, which replaces work order §9.3. Cloud does not run T2.
 
 ## 4 · M3: typed Python bridge contract (shell-agnostic)
 
@@ -130,7 +132,7 @@ These come from the M0 merge (`docs/ui-2.4/M0-INTEGRATION-REPORT.md`). The adapt
 
 ## 6 · Codex Cloud environment
 
-**Checked on 2026-12-10.** `codex cloud exec` with a non-existent environment ID reports *"no cloud environments are available for this workspace"*, and `codex cloud list` shows no tasks. The owner must create a Codex Cloud environment for `KiritoViLelouch/prompt-optimizer` before this can be submitted.
+**Updated 2026-12-10.** The owner has a published Codex Cloud environment for `KiritoViLelouch/prompt-optimizer` and submits tasks themselves. (The Design Director's local CLI is signed in to a workspace that can't see it; that doesn't mean the environment is missing.)
 
 **Environment needs:**
 - Python 3.12 with `requirements-qt.txt`, for offscreen Qt tests;
