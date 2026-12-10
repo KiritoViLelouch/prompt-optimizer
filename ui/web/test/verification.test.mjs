@@ -187,7 +187,16 @@ test('designed surfaces match the kit builders and pass production overflow chec
               return container.innerHTML.replace(/\s+</g, '<').trim();
             };
             const actual = clean(root.innerHTML);
-            const expected = clean(reference);
+            const approvedReference = document.createElement('template');
+            approvedReference.innerHTML = reference;
+            if (type === 'toast' && model.kind === 'unconfirmed' && !model.copied) {
+              const kitActions = document.createElement('template');
+              kitActions.innerHTML = kit.outcome('copyonly', model.app, false, false);
+              approvedReference.content.querySelector('.acts').replaceWith(kitActions.content.querySelector('.acts'));
+              const firstAction = root.querySelector('.acts button');
+              if (firstAction?.dataset.act !== 'copy') throw new Error('Unconfirmed toast must offer Copy result first');
+            }
+            const expected = clean(approvedReference.innerHTML);
             if (lang === 'pseudo') kit.pseudo(root);
             await document.fonts.ready;
             const audit = kit.audit(root);
