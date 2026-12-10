@@ -6,11 +6,13 @@ from functools import partial
 import signal
 import sys
 import threading
+import time
 from types import SimpleNamespace
 
 from PySide6.QtCore import QObject, QPoint, Qt, Signal, Slot, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QMessageBox, QVBoxLayout
 
+from dot_trigger import MODES, trigger_mode
 from model_client import MODELS, ModelError, Operation
 from aoi.evidence import candidate_features as core_candidate_features
 from ui_strings import translate
@@ -18,6 +20,7 @@ from ui_strings import translate
 from .capsule import Capsule
 from .components import Heading, Overlay, ScrollPanel, TextBlock, button
 from .design import PROVIDERS, model_name
+from .dots import DotController, FRESH
 from .onboarding import Onboarding
 from .memory import MemoryCenter
 from .picker import Picker
@@ -38,6 +41,7 @@ class QtRuntime(QObject):
         self.capsule = self.picker = self.settings = self.prediction = self.toast = None
         self.request = self.origin = self.anchor = None
         self.session = self.target = self.onboarding = None
+        self.validate_editor = None
         self.provider = "opencode"
         self.model_groups = set(PROVIDERS)
         self.provider_results = {}
@@ -49,6 +53,7 @@ class QtRuntime(QObject):
         self.fit_timer = QTimer(self)
         self.fit_timer.setSingleShot(True)
         self.fit_timer.timeout.connect(self.fit_picker)
+        self.dots = DotController(self)
         self.refresh_theme()
 
     def refresh_theme(self):
@@ -62,6 +67,7 @@ class QtRuntime(QObject):
             app.setStyleSheet(css)
         if self.capsule:
             self.capsule.localize(self.core.tr, self.colors)
+        self.dots.retheme()
 
     def reveal(self, widget):
         if sys.platform == "win32" and widget.passive:
@@ -101,16 +107,26 @@ class QtRuntime(QObject):
                 request, busy = args
                 active = self.core._chip["busy"]
                 (active.add if busy else active.discard)(request)
+                if busy:
+                    self.dots.hide_entries()
+                    if self.dots.expanded:
+                        self.dots.close()
+                elif not active:
+                    self.dots.reserved = False
                 if self.capsule and self.capsule.busy != bool(active):
                     self.capsule.busy = bool(active)
                     self.capsule.update()
             elif kind == "chip_track":
+                if trigger_mode(self.core._cfg) != "legacy":
+                    return
                 if self.onboarding and self.onboarding.isVisible():
                     self.hide_capsule()
                     return
                 self.core._track_capsule(args[0], ensure=self.ensure_capsule, show=self.show_capsule,
                                          hide=self.hide_capsule, cool=self.cool_capsule,
                                          picker_open=lambda: self.picker is not None and self.picker.isVisible())
+            elif kind == "dot_outside_press":
+                self.dots.outside_mouse_down(args[0])
             elif kind == "settings":
                 self.show_settings()
             elif kind == "prediction":
@@ -133,24 +149,28 @@ class QtRuntime(QObject):
             self.capsule.cooling = cooling
             self.capsule.update()
 
-    def show_capsule(self, rect):
+    def show_capsule(self, rect, *, position=None, screen=None):
         c = self.core
         if c._chip["visible"]:
             c._chip["rect"] = rect
             return
-        px, py = c._cursor_pos() or ((rect[0]+rect[2])//2, (rect[1]+rect[3])//2)
-        screen = screen_for_native((px, py))
-        pointer = from_native((px, py), screen)
+        if position is None:
+            px, py = c._cursor_pos() or ((rect[0]+rect[2])//2, (rect[1]+rect[3])//2)
+            screen = screen_for_native((px, py))
+        else:
+            px, py = to_native(position, screen)
         area = screen.availableGeometry()
         capsule = self.capsule
         width = min(c.CHIP_W, area.width()-2*capsule.margin)
         height = min(c.CHIP_H, area.height()-2*capsule.margin)
         capsule.set_body_size(width, height)
         capsule.cooling = False
-        point = pointer - capsule.rect().bottomLeft() - QPoint(capsule.width()//2, 8)
-        if point.y() < area.top():
-            point.setY(pointer.y()+13)
-        capsule.move(clamp(point, capsule.size(), area))
+        if position is None:
+            pointer = from_native((px, py), screen)
+            position = pointer - capsule.rect().bottomLeft() - QPoint(capsule.width()//2, 8)
+            if position.y() < area.top():
+                position.setY(pointer.y()+13)
+        capsule.move(clamp(position, capsule.size(), area))
         if sys.platform == "win32":
             capsule.setWindowOpacity(c.CHIP_ALPHA)
         self.reveal(capsule)
@@ -174,15 +194,19 @@ class QtRuntime(QObject):
             self.core._chip_dictate()
         elif name == "settings":
             self.show_settings()
-        else:
+        elif not self.dots.optimize():
             self.core._begin_capsule_rewrite(self.hide_capsule, QTimer.singleShot)
 
-    def open_picker(self, draft, anchor, request, target=None, session=None):
+    def open_picker(self, draft, anchor, request, target=None, session=None, validate_editor=None):
+        self.dots.hide_entries()
+        if self.dots.expanded:
+            self.dots.close()
         self.close_picker()
         self.hide_capsule()
         c = self.core
         self.origin = target[0] if target else None
         self.target, self.session = target, session
+        self.validate_editor = validate_editor
         self.request, self.anchor = request, anchor
         language = c.UI_LANGUAGE
         labels = partial(translate, language)
@@ -235,7 +259,7 @@ class QtRuntime(QObject):
             self.core.aoi_post(self.session, self.session.candidate_ids[0], "dismiss",
                                action="dismiss", outcome="closed")
             self.session.close()
-        self.session = self.target = None
+        self.session = self.target = self.validate_editor = None
         widget.deleteLater()
 
     def close_picker(self):
@@ -402,7 +426,8 @@ class QtRuntime(QObject):
         def start(scene, mode):
             if self.core.set_first_run_preferences(scene, mode):
                 window.close()
-                message = "onboarding_ready_capsule" if self.core.CHIP_ENABLED else "onboarding_ready"
+                legacy = trigger_mode(self.core._cfg) == "legacy" and self.core.CHIP_ENABLED
+                message = "onboarding_ready_capsule" if legacy else "onboarding_ready"
                 self.show_toast(self.core.tr(message, shortcut=self.core.optimize_shortcut()), "ok", duration_ms=6500)
             else:
                 self.show_toast(self.core.tr("save_error"), "warn")
@@ -485,9 +510,13 @@ class QtRuntime(QObject):
         if card is not None and card.complete:
             c = self.core
             draft, chosen, target, origin = self.picker.draft, card.text, self.target, self.origin
-            evidence = self.aoi_choice(index, "replace", "pending")
+            check_editor = self.validate_editor
             foreground = c.user32.GetForegroundWindow()
             owned_foreground = origin and c._is_own_hwnd(foreground)
+            if check_editor is not None and not owned_foreground and not check_editor():
+                self.show_toast(c.tr("dot_replace_unavailable"), "warn")
+                return
+            evidence = self.aoi_choice(index, "replace", "pending")
             # Give the editor focus while Windows still grants our active window that right.
             if owned_foreground and c.user32.GetForegroundWindow() == foreground:
                 c.user32.SetForegroundWindow(origin)
@@ -498,10 +527,18 @@ class QtRuntime(QObject):
                 if owned_foreground and c._selection_target() != target:
                     c._restore_focus(origin, own_only=True)
                     c._restore_editor_input(target)
-                if evidence is None:
-                    c._apply_choice(draft, chosen, target)
-                else:
-                    c._apply_choice(draft, chosen, target, aoi=evidence)
+                if owned_foreground and check_editor is not None and c._selection_target() == target:
+                    # Wait for the context worker to observe the restored editor.
+                    # This runs off the GUI thread, bounded by one freshness interval.
+                    deadline = time.monotonic() + FRESH
+                    while not check_editor() and time.monotonic() < deadline:
+                        time.sleep(.025)
+                options = {}
+                if evidence is not None:
+                    options["aoi"] = evidence
+                if check_editor is not None:
+                    options["validate_editor"] = check_editor
+                c._apply_choice(draft, chosen, target, **options)
 
             threading.Thread(target=apply, daemon=True).start()
 
@@ -598,11 +635,15 @@ class QtRuntime(QObject):
                                providers_active={key for key, entry in provider_state.items() if entry[0]},
                                mouse_side_button=str(data.get("mouse_side_button", "xbutton2")).lower(),
                                swallow_side_button=c._boolean_setting("swallow_side_button"),
+                               trigger_mode=trigger_mode(data),
                                uia=c.UIA_OK, chip_requested=c._boolean_setting("chip_enabled"),
                                chip_hover_only=c.CHIP_HOVER_ONLY, prediction=c.predict_is_on(),
                                language=data.get("language", "zh-CN"), theme=data.get("theme", "dark"))
 
     def show_settings(self, *, rebuild=False):
+        self.dots.hide_entries()
+        if self.dots.expanded:
+            self.dots.close()
         if self.settings:
             visible = self.settings.isVisible()
             if rebuild or not visible:
@@ -676,6 +717,15 @@ class QtRuntime(QObject):
             if c.predict_is_on() == value:
                 return
             c._toggle_predict(value)
+        elif name == "trigger_mode":
+            if value not in MODES or trigger_mode(c._cfg) == value:
+                return
+            if c._preference({name: value}):
+                self.dots.close()
+                self.dots.hide_entries()
+                self.dots.context = None
+                if value == "legacy" and c.CHIP_ENABLED:
+                    c._start_chip_watcher()
         elif name == "chip_enabled":
             if c._boolean_setting("chip_enabled") == value:
                 return
@@ -891,11 +941,13 @@ def run(core, *, open_settings=False):
     pulse = QTimer(controller)
     pulse.timeout.connect(lambda: None)
     previous_interrupt = signal.signal(signal.SIGINT, lambda *_: app.quit())
+    controller.dots.start()
     thread.start()
     pulse.start(500)
     try:
         return app.exec()
     finally:
+        controller.dots.stop()
         pulse.stop()
         signal.signal(signal.SIGINT, previous_interrupt)
         if thread.is_alive():
