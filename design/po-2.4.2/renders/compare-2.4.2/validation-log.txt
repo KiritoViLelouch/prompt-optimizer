@@ -1,0 +1,56 @@
+PO Design Kit 2.4.2 - validation log (2026-12-10, Design Director)
+===================================================================
+
+1. Kit renderer (scripts/render.mjs all --dump-html; headless Edge 158.0.4370.61, isolated temp profile, file:// pages)
+   - 105/105 jobs rendered at 2x (104 from 2.4.1 + new QA-pseudo-profiles-light). Full log: render-2.4.2.log.
+   - QA-pseudo-profiles-light: audit 0 clipped, 0 spilled.
+
+2. Renders compared with design/po-2.4.1/renders
+   - 119 files byte-identical as rendered.
+   - 64 PNGs differed by raster noise only (max 0.004 % of pixels above tolerance 8; the 2.4.1 control run showed the
+     same noise level). They were restored to the 2.4.1 bytes. This includes the glass renders of the three affected
+     pages (0.0000 % above tolerance; max channel delta 1-2).
+   - PNGs changed beyond noise: none.
+   - New: renders/qa/QA-pseudo-profiles-light.png.
+   - Changed: 11 golden HTML files and renders/qa/audit.json.
+   - Golden HTML check: each of the 11 files equals the 2.4.1 file with exactly the Option P footer markup transform
+     applied (one footer per board): 11/11 exact.
+   - audit.json: 14 -> 15 entries; the only added entry is QA-pseudo-profiles-light (0 clipped, 0 spilled); none removed.
+
+3. WebView2 validation (Spike.Web review mode, WebView2 158.0.4370.61, T2 setup; 613 jobs, 0 errors, 0 blocked requests)
+   Pages: Providers, Prompt Profiles, Memory Center; Dark, Light, Glass; EN, ZH, pseudo-locale; 100, 125, 150, 175, 200 %;
+   plus pseudo-locale with +5 % and +10 % text width (letter-spacing on the footer). 153 cases per kit.
+   Pass rule: footer content within the 18 px footer padding, no .content-scroll padding intrusion (<= 0.5 px each),
+   kit audit 0 clipped and 0 spilled.
+
+   kit 2.4.1: 132/153 pass  (fails: Prompt Profiles pseudo, +5 %, +10 %; Save 5.43 / 2.62 / -0.17 px from the card edge)
+   kit 2.4.2: 153/153 pass
+
+   Prompt Profiles, kit 2.4.2:
+     EN      1 row, label on 2 lines (as 2.4.1), Save 18 px from the card edge
+     ZH      1 row, label on 1 line (as 2.4.1), Save 18 px
+     pseudo  2 rows, label on 1 line, Save 18 px   (all themes, all scales, +5 %, +10 %)
+   Providers and Memory Center, kit 2.4.2: 1 row in every case, identical metrics to 2.4.1.
+   Button heights and widths: identical to 2.4.1 in every case (0 changes).
+   Kit audit: 0 clipped, 0 spilled in all 306 cases (both kits).
+
+4. Pixel identity, kit 2.4.1 vs kit 2.4.2 (same run, same settings; tolerance 8)
+   - 132 pairs expected unchanged: all EN and ZH (90) plus Providers and Memory Center pseudo-locale and stress (42).
+   - 126 identical on the first capture.
+   - 6 re-captured twice per kit:
+       memory-light-pseudo-125   identical in both re-captures
+       profiles-light-zh-175     identical in both re-captures
+       providers-dark-pseudo-125 identical in both re-captures
+       profiles-glass-en-200     re-capture a identical; b differs 0.0071 % - 2.4.2 differs from itself (a vs b) at the same pixels
+       providers-dark-en-200     re-capture b identical; a differs in 1 pixel - 2.4.1 differs from itself (a vs b) at that pixel
+       providers-glass-en-150    re-capture a identical; b differs 0.0004 % - 2.4.2 differs from itself (a vs b) at the same pixels
+     -> every pair has an identical capture; the remaining differences are capture noise of the unchanged page.
+   - 21 intended changes: Prompt Profiles pseudo-locale and stress (board taller by one footer row).
+   Unsettled first captures reported by the tool (delta > 3 after 12 rounds): po-2.4.1 memory-dark-en-125,
+   memory-light-en-125; po-2.4.2 profiles-glass-en-150, memory-light-zh-150. All four pairs compared identical at tolerance 8.
+
+5. New QA case
+   QA-pseudo-profiles-light (page=profiles&theme=light&pseudo=1&audit=1, 2x): footer in its two-row form, label on one line,
+   Save 18 px from the card edge, audit clean. Crop: qa-pseudo-profiles-light-footer.png.
+
+Per-case data: measurements.json (validation_rows: 306; pixel_rows: 153).

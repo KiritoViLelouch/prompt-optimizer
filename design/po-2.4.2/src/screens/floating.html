@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Prompt Optimizer 2.4 — Dot &amp; capsule states</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/artboard.css">
+<script src="../js/icons.js"></script>
+<script src="../js/kit.js"></script>
+<style>
+  .artboard { width: 1600px; height: 1240px; }
+  .ab-label { left: 40px; top: 30px; }
+  .cell { position: absolute; z-index: 2; border-radius: 18px; overflow: hidden; }
+  .cell .panel { position: absolute; inset: 0; padding: 0; }
+  .cell-label { position: absolute; left: 20px; top: 16px; z-index: 40; display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--text-2); }
+  .cell-label b { color: var(--text-1); font-weight: var(--fw-semibold); margin-right: 6px; }
+  .cell-note { position: absolute; left: 20px; right: 20px; bottom: 14px; z-index: 40; font-size: 12px; line-height: 17px; color: var(--text-3); }
+  .cell-note b { color: var(--text-2); font-weight: var(--fw-semibold); }
+
+  /* a neutral third-party app — deliberately NOT themed like Prompt Optimizer */
+  .host { position: absolute; z-index: 3; border-radius: 10px; padding: 0; overflow: hidden; }
+  [data-theme="dark"] .host, [data-theme="glass"] .host { background: #1A1D29; color: #E4E6EE; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 12px 30px rgba(0,0,0,.35); }
+  [data-theme="light"] .host { background: #FFFFFF; color: #1D2333; box-shadow: 0 0 0 1px #D9DFEA, 0 10px 24px rgba(30,45,90,.10); }
+  .host .bar { height: 26px; display: flex; align-items: center; gap: 5px; padding: 0 10px; font-size: 11px; opacity: .55; }
+  .host .bar i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .5; }
+  .host .bar span { margin-left: 6px; }
+  .host .field { position: relative; margin: 6px 12px 12px; padding: 10px 12px; border-radius: 8px; min-width: 0; height: auto; display: block; font-size: 14px; line-height: 21px; color: inherit; }
+  [data-theme="dark"] .host .field, [data-theme="glass"] .host .field { background: #232736; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  [data-theme="light"] .host .field { background: #F4F6FA; box-shadow: inset 0 0 0 1px #E0E5EE; }
+  .host .sel { background: rgba(90,140,255,.35); border-radius: 2px; }
+  [data-theme="light"] .host .sel { background: rgba(60,120,255,.22); }
+  .host .caret { display: inline-block; width: 1.5px; height: 18px; background: currentColor; vertical-align: -4px; margin-left: 1px; }
+  .edge { position: absolute; z-index: 4; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed var(--cyan); opacity: .7; }
+  .edge-label { position: absolute; z-index: 4; font-size: 10px; font-family: var(--font-mono); color: var(--cyan); writing-mode: vertical-rl; }
+  .ghost { position: absolute; z-index: 20; width: 40px; height: 40px; border-radius: 50%; border: 1.5px dashed var(--cyan); }
+  .arrow { position: absolute; z-index: 5; color: var(--text-3); font-size: 22px; }
+  .tip-row { position: absolute; z-index: 10; left: 20px; right: 20px; height: 84px; }
+  .legend { position: absolute; z-index: 30; font-size: 12px; line-height: 18px; color: var(--text-2); }
+  .legend td { padding: 3px 14px 3px 0; vertical-align: top; }
+  .legend td:first-child { color: var(--text-1); font-weight: var(--fw-semibold); white-space: nowrap; }
+  .legend .mono { color: var(--cyan); font-size: 11.5px; }
+  .anat { position: absolute; z-index: 10; transform: scale(2); transform-origin: 0 0; }
+  .lead-pin { position: absolute; z-index: 35; display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .lead-pin .stem { width: 0; height: 22px; border-left: 1px dashed var(--cyan); }
+</style>
+</head>
+<body>
+<div class="artboard" id="ab"></div>
+<script>
+const { I, t } = PO;
+const host = (style, inner, title = 'Any app · chat input') =>
+  `<div class="host" style="${style}"><div class="bar"><i></i><i></i><i></i><span>${title}</span></div>${inner}</div>`;
+const field = (text) => `<div class="field">${text}</div>`;
+const cell = (x, y, w, h, pin, title, state, inner, note = '') => `
+  <div class="cell" style="left:${x}px; top:${y}px; width:${w}px; height:${h}px">
+    <div class="panel"></div>
+    <div class="cell-label"><span class="pin">${pin}</span><b>${title}</b><span>${state}</span></div>
+    ${inner}
+    ${note ? `<div class="cell-note">${note}</div>` : ''}
+  </div>`;
+
+const inlineText = `Help me <span class="sel">refactor this function and add unit tests</span><span class="caret"></span>`;
+const W = 488, G = 24, X = [40, 40 + W + G, 40 + 2 * (W + G)], Y = [84, 412, 740];
+
+let html = PO.wallpaper();
+html += `<div class="ab-label"><b>Floating experience — Dot &amp; Capsule</b><span>·</span><span>${PO.THEMES[PO.theme].name}</span><span class="chip sim">Logical px · 100 % scale</span><span class="chip sim">Host app is a neutral mock</span></div>`;
+
+/* A — inline idle */
+html += cell(X[0], Y[0], W, 308, 'A', 'Inline Dot', '· idle',
+  host('left:24px; top:62px; width:440px;', field(inlineText)) +
+  PO.dot({ style: 'z-index:10' }) + '<i data-anchor="dot"></i>',
+  '<b>Placement:</b> 28 px orb (32 px hit area) offset 6 px right and 2 px below the end of the selection’s last line. Shown only when the caret/selection rect is reliable. Never follows the pointer.');
+
+/* B — inline hover */
+html += cell(X[1], Y[0], W, 308, 'B', 'Inline Dot', '· hover',
+  host('left:24px; top:62px; width:440px;', field(inlineText)) +
+  PO.dot({ state: 'hover', style: 'z-index:10' }) + '<i data-anchor="dot" data-tip="Click to open Prompt Optimizer"></i>',
+  '<b>Hover:</b> orb scales 1.08 + 3 px ring. Tooltip after 400 ms, 8 px above. <b>Hover never expands the capsule.</b> Host app keeps keyboard focus.');
+
+/* C — click → capsule anchored */
+html += cell(X[2], Y[0], W, 308, 'C', 'Click → Capsule', '· anchored to the dot',
+  host('left:24px; top:62px; width:440px;', field('Make this <span class="sel">clearer</span><span class="caret"></span>')) +
+  `<div class="ghost"></div>` + PO.capsule({ style: 'position:absolute; z-index:10' }) + '<i data-anchor="capsule"></i>' +
+  `<div class="anno cap-anno">dashed ring = clicked dot · brand centre</div>`,
+  '<b>Expand:</b> brand circle lands exactly on the clicked dot; capsule grows to the right (to the left if &lt; 272 px from the screen edge). 180 ms, emphasized ease. Only one capsule at a time.');
+
+/* D — docked idle */
+html += cell(X[0], Y[1], W, 308, 'D', 'Docked Dot', '· idle',
+  host('left:24px; top:62px; width:360px;', field('Draft the weekly status update for the team'), 'Any app · editor') +
+  `<div class="edge" style="left:${W - 26}px"></div><div class="edge-label" style="left:${W - 22}px; top:64px">screen edge</div>` +
+  PO.dock({ style: `left:${W - 26 - 40}px; top:176px; z-index:10` }),
+  '<b>Placement:</b> 40 × 40 half-tab flush with the screen edge of the active monitor, at the last saved height. Used when caret position is unreliable (Hybrid) or always (Docked).');
+
+/* E — docked hover (zh) */
+html += cell(X[1], Y[1], W, 308, 'E', 'Docked Dot', '· hover · 中文',
+  host('left:24px; top:62px; width:360px;', field('Draft the weekly status update for the team'), 'Any app · editor') +
+  `<div class="edge" style="left:${W - 26}px"></div>` +
+  PO.dock({ state: 'hover', style: `left:${W - 26 - 46}px; top:176px; z-index:10` }) +
+  PO.tip('点击打开 Prompt Optimizer', 'left', `left:${W - 26 - 46 - 8 - 172}px; top:183px`),
+  '<b>Hover:</b> tab slides out 6 px; tooltip to the inner side. Localised copy: “Click to open Prompt Optimizer” / “点击打开 Prompt Optimizer”.');
+
+/* F — docked → capsule busy */
+html += cell(X[2], Y[1], W, 308, 'F', 'Capsule', '· busy (from Docked Dot)',
+  host('left:24px; top:62px; width:360px;', field('Draft the weekly status update for the team'), 'Any app · editor') +
+  `<div class="edge" style="left:${W - 26}px"></div>` +
+  PO.capsule({ busy: true, style: `position:absolute; right:${26 + 8}px; top:176px; z-index:10` }),
+  '<b>Busy:</b> Optimize becomes a non-interactive progress pill; mic stays disabled; More/Close stay available. Near an edge the capsule keeps its item order and sits 8 px inside the screen.');
+
+/* G — anatomy */
+const AW = 2 * W + G;
+html += `<div class="cell" style="left:${X[0]}px; top:${Y[2]}px; width:${AW}px; height:420px">
+  <div class="panel"></div>
+  <div class="cell-label"><span class="pin">G</span><b>Compact capsule anatomy</b><span>· exactly five items, no product name</span></div>
+  <div class="anat" id="anat" style="left:44px; top:120px">${PO.capsule()}</div>
+  <table class="legend" style="left:610px; top:70px"><tbody>
+    <tr><td>Capsule</td><td><span class="mono">h 40 · pad 4 · gap 2 · radius pill</span><br>≈ 262 × 40 (EN) · ≈ 236 × 40 (ZH “优化”)</td></tr>
+    <tr><td>① Brand</td><td><span class="mono">32 circle · glyph 16</span><br>Non-interactive; inherits the dot’s position</td></tr>
+    <tr><td>② Mic</td><td><span class="mono">32 · icon 18 · text-disabled</span><br>Visible, disabled, amber “soon” pip, tooltip</td></tr>
+    <tr><td>③ Optimize</td><td><span class="mono">h 32 · pad 11/14 · 13 semibold</span><br>Primary; Enter when capsule focused</td></tr>
+    <tr><td>④ More</td><td><span class="mono">32 · icon 18</span><br>Opens menu below the capsule</td></tr>
+    <tr><td>⑤ Close</td><td><span class="mono">32 · icon 18</span><br>Collapses back to the dot · Esc</td></tr>
+  </tbody></table>
+  <div class="cell-note" style="right:460px">Separator 1 × 18 after the brand. Hit targets ≥ 32 px at 100 %. No settings gear, no text label, no voice waveform.</div>
+</div>`;
+
+/* H — tooltips */
+html += `<div class="cell" style="left:${X[2]}px; top:${Y[2]}px; width:${W}px; height:420px">
+  <div class="panel"></div>
+  <div class="cell-label"><span class="pin">H</span><b>Capsule control tooltips</b><span>· 400 ms delay</span></div>
+  <div class="tip-row" style="top:72px">${PO.capsule({ hover: 'mic', style: 'position:absolute; left:100px; top:40px' })}</div>
+  <div class="tip-row" style="top:156px">${PO.capsule({ hover: 'opt', style: 'position:absolute; left:100px; top:40px' })}</div>
+  <div class="tip-row" style="top:240px">${PO.capsule({ hover: 'more', style: 'position:absolute; left:100px; top:40px' })}</div>
+  <div class="tip-row" style="top:324px">${PO.capsule({ hover: 'close', style: 'position:absolute; left:100px; top:40px' })}</div>
+</div>`;
+
+html += `<div class="ab-foot"><span>Prompt Optimizer 2.4 Design Kit · Batch 1</span><span class="grow"></span><span>Text in host apps is sample content. Optimize shortcut and timing values are design targets, not measured behaviour.</span></div>`;
+document.getElementById('ab').innerHTML = html;
+
+/* place tooltips relative to measured controls so they stay correct in every theme / language */
+const ab = document.getElementById('ab');
+const rel = (el) => { const a = ab.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }; };
+const tips = { mic: ['Voice input', 'Coming soon'], opt: ['Optimize selected text', null, ['Ctrl', 'Alt', 'O']], more: ['More options'], close: ['Close', null, ['Esc']] };
+document.querySelectorAll('.tip-row').forEach((row) => {
+  const btn = row.querySelector('.is-hover'); const key = btn.classList.contains('opt') ? 'opt' : btn.getAttribute('aria-label').startsWith('Voice') ? 'mic' : btn.getAttribute('aria-label') === 'More' ? 'more' : 'close';
+  const [txt, sub, keys] = tips[key];
+  const tip = document.createElement('div'); tip.className = 'tip top'; tip.setAttribute('role', 'tooltip');
+  tip.innerHTML = txt + (sub ? `<span class="sub">· ${sub}</span>` : '') + (keys ? `<span style="display:inline-flex;gap:3px;align-items:center">${PO.kbd(keys)}</span>` : '');
+  ab.appendChild(tip);
+  const r = rel(btn), tr = tip.getBoundingClientRect();
+  tip.style.left = (r.x + r.w / 2 - tr.width / 2) + 'px'; tip.style.top = (r.y - tr.height - 8) + 'px';
+});
+/* anchor inline dots / capsule to the measured caret */
+document.querySelectorAll('[data-anchor]').forEach((mk) => {
+  const c = mk.closest('.cell'); const caret = c.querySelector('.caret'); const cr = c.getBoundingClientRect(), k = caret.getBoundingClientRect();
+  const x = k.right - cr.left + 6, cy = k.top - cr.top + k.height / 2 + 26; // dot sits just below-right of the caret line
+  if (mk.dataset.anchor === 'dot') {
+    const d = c.querySelector('.dot'); d.style.left = x + 'px'; d.style.top = (cy - 16) + 'px';
+    if (mk.dataset.tip) { const tp = document.createElement('div'); tp.className = 'tip top'; tp.textContent = mk.dataset.tip; tp.style.zIndex = 30; c.appendChild(tp);
+      const tr = tp.getBoundingClientRect(); tp.style.left = (x + 16 - tr.width / 2) + 'px'; tp.style.top = (cy - 16 - tr.height - 6) + 'px'; }
+  } else {
+    const cap = c.querySelector('.capsule'), g = c.querySelector('.ghost'), a = c.querySelector('.cap-anno');
+    cap.style.left = (x - 4) + 'px'; cap.style.top = (cy - 20) + 'px'; g.style.left = (x - 4) + 'px'; g.style.top = (cy - 20) + 'px';
+    a.style.left = (x - 4) + 'px'; a.style.top = (cy + 30) + 'px';
+  }
+});
+/* numbered leaders on the anatomy capsule */
+const anat = document.getElementById('anat');
+['.brand', '.cbtn.is-disabled', '.opt', '.cbtn[aria-label="More"]', '.cbtn[aria-label="Close"]'].forEach((sel, i) => {
+  const el = anat.querySelector(sel); const r = rel(el);
+  const p = document.createElement('div'); p.className = 'lead-pin';
+  p.innerHTML = `<span class="pin" style="margin:0">${i + 1}</span><span class="stem"></span>`;
+  ab.appendChild(p); const pr = p.getBoundingClientRect();
+  p.style.left = (r.x + r.w / 2 - pr.width / 2) + 'px'; p.style.top = (r.y - pr.height - 6) + 'px';
+});
+/* dimension lines */
+const cap = rel(anat.querySelector('.capsule'));
+const dim = (x, y, w, h, label, lx, ly) => { const d = document.createElement('div'); d.className = 'anno ' + (w ? 'h' : 'v'); Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w ? w + 'px' : 0, height: h ? h + 'px' : 0 }); ab.appendChild(d);
+  const l = document.createElement('div'); l.className = 'anno'; l.textContent = label; Object.assign(l.style, { left: lx + 'px', top: ly + 'px' }); ab.appendChild(l); };
+dim(cap.x, cap.y + cap.h + 18, cap.w, 0, Math.round(cap.w / 2) + ' px (logical)', cap.x + cap.w / 2 - 50, cap.y + cap.h + 24);
+dim(cap.x - 18, cap.y, 0, cap.h, '40', cap.x - 40, cap.y + cap.h / 2 - 7);
+</script>
+</body>
+</html>

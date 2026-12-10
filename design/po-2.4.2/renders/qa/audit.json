@@ -1,0 +1,132 @@
+[
+  {
+    "out": "renders\\qa\\QA-pseudo-system-dark.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 5,
+    "expected": [
+      "span.fixedbox “Qûûîçk âdjûûšt”",
+      "div. “Mööré ñâtûûrâlMööré çöñçîîšéMöör”",
+      "span.fchip “Mööré ñâtûûrâl”",
+      "span.fchip “Mööré çöñçîîšé”",
+      "span.fchip “Mööré détââîléd”",
+      "span.fchip “Kééép mý wördîîñg”"
+    ]
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-proposals-light.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 5,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-refine-light.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-results-glass.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 2,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-flow-dark.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 1,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-states-glass.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 12,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-onboarding-dark.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-history-dark.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-general-light.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-providers-light.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-profiles-light.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-pseudo-shortcuts-light.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "out": "renders\\qa\\QA-175-system-dark.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 5,
+    "expected": [
+      "div. “More naturalMore conciseMore det”",
+      "span.fchip “More natural”",
+      "span.fchip “More concise”",
+      "span.fchip “More detailed”",
+      "span.fchip “Keep my wording”"
+    ]
+  },
+  {
+    "out": "renders\\qa\\QA-175-system-light.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 5,
+    "expected": [
+      "div. “More naturalMore conciseMore det”",
+      "span.fchip “More natural”",
+      "span.fchip “More concise”",
+      "span.fchip “More detailed”",
+      "span.fchip “Keep my wording”"
+    ]
+  },
+  {
+    "out": "renders\\qa\\QA-175-system-glass.png",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 6,
+    "expected": [
+      "div. “More naturalMore conciseMore det”",
+      "span.fchip “More natural”",
+      "span.fchip “More concise”",
+      "span.fchip “More detailed”",
+      "span.fchip “Keep my wording”"
+    ]
+  }
+]
