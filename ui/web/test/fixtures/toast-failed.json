@@ -1,0 +1,8 @@
+{
+  "type": "toast",
+  "view_model": {
+    "kind": "failed",
+    "app": "Chrome",
+    "copied": true
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "capsule",
+  "view_model": {
+    "settings": true,
+    "hover": "settings"
+  }
+}

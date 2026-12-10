@@ -1,0 +1,10 @@
+{
+  "type": "result",
+  "view_model": {
+    "count": 1
+  },
+  "appearance": {
+    "theme": "glass",
+    "glass": "clear"
+  }
+}

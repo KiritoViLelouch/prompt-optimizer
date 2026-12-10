@@ -1,0 +1,10 @@
+{
+  "type": "result",
+  "view_model": {
+    "state": "auth"
+  },
+  "appearance": {
+    "contrast": "high",
+    "hc": "aquatic"
+  }
+}

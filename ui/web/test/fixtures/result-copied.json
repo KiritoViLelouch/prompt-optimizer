@@ -1,0 +1,9 @@
+{
+  "type": "result",
+  "view_model": {
+    "count": 1,
+    "reopened": true,
+    "target": "none",
+    "copied": true
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "review",
+  "view_model": {
+    "footer_only": true,
+    "target": "none"
+  }
+}

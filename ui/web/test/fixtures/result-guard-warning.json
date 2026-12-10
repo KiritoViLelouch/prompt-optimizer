@@ -1,0 +1,7 @@
+{
+  "type": "result",
+  "view_model": {
+    "sel": 1,
+    "guard": "warn"
+  }
+}

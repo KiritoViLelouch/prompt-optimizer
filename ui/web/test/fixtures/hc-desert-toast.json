@@ -1,0 +1,12 @@
+{
+  "type": "toast",
+  "view_model": {
+    "kind": "unconfirmed",
+    "app": "Chrome",
+    "copied": false
+  },
+  "appearance": {
+    "contrast": "high",
+    "hc": "desert"
+  }
+}
