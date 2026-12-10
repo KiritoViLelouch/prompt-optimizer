@@ -4,7 +4,7 @@ This supersedes `design/po-2.4/handoff/CODEX_CLOUD_LAUNCH_PROMPT.md`. That older
 
 ```
 Repository: KiritoViLelouch/prompt-optimizer.
-Start from branch integrate/po-2.4-baseline at commit 42c8ce2. Create branch feat/po-2.4-ui from it.
+Start from the head of branch integrate/po-2.4-baseline. Check that its history contains the M0 baseline commit 42c8ce2 and that docs/ui-2.4/IMPLEMENTATION-STATUS.md exists; if not, stop and report. Create branch feat/po-2.4-ui from that head.
 
 Read, completely and in this order, before changing anything:
 1. docs/ui-2.4/IMPLEMENTATION-STATUS.md: current state, scope and rules. It wins where documents differ.

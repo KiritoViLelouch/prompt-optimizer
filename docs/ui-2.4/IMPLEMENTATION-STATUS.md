@@ -29,7 +29,7 @@ This file **supersedes** the sequencing and status parts of `design/po-2.4/hando
 
 ## 2 · Branch rules
 
-- Create **`feat/po-2.4-ui` from `integrate/po-2.4-baseline` at `42c8ce2`**. M2 and M3 commit there, each as its own commit series.
+- Create **`feat/po-2.4-ui` from the head of `integrate/po-2.4-baseline`**. That head is the M0 baseline `42c8ce2` plus the handoff commit that adds this file. M2 and M3 commit there, each as its own commit series.
 - Push only `feat/po-2.4-ui`. Opening a draft PR into `integrate/po-2.4-baseline` is allowed. **Never merge** anything.
 - Never push to `main`, `integrate/po-2.4-baseline`, `feat/prompt-optimizer-2.2`, `fix/aoi-2.3f-real-world-learning`, `feat/dot-first-ui` or `design/po-2.4-kit`. No force-push, tags, releases or deploys.
 - **Never edit `design/po-2.4/`.**
