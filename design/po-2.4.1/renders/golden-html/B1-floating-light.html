@@ -1,0 +1,119 @@
+<div class="artboard" id="ab"><div class="desk" aria-hidden="true">
+        <i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i>
+        <svg class="ribbons" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="rg1" x1="0" x2="1"><stop offset="0" stop-color="var(--rb1)" stop-opacity="0"></stop><stop offset=".45" stop-color="var(--rb1)"></stop><stop offset="1" stop-color="var(--rb2)" stop-opacity="0"></stop></linearGradient>
+            <linearGradient id="rg2" x1="0" x2="1"><stop offset="0" stop-color="var(--rb2)" stop-opacity="0"></stop><stop offset=".6" stop-color="var(--rb2)"></stop><stop offset="1" stop-color="var(--rb1)" stop-opacity="0"></stop></linearGradient>
+          </defs>
+          <path d="M-50 820 C 300 640, 620 980, 980 760 S 1500 520, 1700 620" fill="none" stroke="url(#rg1)" stroke-width="3"></path>
+          <path d="M-50 860 C 320 700, 640 1000, 1000 800 S 1500 580, 1700 680" fill="none" stroke="url(#rg1)" stroke-width="1.2" opacity=".7"></path>
+          <path d="M-80 140 C 260 40, 520 260, 860 120 S 1400 -40, 1700 100" fill="none" stroke="url(#rg2)" stroke-width="2"></path>
+          <circle cx="1280" cy="300" r="190" fill="none" stroke="var(--rb1)" stroke-opacity=".22" stroke-width="22"></circle>
+          <circle cx="260" cy="620" r="120" fill="none" stroke="var(--rb2)" stroke-opacity=".18" stroke-width="14"></circle>
+        </svg>
+      </div><div class="ab-label"><b>Floating experience — Dot &amp; Capsule</b><span>·</span><span>Light</span><span class="chip sim">Logical px · 100 % scale</span><span class="chip sim">Host app is a neutral mock</span></div>
+  <div class="cell" style="left:40px; top:84px; width:488px; height:308px">
+    <div class="panel"></div>
+    <div class="cell-label"><span class="pin">A</span><b>Inline Dot</b><span>· idle</span></div>
+    <div class="host" style="left:24px; top:62px; width:440px;"><div class="bar"><i></i><i></i><i></i><span>Any app · chat input</span></div><div class="field">Help me <span class="sel">refactor this function and add unit tests</span><span class="caret"></span></div></div><div class="dot idle" style="z-index: 10; left: 355.953px; top: 125px;" role="button" aria-label="Open Prompt Optimizer"><div class="orb"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div></div><i data-anchor="dot"></i>
+    <div class="cell-note"><b>Placement:</b> 28 px orb (32 px hit area) offset 6 px right and 2 px below the end of the selection’s last line. Shown only when the caret/selection rect is reliable. Never follows the pointer.</div>
+  </div>
+  <div class="cell" style="left:552px; top:84px; width:488px; height:308px">
+    <div class="panel"></div>
+    <div class="cell-label"><span class="pin">B</span><b>Inline Dot</b><span>· hover</span></div>
+    <div class="host" style="left:24px; top:62px; width:440px;"><div class="bar"><i></i><i></i><i></i><span>Any app · chat input</span></div><div class="field">Help me <span class="sel">refactor this function and add unit tests</span><span class="caret"></span></div></div><div class="dot hover" style="z-index: 10; left: 355.953px; top: 125px;" role="button" aria-label="Open Prompt Optimizer"><div class="orb"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div></div><i data-anchor="dot" data-tip="Click to open Prompt Optimizer"></i>
+    <div class="cell-note"><b>Hover:</b> orb scales 1.08 + 3 px ring. Tooltip after 400 ms, 8 px above. <b>Hover never expands the capsule.</b> Host app keeps keyboard focus.</div>
+  <div class="tip top" style="z-index: 30; left: 278.094px; top: 91px;">Click to open Prompt Optimizer</div></div>
+  <div class="cell" style="left:1064px; top:84px; width:488px; height:308px">
+    <div class="panel"></div>
+    <div class="cell-label"><span class="pin">C</span><b>Click → Capsule</b><span>· anchored to the dot</span></div>
+    <div class="host" style="left:24px; top:62px; width:440px;"><div class="bar"><i></i><i></i><i></i><span>Any app · chat input</span></div><div class="field">Make this <span class="sel">clearer</span><span class="caret"></span></div></div><div class="ghost" style="left: 157.516px; top: 121px;"></div><div class="capsule glass-fx " style="position: absolute; z-index: 10; left: 157.516px; top: 121px;" role="toolbar" aria-label="Prompt Optimizer">
+        <div class="brand" aria-hidden="true"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div>
+        <span class="sep"></span>
+        <button class="cbtn is-disabled" aria-disabled="true" aria-label="Voice input — planned"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"></path></svg><span class="soon"></span></button>
+        <button class="opt"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg>Optimize</button>
+        <button class="cbtn" aria-label="More"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+        <button class="cbtn" aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button>
+      </div><i data-anchor="capsule"></i><div class="anno cap-anno" style="left: 157.516px; top: 171px;">dashed ring = clicked dot · brand centre</div>
+    <div class="cell-note"><b>Expand:</b> brand circle lands exactly on the clicked dot; capsule grows to the right (to the left if &lt; 272 px from the screen edge). 180 ms, emphasized ease. Only one capsule at a time.</div>
+  </div>
+  <div class="cell" style="left:40px; top:412px; width:488px; height:308px">
+    <div class="panel"></div>
+    <div class="cell-label"><span class="pin">D</span><b>Docked Dot</b><span>· idle</span></div>
+    <div class="host" style="left:24px; top:62px; width:360px;"><div class="bar"><i></i><i></i><i></i><span>Any app · editor</span></div><div class="field">Draft the weekly status update for the team</div></div><div class="edge" style="left:462px"></div><div class="edge-label" style="left:466px; top:64px">screen edge</div><div class="dock idle" style="left:422px; top:176px; z-index:10" role="button" aria-label="Open Prompt Optimizer"><div class="orb"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div></div>
+    <div class="cell-note"><b>Placement:</b> 40 × 40 half-tab flush with the screen edge of the active monitor, at the last saved height. Used when caret position is unreliable (Hybrid) or always (Docked).</div>
+  </div>
+  <div class="cell" style="left:552px; top:412px; width:488px; height:308px">
+    <div class="panel"></div>
+    <div class="cell-label"><span class="pin">E</span><b>Docked Dot</b><span>· hover · 中文</span></div>
+    <div class="host" style="left:24px; top:62px; width:360px;"><div class="bar"><i></i><i></i><i></i><span>Any app · editor</span></div><div class="field">Draft the weekly status update for the team</div></div><div class="edge" style="left:462px"></div><div class="dock hover" style="left:416px; top:176px; z-index:10" role="button" aria-label="Open Prompt Optimizer"><div class="orb"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div></div><div class="tip left" role="tooltip" style="left:236px; top:183px">点击打开 Prompt Optimizer</div>
+    <div class="cell-note"><b>Hover:</b> tab slides out 6 px; tooltip to the inner side. Localised copy: “Click to open Prompt Optimizer” / “点击打开 Prompt Optimizer”.</div>
+  </div>
+  <div class="cell" style="left:1064px; top:412px; width:488px; height:308px">
+    <div class="panel"></div>
+    <div class="cell-label"><span class="pin">F</span><b>Capsule</b><span>· busy (from Docked Dot)</span></div>
+    <div class="host" style="left:24px; top:62px; width:360px;"><div class="bar"><i></i><i></i><i></i><span>Any app · editor</span></div><div class="field">Draft the weekly status update for the team</div></div><div class="edge" style="left:462px"></div><div class="capsule glass-fx " style="position:absolute; right:34px; top:176px; z-index:10" role="toolbar" aria-label="Prompt Optimizer">
+        <div class="brand" aria-hidden="true"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div>
+        <span class="sep"></span>
+        <button class="cbtn is-disabled" aria-disabled="true" aria-label="Voice input — planned"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"></path></svg><span class="soon"></span></button>
+        <button class="opt busy" aria-busy="true"><span class="spinner"></span>Optimizing</button>
+        <button class="cbtn" aria-label="More"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+        <button class="cbtn" aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button>
+      </div>
+    <div class="cell-note"><b>Busy:</b> Optimize becomes a non-interactive progress pill; mic stays disabled; More/Close stay available. Near an edge the capsule keeps its item order and sits 8 px inside the screen.</div>
+  </div><div class="cell" style="left:40px; top:740px; width:1000px; height:420px">
+  <div class="panel"></div>
+  <div class="cell-label"><span class="pin">G</span><b>Compact capsule anatomy</b><span>· exactly five items, no product name</span></div>
+  <div class="anat" id="anat" style="left:44px; top:120px"><div class="capsule glass-fx " style="" role="toolbar" aria-label="Prompt Optimizer">
+        <div class="brand" aria-hidden="true"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div>
+        <span class="sep"></span>
+        <button class="cbtn is-disabled" aria-disabled="true" aria-label="Voice input — planned"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"></path></svg><span class="soon"></span></button>
+        <button class="opt"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg>Optimize</button>
+        <button class="cbtn" aria-label="More"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+        <button class="cbtn" aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button>
+      </div></div>
+  <table class="legend" style="left:610px; top:70px"><tbody>
+    <tr><td>Capsule</td><td><span class="mono">h 40 · pad 4 · gap 2 · radius pill</span><br>≈ 262 × 40 (EN) · ≈ 236 × 40 (ZH “优化”)</td></tr>
+    <tr><td>① Brand</td><td><span class="mono">32 circle · glyph 16</span><br>Non-interactive; inherits the dot’s position</td></tr>
+    <tr><td>② Mic</td><td><span class="mono">32 · icon 18 · text-disabled</span><br>Visible, disabled, amber “soon” pip, tooltip</td></tr>
+    <tr><td>③ Optimize</td><td><span class="mono">h 32 · pad 11/14 · 13 semibold</span><br>Primary; Enter when capsule focused</td></tr>
+    <tr><td>④ More</td><td><span class="mono">32 · icon 18</span><br>Opens menu below the capsule</td></tr>
+    <tr><td>⑤ Close</td><td><span class="mono">32 · icon 18</span><br>Collapses back to the dot · Esc</td></tr>
+  </tbody></table>
+  <div class="cell-note" style="right:460px">Separator 1 × 18 after the brand. Hit targets ≥ 32 px at 100 %. No settings gear, no text label, no voice waveform.</div>
+</div><div class="cell" style="left:1064px; top:740px; width:488px; height:420px">
+  <div class="panel"></div>
+  <div class="cell-label"><span class="pin">H</span><b>Capsule control tooltips</b><span>· 400 ms delay</span></div>
+  <div class="tip-row" style="top:72px"><div class="capsule glass-fx " style="position:absolute; left:100px; top:40px" role="toolbar" aria-label="Prompt Optimizer">
+        <div class="brand" aria-hidden="true"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div>
+        <span class="sep"></span>
+        <button class="cbtn is-disabled is-hover" aria-disabled="true" aria-label="Voice input — planned"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"></path></svg><span class="soon"></span></button>
+        <button class="opt"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg>Optimize</button>
+        <button class="cbtn" aria-label="More"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+        <button class="cbtn" aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button>
+      </div></div>
+  <div class="tip-row" style="top:156px"><div class="capsule glass-fx " style="position:absolute; left:100px; top:40px" role="toolbar" aria-label="Prompt Optimizer">
+        <div class="brand" aria-hidden="true"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div>
+        <span class="sep"></span>
+        <button class="cbtn is-disabled" aria-disabled="true" aria-label="Voice input — planned"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"></path></svg><span class="soon"></span></button>
+        <button class="opt is-hover"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg>Optimize</button>
+        <button class="cbtn" aria-label="More"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+        <button class="cbtn" aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button>
+      </div></div>
+  <div class="tip-row" style="top:240px"><div class="capsule glass-fx " style="position:absolute; left:100px; top:40px" role="toolbar" aria-label="Prompt Optimizer">
+        <div class="brand" aria-hidden="true"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div>
+        <span class="sep"></span>
+        <button class="cbtn is-disabled" aria-disabled="true" aria-label="Voice input — planned"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"></path></svg><span class="soon"></span></button>
+        <button class="opt"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg>Optimize</button>
+        <button class="cbtn is-hover" aria-label="More"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+        <button class="cbtn" aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button>
+      </div></div>
+  <div class="tip-row" style="top:324px"><div class="capsule glass-fx " style="position:absolute; left:100px; top:40px" role="toolbar" aria-label="Prompt Optimizer">
+        <div class="brand" aria-hidden="true"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg></div>
+        <span class="sep"></span>
+        <button class="cbtn is-disabled" aria-disabled="true" aria-label="Voice input — planned"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"></path></svg><span class="soon"></span></button>
+        <button class="opt"><svg class="ico filled " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.8 4.2 8.3 9 9-4.8.7-8.3 4.2-9 9-.7-4.8-4.2-8.3-9-9 4.8-.7 8.3-4.2 9-9z"></path></svg>Optimize</button>
+        <button class="cbtn" aria-label="More"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+        <button class="cbtn is-hover" aria-label="Close"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button>
+      </div></div>
+</div><div class="ab-foot"><span>Prompt Optimizer 2.4 Design Kit · Batch 1</span><span class="grow"></span><span>Text in host apps is sample content. Optimize shortcut and timing values are design targets, not measured behaviour.</span></div><div class="tip top" role="tooltip" style="left: 1168.98px; top: 820px;">Voice input<span class="sub">· Coming soon</span></div><div class="tip top" role="tooltip" style="left: 1196.1px; top: 902px;">Optimize selected text<span style="display:inline-flex;gap:3px;align-items:center"><span class="kbd">Ctrl</span><span class="kbd-sep">+</span><span class="kbd">Alt</span><span class="kbd-sep">+</span><span class="kbd">O</span></span></div><div class="tip top" role="tooltip" style="left: 1344.85px; top: 988px;">More options</div><div class="tip top" role="tooltip" style="left: 1382.44px; top: 1070px;">Close<span style="display:inline-flex;gap:3px;align-items:center"><span class="kbd">Esc</span></span></div><div class="lead-pin" style="left: 115px; top: 822px;"><span class="pin" style="margin:0">1</span><span class="stem"></span></div><div class="lead-pin" style="left: 209px; top: 822px;"><span class="pin" style="margin:0">2</span><span class="stem"></span></div><div class="lead-pin" style="left: 348.609px; top: 822px;"><span class="pin" style="margin:0">3</span><span class="stem"></span></div><div class="lead-pin" style="left: 488.219px; top: 822px;"><span class="pin" style="margin:0">4</span><span class="stem"></span></div><div class="lead-pin" style="left: 556.219px; top: 822px;"><span class="pin" style="margin:0">5</span><span class="stem"></span></div><div class="anno h" style="left: 84px; top: 958px; width: 521.219px; height: 0px;"></div><div class="anno" style="left: 294.609px; top: 964px;">261 px (logical)</div><div class="anno v" style="left: 66px; top: 860px; width: 0px; height: 80px;"></div><div class="anno" style="left: 44px; top: 893px;">40</div></div>
