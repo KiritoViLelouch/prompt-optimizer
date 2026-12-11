@@ -1,3 +1,75 @@
+# PO 2.4.2 M2 · Design Kit 2.4.2 update
+
+The M2 implementation in PR #24 now targets Design Kit 2.4.2 (DR-2.4.2 Option P). All commits below are local and not pushed. PR #24 is unchanged: it stays a draft, and its head on GitHub is still `a57c715`.
+
+## Commits on `feat/po-2.4-ui`
+
+| # | Commit | Content |
+|---|---|---|
+| Start | `a57c715` | Starting head |
+| M | `97c266a` | Merge of `design/po-2.4.2-kit` `a033ab3`; 314 additions, 308 under `design/po-2.4.2/` and 6 under `docs/ui-2.4/design-revisions/` |
+| H | `723c695` | Handoff documents |
+| A | `b523a0d` | `ui/web/.gitattributes` |
+| B | `a8303fb` | Kit 2.4.2 path, `components.css`, named negative control, static test |
+| C | `843266c` | WebView2 attach harness |
+| D | `a53c084` | Footer regression test |
+| E | this commit | This report, the deviation log and the static evidence |
+
+## Deviation from HANDOFF §5.1 file lists
+
+- In HANDOFF §5.1, `ui/web/package.json` gained `footers.test.mjs` in commit C. It was added in commit D instead, so that every commit's scripts run.
+- The I3 harness keeps its own copy of the two approved digests; `static.test.mjs` holds the other copy.
+
+## §4.1 results
+
+| Check | Result |
+|---|---|
+| Manifests | 286 / 295 / 306 entries, 0 mismatches |
+| Build and static | `npm run test:static` 2/2: digests `87eeb095…` and `d2554380…`, footer markup |
+| Python | 352 tests in the dedicated venv with a disposable profile outside `%LOCALAPPDATA%\Temp`; the same 3 known failure identities as the baseline, 0 new |
+| Targeted M3 | `tests/test_web_runtime.py` 21/21 |
+| Real profile | Unchanged |
+
+The three Python failures are the baseline identities:
+
+- `test_qt_migration.QtTests.test_windows_pump_registers_and_processes_on_one_worker` (error);
+- `test_dot_first.DotQtTests.test_escape_outside_busy_and_settings` (failure);
+- `test_dot_first.DotQtTests.test_passive_hybrid_never_reads_clipboard_requests_models_or_learns` (failure).
+
+## W1–W15 acceptance
+
+The run used WebView2 158.0.4370.61 on Windows 11 10.0.26200 with the T2 switches `--hide-scrollbars --force-color-profile=srgb`. It attached through `PO_CDP_ENDPOINT`. GPU rasterization was enabled, with ANGLE D3D11 on the NVIDIA GeForce RTX 5080 Laptop GPU. Capture containment was on and `playwright-core` was 1.61.1. Run: `impl-i5-acceptance-1`, 2026-12-11.
+
+| # | Check | Result |
+|---|---|---|
+| W1 | Engine, OS and fonts recorded | **PASS**: engine, mode, platform, OS release and raster are recorded in every browser evidence file; footer fonts are recorded per case, Segoe UI Variable for the footer caption and buttons |
+| W2 | CSS integrity and manifests | **PASS**: digests `87eeb095…` and `d2554380…`; manifests 286 / 295 / 306 |
+| W3 | T1 Gate A | **PASS**, 90/90 |
+| W4 | T1 Gate B | **PASS**, 90/90; the negative control fails on exactly the 11 revised boards (11/11) |
+| W5 | Fixture parity | **PASS**: 84 fixtures, 0 markup differences |
+| W6 | Footer regression | **PASS**, 153/153 |
+| W7 | Prompt Profiles long text | **PASS**: pseudo and both stress widths, all scales including 200 %: 2 rows, `.foot-end` on one line on its own row, Save 18.00 px from the card edge, no card-edge crossing, footer overflow 0, padding intrusion 0; `QA-pseudo-profiles-light` 0 clipped, 0 spilled |
+| W8 | Providers and Memory Center | **PASS**: 1 row in every case, every metric equal (±0.5 px) to the 2.4.1 kit page |
+| W9 | Overflow audit | **PASS**: 3,660 surface checks, 0 clipped, 0 spilled |
+| W10 | Padding intrusion | **UNRESOLVED (M2-06)**: 30 findings, all `code.i` in `result-detail-filtered.json` (the M2-06 pattern); every earlier assertion in the test passed and there is no other finding |
+| W11 | Padding positive control | **PASS**: control detected, 30.705 px |
+| W12 | Appearance and Inline Dot preview | **PASS**: 45 cases, 0 preview failures, minimum capsule right margin 16 px in all locales |
+| W13 | Contrast | **PASS**: 12 checks, minimum 8.898:1 |
+| W14 | Screenshot and measurement evidence | **PASS**: evidence is in the review package outside the repository, `po-2.4.2-review/webview2-harness/runs/impl-i5-acceptance-1` (JSON, 60 footer crops, 5 recapture PNGs); committing it is a separate owner-authorised step (§5.3) |
+| W15 | Python and web functional regression | **PASS**: `live.test.mjs` passes in WebView2; Python as in §4.1; recapture 5/5 byte-identical with GPU raster on |
+
+## NOT RUN
+
+- **T2** (tooling, D5).
+- **T3** and the native Windows shell, material, focus and DPI checks (M4).
+- **M0-N**.
+
+Edge launch mode was used only as a diagnostic.
+
+## Delegation record
+
+Implementation tasks I2, I3, I4 and I6 ran on OpenCode Go, model `opencode-go/deepseek-v4.1-flash`; no GPT or Claude model was used for delegated coding. I1 (merge, checks, commit H), commit A (the pilot-verified `.gitattributes`), acceptance and all commits were done by the Design Director (Claude).
+
 # PO 2.4.1 M2 · Design Kit update
 
 Draft PR #24 continues on `feat/po-2.4-ui` from `0a87cf1`. The normal handoff merge is `7fbcb452101f9f9ac886805380ce019089d50d04` with parent `e7cce18`. The implementation SHA is the commit containing this report. The frozen 2.4.1 kit tree matches the `1bbcb34` import.

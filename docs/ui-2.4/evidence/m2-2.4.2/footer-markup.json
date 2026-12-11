@@ -1,0 +1,37 @@
+{
+  "commit": "a53c0843994e48cb2b0d61ad4d7a6edc266e7e5d",
+  "platform": "win32",
+  "footers": [
+    {
+      "name": "Providers",
+      "before": [
+        "Remove provider"
+      ],
+      "group": [
+        "Changes save automatically"
+      ]
+    },
+    {
+      "name": "Prompt Profiles",
+      "before": [
+        "Delete",
+        "Duplicate"
+      ],
+      "group": [
+        "Unsaved changes",
+        "Discard",
+        "Save"
+      ]
+    },
+    {
+      "name": "Memory Center",
+      "before": [
+        "Forget"
+      ],
+      "group": [
+        "Edit wording",
+        "Pause"
+      ]
+    }
+  ]
+}
