@@ -1,43 +1,30 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { resolve, extname } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { after, before, test } from 'node:test';
-import { chromium } from 'playwright-core';
+import { openBrowser, serveDirectory } from './browser-harness.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const kitPath = '/design/po-2.4.2';
 const kit = resolve(repo, '.' + kitPath);
 const out = process.env.PO_WEB_EVIDENCE && resolve(process.env.PO_WEB_EVIDENCE);
 const read = path => readFile(path, 'utf8');
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript' };
-const server = createServer(async (req, res) => {
-  const file = resolve(repo, '.' + new URL(req.url, 'http://localhost').pathname);
-  try {
-    assert(file.startsWith(repo));
-    res.end(await readFile(file).then(buffer => {
-      res.setHeader('Content-Type', (mime[extname(file)] ?? 'application/octet-stream') + '; charset=utf-8');
-      return buffer;
-    }));
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-let browser;
+let harness;
+let server;
 let url;
 
 before(async () => {
   if (out) await mkdir(out, { recursive: true });
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  url = 'http://127.0.0.1:' + server.address().port;
-  browser = await chromium.launch({ executablePath: process.env.PO_CHROMIUM || '/usr/bin/chromium' });
+  server = await serveDirectory(repo);
+  url = server.url;
+  harness = await openBrowser();
 });
 
 after(async () => {
-  await browser?.close();
-  server.close();
+  await harness?.close();
+  await server?.close();
 });
 
 function difference(name, actual, expected) {
@@ -48,7 +35,11 @@ function difference(name, actual, expected) {
 }
 
 const evidence = async (name, result) => {
-  if (out) await writeFile(resolve(out, name), JSON.stringify(result, null, 2) + '\n');
+  if (!out) return;
+  const payload = Array.isArray(result)
+    ? result.map(row => row && typeof row === 'object' ? { ...row, runtime: harness.info } : row)
+    : { ...result, runtime: harness.info };
+  await writeFile(resolve(out, name), JSON.stringify(payload, null, 2) + '\n');
 };
 const filesAt = path => readdir(new URL(path, import.meta.url));
 
@@ -64,10 +55,10 @@ async function captureMeasuredCaption(page, name) {
       width: Math.ceil(sample.width) + 32, height: Math.ceil(label.bottom - sample.top) + 32, scale: 2 };
   });
   if (!clip) return;
-  const cdp = await page.context().newCDPSession(page);
+  const cdp = await harness.cdpSession(page);
   try {
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true });
-    const file = 'linux-' + name + '-caption.png';
+    const file = process.platform + '-' + name + '-caption.png';
     await writeFile(resolve(out, file), Buffer.from(data, 'base64'));
     return file;
   } finally {
@@ -87,14 +78,14 @@ test('T1 Gate A same-engine and Gate B immutable golden parity', async () => {
   const main = jobs.filter(job => job.batch !== 'qa');
   const goldens = await readdir(resolve(kit, 'renders/golden-html'));
   assert.deepEqual([...main.map(job => job.name + '.html')].sort(), goldens.sort());
-  const page = await browser.newPage();
+  const page = await harness.newPage();
   const qa175 = [];
   const gateA = [];
   const gateB = [];
   const negativeControl = [];
   const previousGoldens = resolve(repo, 'design', 'po-2.4.1', 'renders/golden-html');
   for (const job of jobs) {
-    const cdp = await page.context().newCDPSession(page);
+    const cdp = await harness.cdpSession(page);
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: job.width, height: 900, deviceScaleFactor: job.dsf, mobile: false,
     });
@@ -138,8 +129,8 @@ test('T1 Gate A same-engine and Gate B immutable golden parity', async () => {
       negativeControl.push({ name: job.name, mismatch: storybook.measured !== storybook.oldGolden });
     }
   }
-  const engine = browser.version();
-  await page.close();
+  const engine = harness.version();
+  await harness.closePage(page);
   await evidence('t1-boards.json', {
     engine,
     gateA: { checked: main.length, passed: main.length - gateA.length, differences: gateA },
@@ -159,16 +150,16 @@ test('T1 Gate A same-engine and Gate B immutable golden parity', async () => {
 });
 
 test('padding intrusion detects the frozen 2.4 Providers pseudo-locale defect', async () => {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 1000 } });
+  const page = await harness.newPage({ viewport: { width: 1200, height: 1000 } });
   await page.goto(url + '/design/po-2.4/src/screens/screen.html?page=providers&pseudo=1');
   const intrusions = await page.evaluate(async () => {
     const { paddingIntrusions } = await import('/ui/web/test/layout-audit.mjs');
     await document.fonts.ready;
     return paddingIntrusions(document);
   });
-  await page.close();
+  await harness.closePage(page);
   await evidence('padding-self-test.json', {
-    engine: browser.version(), fixture: 'Kit 2.4 Providers', theme: 'dark', lang: 'pseudo', scale: 1, intrusions,
+    engine: harness.version(), fixture: 'Kit 2.4 Providers', theme: 'dark', lang: 'pseudo', scale: 1, intrusions,
   });
   assert.ok(intrusions.some(finding => finding.element === 'div.detail' && finding.edges.right > 0.5),
     'The old Providers detail must intrude into the settings content padding');
@@ -182,7 +173,7 @@ test('designed surfaces match the kit builders and pass production overflow chec
   const fixtures = await filesAt('./fixtures/');
   assert.ok(fixtures.length > 0);
   for (const scale of [1, 1.25, 1.5, 1.75, 2]) {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: scale });
+    const page = await harness.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: scale });
     await page.goto(url + '/ui/web/src/host.html');
     for (const file of fixtures) {
       const fixture = JSON.parse(await readFile(new URL('./fixtures/' + file, import.meta.url)));
@@ -268,20 +259,20 @@ test('designed surfaces match the kit builders and pass production overflow chec
           if (result.preview) appearances.push({ file, theme, lang, scale, ...result.preview });
           if (out && scale === 1.75 && lang === 'pseudo' && theme === 'glass' && (clipped.length || spilled.length || result.preview || result.intrusions.length
             || ['result-multiple.json', 'onboarding-3.json', 'settings-history.json'].includes(file))) {
-            const path = resolve(out, file.replace('.json', '-linux.png'));
+            const path = resolve(out, file.replace('.json', '-' + process.platform + '.png'));
             const first = await page.locator('#surface').screenshot({ path, animations: 'disabled' });
             const second = await page.locator('#surface').screenshot({ animations: 'disabled' });
-            assert.ok(first.equals(second), 'Linux recapture differs for ' + file);
+            assert.ok(first.equals(second), process.platform + ' recapture differs for ' + file);
           }
         }
       }
     }
-    await page.close();
+    await harness.closePage(page);
   }
   await evidence('t1-fixtures.json', { fixtures: fixtures.length, checks: audits.length, differences: differences.map(({file, theme, lang, scale}) => ({file, theme, lang, scale})) });
   const overflowFailures = audits.filter(x => x.clipped.length || x.spilled.length);
   await evidence('qa-surfaces.json', {
-    engine: browser.version(),
+    engine: harness.version(),
     checks: audits.length,
     settingsChecks: audits.filter(x => x.file.startsWith('settings-')).length,
     appearanceProvidersChecks: audits.filter(x => ['settings-appearance.json', 'settings-providers.json'].includes(x.file)).length,
@@ -293,7 +284,7 @@ test('designed surfaces match the kit builders and pass production overflow chec
   const linuxPseudoMargins = marginFailures.filter(row => platform === 'linux' && row.lang === 'pseudo');
   const previewFailures = appearances.filter(row => !row.passed || row.outside.length || row.unexpectedOverlaps.length);
   await evidence('appearance-preview.json', {
-    engine: browser.version(), platform, checks: appearances.length, rows: appearances,
+    engine: harness.version(), platform, checks: appearances.length, rows: appearances,
     previewFailures: previewFailures.length, linuxPseudoMargins: linuxPseudoMargins.length,
   });
   if (differences.length) await evidence('fixture-diffs.json', differences.filter(x => x.scale === 1 && x.lang === 'en'));
@@ -306,7 +297,7 @@ test('designed surfaces match the kit builders and pass production overflow chec
 });
 
 test('body text meets 4.5:1 on plates over black and white', async () => {
-  const page = await browser.newPage();
+  const page = await harness.newPage();
   await page.goto(url + '/ui/web/src/host.html');
   const rows = await page.evaluate(() => {
     const root = document.documentElement;
@@ -339,7 +330,7 @@ test('body text meets 4.5:1 on plates over black and white', async () => {
     }
     return rows;
   });
-  await page.close();
+  await harness.closePage(page);
   await evidence('contrast.json', rows);
   assert.ok(rows.every(row => row.ratio >= 4.5));
 });

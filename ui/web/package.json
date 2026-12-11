@@ -5,7 +5,9 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "test:static": "npm run build && node --test test/static.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 test/verification.test.mjs test/live.test.mjs",
+    "test": "npm run test:static && npm run test:browser"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

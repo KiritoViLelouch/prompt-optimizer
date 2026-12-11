@@ -1,32 +1,17 @@
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { chromium } from 'playwright-core';
+import { openBrowser, serveDirectory } from './browser-harness.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
 test('the built host renders bridge state and emits intents for its own live surface', async () => {
-  const server = createServer(async (request, response) => {
-    try {
-      const path = request.url === '/' ? '/index.html' : request.url;
-      const mime = path.endsWith('.css') ? 'text/css' : path.endsWith('.js') ? 'text/javascript' : 'text/html';
-      response.setHeader('Content-Type', mime);
-      response.end(await readFile(resolve(dist, '.' + path)));
-    } catch {
-      response.writeHead(404).end();
-    }
-  });
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  let browser;
+  const server = await serveDirectory(dist, { index: 'index.html' });
+  let harness;
   try {
-    browser = await chromium.launch({ executablePath: process.env.PO_CHROMIUM || '/usr/bin/chromium' });
-    const page = await browser.newPage();
-    await page.addInitScript(() => {
+    harness = await openBrowser();
+    const page = await harness.newPage();
+    await harness.addInitScript(page, () => {
       const listeners = new Map();
       window.intents = [];
       window.chrome.webview = {
@@ -37,7 +22,7 @@ test('the built host renders bridge state and emits intents for its own live sur
         jsonrpc: '2.0', contract_version: '1.0.0', method, params,
       } });
     });
-    await page.goto('http://127.0.0.1:' + server.address().port);
+    await page.goto(server.url);
     const model = { original: '<img alt="fixture">', state: 'generating', candidates: [
       { text: '', model: 'fixture', style: 'concise', detail: 'Concise', status: 'waiting' },
     ], can_replace: false, target: 'none', sel: 0 };
@@ -87,7 +72,7 @@ test('the built host renders bridge state and emits intents for its own live sur
     await page.setViewportSize({ width: 1300, height: 850 });
     await waitForPreviewAnchor();
   } finally {
-    await browser?.close();
-    server.close();
+    await harness?.close();
+    await server.close();
   }
 });
