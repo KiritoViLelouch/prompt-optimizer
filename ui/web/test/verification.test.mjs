@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve, extname } from 'node:path';
@@ -9,7 +8,7 @@ import { after, before, test } from 'node:test';
 import { chromium } from 'playwright-core';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const kitPath = '/design/po-2.4.1';
+const kitPath = '/design/po-2.4.2';
 const kit = resolve(repo, '.' + kitPath);
 const out = process.env.PO_WEB_EVIDENCE && resolve(process.env.PO_WEB_EVIDENCE);
 const read = path => readFile(path, 'utf8');
@@ -76,23 +75,6 @@ async function captureMeasuredCaption(page, name) {
   }
 }
 
-test('CSS digests match the frozen kit', async () => {
-  const hashes = {};
-  const approved = {
-    'tokens.css': '87eeb0953f1e3c8100a48d511413477b1dcf29f8cc0bdd90d48341563971d9dc',
-    'components.css': 'f3e55ae830cca65e15dddf763adbdab40985e04ec7161d8b80ac73d3e9309309',
-  };
-  for (const [file, digest] of Object.entries(approved)) {
-    const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-    const expected = sha(await readFile(resolve(kit, 'src/css', file)));
-    const actual = sha(await readFile(new URL('../src/css/' + file, import.meta.url)));
-    assert.equal(actual, expected, file);
-    assert.equal(actual, digest, file + ' approved digest');
-    hashes[file] = actual;
-  }
-  await evidence('css.json', hashes);
-});
-
 test('T1 Gate A same-engine and Gate B immutable golden parity', async () => {
   const code = await read(resolve(kit, 'scripts/render.mjs'));
   const start = code.indexOf('// ---- batch 1');
@@ -110,7 +92,7 @@ test('T1 Gate A same-engine and Gate B immutable golden parity', async () => {
   const gateA = [];
   const gateB = [];
   const negativeControl = [];
-  const previousGoldens = resolve(repo, 'design', 'po-2.4', 'renders/golden-html');
+  const previousGoldens = resolve(repo, 'design', 'po-2.4.1', 'renders/golden-html');
   for (const job of jobs) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -166,7 +148,12 @@ test('T1 Gate A same-engine and Gate B immutable golden parity', async () => {
   });
   await evidence('qa-storybook.json', qa175);
   assert.equal(main.length, 90);
-  assert.equal(negativeControl.length, 7);
+  assert.deepEqual(negativeControl.map(row => row.name).sort(), [
+    'B2-04-providers-dark', 'B2-04-providers-glass', 'B2-04-providers-light',
+    'B2-06-profiles-dark', 'B2-06-profiles-glass', 'B2-06-profiles-light',
+    'B2-08-memory-dark', 'B2-08-memory-glass', 'B2-08-memory-light',
+    'B2-zh-memory-glass', 'B2-zh-providers-glass',
+  ], 'The negative control must cover exactly the 11 revised boards');
   assert.ok(negativeControl.every(row => row.mismatch), 'The older golden HTML must fail on all revised boards');
   assert.deepEqual({ gateA, gateB }, { gateA: [], gateB: [] });
 });

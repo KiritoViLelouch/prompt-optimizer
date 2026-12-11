@@ -373,8 +373,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .detail-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 14px; border-bottom: 1px solid var(--divider); }
 .detail-head .grow { flex: 1; }
 .detail .row { padding: 12px 18px; }
-.detail-foot { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--divider); }
-.detail-foot .grow { flex: 1; }
+.detail-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 12px 18px; border-top: 1px solid var(--divider); }   /* 2.4.2 DR-2.4.2: may wrap */
+/* 2.4.2 · DR-2.4.2 (Option P): the trailing group (status, secondary and primary actions) stays on the row while its
+   narrowest form fits - the 2.4.1 layout, pixel for pixel - and otherwise moves to a second, right-aligned row as a unit. */
+.detail-foot .foot-end { flex: 1 1 0; min-width: min-content; margin-left: 8px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .kv { display: grid; grid-template-columns: 132px 1fr; gap: 6px 16px; align-items: center; }
 .kv > span:nth-child(odd) { font-size: 13px; color: var(--text-2); }
 
