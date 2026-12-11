@@ -6,15 +6,15 @@
 
 **Last updated:** 2026-12-11, by the Design Director (Claude).
 
-**Ledger branch:** `feat/po-2.4-ui`. On GitHub, PR #24 is a draft and has not been merged.
+**Ledger branch:** the newest work branch, now `feat/po-2.4-m4-shell` (local, built on `feat/po-2.4-ui`). On GitHub, PR #24 (`feat/po-2.4-ui`) is a draft and has not been merged.
 
 ## At a glance
 
 | Item | State |
 |---|---|
-| **Current phase** | PO 2.4 UI redesign. M2 (web UI package on Design Kit 2.4.2) and M3 (typed bridge) are done. **Next: M4, the native Windows shell** ([decision](ui-2.4/M4-ARCHITECTURE-DECISION.md)). |
+| **Current phase** | PO 2.4 UI redesign. M2 (web UI package on Design Kit 2.4.2) and M3 (typed bridge) are done. **M4, the native Windows shell, is in progress: M4.0 is done** ([decision](ui-2.4/M4-ARCHITECTURE-DECISION.md)). |
 | **Desktop UI backend in the running app** | **Qt (PySide6), with the Tk fallback.** There is no `ui_backend` switch in the code yet. The redesigned web UI is **not** used by the application. |
-| **Latest verified commit** | `cf76a3c` on `feat/po-2.4-ui`, pushed (fast-forward from `a57c715`, owner-approved 2026-12-11). This ledger and the M4 decision are added on top (see git log). |
+| **Latest verified commit** | **`3e5ba9a`** (M4.0) on local branch `feat/po-2.4-m4-shell`, on top of `61a347c` (this ledger and the M4 decision). On GitHub: `feat/po-2.4-ui` at `cf76a3c`, pushed 2026-12-11. `61a347c` and `3e5ba9a` are not pushed. |
 | **Base branches** | `integrate/po-2.4-baseline` `e7cce18` (M0 baseline `42c8ce2` plus handoff commits). `main` is untouched. |
 | **Target platform** | Windows 11 only (owner decision, 2026-12-10). No Linux or macOS runs. |
 
@@ -27,7 +27,7 @@
 | M1 | Windows spikes S1–S6 | **Partly done.** S5 PASS (warm pool). S1: stable WebView2 reference. S2 glass NOT RUN. S3/S4 NOT RUN (need real input). S6 NOT RUN (single monitor). The **W1/W2 decision is made: W1** (2026-12-11). | `spikes/M1-TIER-A-REPORT.md` on local branch `spike/po-2.4-m1` (not pushed); [decision](ui-2.4/M4-ARCHITECTURE-DECISION.md) |
 | M2 | Web UI package (`ui/web`) from Design Kit 2.4.2 | **Done and verified in WebView2 158.** Lives in the repository as a package only; not integrated into the app. | `docs/ui-2.4/M2-REPORT.md` (2.4.2 section) |
 | M3 | Typed bridge contract 1.0.0 and Python adapter | **Done.** The adapter is **test-only**, with a fake shell. | `docs/ui-2.4/M3-REPORT.md` |
-| M4 | Native Windows shell (W1: C# + WebView2 composition) | **Not started.** The decision is made and the path is planned. | [decision](ui-2.4/M4-ARCHITECTURE-DECISION.md) |
+| M4 | Native Windows shell (W1: C# + WebView2 composition) | **In progress.** **M4.0 done** (`3e5ba9a`): `shell/PromptOptimizer.Shell` builds offline with 0 warnings; self-test 10/10 twice. M4.1 (Python transport) is next, then M4.2 (budgets, focus). | [decision](ui-2.4/M4-ARCHITECTURE-DECISION.md), `shell/README.md` |
 | M4-G | Desktop glass (HostBackdropBrush) | **Not started.** Needs an owner package approval. Until then, Glass fails closed to solid tokens (D3). | — |
 | M5 | Surfaces behind `ui_backend="web"` (toast first) | Not started | — |
 | M6 | Native visual acceptance (T3) | Not started | — |
@@ -41,7 +41,7 @@
 | Existing PO core: hotkeys and XBUTTON2, optimize selection, Replace with readback and Undo, Dot-first, AOI learning, Intent Guard, profiles, providers, history | Yes | Python suite (352 tests on Windows offscreen; 3 known failures) | Yes | Yes (Qt UI) | Earlier 2.x versions as distributed; nothing new released |
 | Redesigned web UI (`ui/web`, kit 2.4.2) | Yes | Yes: WebView2 158 acceptance | **No** | No | No |
 | Typed bridge (`ui/contract`, `src/ui/web_runtime.py`) | Yes | Yes: 21 M3 tests | **No** (test-only) | No | No |
-| Native shell (W1) | No | — | — | — | — |
+| Native shell (W1), M4.0 skeleton | Yes | Yes: self-test 10/10, details below | **No** (nothing starts it yet) | No | No |
 | `ui_backend` config switch | No | — | — | — | — |
 
 **The normal desktop application has gained no new user-visible functionality from the 2.4 work yet.** The first opt-in change is M5.1, the redesigned outcome toast with `ui_backend="web"`.
@@ -72,6 +72,20 @@
 |---|---|
 | Full suite | 352 tests. 3 known failures, 0 new: `test_qt_migration…test_windows_pump_registers_and_processes_on_one_worker` (ERROR) and two `test_dot_first.DotQtTests` tests (FAIL). |
 | M3 (`tests/test_web_runtime.py`) | 21/21 |
+
+**Native shell M4.0 self-test**, 2026-12-11, `3e5ba9a`, WebView2 158.0.4370.61, 175 % DPI: **10/10, twice, by the Design Director** after a clean offline rebuild (0 warnings).
+- Per-Monitor-v2 awareness;
+- no-activate, tool-window and topmost styles;
+- `WM_MOUSEACTIVATE` answers `MA_NOACTIVATE`;
+- the foreground window is unchanged;
+- `shell.ready` arrives with contract 1.0.0;
+- the verified-toast fixture renders in 120–129 ms;
+- a page intent reaches the pipe;
+- external navigation and requests are blocked;
+- `contract_version` 9.9.9 fails closed (-32600, pipe closed, exit 3);
+- no WebView2 process is left after exit.
+
+The surface stayed off-screen, and no OS input was injected.
 
 **Not run:**
 - T2 (its tooling is missing);
@@ -120,13 +134,12 @@ Standing rules:
 
 ## Next recommended milestone
 
-**M4.0, the shell skeleton:**
-- a new branch `feat/po-2.4-m4-shell` from `feat/po-2.4-ui`;
-- one composition-hosted, never-activating WebView2 surface;
-- a fail-closed contract handshake over a named pipe;
-- solid materials only.
+**M4.1, the Python transport:**
+- a new `src/ui/web_shell.py` starts `PromptOptimizer.Shell.exe`, connects to its pipe, and drives the unchanged M3 codec and adapter;
+- a crash, timeout or contract mismatch → Qt fallback;
+- tests against the real shell.
 
-After that come M4.1 (Python transport with Qt fallback), M4.2 (budgets and focus), then M5.1 (redesigned toast, opt-in). See the [decision](ui-2.4/M4-ARCHITECTURE-DECISION.md).
+After that come M4.2 (budgets and focus), then M5.1 (redesigned toast, opt-in). See the [decision](ui-2.4/M4-ARCHITECTURE-DECISION.md).
 
 ## OpenCode model usage and routing history
 
@@ -144,10 +157,12 @@ The model never commits. The Design Director reviews, verifies and commits.
 | 2026-12-11 | I3: WebView2 attach harness (C) | deepseek-v4.1-flash | First attempt | 989 s | 144,075 / 22,401 / 34,857 |
 | 2026-12-11 | I4: footer regression test (D) | deepseek-v4.1-flash | First attempt; +2 count assertions by the DD | 425 s | 99,776 / 15,959 / 23,100 |
 | 2026-12-11 | I6: report and deviation log (E) | deepseek-v4.1-flash | First attempt | 90 s | 38,662 / 4,601 / 2,630 |
+| 2026-12-11 | M4.0: native shell skeleton (C#, WebView2 composition, pipe) | deepseek-v4.1-flash | First attempt; it fixed its own pipe-framing bug | 1,499 s | 189,316 / 33,215 / 67,312 |
 
 - OpenCode reports $0.00 per step on the Go subscription. Quota consumption is not visible in the CLI.
 - **Earlier (2026-12-10):** before the owner's switch away from GPT, Codex models ran the preparation tasks: `gpt-6.2-sol` for T2/T3, and `gpt-6.2-astra` for T4–T7 (T5–T7 at max effort).
 
 ## Update log
 
+- **2026-12-11:** M4.0 shell skeleton committed (`3e5ba9a`, local) and verified 10/10 twice.
 - **2026-12-11:** ledger created. 2.4.2 M2 update implemented, verified and pushed (`cf76a3c`). W1 decided for M4.
