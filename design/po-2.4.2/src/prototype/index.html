@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="glass">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Optimizer 2.4 — Interactive prototype (simulated)</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/artboard.css">
+<script>/* default theme for the prototype */ if (!new URLSearchParams(location.search).get('theme')) document.documentElement.dataset.theme = 'glass';</script>
+<script src="../js/icons.js"></script>
+<script src="../js/kit.js"></script>
+<script src="../js/pages.js"></script>
+<script src="../js/pages2.js"></script>
+<script src="../js/optimize.js"></script>
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--desk-base); }
+  .screen { position: fixed; inset: 0; overflow: hidden; }
+  /* prototype chrome — NOT product UI */
+  .proto-bar { position: fixed; z-index: 100; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 999px; font-size: 12px; color: #EDF0FF; background: rgba(8, 10, 24, .82); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.4); backdrop-filter: blur(12px); white-space: nowrap; }
+  .proto-bar b { font-weight: 600; }
+  .proto-bar .pb-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  .proto-bar .pb-seg button { height: 24px; padding: 0 10px; border-radius: 999px; color: rgba(237,240,255,.75); font-size: 12px; }
+  .proto-bar .pb-seg button.on { background: #fff; color: #0B1131; font-weight: 600; }
+  .proto-bar .warn { color: #F5B84B; }
+  .proto-bar .pb-btn { height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; }
+  /* host apps */
+  .host { position: absolute; border-radius: 10px; overflow: hidden; }
+  [data-theme="dark"] .host, [data-theme="glass"] .host { background: #1A1D29; color: #E4E6EE; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 20px 50px rgba(0,0,0,.45); }
+  [data-theme="light"] .host { background: #FFFFFF; color: #1D2333; box-shadow: 0 0 0 1px #D9DFEA, 0 16px 40px rgba(30,45,90,.14); }
+  .host .bar { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 12px; opacity: .6; user-select: none; }
+  .host .bar i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .5; }
+  .host .bar span { margin-left: 6px; }
+  .host .ed { margin: 4px 14px 14px; padding: 12px 14px; border-radius: 8px; min-height: 120px; font-size: 14.5px; line-height: 23px; outline: none; }
+  [data-theme="dark"] .host .ed, [data-theme="glass"] .host .ed { background: #232736; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  [data-theme="light"] .host .ed { background: #F4F6FA; box-shadow: inset 0 0 0 1px #E0E5EE; }
+  .host .ed { min-height: 92px; }
+  .host .ed:focus { box-shadow: inset 0 0 0 1px rgba(120,140,255,.5); }
+  .host .hint { padding: 0 14px 12px; font-size: 11.5px; opacity: .55; }
+  .layer { position: fixed; z-index: 50; }
+  .fade-in { animation: fin var(--dur-base) var(--ease-standard); }
+  .grow-in { animation: gin var(--dur-base) var(--ease-emphasized); transform-origin: 18px 50%; }
+  @keyframes fin { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes gin { from { opacity: 0; transform: scaleX(.2); } to { opacity: 1; transform: none; } }
+  .spinner { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .settings-wrap, .review-wrap { position: fixed; inset: 0; z-index: 60; background: rgba(4,6,18,.25); display: grid; place-items: center; }
+  /* Let the glass sample the wallpaper without showing inactive windows through it. */
+  body:has(.settings-wrap:not(.hidden), .review-wrap:not(.hidden)) :is(.host, #layers) { visibility: hidden; }
+  .settings-wrap .win .content { overflow-y: auto; }
+  .settings-wrap .win .content::after { display: none; }
+  .toast-wrap { position: fixed; z-index: 90; left: 50%; bottom: 28px; transform: translateX(-50%); }
+  .hidden { display: none !important; }
+  .cand, .seg button, .nav-item, .toggle, .theme-card, .theme-quick, .tabs span, .rc, .fchip { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="screen artboard" id="screen"></div>
+<div class="proto-bar" id="pbar"></div>
+<div id="layers"></div>
+<div class="settings-wrap hidden" id="settings"></div>
+<div class="review-wrap hidden" id="review"></div>
+<div class="toast-wrap" id="toast"></div>
+<script>
+const { I, t } = PO;
+const $ = (s, r = document) => r.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const S = { mode: 'hybrid', range: null, field: null, origText: '', stage: 'idle', sel: 0, styleF: 'all', detailF: 'all', target: null, reviewMode: 'compare', settingsPage: 'general', tipTimer: 0 };
+
+/* ---------------- prototype chrome ---------------- */
+function renderBar() {
+  const seg = (items, cur, attr) => `<span class="pb-seg">${items.map(([k, l]) => `<button data-${attr}="${k}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</span>`;
+  $('#pbar').innerHTML = `<b>Prompt Optimizer 2.4</b><span class="warn">● ${t('Simulated prototype', '模拟原型')}</span>
+    ${seg([['dark', 'Dark'], ['light', 'Light'], ['glass', 'Glass']], PO.theme, 'theme')}
+    ${seg([['en', 'EN'], ['zh', '中文']], PO.lang, 'lang')}
+    ${seg([['inline', t('Inline', '行内')], ['docked', t('Docked', '停靠')], ['hybrid', t('Hybrid', '混合')]], S.mode, 'mode')}
+    <button class="pb-btn" data-prop style="${S.hideProp ? '' : 'box-shadow: inset 0 0 0 1.5px #FF7AC8'}">${t('Proposed marks', '提议标记')}: ${S.hideProp ? t('off', '关') : t('on', '开')}</button>
+    <button class="pb-btn" data-open-settings>${t('Settings', '设置')}</button>`;
+}
+$('#pbar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.theme) setTheme(b.dataset.theme);
+  if (b.dataset.lang) { const u = new URL(location.href); u.searchParams.set('lang', b.dataset.lang); u.searchParams.set('theme', PO.theme); location.href = u.href; }
+  if (b.dataset.mode) { S.mode = b.dataset.mode; renderBar(); if (S.stage === 'dot') showDot(); }
+  if (b.hasAttribute('data-open-settings')) openSettings(S.settingsPage);
+  if (b.hasAttribute('data-prop')) { S.hideProp = !S.hideProp; document.body.classList.toggle('hide-prop', S.hideProp); renderBar(); }
+});
+function setTheme(th) {
+  PO.theme = th; document.documentElement.dataset.theme = th; renderBar();
+  if (!$('#settings').classList.contains('hidden')) openSettings(S.settingsPage);
+  if (S.stage === 'result') renderResult();
+}
+
+/* ---------------- desktop ---------------- */
+const hostHTML = (top, id, title, attrs, text, hint) => `<div class="host" style="left:6vw; top:${top}px; width:min(620px, 46vw)"><div class="bar"><i></i><i></i><i></i><span>${title}</span></div>
+    <div class="ed" contenteditable="true" spellcheck="false" id="${id}" ${attrs}>${text}</div><div class="hint">${hint}</div></div>`;
+$('#screen').innerHTML = PO.wallpaper() +
+  hostHTML(84, 'ed1', t('Classic editor · standard Win32 Edit control', '经典编辑器 · 标准 Win32 Edit 控件'), `data-caret="reliable" data-app="${t('Classic editor', '经典编辑器')}" data-readback="1"`, PO.D.original,
+    t('Readback supported → <b>verified replacement</b> with Undo. Edit the selected text, or select text in another editor, before Replace to see the <b>copy-only</b> fallback.', '支持读回 → <b>已验证替换</b>并可撤销。替换前修改选中文本，或在另一个编辑器中选中文本，可看到<b>仅复制</b>回退。')) +
+  hostHTML(330, 'ed2', t('Chat app in a browser · paste works, no readback', '浏览器中的聊天应用 · 可粘贴，无法读回'), `data-caret="reliable" data-app="${t('Chat app', '聊天应用')}"`, t('summarize this thread for the team and list open decisions with owners', '把这个讨论串总结给团队，并列出待决事项和负责人'),
+    t('Replace pastes but can’t be read back → <b>unconfirmed paste</b>, no Undo, Reopen offered.', '替换可粘贴但无法读回 → <b>未确认粘贴</b>，不提供撤销，提供“重新打开”。')) +
+  hostHTML(576, 'ed3', t('Canvas editor · selection can’t be read', '画布编辑器 · 无法读取选区'), `data-caret="none" data-app="${t('Canvas editor', '画布编辑器')}" data-read="fail"`, t('write a weekly status update for the team with blockers and next steps', '给团队写一份周报，包含受阻事项和下一步'),
+    t('Copy fails → the panel asks before sending <b>clipboard text</b>. Results can be copied; Replace needs a fresh selection elsewhere.', '复制失败 → 发送<b>剪贴板文本</b>前先询问。结果可复制；替换需在别处重新选中。'));
+
+/* ---------------- dot / capsule / result layers ---------------- */
+const L = $('#layers');
+const keep = el => el.addEventListener('mousedown', e => { if (!e.target.closest('.ed, textarea, input')) e.preventDefault(); }); // never steal host focus/selection
+function clearLayers() { clearTimeout(S.tipTimer); L.replaceChildren(); }
+/* FINAL placement spec (docs/11 §4, CODEX_CLOUD_UI_IMPLEMENTATION.md §6.4): anchor to the FIELD, outside it.
+   1 above the field's top-right corner → 2 below its bottom-right corner → (3 right margin beside the selection's
+   first line for tall fields, native only) → 4 docked to the work-area edge when no field outline is known. */
+const TAB = 22, GAP = 6, TOP_MIN = 56;
+function anchorPoint() {
+  const outline = S.field && S.field.dataset.caret === 'reliable';            // prototype stand-in for "UIA gave a field rect"
+  const docked = S.mode === 'docked' || (S.mode === 'hybrid' && !outline);
+  if (docked) return { docked: true, x: innerWidth - TAB - 8, y: Math.round(innerHeight * .42), field: null };
+  const f = S.field.getBoundingClientRect();
+  const above = f.top - GAP - TAB >= TOP_MIN;
+  return { docked: false, x: Math.min(f.right - TAB, innerWidth - TAB - 8), y: above ? f.top - GAP - TAB : f.bottom + GAP, side: above ? 'above' : 'below', field: f };
+}
+function showDot() {
+  if (!S.range) { clearLayers(); S.stage = 'idle'; return; }   // reopened panel without a fresh selection: nothing to anchor to
+  clearLayers(); S.stage = 'dot'; const a = anchorPoint(); S.anchor = a;
+  const el = document.createElement('div'); el.className = 'layer fade-in';
+  el.style.left = a.x + 'px'; el.style.top = a.y + 'px';
+  el.innerHTML = PO.tab({ docked: a.docked });                               // icon-only resting tab (both modes)
+  L.appendChild(el); keep(el);
+  const target = el.firstElementChild; let tip;
+  target.addEventListener('mouseenter', () => { target.classList.add('hover'); S.tipTimer = setTimeout(() => {
+    tip = document.createElement('div'); tip.className = 'tip ' + (a.docked ? 'left' : 'top') + ' fade-in'; tip.innerHTML = PO.tabTip(); L.appendChild(tip);
+    const r = target.getBoundingClientRect(), tr = tip.getBoundingClientRect();
+    if (a.docked) { tip.style.position = 'fixed'; tip.style.left = (r.left - tr.width - 10) + 'px'; tip.style.top = (r.top + r.height / 2 - tr.height / 2) + 'px'; }
+    else { tip.style.position = 'fixed'; tip.style.left = (r.left + r.width / 2 - tr.width / 2) + 'px'; tip.style.top = (r.top - tr.height - 8) + 'px'; }
+  }, 400); });
+  target.addEventListener('mouseleave', () => { target.classList.remove('hover'); clearTimeout(S.tipTimer); tip?.remove(); });
+  target.addEventListener('click', () => { clearTimeout(S.tipTimer); showCapsule(); });
+}
+function capsuleLayer(opts = {}) {
+  const el = document.createElement('div'); el.className = 'layer'; el.innerHTML = PO.capsule({ settings: true, ...opts }); L.appendChild(el); keep(el);
+  const cap = el.firstElementChild; const w = cap.offsetWidth, h = cap.offsetHeight; const a = S.anchor;
+  // grows OUTWARD from the tab: right edges aligned; above the field when the tab is above, below when below
+  const left = Math.max(8, Math.min(a.x + TAB - w, innerWidth - w - 8));
+  const top = a.docked ? a.y - (h - TAB) / 2 : a.side === 'above' ? a.y + TAB - h : a.y;
+  el.style.left = left + 'px'; el.style.top = Math.max(8, top) + 'px'; S.capLeft = left; S.capTop = parseFloat(el.style.top);
+  return el;
+}
+function showCapsule() {
+  clearLayers(); S.stage = 'capsule'; const el = capsuleLayer(); el.firstElementChild.classList.add('grow-in');   // 2.2 capsule: Voice · Optimize · Settings
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('opt')) optimize();
+    else if (b.getAttribute('aria-label') === t('Close', '关闭')) showDot();
+    else if (b.getAttribute('aria-label') === t('Settings', '设置')) { if (lastValid()) showMore(); else openSettings('general'); }   // P2: menu only while a result is kept
+  });
+  const mic = el.querySelector('.cbtn.is-disabled'); let tip;
+  mic.addEventListener('mouseenter', () => { S.tipTimer = setTimeout(() => { tip = document.createElement('div'); tip.className = 'tip top fade-in'; tip.style.position = 'fixed'; tip.innerHTML = `${t('Voice input', '语音输入')}<span class="sub">· ${t('Planned', '规划中')}</span>`; L.appendChild(tip); const r = mic.getBoundingClientRect(), tr = tip.getBoundingClientRect(); tip.style.left = (r.left + r.width / 2 - tr.width / 2) + 'px'; tip.style.top = (r.top - tr.height - 8) + 'px'; }, 400); });
+  mic.addEventListener('mouseleave', () => { clearTimeout(S.tipTimer); tip?.remove(); });
+}
+const ago = () => Math.max(1, Math.round((Date.now() - S.last.at) / 60000));
+const lastValid = () => S.last && Date.now() - S.last.at <= 10 * 60000;
+function showMore() {
+  L.querySelector('.more-layer')?.remove();
+  const el = document.createElement('div'); el.className = 'layer more-layer fade-in'; el.style.left = S.capLeft + 'px'; el.style.top = (S.capTop + 48) + 'px';
+  el.innerHTML = `<div class="float menu glass-fx" style="width:270px">
+    <div class="mi prop" data-act="reopen" style="outline-offset:0; ${lastValid() ? '' : 'opacity:.45'}">${I('history')}<span class="grow">${t('Reopen last result', '重新打开上次结果')}</span><span class="k">${lastValid() ? t(`${ago()} min ago`, `${ago()} 分钟前`) : t('None yet', '暂无')}</span></div>
+    <div class="mi" data-act="settings">${I('general')}<span class="grow">${t('Settings', '设置')}</span></div></div>`;
+  L.appendChild(el); keep(el);
+  el.onclick = e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reopen' && lastValid()) reopen(); if (a === 'settings') openSettings('general'); };
+}
+const edOf = n => n && (n.nodeType === 1 ? n : n.parentElement).closest('.ed');
+function captureSel(s) { S.range = s.getRangeAt(0).cloneRange(); S.field = edOf(s.anchorNode); S.origText = s.toString(); }
+function saveLast() { if (S.stage === 'result') S.last = { sel: S.sel, styleF: S.styleF, detailF: S.detailF, at: Date.now() }; }
+function reopen() {
+  if (!lastValid()) { toast(t('Nothing to reopen — results are kept for 10 minutes', '没有可重新打开的结果 — 结果保留 10 分钟'), { tone: 'warning' }); return; }
+  Object.assign(S, { sel: S.last.sel, styleF: S.last.styleF, detailF: S.last.detailF, reopened: true, target: 'none', range: null });
+  if (!S.anchor) S.anchor = { docked: true, x: innerWidth - 40, y: Math.round(innerHeight * .42) };
+  $('#toast').innerHTML = ''; S.stage = 'result'; renderResult();   // no model call: state restored from memory
+}
+function optimize() {
+  clearLayers(); S.reopened = false;
+  if (S.field?.dataset.read === 'fail') return showGate();          // P1: clipboard text needs consent before any request
+  run({ app: S.field?.dataset.app || 'Chrome' });
+}
+function run(target) {
+  clearLayers(); S.stage = 'busy'; capsuleLayer({ busy: true });
+  S.busyTimer = setTimeout(() => { Object.assign(S, { stage: 'result', sel: 0, styleF: 'all', detailF: 'all', reopened: false, target }); renderResult(); }, 1100);
+}
+function showGate() {
+  clearLayers(); S.stage = 'gate';                                            // acceptance H1-a: the capsule never sits over our own gate
+  const el = document.createElement('div'); el.className = 'layer'; el.innerHTML = PO.clipGate({ app: S.field.dataset.app }); L.appendChild(el); keep(el); place(el);
+  el.onclick = e => { const a = e.target.closest('[data-act]')?.dataset.act || (e.target.closest('[aria-label="Close"]') && 'gate-cancel');
+    if (a === 'gate-send') run('none');
+    if (a === 'gate-cancel') showCapsule();
+    if (a === 'retry-copy') toast(t(`Still couldn’t read the selection in ${S.field.dataset.app}. Nothing was sent.`, `仍无法读取 ${S.field.dataset.app} 中的选区，未发送任何内容。`), { tone: 'warning', prop: true }); };
+}
+function place(el) {   // result panel: 8 px below the FIELD, left edges aligned; above it when < 420 px below; clamp 8 px inside
+  const pw = el.firstElementChild.offsetWidth, ph = el.firstElementChild.offsetHeight, f = S.anchor?.field;
+  if (!f) { el.style.left = Math.max(8, innerWidth - pw - 48) + 'px'; el.style.top = Math.max(56, Math.min(S.anchor?.y ?? 120, innerHeight - ph - 8)) + 'px'; return; }
+  el.style.left = Math.max(8, Math.min(f.left, innerWidth - pw - 8)) + 'px';
+  const room = innerHeight - f.bottom - 8;
+  el.style.top = (room >= Math.min(420, ph + 8) ? f.bottom + 8 : f.top - ph - 8 >= TOP_MIN ? f.top - ph - 8 : Math.max(TOP_MIN, innerHeight - ph - 8)) + 'px';
+}
+function visible() { return PO.D.cands.slice(0, 3).map((x, i) => ({ x, i })).filter(o => (S.styleF === 'all' || o.x.a === S.styleF) && (S.detailF === 'all' || o.x.v === S.detailF)); }
+function renderResult() {
+  clearLayers();                                                              // rule: the capsule hides while any panel of ours is open
+  const el = document.createElement('div'); el.className = 'layer'; el.innerHTML = PO.result({ sel: S.sel, styleF: S.styleF, detailF: S.detailF, target: S.target, reopened: S.reopened && Math.max(1, Math.round((Date.now() - S.last.at) / 60000)) }); L.appendChild(el); keep(el); place(el);
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'use-selection') return useSelection();
+    if (act === 'clear-filters') { S.styleF = S.detailF = 'all'; return renderResult(); }
+    if (act === 'style-menu') return styleMenu(e.target.closest('[data-act]'));
+    if (act === 'regenerate') return run(S.target);
+    const c = e.target.closest('[data-cand]'); if (c) { S.sel = +c.dataset.cand; if (e.target.closest('.tools')) copy(); else renderResult(); return; }
+    const sb = e.target.closest('.detail-seg button'); if (sb) { S.detailF = ['all', 'Concise', 'Detailed'][[...sb.parentNode.children].indexOf(sb)]; const v = visible(); if (v.length && !v.some(o => o.i === S.sel)) S.sel = v[0].i; return renderResult(); }
+    const b = e.target.closest('button'); if (!b && e.target.closest('.guard')) { openReview('guard'); return; } if (!b || b.disabled) return;
+    const lbl = b.getAttribute('aria-label');
+    if (b.classList.contains('copy')) copy();                      // review 3: route by role, not by style (Copy can be primary)
+    else if (b.dataset.act === 'replace') replace();
+    else if (lbl === 'Expand') openReview('compare');
+    else if (lbl === 'Close') { saveLast(); showDot(); }
+    else if (lbl === 'Edit') toast(t('Opens the candidate editor (exists in 2.2) — simulated', '打开候选编辑器（2.2 已有）— 模拟'));
+  });
+}
+function styleMenu(btn) {
+  const open = L.querySelector('.style-layer'); if (open) { open.remove(); return; }
+  const r = btn.getBoundingClientRect(); const el = document.createElement('div'); el.className = 'layer style-layer fade-in';
+  el.style.left = r.left + 'px'; el.style.top = (r.bottom + 4) + 'px'; el.style.zIndex = 55; el.innerHTML = PO.styleMenu(S.styleF); L.appendChild(el); keep(el);
+  el.onclick = e => { const k = e.target.closest('[data-style]')?.dataset.style; if (!k) return; S.styleF = k; const v = visible(); if (v.length && !v.some(o => o.i === S.sel)) S.sel = v[0].i; renderResult(); };
+}
+function useSelection() {   // P2: fresh, explicit selection — never the clipboard
+  const s = getSelection(); const ed = s.rangeCount && !s.isCollapsed ? edOf(s.anchorNode) : null;
+  if (!ed) { toast(t('Select text in an app first, then click Use selection.', '请先在应用中选中文本，再点击“使用选中文本”。'), { tone: 'warning', prop: true }); return; }
+  if (ed.dataset.read === 'fail') { S.field = ed; S.target = { app: ed.dataset.app, fail: true }; return renderResult(); }
+  captureSel(s); const txt = S.origText.trim(); S.target = { app: ed.dataset.app, fresh: txt.length > 22 ? txt.slice(0, 20) + '…' : txt }; renderResult();
+}
+function plain(i) { return PO.D.cands[i].text.replace(/`/g, ''); }
+function copy() { navigator.clipboard?.writeText(plain(S.sel)).catch(() => {}); toast(t(`Candidate ${S.sel + 1} copied`, `已复制候选 ${S.sel + 1}`)); }
+function replace() {
+  if (!S.target || S.target === 'none' || S.target.fail || !S.range) return;
+  const app = S.field?.dataset.app || 'Chrome';
+  saveLast(); S.reopened = false; clearLayers(); closeReview(); S.stage = 'idle';
+  navigator.clipboard?.writeText(plain(S.sel)).catch(() => {});
+  if (!stillSelected()) return outcome('copyonly', app);          // 2.2 _apply_choice re-check failed → nothing written anywhere
+  const r = S.range; const before = r.toString(); r.deleteContents(); const node = document.createTextNode(plain(S.sel)); r.insertNode(node);
+  if (S.field.dataset.readback) { S.undo = { node, before }; return outcome('verified', app); }   // readback matched → Undo token
+  S.undo = null; outcome('unconfirmed', app);
+}
+// Mirrors _apply_choice: the focused control must still be the captured target and its selection must still be the captured text.
+function stillSelected() {
+  const s = getSelection(); if (!S.field || document.activeElement !== S.field || !s.rangeCount) return false;
+  const r = s.getRangeAt(0);
+  return r.compareBoundaryPoints(Range.START_TO_START, S.range) === 0 && r.compareBoundaryPoints(Range.END_TO_END, S.range) === 0 && r.toString() === S.origText;
+}
+function outcome(kind, app) {
+  const el = $('#toast'); el.innerHTML = PO.outcome(kind, app).replace('class="float toast', 'class="float toast fade-in');
+  el.querySelector('[data-act="reopen"]')?.addEventListener('click', reopen);
+  el.querySelector('[data-act="copy"]')?.addEventListener('click', copy);   // review 3: toasts offer Copy result when the clipboard doesn't hold it
+  const u = el.querySelector('[data-act="undo"]');
+  clearInterval(S.undoI); clearTimeout(S.toastT);
+  if (u) { u.onclick = undoReplace; let n = 30; S.undoI = setInterval(() => { n--; const x = el.querySelector('[data-undo-t]'); if (x) x.textContent = n + ' s'; if (n <= 0) { clearInterval(S.undoI); S.undo = null; el.innerHTML = ''; } }, 1000); }
+  else S.toastT = setTimeout(() => el.innerHTML = '', 8000);
+}
+function undoReplace() { if (!S.undo) return; S.undo.node.replaceWith(document.createTextNode(S.undo.before)); S.undo = null; clearInterval(S.undoI); toast(t('Original text restored', '已恢复原文')); }
+
+/* ---------------- review window ---------------- */
+keep($('#review'));
+function openReview(mode) {
+  closeSettings();
+  S.reviewMode = mode;
+  const w = $('#review');
+  w.innerHTML = PO.review(mode, { target: S.target });
+  w.classList.remove('hidden');
+  w.querySelectorAll('.rwin-head .seg button').forEach((b, i) => b.onclick = () => openReview(['compare', 'refine', 'guard'][i]));
+  w.querySelector('.winctl .close').onclick = closeReview; w.querySelector('.winctl button').onclick = closeReview;
+  w.querySelector('.rwin-foot [data-act="replace"]').onclick = replace;
+  w.querySelector('[data-act="to-compact"]')?.addEventListener('click', backToCompact);
+  w.querySelector('.rwin-foot .btn.copy').onclick = copy;
+  w.querySelectorAll('.rc').forEach((rc, i) => rc.onclick = () => { if (i > 0) { S.sel = i - 1; toast(t(`Candidate ${i} selected`, `已选择候选 ${i}`)); } });
+  w.querySelectorAll('.fchip').forEach(fc => fc.onclick = () => { const ph = w.querySelector('.composer .ph'); if (ph) ph.textContent = fc.textContent; });
+  w.querySelectorAll('.btn').forEach(b => { if (b.textContent.trim() === t('Fix with refinement', '通过调整修复')) b.onclick = () => { openReview('refine'); w.querySelector('.composer .ph').textContent = t('Keep: no new dependencies', '保留：不要加新依赖'); }; if (b.textContent.trim() === t('Refine', '调整')) b.onclick = () => toast(t('Simulated — would create v4 of candidate 1', '模拟 — 将生成候选 1 的 v4')); });
+}
+function backToCompact() { closeReview(); if (S.stage === 'result') renderResult(); }   // compact picker is passive: the host keeps focus, so Use selection can read it
+function closeReview() {
+  const w = $('#review');
+  w.classList.add('hidden');
+  w.replaceChildren();
+}
+
+/* ---------------- settings window ---------------- */
+function openSettings(page) {
+  closeReview();
+  S.settingsPage = page;
+  const w = $('#settings');
+  const [base, sub] = page.split('-');
+  const body = base === 'memory' ? PO.pages.memory(sub === 'examples' ? 'examples' : 'prefs') : PO.pages[base] ? PO.pages[base]() :
+    `<div class="page-head"><h1 class="t-title">${t('History & Advanced', '历史与高级')}</h1></div><div class="group"><div class="empty"><div class="art">${I('history')}</div><div class="t-subtitle">${t('Not redesigned in Batch 2', '本批次未重新设计')}</div><div class="t-desc" style="max-width:360px">${t('History & Advanced keep their current behaviour. It will be restyled with the shared components in Batch 3.', '历史记录保持现有行为，将在第 3 批中使用共享组件重新设计样式。')}</div></div></div>`;
+  w.innerHTML = PO.window({ active: base, body });
+  w.classList.remove('hidden');
+  w.querySelector('.winctl .close').onclick = closeSettings;
+  w.querySelectorAll('[data-nav]').forEach(n => n.onclick = () => openSettings(n.dataset.nav));
+  w.querySelectorAll('.toggle:not(.disabled)').forEach(tg => tg.onclick = () => tg.classList.toggle('on'));
+  w.querySelectorAll('.seg button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
+  w.querySelectorAll('.theme-card, .theme-quick').forEach((c, i) => c.onclick = () => setTheme(['dark', 'light', 'glass'][i % 3]));
+  w.querySelectorAll('.tabs span').forEach((tb, i) => tb.onclick = () => { if (i < 2) openSettings(i === 0 ? 'memory' : 'memory-examples'); });
+  w.querySelectorAll('.li').forEach(li => li.onclick = () => { li.parentNode.querySelectorAll('.li').forEach(x => x.classList.remove('on')); li.classList.add('on'); });
+  w.querySelectorAll('.fchip').forEach(fc => fc.onclick = () => fc.classList.toggle('on'));
+}
+function closeSettings() {
+  const w = $('#settings');
+  w.classList.add('hidden');
+  w.replaceChildren();
+}
+
+/* ---------------- toast ---------------- */
+function toast(msg, o = {}) {
+  if (o === true) o = { undo: true };
+  const el = $('#toast'); const tone = o.tone || 'success';
+  el.innerHTML = `<div class="float toast glass-fx fade-in ${o.prop ? 'prop' : ''}">${o.prop ? PO.propTag() : ''}<span style="color:var(--${tone}); display:inline-flex">${I(tone === 'success' ? 'check' : 'warning')}</span><span>${msg}</span>${o.undo ? `<button class="btn ghost sm" id="undoBtn">${I('undo')}${t('Undo', '撤销')}</button><span class="t-caption" id="undoT">30 s</span>` : ''}${o.reopen ? `<button class="btn secondary sm" id="reopenBtn">${I('history')}${t('Reopen', '重新打开')}</button>` : ''}</div>`;
+  if (o.undo) { $('#undoBtn').onclick = () => { undoReplace(); }; let n = 30; clearInterval(S.undoI); S.undoI = setInterval(() => { n--; const u = $('#undoT'); if (u) u.textContent = n + ' s'; if (n <= 0) { clearInterval(S.undoI); S.undo = null; } }, 1000); }
+  if (o.reopen) $('#reopenBtn').onclick = reopen;
+  clearTimeout(S.toastT); S.toastT = setTimeout(() => el.innerHTML = '', o.ms || 2400);
+}
+
+/* ---------------- selection tracking (host apps) ---------------- */
+document.addEventListener('mouseup', e => setTimeout(() => {
+  if (e.target.closest('.layer, #review, #settings, #pbar, #toast')) return;
+  if (S.stage === 'result' || S.stage === 'gate') return;   // a result panel stays open while the user selects text for “Use selection”
+  const s = getSelection(); const ed = e.target.closest('.ed');
+  if (ed && s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode)) {
+    if (S.stage === 'busy') clearTimeout(S.busyTimer);
+    captureSel(s); showDot();
+  } else if (S.stage === 'dot' || S.stage === 'capsule') { clearLayers(); S.stage = 'idle'; }
+}, 0));
+document.addEventListener('keydown', e => {
+  const reviewOpen = !$('#review').classList.contains('hidden');
+  const settingsOpen = !$('#settings').classList.contains('hidden');
+  if (e.key === 'Escape') {
+    if (reviewOpen) return backToCompact();
+    if (settingsOpen) return closeSettings();
+    if (L.querySelector('.style-layer')) return L.querySelector('.style-layer').remove();
+    if (S.stage === 'gate') return showCapsule();
+    if (S.stage === 'result') { saveLast(); return showCapsule(); }
+    if (S.stage === 'busy') { clearTimeout(S.busyTimer); return showCapsule(); }
+    if (S.stage === 'capsule') return showDot();
+  }
+  if (reviewOpen || settingsOpen) return;
+  if (S.stage === 'result' && !e.target.closest('.ed')) {
+    if (/^[1-3]$/.test(e.key) && visible().some(o => o.i === +e.key - 1)) { S.sel = +e.key - 1; renderResult(); }
+    if (e.key === 'ArrowDown') { S.sel = Math.min(2, S.sel + 1); renderResult(); }
+    if (e.key === 'ArrowUp') { S.sel = Math.max(0, S.sel - 1); renderResult(); }
+    if (e.key === 'Enter') { e.preventDefault(); replace(); }
+    if (e.key.toLowerCase() === 'c' && !e.ctrlKey) openReview('compare');
+  }
+  // simulated global shortcut: Win+Alt+O can't be captured by a browser, so the prototype uses Alt+O
+  if (e.altKey && e.key.toLowerCase() === 'o') { const s = getSelection(); if (s.rangeCount && !s.isCollapsed) { captureSel(s); showDot(); optimize(); } }
+});
+renderBar();
+// preselect the first prompt so the dot is visible on load
+(() => { const ed = $('#ed1'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); const s = getSelection(); s.removeAllRanges(); s.addRange(r); captureSel(s); showDot(); })();
+</script>
+</body>
+</html>

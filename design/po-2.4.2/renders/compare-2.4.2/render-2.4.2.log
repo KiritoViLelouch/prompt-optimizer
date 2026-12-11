@@ -1,0 +1,121 @@
+ok  1920×1200  renders\batch1\B1-board-dark.png
+ok  1920×1200  renders\batch1\B1-board-light.png
+ok  1920×1200  renders\batch1\B1-board-glass.png
+ok  1200×1288  renders\batch1\B1-general-dark.png
+ok  1200×1288  renders\batch1\B1-general-light.png
+ok  1200×1288  renders\batch1\B1-general-glass.png
+ok  1200×932  renders\batch1\B1-appearance-dark.png
+ok  1200×932  renders\batch1\B1-appearance-light.png
+ok  1200×949  renders\batch1\B1-appearance-glass.png
+ok  1600×1240  renders\batch1\B1-floating-dark.png
+ok  1600×1240  renders\batch1\B1-floating-light.png
+ok  1600×1240  renders\batch1\B1-floating-glass.png
+ok  1200×1278  renders\batch1\B1-general-glass-zh.png
+ok  1200×1288  renders\batch2\B2-01-general-dark.png
+ok  1200×1288  renders\batch2\B2-01-general-light.png
+ok  1200×1288  renders\batch2\B2-01-general-glass.png
+ok  1200×1748  renders\batch2\B2-02-shortcuts-dark.png
+ok  1200×1748  renders\batch2\B2-02-shortcuts-light.png
+ok  1200×1748  renders\batch2\B2-02-shortcuts-glass.png
+ok  1200×1140  renders\batch2\B2-03-voice-dark.png
+ok  1200×1140  renders\batch2\B2-03-voice-light.png
+ok  1200×1140  renders\batch2\B2-03-voice-glass.png
+ok  1200×815  renders\batch2\B2-04-providers-dark.png
+ok  1200×815  renders\batch2\B2-04-providers-light.png
+ok  1200×815  renders\batch2\B2-04-providers-glass.png
+ok  1200×820  renders\batch2\B2-05-models-dark.png
+ok  1200×820  renders\batch2\B2-05-models-light.png
+ok  1200×820  renders\batch2\B2-05-models-glass.png
+ok  1200×886  renders\batch2\B2-06-profiles-dark.png
+ok  1200×886  renders\batch2\B2-06-profiles-light.png
+ok  1200×886  renders\batch2\B2-06-profiles-glass.png
+ok  1200×816  renders\batch2\B2-07-language-dark.png
+ok  1200×816  renders\batch2\B2-07-language-light.png
+ok  1200×816  renders\batch2\B2-07-language-glass.png
+ok  1200×1016  renders\batch2\B2-08-memory-dark.png
+ok  1200×1016  renders\batch2\B2-08-memory-light.png
+ok  1200×1016  renders\batch2\B2-08-memory-glass.png
+ok  1200×870  renders\batch2\B2-09-memory-examples-dark.png
+ok  1200×870  renders\batch2\B2-09-memory-examples-light.png
+ok  1200×870  renders\batch2\B2-09-memory-examples-glass.png
+ok  1200×1203  renders\batch2\B2-10-privacy-dark.png
+ok  1200×1203  renders\batch2\B2-10-privacy-light.png
+ok  1200×1203  renders\batch2\B2-10-privacy-glass.png
+ok  1600×1414  renders\batch2\B2-11-flow-dark.png
+ok  1600×1414  renders\batch2\B2-11-flow-light.png
+ok  1600×1414  renders\batch2\B2-11-flow-glass.png
+ok  1600×757  renders\batch2\B2-12-results-dark.png
+ok  1600×757  renders\batch2\B2-12-results-light.png
+ok  1600×765  renders\batch2\B2-12-results-glass.png
+ok  1600×742  renders\batch2\B2-13-compare-dark.png
+ok  1600×742  renders\batch2\B2-13-compare-light.png
+ok  1600×742  renders\batch2\B2-13-compare-glass.png
+ok  1600×742  renders\batch2\B2-14-refine-dark.png
+ok  1600×742  renders\batch2\B2-14-refine-light.png
+ok  1600×742  renders\batch2\B2-14-refine-glass.png
+ok  1600×742  renders\batch2\B2-15-guard-dark.png
+ok  1600×742  renders\batch2\B2-15-guard-light.png
+ok  1600×742  renders\batch2\B2-15-guard-glass.png
+ok  1600×847  renders\batch2\B2-16-voice-dark.png
+ok  1600×847  renders\batch2\B2-16-voice-light.png
+ok  1600×847  renders\batch2\B2-16-voice-glass.png
+ok  1600×989  renders\batch2\B2-17-privacy-states-dark.png
+ok  1600×989  renders\batch2\B2-17-privacy-states-light.png
+ok  1600×989  renders\batch2\B2-17-privacy-states-glass.png
+ok  1600×2415  renders\batch2\B2-18-proposals-dark.png
+ok  1600×2415  renders\batch2\B2-18-proposals-light.png
+ok  1600×2423  renders\batch2\B2-18-proposals-glass.png
+ok  1600×3235  renders\batch2\B2-19-system-dark.png
+ok  1600×3235  renders\batch2\B2-19-system-light.png
+ok  1600×3821  renders\batch2\B2-19-system-glass.png
+ok  1200×767  renders\batch2\B2-zh-providers-glass.png
+ok  1200×1014  renders\batch2\B2-zh-memory-glass.png
+ok  1200×1758  renders\batch2\B2-zh-shortcuts-glass.png
+ok  1600×744  renders\batch2\B2-zh-compare-dark.png
+ok  1600×3139  renders\batch2\B2-zh-system-dark.png
+ok  1600×3139  renders\batch2\B2-zh-system-light.png
+ok  1600×3708  renders\batch2\B2-zh-system-glass.png
+ok  1200×1781  renders\batch25\B25-01-history-dark.png
+ok  1200×1781  renders\batch25\B25-01-history-light.png
+ok  1200×1781  renders\batch25\B25-01-history-glass.png
+ok  1600×2742  renders\batch25\B25-02-states-dark.png
+ok  1600×2742  renders\batch25\B25-02-states-light.png
+ok  1600×2758  renders\batch25\B25-02-states-glass.png
+ok  1600×1683  renders\batch25\B25-03-onboarding-dark.png
+ok  1600×1683  renders\batch25\B25-03-onboarding-light.png
+ok  1600×1683  renders\batch25\B25-03-onboarding-glass.png
+ok  1200×1782  renders\batch25\B25-zh-history-glass.png
+ok  1200×1748  renders\batch25\B25-04-shortcuts-final-dark.png
+ok  1600×2750  renders\batch25\B25-zh-states-dark.png
+ok  1600×1682  renders\batch25\B25-zh-onboarding-light.png
+    audit: 0 clipped · 0 spilled · 5 intentionally truncated · 6 expected in “2.2 today” demos
+ok  1600×3292  renders\qa\QA-pseudo-system-dark.png
+    audit: 0 clipped · 0 spilled · 5 intentionally truncated
+ok  1600×2451  renders\qa\QA-pseudo-proposals-light.png
+    audit: 0 clipped · 0 spilled · 0 intentionally truncated
+ok  1600×742  renders\qa\QA-pseudo-refine-light.png
+    audit: 0 clipped · 0 spilled · 2 intentionally truncated
+ok  1600×801  renders\qa\QA-pseudo-results-glass.png
+    audit: 0 clipped · 0 spilled · 1 intentionally truncated
+ok  1600×1414  renders\qa\QA-pseudo-flow-dark.png
+    audit: 0 clipped · 0 spilled · 12 intentionally truncated
+ok  1600×2824  renders\qa\QA-pseudo-states-glass.png
+    audit: 0 clipped · 0 spilled · 0 intentionally truncated
+ok  1600×1700  renders\qa\QA-pseudo-onboarding-dark.png
+    audit: 0 clipped · 0 spilled · 0 intentionally truncated
+ok  1200×1853  renders\qa\QA-pseudo-history-dark.png
+    audit: 0 clipped · 0 spilled · 0 intentionally truncated
+ok  1200×1310  renders\qa\QA-pseudo-general-light.png
+    audit: 0 clipped · 0 spilled · 0 intentionally truncated
+ok  1200×836  renders\qa\QA-pseudo-providers-light.png
+    audit: 0 clipped · 0 spilled · 0 intentionally truncated
+ok  1200×920  renders\qa\QA-pseudo-profiles-light.png
+    audit: 0 clipped · 0 spilled · 0 intentionally truncated
+ok  1200×1802  renders\qa\QA-pseudo-shortcuts-light.png
+    audit: 0 clipped · 0 spilled · 5 intentionally truncated · 5 expected in “2.2 today” demos
+ok  1600×3235  renders\qa\QA-175-system-dark.png
+    audit: 0 clipped · 0 spilled · 5 intentionally truncated · 5 expected in “2.2 today” demos
+ok  1600×3235  renders\qa\QA-175-system-light.png
+    audit: 0 clipped · 0 spilled · 6 intentionally truncated · 5 expected in “2.2 today” demos
+ok  1600×3821  renders\qa\QA-175-system-glass.png
+105/105 rendered at 2×

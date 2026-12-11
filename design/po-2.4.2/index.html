@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prompt Optimizer 2.4 — Design Kit 2.4.2 · Batches 1–2</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif; background: #070B1F; color: #EDF0FF; }
+  header { padding: 32px 48px 8px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 600; }
+  p { color: #A7AFD4; margin: 6px 0 0; font-size: 14px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 32px 48px 12px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0 48px; }
+  figure { margin: 0; background: #0F1739; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(150,165,255,.14); }
+  figure img { display: block; width: 100%; }
+  figcaption { padding: 10px 14px; font-size: 13px; color: #A7AFD4; display: flex; gap: 12px; }
+  figcaption a { color: #3FD8F2; text-decoration: none; margin-left: auto; }
+  footer { padding: 40px 48px; color: #7780AC; font-size: 12px; }
+</style>
+</head>
+<body>
+<header><h1>Prompt Optimizer 2.4 — Design Kit 2.4.2</h1><p>Dark / Light / Liquid Glass · Batch 2 first, then Batch 1. Click "live" to open the editable HTML artboard. <a style="color:#3FD8F2" href="src/prototype/index.html">▶ Interactive prototype (simulated)</a> — needs a local server, see README.</p></header>
+<div id="g"></div>
+<footer>Renders: renders/batch1, renders/batch2, renders/batch25 (2×). Docs: docs/01-batch1-review.md · docs/02-shortcuts-proposal.md · docs/03-batch2-handoff.md · docs/04-feature-review.md · docs/05-implementation-plan.md · docs/06-codex-brief-p1-p2.md · docs/07-windows-acceptance-brief.md · docs/11-system-pass-review3.md · docs/12-coverage-pass.md · handoff/CODEX_CLOUD_UI_IMPLEMENTATION.md. Batch 2.5: renders/batch25. Golden markup: renders/golden-html. QA: renders/qa (pseudo-locale, 175 %, audit.json).</footer>
+<script>
+const T = ['dark', 'light', 'glass'], N = { dark: 'Dark', light: 'Light', glass: 'Liquid Glass' };
+const S = (n, id, page) => [`Batch 2 · ${n}`, th => [`renders/batch2/B2-${id}-${th}.png`, `src/screens/screen.html?page=${page}&theme=${th}`]];
+const O = (n, id, view) => [`Batch 2 · ${n}`, th => [`renders/batch2/B2-${id}-${th}.png`, `src/screens/optimize.html?view=${view}&theme=${th}`]];
+const groups2 = [
+  O('System pass · review 3 (final)', '19-system', 'system'),
+  O('Proposals P1–P2', '18-proposals', 'proposals'),
+  O('Optimization flow', '11-flow', 'flow'), O('Compact results', '12-results', 'results'), O('Compare', '13-compare', 'compare'),
+  O('Refine & versions', '14-refine', 'refine'), O('Intent Guard', '15-guard', 'guard'), O('Voice (planned concept)', '16-voice', 'voice'),
+  O('Privacy & Memory states', '17-privacy-states', 'privacy-states'),
+  S('General (updated)', '01-general', 'general'), S('Shortcuts', '02-shortcuts', 'shortcuts'), S('Voice settings (planned)', '03-voice', 'voice'),
+  S('Providers (BYOK)', '04-providers', 'providers'), S('Models', '05-models', 'models'), S('Prompt profiles', '06-profiles', 'profiles'),
+  S('Language', '07-language', 'language'), S('Memory Center', '08-memory', 'memory'), S('Memory · examples', '09-memory-examples', 'memory-examples'),
+  S('Privacy', '10-privacy', 'privacy'),
+];
+const groups = [...groups2,
+  ['Batch 1 · Master concept boards', th => [`renders/batch1/B1-board-${th}.png`, `src/boards/board.html?theme=${th}`]],
+  ['Batch 1 · General settings', th => [`renders/batch1/B1-general-${th}.png`, `src/screens/screen.html?page=general&theme=${th}`]],
+  ['Batch 1 · Appearance settings', th => [`renders/batch1/B1-appearance-${th}.png`, `src/screens/screen.html?page=appearance&theme=${th}`]],
+  ['Batch 1 · Dot & capsule states', th => [`renders/batch1/B1-floating-${th}.png`, `src/screens/floating.html?theme=${th}`]],
+];
+document.getElementById('g').innerHTML = groups.map(([title, f]) => `<h2>${title}</h2><div class="grid">${T.map(th => { const [img, live] = f(th);
+  return `<figure><a href="${img}"><img src="${img}" alt="${title} — ${N[th]}"></a><figcaption>${N[th]}<a href="${live}">live ↗</a></figcaption></figure>`; }).join('')}</div>`).join('')
+  + `<h2>Batch 2.5 · coverage pass (final)</h2><div class="grid">${[['01-history','screen.html?page=history'],['02-states','optimize.html?view=states'],['03-onboarding','optimize.html?view=onboarding']].flatMap(([id,u]) => ['dark','light','glass'].map(th => `<figure><a href="renders/batch25/B25-${id}-${th}.png"><img src="renders/batch25/B25-${id}-${th}.png" alt="${id} ${th}"></a><figcaption>${id} · ${th}<a href="src/screens/${u}&theme=${th}">live ↗</a></figcaption></figure>`)).join('')}<figure><a href="renders/batch25/B25-04-shortcuts-final-dark.png"><img src="renders/batch25/B25-04-shortcuts-final-dark.png" alt="shortcuts final"></a><figcaption>04-shortcuts-final · dark<a href="src/screens/screen.html?page=shortcuts&theme=dark">live ↗</a></figcaption></figure>${['zh-history-glass','zh-states-dark','zh-onboarding-light'].map(id => `<figure><a href="renders/batch25/B25-${id}.png"><img src="renders/batch25/B25-${id}.png" alt="${id}"></a><figcaption>${id}</figcaption></figure>`).join('')}</div>`
+  + `<h2>Batch 2 · Chinese</h2><div class="grid">${[['system-dark','optimize.html?view=system&theme=dark'],['system-light','optimize.html?view=system&theme=light'],['system-glass','optimize.html?view=system&theme=glass'],['providers-glass','screen.html?page=providers&theme=glass'],['memory-glass','screen.html?page=memory&theme=glass'],['shortcuts-glass','screen.html?page=shortcuts&theme=glass'],['compare-dark','optimize.html?view=compare&theme=dark']].map(([id, u]) => `<figure><a href="renders/batch2/B2-zh-${id}.png"><img src="renders/batch2/B2-zh-${id}.png" alt="${id} 中文"></a><figcaption>${id} · 中文<a href="src/screens/${u}&lang=zh">live ↗</a></figcaption></figure>`).join('')}</div>`
+  + `<h2>Batch 1 · Chinese</h2><div class="grid"><figure><a href="renders/batch1/B1-general-glass-zh.png"><img src="renders/batch1/B1-general-glass-zh.png" alt="General — Liquid Glass — 中文"></a><figcaption>General · Liquid Glass · 中文<a href="src/screens/screen.html?page=general&theme=glass&lang=zh">live ↗</a></figcaption></figure></div>`;
+</script>
+</body>
+</html>
