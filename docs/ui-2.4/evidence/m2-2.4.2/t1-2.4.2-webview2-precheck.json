@@ -1,0 +1,646 @@
+{
+ "date": "2026-12-10",
+ "purpose": "Design Director pre-check: is T1 Gate B 90/90 reachable for kit 2.4.2 on the reference engine? Kit page vs its own golden HTML (not the production Storybook).",
+ "engine": "WebView2 158.0.4370.61 (T2 setup: --hide-scrollbars --force-color-profile=srgb, local virtual host), Windows 11 26200 system fonts",
+ "kit": "design/po-2.4.2 @ a033ab3",
+ "normalizer": "docs/ui-2.4/tools/t1-normalize.js (D4, unchanged)",
+ "summary": {
+  "boards": 90,
+  "gateB_pass": 90,
+  "byte_identical_before_normalisation": 36,
+  "revised_boards": 11,
+  "negative_control_2_4_1_golden_fails": 11
+ },
+ "rows": [
+  {
+   "board": "B1-appearance-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-appearance-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-appearance-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-board-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-board-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-board-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-floating-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-floating-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-floating-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-general-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-general-glass-zh",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-general-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B1-general-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-01-general-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-01-general-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-01-general-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-02-shortcuts-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-02-shortcuts-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-02-shortcuts-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-03-voice-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-03-voice-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-03-voice-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-04-providers-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-04-providers-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-04-providers-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-05-models-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-05-models-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-05-models-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-06-profiles-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-06-profiles-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-06-profiles-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-07-language-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-07-language-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-07-language-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-08-memory-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-08-memory-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-08-memory-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-09-memory-examples-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-09-memory-examples-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-09-memory-examples-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-10-privacy-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-10-privacy-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-10-privacy-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-11-flow-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-11-flow-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-11-flow-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-12-results-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-12-results-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-12-results-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-13-compare-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-13-compare-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-13-compare-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-14-refine-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-14-refine-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-14-refine-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-15-guard-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-15-guard-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-15-guard-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-16-voice-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-16-voice-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-16-voice-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-17-privacy-states-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-17-privacy-states-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-17-privacy-states-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-18-proposals-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-18-proposals-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-18-proposals-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-19-system-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-19-system-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-19-system-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-zh-compare-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-zh-memory-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-zh-providers-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": true,
+   "negativeControlFails": true
+  },
+  {
+   "board": "B2-zh-shortcuts-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-zh-system-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-zh-system-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B2-zh-system-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-01-history-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-01-history-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-01-history-light",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-02-states-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-02-states-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-02-states-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-03-onboarding-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-03-onboarding-glass",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-03-onboarding-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-04-shortcuts-final-dark",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-zh-history-glass",
+   "gateB": true,
+   "exactRaw": false,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-zh-onboarding-light",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  },
+  {
+   "board": "B25-zh-states-dark",
+   "gateB": true,
+   "exactRaw": true,
+   "revisedIn242": false,
+   "negativeControlFails": null
+  }
+ ]
+}
