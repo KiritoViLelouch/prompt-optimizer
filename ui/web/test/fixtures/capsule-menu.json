@@ -1,0 +1,6 @@
+{
+  "type": "menu",
+  "view_model": {
+    "kept_minutes": 2
+  }
+}

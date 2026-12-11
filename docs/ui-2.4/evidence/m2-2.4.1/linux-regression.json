@@ -1,0 +1,52 @@
+{
+  "environment": "Linux, Python 3.12.14, PySide6 6.8.3, QT_QPA_PLATFORM=offscreen, PYTHONUTF8=1",
+  "mergeSha": "7fbcb452101f9f9ac886805380ce019089d50d04",
+  "untouchedLinux": {
+    "sha": "538fb35",
+    "tests": 283,
+    "failed": [
+      "test_passive_hybrid_never_reads_clipboard_requests_models_or_learns (test_dot_first.DotQtTests.test_passive_hybrid_never_reads_clipboard_requests_models_or_learns)",
+      "test_app_name_is_the_executable_never_the_window_title (test_replace_recovery.OutcomeTests.test_app_name_is_the_executable_never_the_window_title)"
+    ],
+    "errors": [
+      "test_aoi_integration (unittest.loader._FailedTest.test_aoi_integration)",
+      "test_aoi_rc_review (unittest.loader._FailedTest.test_aoi_rc_review)"
+    ],
+    "skipped": 10
+  },
+  "recordedM3": {
+    "sha": "0a87cf1",
+    "tests": 304,
+    "failed": [
+      "test_passive_hybrid_never_reads_clipboard_requests_models_or_learns (test_dot_first.DotQtTests.test_passive_hybrid_never_reads_clipboard_requests_models_or_learns)",
+      "test_app_name_is_the_executable_never_the_window_title (test_replace_recovery.OutcomeTests.test_app_name_is_the_executable_never_the_window_title)"
+    ],
+    "errors": [
+      "test_aoi_integration (unittest.loader._FailedTest.test_aoi_integration)",
+      "test_aoi_rc_review (unittest.loader._FailedTest.test_aoi_rc_review)"
+    ],
+    "skipped": 10
+  },
+  "full": {
+    "tests": 304,
+    "failed": [
+      "test_passive_hybrid_never_reads_clipboard_requests_models_or_learns (test_dot_first.DotQtTests.test_passive_hybrid_never_reads_clipboard_requests_models_or_learns)",
+      "test_app_name_is_the_executable_never_the_window_title (test_replace_recovery.OutcomeTests.test_app_name_is_the_executable_never_the_window_title)"
+    ],
+    "errors": [
+      "test_aoi_integration (unittest.loader._FailedTest.test_aoi_integration)",
+      "test_aoi_rc_review (unittest.loader._FailedTest.test_aoi_rc_review)"
+    ],
+    "skipped": 10
+  },
+  "bridgeTargeted": {
+    "tests": 21,
+    "failed": [],
+    "errors": [],
+    "skipped": 0
+  },
+  "manifestEntriesVerified": {
+    "2.4": 286,
+    "2.4.1": 295
+  }
+}

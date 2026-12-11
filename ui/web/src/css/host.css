@@ -1,0 +1,11 @@
+/* The desktop shell supplies the backdrop under the transparent page. */
+[data-host="desktop"] :is(.float, .win, .glass-fx, .rwin, .capsule, .cap-peek) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The host window supplies the surface outside the page's painted components. */
+html[data-host="desktop"], [data-host="desktop"] body {
+  background: transparent;
+  margin: 0;
+}

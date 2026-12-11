@@ -1,0 +1,16 @@
+{
+  "name": "prompt-optimizer-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test:static": "npm run build && node --test test/static.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 test/verification.test.mjs test/live.test.mjs test/footers.test.mjs",
+    "test": "npm run test:static && npm run test:browser"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.61.1"
+  }
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "name": "QA-pseudo-system-dark",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 5,
+    "expected": [
+      "span.fixedbox “Qûûîçk âdjûûšt”",
+      "div. “Mööré ñâtûûrâlMööré çöñçîîšéMöör”",
+      "span.fchip “Mööré ñâtûûrâl”",
+      "span.fchip “Mööré çöñçîîšé”",
+      "span.fchip “Mööré détââîléd”",
+      "span.fchip “Kééép mý wördîîñg”"
+    ]
+  },
+  {
+    "name": "QA-pseudo-proposals-light",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 7,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-refine-light",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-results-glass",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 2,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-flow-dark",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 1,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-states-glass",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 12,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-onboarding-dark",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-history-dark",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 1,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-general-light",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-providers-light",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "name": "QA-pseudo-shortcuts-light",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 0,
+    "expected": []
+  },
+  {
+    "name": "QA-175-system-dark",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 5,
+    "expected": [
+      "span.fixedbox “Quick adjust”",
+      "div. “More naturalMore conciseMore det”",
+      "span.fchip “More natural”",
+      "span.fchip “More concise”",
+      "span.fchip “More detailed”",
+      "span.fchip “Keep my wording”"
+    ]
+  },
+  {
+    "name": "QA-175-system-light",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 5,
+    "expected": [
+      "span.fixedbox “Quick adjust”",
+      "div. “More naturalMore conciseMore det”",
+      "span.fchip “More natural”",
+      "span.fchip “More concise”",
+      "span.fchip “More detailed”",
+      "span.fchip “Keep my wording”"
+    ]
+  },
+  {
+    "name": "QA-175-system-glass",
+    "clipped": [],
+    "spilled": [],
+    "truncated": 6,
+    "expected": [
+      "span.fixedbox “Quick adjust”",
+      "div. “More naturalMore conciseMore det”",
+      "span.fchip “More natural”",
+      "span.fchip “More concise”",
+      "span.fchip “More detailed”",
+      "span.fchip “Keep my wording”"
+    ]
+  }
+]

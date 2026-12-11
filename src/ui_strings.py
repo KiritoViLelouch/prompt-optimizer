@@ -4,6 +4,21 @@ from locale import getlocale
 
 # Each entry is (English, Simplified Chinese). Keep format fields identical.
 STRINGS = {
+    'err_timeout_title': ('The model didn’t reply in time', '模型未在时限内响应'),
+    'err_auth_title': ('{provider} didn’t accept the API key', '{provider} 未接受 API 密钥'),
+    'err_auth_desc': ('The key may be expired or revoked. Update it in Providers — it is never shown here.', '密钥可能已过期或被撤销。请在“供应商”中更新，此处不会显示密钥。'),
+    'err_rate_title': ('Rate limit reached', '已达到速率限制'),
+    'err_rate_desc': ('{provider} asked to wait. You can retry in {duration}. {unchanged}', '{provider} 要求稍候，{duration}后可重试。{unchanged}'),
+    'err_offline_title': ('Can’t reach {provider}', '无法连接 {provider}'),
+    'err_offline_desc': ('Check your internet connection or proxy. {unchanged}', '请检查网络连接或代理。{unchanged}'),
+    'err_provider_title': ('{provider} returned an error', '{provider} 返回错误'),
+    'err_provider_desc': ('{status} · the service may be busy. {unchanged}', '{status} · 服务可能繁忙。{unchanged}'),
+    'nothing_replaced': ('Nothing was replaced; your text is unchanged.', '未替换任何内容，你的文本保持不变。'),
+    'copy_failed': ('Couldn’t copy · Try again', '无法复制 · 重试'),
+    'stop': ('Stop', '停止'),
+    'optimizing_progress': ('Optimizing · {ready} of {total} ready', '优化中 · {total} 个中已完成 {ready} 个'),
+    'writing': ('Writing…', '生成中…'),
+    'waiting_model': ('Waiting for the model', '等待模型响应'),
     "aoi_attested": ("I confirm the drafts in this file are mostly mine and may be used for initial preference learning", "我确认此文件中的草稿主要由本人编写，允许用于初始偏好学习"),
     "aoi_attested_local": ("Treat timestamps without a time zone as this machine's local time", "将无时区的时间戳按本机本地时间理解"),
     "aoi_personal_local": ("Keep my corrected drafts locally to build personal examples", "在本地保留我修改后的文本，用于生成个人示例"),

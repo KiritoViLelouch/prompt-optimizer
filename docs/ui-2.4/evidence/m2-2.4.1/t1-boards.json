@@ -1,0 +1,65 @@
+{
+  "engine": "156.0.8078.79",
+  "gateA": {
+    "checked": 90,
+    "passed": 90,
+    "differences": []
+  },
+  "gateB": {
+    "checked": 90,
+    "passed": 87,
+    "differences": [
+      {
+        "name": "B1-floating-dark",
+        "offset": 20037,
+        "expected": "h\" style=\"top: 958px; height: 0px\"></div><div class=\"anno\" style=\"top: 964px\">261 px (logical)</div><div class=\"anno v\" style=\"top: 860px; height: 80px\"></div><div class=\"anno\" style=\"top: 893px\">40</div></div>",
+        "actual": "h\" style=\"top: 958px; height: 0px\"></div><div class=\"anno\" style=\"top: 964px\">266 px (logical)</div><div class=\"anno v\" style=\"top: 860px; height: 80px\"></div><div class=\"anno\" style=\"top: 893px\">40</div></div>",
+        "screenshot": "linux-B1-floating-dark-caption.png"
+      },
+      {
+        "name": "B1-floating-light",
+        "offset": 20038,
+        "expected": "h\" style=\"top: 958px; height: 0px\"></div><div class=\"anno\" style=\"top: 964px\">261 px (logical)</div><div class=\"anno v\" style=\"top: 860px; height: 80px\"></div><div class=\"anno\" style=\"top: 893px\">40</div></div>",
+        "actual": "h\" style=\"top: 958px; height: 0px\"></div><div class=\"anno\" style=\"top: 964px\">266 px (logical)</div><div class=\"anno v\" style=\"top: 860px; height: 80px\"></div><div class=\"anno\" style=\"top: 893px\">40</div></div>",
+        "screenshot": "linux-B1-floating-light-caption.png"
+      },
+      {
+        "name": "B1-floating-glass",
+        "offset": 20045,
+        "expected": "h\" style=\"top: 958px; height: 0px\"></div><div class=\"anno\" style=\"top: 964px\">261 px (logical)</div><div class=\"anno v\" style=\"top: 860px; height: 80px\"></div><div class=\"anno\" style=\"top: 893px\">40</div></div>",
+        "actual": "h\" style=\"top: 958px; height: 0px\"></div><div class=\"anno\" style=\"top: 964px\">266 px (logical)</div><div class=\"anno v\" style=\"top: 860px; height: 80px\"></div><div class=\"anno\" style=\"top: 893px\">40</div></div>",
+        "screenshot": "linux-B1-floating-glass-caption.png"
+      }
+    ]
+  },
+  "negativeControl": [
+    {
+      "name": "B1-appearance-dark",
+      "mismatch": true
+    },
+    {
+      "name": "B1-appearance-light",
+      "mismatch": true
+    },
+    {
+      "name": "B1-appearance-glass",
+      "mismatch": true
+    },
+    {
+      "name": "B2-04-providers-dark",
+      "mismatch": true
+    },
+    {
+      "name": "B2-04-providers-light",
+      "mismatch": true
+    },
+    {
+      "name": "B2-04-providers-glass",
+      "mismatch": true
+    },
+    {
+      "name": "B2-zh-providers-glass",
+      "mismatch": true
+    }
+  ]
+}
